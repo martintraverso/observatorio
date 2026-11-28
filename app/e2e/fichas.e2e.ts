@@ -477,12 +477,14 @@ test('AC-E27 y AC-E29: la sección «Educación» de un departamento, por nivel,
 	await expect(matricula.locator('.valor')).toContainText('2.112 estudiantes');
 	await expect(matricula.locator('.valor')).toContainText('2024');
 	await expect(matricula.locator('.fuente')).toHaveText('Fuente: MEC, Anuario Estadístico de Educación 2024, cuadro II-2.2.1');
-	// el detalle (aperturas y notas del cuadro) está plegado
-	const detalle = matricula.locator('details');
-	await expect(detalle.locator('.nota')).toBeHidden();
-	await detalle.locator('summary').click();
-	await expect(detalle.locator('.nota')).toContainText('Pública no incluye JI');
-	await expect(detalle.locator('.aperturas li').filter({ hasText: '% en privada' })).toContainText('calculado por el observatorio');
+	// el detalle (evolución, aperturas y notas del cuadro) está plegado (AC-V50, #278)
+	const boton = matricula.getByRole('button', { name: 'Evolución y detalle del cuadro II-2.2.1' });
+	await expect(boton).toHaveAttribute('aria-expanded', 'false');
+	await expect(matricula.locator('.detalle .nota')).toBeHidden();
+	await boton.click();
+	await expect(boton).toHaveAttribute('aria-expanded', 'true');
+	await expect(matricula.locator('.detalle .nota')).toContainText('Pública no incluye JI');
+	await expect(matricula.locator('.detalle tbody tr').filter({ hasText: '% en privada' })).toContainText('calculado');
 	// en rendimiento, el resumen es la tasa de promoción calculada por el observatorio
 	const rendimiento = cuadro('II-2.2.13');
 	await expect(rendimiento.locator('.valor')).toContainText('99,78 %');
@@ -515,18 +517,31 @@ test('AC-E27 y AC-E30: cada cuadro con su serie 2020–2024; si cambia de concep
 	await floresConEducacion(page);
 	const s = page.locator('#educacion');
 	const cuadro = (c: string) => s.locator('.cuadro').filter({ has: page.locator('.fuente', { hasText: new RegExp(`cuadro ${c.replaceAll('.', '\\.')}$`) }) });
-	// matrícula de primaria: una sola línea con los cinco años
-	const matricula = cuadro('II-2.2.1').locator('.mini-serie');
+	const abrir = async (c: string) => {
+		await cuadro(c).getByRole('button', { name: `Evolución y detalle del cuadro ${c}` }).click();
+		return cuadro(c).locator('figure.grafico');
+	};
+	// matrícula de primaria: una sola línea con los cinco años, en el detalle (AC-V50, #278)
+	const matricula = await abrir('II-2.2.1');
 	await expect(matricula.locator('polyline')).toHaveCount(1);
 	await expect(matricula.locator('circle')).toHaveCount(5);
 	await expect(matricula.locator('svg')).toHaveAttribute('aria-label', /^Evolución: 2020: 2\.145 estudiantes;.*2024: 2\.112 estudiantes$/);
-	await expect(matricula.locator('figcaption')).toHaveText('2020–2024');
+	// AC-V20: al menos 4 años en el eje x, del primero al último, y el valor escrito en el primer y el último punto
+	const anios = await matricula.locator('text.eje').allTextContents();
+	expect(anios.filter((t) => /^\d{4}$/.test(t)).length).toBeGreaterThanOrEqual(4);
+	expect(anios).toEqual(expect.arrayContaining(['2020', '2024']));
+	await expect(matricula.locator('text.valor')).toHaveText(['2.145', '2.112']);
 	// establecimientos de media básica: hasta 2022 sin privados, desde 2023 con privados (AC-E13): dos tramos y la nota
-	const media = cuadro('II-3.1.1').locator('.mini-serie');
+	const media = await abrir('II-3.1.1');
 	await expect(media.locator('polyline')).toHaveCount(2);
 	await expect(media.locator('polyline.otro')).toHaveCount(1);
 	await expect(media.locator('svg')).toHaveAttribute('aria-label', /serie cortada/);
 	await expect(media.locator('figcaption')).toContainText('Serie cortada: hasta 2022 el total no incluye privados; desde 2023 sí');
+	// AC-V49: ninguna mini serie, y ningún gráfico de la sección más angosto que 280 px
+	await expect(s.locator('.mini-serie')).toHaveCount(0);
+	for (const svg of await s.locator('svg').all()) expect((await svg.boundingBox())!.width).toBeGreaterThanOrEqual(280);
+	// AC-V50: las aperturas en tabla con los dos últimos años
+	await expect(cuadro('II-2.2.1').locator('.detalle thead th')).toHaveText(['Apertura', '2023', '2024']);
 });
 
 test('AC-E27 (país): la serie de matrícula 2002–2024 empieza por el total del sistema, y los cuadros B y C van por nivel', async ({ page }) => {

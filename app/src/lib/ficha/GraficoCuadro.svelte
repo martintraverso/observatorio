@@ -1,0 +1,100 @@
+<script lang="ts">
+	// M12.4a (#278, AC-V50): la evolución del valor que resume un cuadro, con ejes (AC-V20): marcas redondas en y, al
+	// menos 4 años en x, el valor escrito en el primer y el último punto, cada tramo de otro concepto (AC-E30) como
+	// serie aparte y un aria-label con todos los valores. Nunca más angosto que 280 px (AC-V49).
+	import { numero, publicado } from '../formato.ts';
+	import { decimalesComunes, geometriaDetalle } from './logica.ts';
+
+	let { tramos, unidad, cortes = [] }: { tramos: { anio: string; valor: number }[][]; unidad: string; cortes?: string[] } = $props();
+
+	// se dibuja a su ancho real (entre 280 y 720 px): el texto no se agranda ni se achica con el lienzo
+	let ancho = $state(560);
+	let W = $derived(Math.max(280, Math.min(720, ancho)));
+	const H = 220;
+	const MARGEN = { izq: 56, der: 28, arriba: 26, abajo: 30 };
+	let g = $derived(geometriaDetalle(tramos, W, H, MARGEN));
+	let puntos = $derived(g.series.flatMap((s) => s.puntos));
+	let dec = $derived(decimalesComunes(puntos.map((p) => p.valor)));
+	let primero = $derived(puntos[0]);
+	let ultimo = $derived(puntos.at(-1));
+	let etiqueta = $derived(
+		`Evolución: ${tramos.map((t) => t.map((p) => `${p.anio}: ${publicado(p.valor)}${unidad ? ` ${unidad}` : ''}`).join('; ')).join(' — serie cortada — ')}`
+	);
+</script>
+
+<figure class="grafico" bind:clientWidth={ancho}>
+	<svg viewBox="0 0 {W} {H}" width={W} height={H} role="img" aria-label={etiqueta}>
+		{#each g.marcasY as m (m.valor)}
+			<line class="guia" x1={MARGEN.izq} x2={W - MARGEN.der} y1={m.y} y2={m.y} />
+			<text class="eje" x={MARGEN.izq - 6} y={m.y} text-anchor="end" dominant-baseline="middle">{numero(m.valor, decimalesComunes(g.marcasY.map((x) => x.valor)))}</text>
+		{/each}
+		<line class="eje-linea" x1={MARGEN.izq} x2={W - MARGEN.der} y1={H - MARGEN.abajo} y2={H - MARGEN.abajo} />
+		{#each g.etiquetasX as e (e.anio)}
+			<text class="eje" x={e.x} y={H - MARGEN.abajo + 18} text-anchor="middle">{e.anio}</text>
+		{/each}
+		{#each g.series as s, i (i)}
+			<polyline class="serie" class:otro={s.tramo % 2 === 1} points={s.puntos.map((p) => `${p.cx},${p.cy}`).join(' ')} />
+			{#each s.puntos as p (p.anio)}<circle class="punto" class:otro={s.tramo % 2 === 1} cx={p.cx} cy={p.cy} r="3.5" />{/each}
+		{/each}
+		{#if primero}<text class="valor" x={primero.cx} y={primero.cy - 9} text-anchor="start">{numero(primero.valor, dec)}</text>{/if}
+		{#if ultimo && ultimo !== primero}<text class="valor" x={ultimo.cx} y={ultimo.cy - 9} text-anchor="end">{numero(ultimo.valor, dec)}</text>{/if}
+	</svg>
+	<figcaption class="suave">
+		{[unidad, g.empiezaEnCero ? '' : 'El eje no empieza en 0.'].filter(Boolean).join(' · ')}
+		{#if cortes.length}<span class="corte"> · Serie cortada: {cortes.join(' ')}</span>{/if}
+	</figcaption>
+</figure>
+
+<style>
+	.grafico {
+		margin: 0 0 var(--espacio-3);
+		min-width: 280px;
+	}
+
+	svg {
+		display: block;
+		max-width: none;
+	}
+
+	.guia {
+		stroke: var(--borde);
+	}
+
+	.eje-linea {
+		stroke: var(--texto-suave);
+	}
+
+	.eje {
+		fill: var(--texto-suave);
+		font-size: 13px;
+	}
+
+	.serie {
+		fill: none;
+		stroke: var(--primario);
+		stroke-width: 2.5;
+	}
+
+	.serie.otro {
+		stroke: var(--azul-3);
+		stroke-dasharray: 6 4;
+	}
+
+	.punto {
+		fill: var(--primario);
+	}
+
+	.punto.otro {
+		fill: var(--azul-3);
+	}
+
+	.valor {
+		font-size: 14px;
+		font-weight: 600;
+		fill: var(--texto);
+	}
+
+	figcaption {
+		font-size: var(--texto-s);
+	}
+</style>
