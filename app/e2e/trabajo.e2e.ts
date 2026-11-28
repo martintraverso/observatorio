@@ -103,7 +103,8 @@ test('AC-L24: la leyenda y el panel nombran el trimestre móvil y la fuente', as
 	await expect(leyenda(page)).toContainText(/\d+,\d a \d+,\d/); // clases con decimales
 	await expect(panel(page)).toContainText(`Tasa de actividad · ${etiqueta}`);
 	await expect(panel(page)).toContainText('Fuente: INE, ECH');
-	await expect(panel(page)).toContainText('Total del país: en la ficha de Uruguay.'); // total del país del INE
+	// AC-V44 (#251): con el total del país que publica el INE, barras del territorio y del país con sus números
+	await expect(panel(page).locator('.barras')).toContainText('Total del país');
 	// en celular el período también se lee en la barra compacta, y el selector está en la hoja (AC-V13)
 	if (info.project.name === 'movil') await expect(page.getByRole('button', { name: /Cambiar$/ })).toContainText(etiqueta);
 	await abrirOpciones(page);
@@ -129,7 +130,7 @@ test('la nota del total del país depende del período (nunca se suma)', async (
 	await page.goto(`?indicador=tasa_actividad&nivel=departamento&periodo=${primero}&territorio=departamento/10`);
 	await expect(panel(page)).toContainText('Total del país: no publicado para este período');
 	await page.goto(`?indicador=tasa_actividad&nivel=departamento&periodo=${ultimo}&territorio=departamento/10`);
-	await expect(panel(page)).toContainText('Total del país: en la ficha de Uruguay.');
+	await expect(panel(page).locator('.barras')).toContainText('Total del país'); // AC-V44
 	await page.goto('?indicador=pob_total&nivel=departamento&periodo=2023&territorio=departamento/10');
 	await expect(panel(page)).toContainText('Total del país: no publicado por la fuente.');
 });

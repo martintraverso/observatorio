@@ -462,7 +462,7 @@ test('AC-V11: el panel muestra la fuente una vez, sin reglas internas, y los bot
 	await page.goto('?indicador=pob_total&nivel=departamento&periodo=2023&territorio=departamento/07');
 	const p = panel(page);
 	await expect(p.getByRole('heading', { level: 2 })).toHaveText('Flores');
-	await expect(p.getByText(/^Fuente: /)).toHaveCount(1); // el principal y los otros datos son del Censo
+	await expect(p.getByText(/Fuente: /)).toHaveCount(1); // AC-V47 (#251): una sola vez, al pie («Todo de 2023 · Fuente: …»)
 	await expect(p).not.toContainText('el observatorio');
 	await expect(p).not.toContainText('no suma territorios');
 	await expect(p.getByText('Total del país: no publicado por la fuente.')).toBeVisible();
@@ -599,7 +599,7 @@ test('#227 y AC-F5: el CSV del panel del mapa trae la educación del territorio,
 	await page.route('**/datos-web/fichas/departamento/07/educacion.json', (route) => route.fulfill({ json: E }));
 	await page.goto('?indicador=pob_total&nivel=departamento&periodo=2023&territorio=departamento/07');
 	const panel = page.getByRole('complementary', { name: 'Territorio seleccionado' });
-	await expect(panel.getByRole('heading', { name: 'Flores' })).toBeVisible();
+	await expect(panel.getByRole('heading', { name: 'Flores', exact: true })).toBeVisible(); // #251: también está «Más de … en Flores»
 	const [descarga] = await Promise.all([page.waitForEvent('download'), panel.getByRole('button', { name: 'Descargar CSV' }).click()]);
 	const filas = readFileSync((await descarga.path())!, 'utf-8').trim().split('\r\n').slice(1);
 	expect(filas.filter((l) => l.split(',')[4].startsWith('edu_'))).toHaveLength(E.observaciones.length);

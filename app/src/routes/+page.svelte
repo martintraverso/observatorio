@@ -579,6 +579,9 @@
 				indicador={estado.indicador}
 				periodo={estado.periodo}
 				{totalPais}
+				valorPais={valoresPais?.indicadores[estado.indicador]?.[estado.periodo]?.UY ?? null}
+				indicadores={data.indicadores}
+				onelegir={(codigo) => elegirIndicador(codigo)}
 				oncerrar={() => (estado.territorio = null)}
 			/>
 		{:else if errorFicha}
