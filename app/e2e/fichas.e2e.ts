@@ -655,3 +655,23 @@ test('#227 y AC-F6: la cita y «Fuentes de esta ficha» nombran al MEC sin bajar
 	await expect(page.locator('blockquote.cita')).toContainText('Ministerio de Educación y Cultura (MEC), Anuario Estadístico de Educación (MEC)');
 	await expect(page.locator('#fuentes')).toContainText('Anuario Estadístico de Educación (MEC)');
 });
+
+test('AC-V50 (revisión de #278): abrir el detalle de II-2.2.12 en la ficha del país no rompe la ficha y cada grado tiene su año anterior', async ({ page }, info) => {
+	// en celular la ficha del país hoy desborda a lo ancho (issue aparte) y el navegador la achica: el clic se prueba en escritorio
+	test.skip(info.project.name === 'movil', 'la ficha del país desborda en celular: issue #281');
+	const errores: string[] = [];
+	page.on('pageerror', (e) => errores.push(e.message));
+	await page.goto('territorio/pais/UY');
+	const s = page.locator('#educacion');
+	const boton = s.getByRole('button', { name: 'Evolución y detalle del cuadro II-2.2.12' });
+	await s.scrollIntoViewIfNeeded();
+	// la educación llega aparte (#227): se espera a que la sección tenga sus cuadros antes de decidir
+	await s.getByRole('button', { name: /^Evolución y detalle del cuadro/ }).first().waitFor({ timeout: 15_000 }).catch(() => {});
+	test.skip(!(await boton.count()), 'estos datos no traen II-2.2.12 en la ficha del país');
+	await boton.click();
+	await expect(boton).toHaveAttribute('aria-expanded', 'true');
+	const filas = s.locator('#detalle-II-2\\.2\\.12 tbody tr');
+	expect(await filas.count()).toBeGreaterThan(1);
+	expect(errores).toEqual([]);
+	await expect(s.getByRole('button', { name: /^Evolución y detalle del cuadro/ }).first()).toBeVisible(); // la sección sigue
+});

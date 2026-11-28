@@ -59,14 +59,14 @@
 													</tr>
 												</thead>
 												<tbody>
-													{#each c.tabla as f (f.etiqueta + f.unidad)}
+													{#each c.tabla as f (f.indicador)}
 														<tr>
 															<th scope="row">
 																{f.etiqueta}
 																{#if f.calculado}<span class="calculado">calculado</span>{/if}
 															</th>
 															{#if c.anios.length > 1}<td class="num" data-etiqueta={c.anios[0]}>{publicado(f.anterior)}</td>{/if}
-															<td class="num" data-etiqueta={c.anios.at(-1)}>{publicado(f.ultimo)} <span class="unidad">{f.unidad}</span></td>
+															<td class="num" data-etiqueta={c.anios.at(-1)}><span>{publicado(f.ultimo)} <span class="unidad">{f.unidad}</span></span></td>
 														</tr>
 													{/each}
 												</tbody>
@@ -177,7 +177,6 @@
 
 	.unidad {
 		color: var(--texto-suave);
-		grid-column: 2; /* en celular (tabla apilada), junto al valor */
 	}
 
 	.num {

@@ -88,10 +88,14 @@
 		fill: var(--azul-3);
 	}
 
+	/* el valor escrito no queda tapado por la línea: un halo del color del fondo */
 	.valor {
 		font-size: 14px;
 		font-weight: 600;
 		fill: var(--texto);
+		stroke: var(--tarjeta);
+		stroke-width: 4px;
+		paint-order: stroke;
 	}
 
 	figcaption {

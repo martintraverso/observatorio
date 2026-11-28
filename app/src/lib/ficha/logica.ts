@@ -298,6 +298,8 @@ export interface CuadroEducacion {
 
 /** Una fila de la tabla de aperturas del detalle: el valor de cada uno de los dos últimos años (null si no hay). */
 export interface FilaApertura {
+	/** El indicador de la fila (también es la clave: dos aperturas pueden tener la misma etiqueta, II-2.2.12 por grado). */
+	indicador: string;
 	etiqueta: string;
 	unidad: string;
 	calculado: boolean;
@@ -305,12 +307,23 @@ export interface FilaApertura {
 	ultimo: number | null;
 }
 
-/** AC-V50: las aperturas del último año con su valor del año anterior (la misma etiqueta: el mismo corte). */
-function tablaAperturas(ultimo: ValorEducacion[], anterior: ValorEducacion[]): FilaApertura[] {
-	const previo = new Map(anterior.map((v) => [`${v.etiqueta}|${v.unidad}`, v.observacion.valor]));
+/**
+ * AC-V50: las aperturas del último año con su valor del año anterior. El año anterior es el del **mismo indicador**
+ * (el mismo corte, AC-E13): nunca se empareja por la etiqueta, que puede repetirse (revisión de #278: los grados de
+ * II-2.2.12 tienen la misma etiqueta). Si el indicador no tiene ese año, null.
+ */
+export function tablaAperturas(ultimo: ValorEducacion[], anterior: ValorEducacion[]): FilaApertura[] {
+	const previo = new Map(anterior.map((v) => [v.observacion.indicador, v.observacion.valor]));
 	return [...ultimo]
-		.sort((a, b) => a.etiqueta.localeCompare(b.etiqueta, 'es'))
-		.map((v) => ({ etiqueta: v.etiqueta, unidad: v.unidad, calculado: v.calculado, anterior: previo.get(`${v.etiqueta}|${v.unidad}`) ?? null, ultimo: v.observacion.valor }));
+		.sort((a, b) => a.etiqueta.localeCompare(b.etiqueta, 'es') || a.observacion.indicador.localeCompare(b.observacion.indicador))
+		.map((v) => ({
+			indicador: v.observacion.indicador,
+			etiqueta: v.etiqueta,
+			unidad: v.unidad,
+			calculado: v.calculado,
+			anterior: previo.get(v.observacion.indicador) ?? null,
+			ultimo: v.observacion.valor
+		}));
 }
 
 type IndicadorConCorte = { corte?: string | null };
