@@ -455,7 +455,8 @@ export function cambioRespecto(valor: number, anterior: number | null | undefine
 	const d = valor - anterior;
 	if (unidad === '%') {
 		if (Math.abs(d) < 0.05) return `igual que en ${etiqueta}`;
-		return `${d > 0 ? '+' : '−'}${cifra.format(Math.abs(d))} puntos respecto a ${etiqueta}`;
+		const n = cifra.format(Math.abs(d));
+		return `${d > 0 ? '+' : '−'}${n} ${n === '1' ? 'punto' : 'puntos'} respecto a ${etiqueta}`;
 	}
 	if (Math.abs(d) < 0.05) return `igual que en ${etiqueta}`;
 	return `${cifra.format(Math.abs(d))} ${d > 0 ? 'más' : 'menos'} que en ${etiqueta}`;

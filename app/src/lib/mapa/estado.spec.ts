@@ -465,7 +465,7 @@ describe('panel del territorio (M12.3, #251)', () => {
 		expect(cambioRespecto(100, 113, 'estudiantes', '2023')).toBe('13 menos que en 2023');
 		expect(cambioRespecto(100, 100, 'estudiantes', '2023')).toBe('igual que en 2023');
 		expect(cambioRespecto(10.02, 10, 'miles de personas', '2023')).toBe('igual que en 2023');
-		expect(cambioRespecto(60, 59, '%', '2026-06/2026-08')).toMatch(/^\+1 puntos respecto a trimestre móvil/);
+		expect(cambioRespecto(60, 59, '%', '2026-06/2026-08')).toMatch(/^\+1 punto respecto a trimestre móvil/);
 		expect(cambioRespecto(100, null, 'estudiantes', '2023')).toBeNull();
 	});
 	it('AC-V45: hasta 3, primero las aperturas de su familia, después otras familias del mismo nivel; nunca otro nivel ni sin valor', () => {
