@@ -430,13 +430,17 @@ export function verPor(indicadores: IndicadorMapa[], actual: IndicadorMapa | und
 
 // ---------------------------------------------------------------- panel del territorio (M12.3, #251)
 
-/** AC-V43: «Promoción en primaria pública, área rural»: el nombre corto de la familia y la apertura, en minúscula. */
+/**
+ * AC-V43: el nombre del indicador en el panel: su nombre corto (M12.1b), que ya trae la apertura y tiene ≤ 48 caracteres
+ * («Promoción en primaria pública: rural»). Armarlo con «dimensión valor» daba títulos de 95 caracteres («…, sexo
+ * mujeres», revisión de #251). Sin nombre corto (un indicador fuera del registro), el total de la familia y los valores.
+ */
 export function tituloPanel(ind: IndicadorMapa | undefined, indicadores: IndicadorMapa[]): string | null {
 	if (!ind) return null;
+	if (ind.nombre_corto) return ind.nombre_corto;
 	const total = indicadores.find((i) => i.codigo === familiaDe(ind)) ?? ind;
-	const base = total.nombre_corto ?? total.nombre;
-	const ap = (ind.apertura ?? []).map((a) => `${minuscula(a.dimension)} ${/^\p{Lu}\p{Ll}/u.test(a.valor) ? minuscula(a.valor) : a.valor}`);
-	return ap.length ? `${base}, ${ap.join(', ')}` : base;
+	const valores = (ind.apertura ?? []).map((a) => (/^\p{Lu}\p{Ll}/u.test(a.valor) ? minuscula(a.valor) : a.valor));
+	return valores.length ? `${total.nombre_corto ?? total.nombre}: ${valores.join(', ')}` : (total.nombre_corto ?? total.nombre);
 }
 
 const cifra = new Intl.NumberFormat('es-UY', { maximumFractionDigits: 1 });
@@ -447,13 +451,13 @@ const cifra = new Intl.NumberFormat('es-UY', { maximumFractionDigits: 1 });
  */
 export function cambioRespecto(valor: number, anterior: number | null | undefined, unidad: string, periodoAnterior: string): string | null {
 	if (anterior === null || anterior === undefined) return null;
-	const etiqueta = etiquetaPeriodo(periodoAnterior);
+	const etiqueta = minuscula(etiquetaPeriodo(periodoAnterior));
 	const d = valor - anterior;
 	if (unidad === '%') {
 		if (Math.abs(d) < 0.05) return `igual que en ${etiqueta}`;
 		return `${d > 0 ? '+' : '−'}${cifra.format(Math.abs(d))} puntos respecto a ${etiqueta}`;
 	}
-	if (d === 0) return `igual que en ${etiqueta}`;
+	if (Math.abs(d) < 0.05) return `igual que en ${etiqueta}`;
 	return `${cifra.format(Math.abs(d))} ${d > 0 ? 'más' : 'menos'} que en ${etiqueta}`;
 }
 

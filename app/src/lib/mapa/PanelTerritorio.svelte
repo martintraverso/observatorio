@@ -1,9 +1,10 @@
 <script lang="ts">
 	// Panel del territorio seleccionado (AC-M3, AC-M4, AC-G2).
+	import { tick } from 'svelte';
 	import { descargarCsvCompleto } from '../csv.ts';
 	import { hrefFicha, NOMBRE_NIVEL, type Ficha, type Observacion } from '../datos.ts';
-	import { publicado } from '../formato.ts';
-	import { cambioRespecto, etiquetaPeriodo, fuenteCorta, masDelTema, tituloPanel, type IndicadorMapa } from './estado.ts';
+	import { numero, publicado } from '../formato.ts';
+	import { cambioRespecto, etiquetaPeriodo, fuenteCorta, masDelTema, minuscula, tituloPanel, type IndicadorMapa } from './estado.ts';
 	import AdvertenciasFuente from '../AdvertenciasFuente.svelte';
 	import MiniMapa from './MiniMapa.svelte';
 
@@ -63,8 +64,18 @@
 		if (!principal || principal.valor === null || i < 1) return null;
 		return cambioRespecto(principal.valor, valorDe(indicador, ps[i - 1])?.valor, ind(principal)?.unidad ?? '', ps[i - 1]);
 	});
+	// R6/AC-V20: los mismos decimales para el territorio y el país (hasta 2)
+	const decimales = (v: number) => Math.min(2, (String(v).split('.')[1] ?? '').length);
+	let decBarras = $derived(Math.max(decimales(principal?.valor ?? 0), decimales(valorPais ?? 0)));
 	let escala = $derived(Math.max(Math.abs(principal?.valor ?? 0), Math.abs(valorPais ?? 0)) || 1);
 	// AC-V45: «Más de <tema> en <territorio>»
+	// AC-V46: elegir una fila; la fila pasa a ser el valor principal, así que el foco va a su título
+	let tituloValor = $state<HTMLElement | null>(null);
+	async function elegirFila(codigo: string) {
+		onelegir?.(codigo);
+		await tick();
+		tituloValor?.focus();
+	}
 	let mas = $derived(masDelTema(indicadores, actual, (c) => !!valorDe(c, periodo)));
 </script>
 
@@ -85,7 +96,7 @@
 
 	{#if principal}
 		<div class="principal">
-			<p class="etiqueta">{titulo} · {etiquetaPeriodo(principal.periodo)}</p>
+			<p class="etiqueta" tabindex="-1" bind:this={tituloValor}>{titulo} · {etiquetaPeriodo(principal.periodo)}</p>
 			<p class="valor">
 				{publicado(principal.valor)} <span class="unidad">{ind(principal)?.unidad}</span>
 				{#if principal.es_estimado}<span class="estimado">estimado</span>{/if}
@@ -95,10 +106,10 @@
 				<div class="barras">
 					<span class="nombre-barra">{ficha.nombre}</span>
 					<span class="pista" aria-hidden="true"><span class="relleno territorio" style:width="{(Math.abs(principal.valor) / escala) * 100}%"></span></span>
-					<span class="num">{publicado(principal.valor)}</span>
+					<span class="num">{numero(principal.valor, decBarras)}</span>
 					<span class="nombre-barra">Total del país</span>
 					<span class="pista" aria-hidden="true"><span class="relleno pais" style:width="{(Math.abs(valorPais) / escala) * 100}%"></span></span>
-					<span class="num">{publicado(valorPais)}</span>
+					<span class="num">{numero(valorPais, decBarras)}</span>
 				</div>
 			{:else}
 				<!-- AC-V11: una línea corta. El total es el que publica la fuente; nunca se calcula sumando territorios. -->
@@ -128,12 +139,12 @@
 	{#if mas.length && actual}
 		<!-- AC-V45/AC-V46: hasta 3 indicadores del mismo tema y período; cada fila lo elige en el mapa -->
 		<section class="mas" aria-labelledby="mas-titulo">
-			<h3 id="mas-titulo">Más de {actual.grupo || actual.tema} en {ficha.nombre}</h3>
+			<h3 id="mas-titulo">Más de {actual.tema} en {ficha.nombre}</h3>
 			<ul>
 				{#each mas as m (m.codigo)}
 					{@const o = valorDe(m.codigo, periodo)}
 					<li>
-						<button type="button" class="fila" onclick={() => onelegir?.(m.codigo)}>
+						<button type="button" class="fila" onclick={() => elegirFila(m.codigo)}>
 							<span class="nombre-fila">{tituloPanel(m, indicadores)}</span>
 							<span class="valor-fila">{publicado(o?.valor)} {m.unidad}{#if o?.es_estimado}<span class="estimado">estimado</span>{/if}</span>
 						</button>
@@ -142,9 +153,10 @@
 			</ul>
 		</section>
 	{/if}
-	{#if principal}
+	{#if principal || mas.length}
 		<!-- AC-V47: el año y la fuente, una sola vez, al pie del bloque -->
-		<p class="suave fuente pie-bloque">Todo de {etiquetaPeriodo(periodo)} · Fuente: {fuente(principal)}</p>
+		{@const o = principal ?? valorDe(mas[0].codigo, periodo)}
+		{#if o}<p class="suave fuente pie-bloque">Todo de {minuscula(etiquetaPeriodo(periodo))} · Fuente: {fuente(o)}</p>{/if}
 	{/if}
 
 	<div class="acciones">
@@ -312,6 +324,7 @@
 		background: var(--tarjeta);
 		text-align: left;
 		font: inherit;
+		font-size: var(--texto-s); /* R3: el nombre más largo (47 caracteres) en 2 líneas al lado del valor */
 		color: inherit;
 		cursor: pointer;
 	}
