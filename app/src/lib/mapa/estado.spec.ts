@@ -418,6 +418,22 @@ describe('«Ver por» (M12.2b, #250)', () => {
 		expect(desde[0].opciones.find((o) => o.valor === 'Privada')).toMatchObject({ codigo: 'g_priv', reinicia: ['Grado'] });
 		expect(verPor(G, G[0], todos).find((x) => x.dimension === 'Sexo')).toBeUndefined(); // sexo solo existe con adm. y grado
 	});
+	it('AC-V39 (revisión): familia con períodos distintos; «Todos» vuelve al corte que existe aunque no tenga datos en este período', () => {
+		// como II-3.2.11: el total y «Pública» llegan a 2023; los cortes por sexo son de 2024 (el período actual)
+		const P = [
+			m('t', [], 't'), m('t_pub', [['Administración', 'Pública']], 't'), m('t_priv', [['Administración', 'Privada']], 't'),
+			m('t_m', [['Sexo', 'Mujeres']], 't'), m('t_v', [['Sexo', 'Varones']], 't'),
+			m('t_pub_m', [['Administración', 'Pública'], ['Sexo', 'Mujeres']], 't'), m('t_pub_v', [['Administración', 'Pública'], ['Sexo', 'Varones']], 't'),
+			m('t_priv_m', [['Administración', 'Privada'], ['Sexo', 'Mujeres']], 't')
+		];
+		const en2024 = (c: string) => c.includes('_m') || c.includes('_v');
+		const sexoDesde = (c: string) => verPor(P, P.find((i) => i.codigo === c), en2024).find((f) => f.dimension === 'Sexo')!;
+		expect(sexoDesde('t_m').opciones[0]).toMatchObject({ etiqueta: 'Todos', codigo: 't', reinicia: [] });
+		expect(sexoDesde('t_pub_m').opciones[0]).toMatchObject({ codigo: 't_pub', reinicia: [] }); // no vuelve Administración a «Todas»
+		// desde «Privada, Mujeres»: «Varones» existe solo sin administración, así que Administración vuelve a «Todas»
+		expect(sexoDesde('t_priv_m').opciones.map((o) => o.valor)).toEqual([null, 'Mujeres', 'Varones']);
+		expect(sexoDesde('t_priv_m').opciones.find((o) => o.valor === 'Varones')).toMatchObject({ codigo: 't_v', reinicia: ['Administración'] });
+	});
 	it('sin familia (los demás temas) no hay filtros', () => {
 		expect(verPor([PERSONAS], PERSONAS, todos)).toEqual([]);
 	});

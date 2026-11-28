@@ -298,9 +298,18 @@
 	);
 
 	/** AC-V39: elegir un corte; si la combinación no existía, las otras dimensiones vuelven a «Todas» y se anuncia. */
-	function elegirApertura(o: OpcionVerPor) {
+	async function elegirApertura(o: OpcionVerPor) {
+		const [periodoAntes, nivelAntes] = [estado.periodo, estado.nivel];
 		elegirIndicador(o.codigo);
-		if (o.reinicia.length) anunciarNivel(o.reinicia.map((d) => `${d}: ${todasLas(d)}`).join(', '));
+		// AC-V39: lo que cambió además del corte (filtros que vuelven a «Todas», período, nivel), en un solo anuncio
+		const partes = o.reinicia.map((d) => `${d}: ${todasLas(d)}`);
+		if (estado.periodo !== periodoAntes) partes.push(`Período: ${estado.periodo}`);
+		if (estado.nivel !== nivelAntes) partes.push(`Nivel: ${opcionNivel(data.catalogo, estado.nivel).etiqueta}`);
+		if (partes.length) anunciarNivel(partes.join(', '));
+		// si el grupo del radio elegido desaparece (otro período sin esa dimensión), el foco no se pierde
+		await tick();
+		if (document.activeElement === document.body)
+			document.querySelector<HTMLInputElement>('.ver-por input:checked, .lista-indicadores input:checked')?.focus();
 	}
 
 	// AC-V41 (#249): hay indicadores de este tema y nivel educativo que no van al mapa

@@ -522,3 +522,16 @@ test('AC-V40 y AC-V42: los segmentos miden ≥ 44 px (AC-G5), se manejan con el 
 		await expect(page).toHaveURL(new RegExp(`indicador=${segundo}(&|$)`));
 	}
 });
+
+test('AC-V39 (#250, revisión): en II-3.2.11 2024, «Todos» vuelve a «Pública» de 2023 sin perder la administración y anuncia el período', async ({ page }, info) => {
+	const corte = 'edu_ii_3_2_11_publica_rendimiento_tasa_promocion_sexo_mujer';
+	test.skip(!lista.some((i) => i.codigo === corte && i.mapa !== false), 'estos datos no traen II-3.2.11');
+	test.skip(vista(info.project.name) !== '1440', 'una vez, a 1440');
+	await page.goto(`?indicador=${corte}&nivel=departamento&periodo=2024`);
+	await esperarQuieta(page);
+	await verPorEn(page).getByRole('group', { name: 'Sexo' }).getByText('Todos', { exact: true }).click();
+	await expect(page).toHaveURL(/indicador=edu_ii_3_2_11_publica_rendimiento_tasa_promocion(&|$)/);
+	await expect(page).toHaveURL(/periodo=2023/);
+	await expect(page.locator('[aria-live="polite"]').filter({ hasText: 'Período: 2023' })).toHaveCount(1);
+	await expect(verPorEn(page).getByRole('group', { name: 'Administración' }).getByRole('radio', { name: 'Pública' })).toBeChecked();
+});
