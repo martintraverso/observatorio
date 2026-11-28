@@ -427,3 +427,53 @@ export function verPor(indicadores: IndicadorMapa[], actual: IndicadorMapa | und
 	}
 	return filtros;
 }
+
+// ---------------------------------------------------------------- panel del territorio (M12.3, #251)
+
+/**
+ * AC-V43: el nombre del indicador en el panel: su nombre corto (M12.1b), que ya trae la apertura y tiene ≤ 48 caracteres
+ * («Promoción en primaria pública: rural»). Armarlo con «dimensión valor» daba títulos de 95 caracteres («…, sexo
+ * mujeres», revisión de #251). Sin nombre corto (un indicador fuera del registro), el total de la familia y los valores.
+ */
+export function tituloPanel(ind: IndicadorMapa | undefined, indicadores: IndicadorMapa[]): string | null {
+	if (!ind) return null;
+	if (ind.nombre_corto) return ind.nombre_corto;
+	const total = indicadores.find((i) => i.codigo === familiaDe(ind)) ?? ind;
+	const valores = (ind.apertura ?? []).map((a) => (/^\p{Lu}\p{Ll}/u.test(a.valor) ? minuscula(a.valor) : a.valor));
+	return valores.length ? `${total.nombre_corto ?? total.nombre}: ${valores.join(', ')}` : (total.nombre_corto ?? total.nombre);
+}
+
+const cifra = new Intl.NumberFormat('es-UY', { maximumFractionDigits: 1 });
+
+/**
+ * AC-V44: el cambio contra el período anterior, escrito. En porcentajes, en puntos («+0,2 puntos respecto a 2023»); en
+ * conteos, «13 menos que en 2023». null si no hay valor anterior.
+ */
+export function cambioRespecto(valor: number, anterior: number | null | undefined, unidad: string, periodoAnterior: string): string | null {
+	if (anterior === null || anterior === undefined) return null;
+	const etiqueta = minuscula(etiquetaPeriodo(periodoAnterior));
+	const d = valor - anterior;
+	if (unidad === '%') {
+		if (Math.abs(d) < 0.05) return `igual que en ${etiqueta}`;
+		const n = cifra.format(Math.abs(d));
+		return `${d > 0 ? '+' : '−'}${n} ${n === '1' ? 'punto' : 'puntos'} respecto a ${etiqueta}`;
+	}
+	if (Math.abs(d) < 0.05) return `igual que en ${etiqueta}`;
+	return `${cifra.format(Math.abs(d))} ${d > 0 ? 'más' : 'menos'} que en ${etiqueta}`;
+}
+
+/**
+ * AC-V45: «Más de <tema> en <territorio>»: hasta 3 indicadores del mapa del mismo tema (y nivel educativo), con valor
+ * en este territorio y este período (`tieneValor`), sin el elegido; primero los de su familia, después las otras
+ * familias (sus totales). Ninguno de otro tema o nivel, ni uno que no va al mapa.
+ */
+export function masDelTema(indicadores: IndicadorMapa[], actual: IndicadorMapa | undefined, tieneValor: (codigo: string) => boolean): IndicadorMapa[] {
+	if (!actual) return [];
+	const mismo = indicadores.filter(
+		(i) => i.mapa !== false && i.tema === actual.tema && (i.grupo ?? '') === (actual.grupo ?? '') && i.codigo !== actual.codigo && tieneValor(i.codigo)
+	);
+	const familia = familiaDe(actual);
+	const deSuFamilia = mismo.filter((i) => familiaDe(i) === familia);
+	const otras = mismo.filter((i) => familiaDe(i) !== familia && familiaDe(i) === i.codigo);
+	return [...deSuFamilia, ...otras].slice(0, 3);
+}

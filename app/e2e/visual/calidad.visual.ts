@@ -535,3 +535,56 @@ test('AC-V39 (#250, revisión): en II-3.2.11 2024, «Todos» vuelve a «Pública
 	await expect(page.locator('[aria-live="polite"]').filter({ hasText: 'Período: 2023' })).toHaveCount(1);
 	await expect(verPorEn(page).getByRole('group', { name: 'Administración' }).getByRole('radio', { name: 'Pública' })).toBeChecked();
 });
+
+// ---------------------------------------------------------------- M12.3 (#251): panel del territorio
+test('AC-V43…AC-V46: título con apertura y año, barras con el total del país, «Más de…» y filas que eligen el indicador', async ({ page }, info) => {
+	test.skip(!hayD3, 'estos datos no traen educación');
+	const rural = 'edu_ii_2_2_13_rendimiento_escolar_tasa_promocion_area_demografica_rural';
+	await page.goto(`?indicador=${rural}&nivel=departamento&periodo=2024&territorio=departamento/07`);
+	await esperarQuieta(page);
+	const p = page.locator('article.panel');
+	await expect(p.locator('.principal .etiqueta')).toHaveText('Promoción en primaria pública: rural · 2024');
+	const lineas = await p.locator('.principal .etiqueta').evaluate((e) => Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight)));
+	expect(lineas).toBeLessThanOrEqual(2);
+	// AC-V43: nada desborda en el panel (330 px) ni en la hoja de celular
+	const desbordes = await p.evaluate((a) => [...a.querySelectorAll<HTMLElement>('*')].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.className));
+	expect(desbordes).toEqual([]);
+	expect(await p.evaluate((a) => a.scrollWidth - a.clientWidth)).toBeLessThanOrEqual(0);
+	// AC-V44: el total del país del MEC para 2024, en barras con sus números, y el cambio escrito
+	const barras = p.locator('.barras');
+	await expect(barras).toContainText('Flores');
+	await expect(barras).toContainText('Total del país');
+	await expect(p.locator('.cambio')).toHaveText(/(puntos respecto a 2023|igual que en 2023)$/);
+	// AC-V47: año y fuente una sola vez, al pie
+	await expect(p.getByText(/^Todo de 2024 · Fuente: MEC/)).toHaveCount(1);
+	await expect(p.getByText(/^Fuente:/)).toHaveCount(0);
+	// AC-V45: «Más de Primaria en Flores», hasta 3, primero las de su familia
+	const mas = p.locator('section.mas');
+	await expect(mas.getByRole('heading')).toHaveText('Más de Educación en Flores');
+	const filas = mas.getByRole('button');
+	expect(await filas.count()).toBeGreaterThan(0);
+	expect(await filas.count()).toBeLessThanOrEqual(3);
+	await expect(filas.first()).toContainText('Promoción en primaria pública');
+	// AC-V46: filas ≥ 44 px; elegir una cambia el indicador del mapa y el territorio sigue elegido
+	for (const f of await filas.all()) expect((await f.boundingBox())!.height).toBeGreaterThanOrEqual(43.5);
+	if (['390', '768'].includes(vista(info.project.name))) return; // en celular el panel va en la hoja; el clic se prueba en escritorio
+	const elegido = ((await filas.first().locator('.nombre-fila').textContent()) ?? '').trim();
+	await filas.first().click();
+	await expect(p.locator('.principal .etiqueta')).toHaveText(`${elegido} · 2024`); // el indicador de esa fila
+	await expect(page).toHaveURL(/territorio=departamento%2F07|territorio=departamento\/07/);
+	await expect(p.locator('.principal .etiqueta')).toBeFocused();
+});
+
+
+test('AC-V43 (#251, revisión): el nombre más largo del mapa entra en 2 líneas en el título y en las filas del panel', async ({ page }) => {
+	const conCorto = lista.filter((i) => i.mapa !== false && i.tema === 'Educación' && i.nombre_corto);
+	test.skip(!conCorto.length, 'estos datos no traen educación');
+	const largo = conCorto.reduce((a, b) => ((b.nombre_corto ?? '').length > (a.nombre_corto ?? '').length ? b : a));
+	const per = (indicadores.find((i) => (i as unknown as IndLista).codigo === largo.codigo) as unknown as { periodos: string[] }).periodos.at(-1);
+	await page.goto(`?indicador=${largo.codigo}&nivel=departamento&periodo=${per}&territorio=departamento/07`);
+	await esperarQuieta(page);
+	const p = page.locator('article.panel');
+	const lineas = (sel: string) => p.locator(sel).evaluateAll((es) => es.map((e) => Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight))));
+	for (const n of await lineas('.principal .etiqueta')) expect(n, largo.nombre_corto).toBeLessThanOrEqual(2);
+	for (const n of await lineas('.nombre-fila')) expect(n).toBeLessThanOrEqual(2);
+});

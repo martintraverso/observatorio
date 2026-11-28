@@ -18,6 +18,9 @@ import {
 	etiquetaLista,
 	familiaDe,
 	verPor,
+	tituloPanel,
+	cambioRespecto,
+	masDelTema,
 	indicadoresDelTema,
 	nivelAlCambiar,
 	nivelesDibujables,
@@ -436,5 +439,43 @@ describe('«Ver por» (M12.2b, #250)', () => {
 	});
 	it('sin familia (los demás temas) no hay filtros', () => {
 		expect(verPor([PERSONAS], PERSONAS, todos)).toEqual([]);
+	});
+});
+
+describe('panel del territorio (M12.3, #251)', () => {
+	const t = (codigo: string, extra: Partial<IndicadorMapa> = {}) =>
+		({ ...ind(codigo, 'Educación', ['departamento'], ['2023', '2024']), grupo: 'Primaria', unidad: '%', ...extra }) as IndicadorMapa;
+	const TOT = t('prom', { nombre_corto: 'Promoción en primaria pública', familia: 'prom', apertura: [] });
+	const RUR = t('prom_rur', { familia: 'prom', apertura: [{ dimension: 'Área', valor: 'Rural' }] });
+	const MUJ = t('prom_muj', { familia: 'prom', apertura: [{ dimension: 'Sexo', valor: 'Mujeres' }] });
+	const PRIV = t('priv', { nombre_corto: 'Promoción en primaria privada', familia: 'priv', apertura: [] });
+	const PRIV_M = t('priv_m', { familia: 'priv', apertura: [{ dimension: 'Sexo', valor: 'Mujeres' }] });
+	const MAT = t('mat', { nombre_corto: 'Matrícula privada en primaria (%)', familia: 'mat', apertura: [] });
+	const OTRO = t('media', { grupo: 'Media básica', familia: 'media', apertura: [] });
+	const TODOS = [TOT, RUR, MUJ, PRIV, PRIV_M, MAT, OTRO];
+	it('AC-V43: el título es el nombre corto del indicador (ya trae la apertura); sin él, la familia y los valores', () => {
+		expect(tituloPanel({ ...RUR, nombre_corto: 'Promoción en primaria pública: rural' }, TODOS)).toBe('Promoción en primaria pública: rural');
+		expect(tituloPanel(RUR, TODOS)).toBe('Promoción en primaria pública: rural');
+		expect(tituloPanel(MUJ, TODOS)).toBe('Promoción en primaria pública: mujeres'); // nunca «sexo mujeres»
+		expect(tituloPanel(TOT, TODOS)).toBe('Promoción en primaria pública');
+	});
+	it('AC-V44: el cambio escrito, en puntos para porcentajes y en cantidad para conteos', () => {
+		expect(cambioRespecto(97.4, 97.2, '%', '2023')).toBe('+0,2 puntos respecto a 2023');
+		expect(cambioRespecto(97.0, 97.2, '%', '2023')).toBe('−0,2 puntos respecto a 2023');
+		expect(cambioRespecto(100, 113, 'estudiantes', '2023')).toBe('13 menos que en 2023');
+		expect(cambioRespecto(100, 100, 'estudiantes', '2023')).toBe('igual que en 2023');
+		expect(cambioRespecto(10.02, 10, 'miles de personas', '2023')).toBe('igual que en 2023');
+		expect(cambioRespecto(60, 59, '%', '2026-06/2026-08')).toMatch(/^\+1 punto respecto a trimestre móvil/);
+		expect(cambioRespecto(100, null, 'estudiantes', '2023')).toBeNull();
+	});
+	it('AC-V45: hasta 3, primero las aperturas de su familia, después otras familias del mismo nivel; nunca otro nivel ni sin valor', () => {
+		const todos = () => true;
+		expect(masDelTema(TODOS, TOT, todos).map((i) => i.codigo)).toEqual(['prom_rur', 'prom_muj', 'priv']);
+		expect(masDelTema(TODOS, RUR, todos).map((i) => i.codigo)).toEqual(['prom', 'prom_muj', 'priv']);
+		expect(masDelTema(TODOS, TOT, (c) => c !== 'prom_rur').map((i) => i.codigo)).toEqual(['prom_muj', 'priv', 'mat']);
+		expect(masDelTema([TOT, OTRO], TOT, todos)).toEqual([]); // otro nivel educativo: no
+		expect(masDelTema([TOT, { ...PRIV, tema: 'Trabajo', grupo: '' } as IndicadorMapa], TOT, todos)).toEqual([]); // otro tema: no
+		expect(masDelTema([TOT, { ...PRIV, mapa: false }], TOT, todos)).toEqual([]); // fuera del mapa: no
+		expect(masDelTema(TODOS, TOT, todos).some((i) => i.codigo === 'priv_m')).toBe(false); // apertura de otra familia: no
 	});
 });

@@ -1,9 +1,10 @@
 <script lang="ts">
 	// Panel del territorio seleccionado (AC-M3, AC-M4, AC-G2).
+	import { tick } from 'svelte';
 	import { descargarCsvCompleto } from '../csv.ts';
 	import { hrefFicha, NOMBRE_NIVEL, type Ficha, type Observacion } from '../datos.ts';
-	import { publicado } from '../formato.ts';
-	import { etiquetaPeriodo, fuenteCorta } from './estado.ts';
+	import { numero, publicado } from '../formato.ts';
+	import { cambioRespecto, etiquetaPeriodo, fuenteCorta, masDelTema, minuscula, tituloPanel, type IndicadorMapa } from './estado.ts';
 	import AdvertenciasFuente from '../AdvertenciasFuente.svelte';
 	import MiniMapa from './MiniMapa.svelte';
 
@@ -12,6 +13,9 @@
 		indicador,
 		periodo,
 		totalPais = 'nunca',
+		valorPais = null,
+		indicadores = [],
+		onelegir,
 		oncerrar
 	}: {
 		ficha: Ficha;
@@ -19,6 +23,12 @@
 		periodo: string;
 		/** Si la fuente publica el total del país en este período, solo en otros o nunca (estado.totalDelPais). */
 		totalPais?: 'periodo' | 'otros' | 'nunca';
+		/** AC-V44 (#251): el total del país que publica la fuente para este indicador y período, o null. */
+		valorPais?: number | null;
+		/** Los indicadores del mapa (con nombre corto, familia y apertura, M12.1b). */
+		indicadores?: IndicadorMapa[];
+		/** AC-V46: elegir otro indicador en el mapa, como desde la lista. */
+		onelegir?: (codigo: string) => void;
 		oncerrar: () => void;
 	} = $props();
 
@@ -34,9 +44,6 @@
 	}
 
 	let principal = $derived(ficha.observaciones.find((o) => o.indicador === indicador && o.periodo === periodo) ?? null);
-	let otros = $derived(
-		ficha.observaciones.filter((o) => o !== principal && o.periodo === periodo).slice(0, 3)
-	);
 
 	function fuente(o: Observacion): string {
 		const c = ficha.capturas[o.captura_id];
@@ -45,6 +52,31 @@
 	}
 	const ind = (o: Observacion) => ficha.indicadores[o.indicador];
 	const refFuente = (o: Observacion) => ficha.fuentes[ficha.capturas[o.captura_id]?.fuente_id];
+	let actual = $derived(indicadores.find((i) => i.codigo === indicador));
+	// AC-V43: nombre corto + apertura + año
+	let titulo = $derived(tituloPanel(actual, indicadores) ?? (principal ? ind(principal)?.nombre : '') ?? '');
+	const valorDe = (codigo: string, per: string) =>
+		ficha.observaciones.find((o) => o.indicador === codigo && o.periodo === per && o.valor !== null) ?? null;
+	// AC-V44: el cambio contra el período anterior del indicador
+	let cambio = $derived.by(() => {
+		const ps = actual?.periodos ?? [];
+		const i = ps.indexOf(periodo);
+		if (!principal || principal.valor === null || i < 1) return null;
+		return cambioRespecto(principal.valor, valorDe(indicador, ps[i - 1])?.valor, ind(principal)?.unidad ?? '', ps[i - 1]);
+	});
+	// R6/AC-V20: los mismos decimales para el territorio y el país (hasta 2)
+	const decimales = (v: number) => Math.min(2, (String(v).split('.')[1] ?? '').length);
+	let decBarras = $derived(Math.max(decimales(principal?.valor ?? 0), decimales(valorPais ?? 0)));
+	let escala = $derived(Math.max(Math.abs(principal?.valor ?? 0), Math.abs(valorPais ?? 0)) || 1);
+	// AC-V45: «Más de <tema> en <territorio>»
+	// AC-V46: elegir una fila; la fila pasa a ser el valor principal, así que el foco va a su título
+	let tituloValor = $state<HTMLElement | null>(null);
+	async function elegirFila(codigo: string) {
+		onelegir?.(codigo);
+		await tick();
+		tituloValor?.focus();
+	}
+	let mas = $derived(masDelTema(indicadores, actual, (c) => !!valorDe(c, periodo)));
 </script>
 
 <article class="panel" aria-labelledby="panel-titulo">
@@ -64,24 +96,36 @@
 
 	{#if principal}
 		<div class="principal">
-			<p class="etiqueta">{ind(principal)?.nombre} · {etiquetaPeriodo(principal.periodo)}</p>
+			<p class="etiqueta" tabindex="-1" bind:this={tituloValor}>{titulo} · {etiquetaPeriodo(principal.periodo)}</p>
 			<p class="valor">
 				{publicado(principal.valor)} <span class="unidad">{ind(principal)?.unidad}</span>
 				{#if principal.es_estimado}<span class="estimado">estimado</span>{/if}
 			</p>
-			<p class="suave fuente">Fuente: {fuente(principal)}</p>
-			<!-- AC-V11: una línea corta. El total es el que publica la fuente; nunca se calcula sumando territorios. -->
-			<p class="suave fuente">
-				{#if totalPais === 'periodo'}
-					Total del país: en la <a href={hrefFicha({ nivel: 'pais', codigo: 'UY' })}>ficha de Uruguay</a>.
-				{:else if totalPais === 'otros'}
-					Total del país: no publicado para este período (sí para otros, en la <a
-						href={hrefFicha({ nivel: 'pais', codigo: 'UY' })}>ficha de Uruguay</a
-					>).
-				{:else}
-					Total del país: no publicado por la fuente.
-				{/if}
-			</p>
+			{#if totalPais === 'periodo' && valorPais !== null && principal.valor !== null}
+				<!-- AC-V44: el territorio y el total del país que publica la fuente, en la misma escala, con los números -->
+				<div class="barras">
+					<span class="nombre-barra">{ficha.nombre}</span>
+					<span class="pista" aria-hidden="true"><span class="relleno territorio" style:width="{(Math.abs(principal.valor) / escala) * 100}%"></span></span>
+					<span class="num">{numero(principal.valor, decBarras)}</span>
+					<span class="nombre-barra">Total del país</span>
+					<span class="pista" aria-hidden="true"><span class="relleno pais" style:width="{(Math.abs(valorPais) / escala) * 100}%"></span></span>
+					<span class="num">{numero(valorPais, decBarras)}</span>
+				</div>
+			{:else}
+				<!-- AC-V11: una línea corta. El total es el que publica la fuente; nunca se calcula sumando territorios. -->
+				<p class="suave fuente">
+					{#if totalPais === 'otros'}
+						Total del país: no publicado para este período (sí para otros, en la <a
+							href={hrefFicha({ nivel: 'pais', codigo: 'UY' })}>ficha de Uruguay</a
+						>).
+					{:else if totalPais === 'periodo'}
+						Total del país: en la <a href={hrefFicha({ nivel: 'pais', codigo: 'UY' })}>ficha de Uruguay</a>.
+					{:else}
+						Total del país: no publicado por la fuente.
+					{/if}
+				</p>
+			{/if}
+			{#if cambio}<p class="cambio">{cambio}</p>{/if}
 			<AdvertenciasFuente
 				fuente={refFuente(principal)?.nombre ?? ''}
 				advertencias={refFuente(principal)?.advertencias ?? []}
@@ -92,21 +136,27 @@
 		<p class="info">Este territorio no tiene datos de este indicador para {etiquetaPeriodo(periodo)}.</p>
 	{/if}
 
-	{#if otros.length}
-		<h3>Otros datos</h3>
-		<dl class="otros">
-			{#each otros as o (o.indicador + o.periodo)}
-				<div>
-					<dt>{ind(o)?.nombre} ({etiquetaPeriodo(o.periodo)})</dt>
-					<dd>
-						{publicado(o.valor)}
-						{ind(o)?.unidad}{#if o.es_estimado}<span class="estimado">estimado</span>{/if}
-					</dd>
-				</div>
-			{/each}
-		</dl>
-		<!-- la fuente, una sola vez: solo si los otros datos son de otra fuente que el principal (AC-V11) -->
-		{#if !principal || fuente(otros[0]) !== fuente(principal)}<p class="suave fuente">Fuente: {fuente(otros[0])}</p>{/if}
+	{#if mas.length && actual}
+		<!-- AC-V45/AC-V46: hasta 3 indicadores del mismo tema y período; cada fila lo elige en el mapa -->
+		<section class="mas" aria-labelledby="mas-titulo">
+			<h3 id="mas-titulo">Más de {actual.tema} en {ficha.nombre}</h3>
+			<ul>
+				{#each mas as m (m.codigo)}
+					{@const o = valorDe(m.codigo, periodo)}
+					<li>
+						<button type="button" class="fila" onclick={() => elegirFila(m.codigo)}>
+							<span class="nombre-fila">{tituloPanel(m, indicadores)}</span>
+							<span class="valor-fila">{publicado(o?.valor)} {m.unidad}{#if o?.es_estimado}<span class="estimado">estimado</span>{/if}</span>
+						</button>
+					</li>
+				{/each}
+			</ul>
+		</section>
+	{/if}
+	{#if principal || mas.length}
+		<!-- AC-V47: el año y la fuente, una sola vez, al pie del bloque -->
+		{@const o = principal ?? valorDe(mas[0].codigo, periodo)}
+		{#if o}<p class="suave fuente pie-bloque">Todo de {minuscula(etiquetaPeriodo(periodo))} · Fuente: {fuente(o)}</p>{/if}
 	{/if}
 
 	<div class="acciones">
@@ -191,26 +241,8 @@
 		margin-top: var(--espacio-1) !important;
 	}
 
-	.otros {
-		margin: 0;
-		display: grid;
-		gap: var(--espacio-1);
-	}
 
-	.otros div {
-		display: flex;
-		justify-content: space-between;
-		gap: var(--espacio-2);
-		border-bottom: 1px solid var(--borde);
-		padding: var(--espacio-1) 0;
-		font-size: var(--texto-s);
-	}
 
-	.otros dd {
-		margin: 0;
-		font-variant-numeric: tabular-nums;
-		text-align: right;
-	}
 
 	.estimado {
 		margin-left: var(--espacio-1);
@@ -223,6 +255,97 @@
 	}
 
 	/* los botones del mismo ancho, uno debajo del otro: en 330 px dos columnas cortaban el texto (AC-V11) */
+	.barras {
+		display: grid;
+		grid-template-columns: minmax(0, 7.5rem) minmax(0, 1fr) auto;
+		align-items: center;
+		gap: var(--espacio-1) var(--espacio-2);
+		font-size: var(--texto-s);
+	}
+
+	.nombre-barra {
+		overflow-wrap: anywhere;
+	}
+
+	.pista {
+		display: block;
+		height: 0.75rem;
+		background: var(--azul-1);
+		border-radius: 999px;
+	}
+
+	.relleno {
+		display: block;
+		height: 100%;
+		border-radius: 999px;
+	}
+
+	.relleno.territorio {
+		background: var(--azul-5);
+	}
+
+	.relleno.pais {
+		background: var(--azul-3);
+	}
+
+	.num {
+		white-space: nowrap;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.cambio {
+		margin: 0;
+		font-size: var(--texto-s);
+	}
+
+	.mas h3 {
+		margin: 0 0 var(--espacio-2);
+		font-size: var(--texto-m, 1rem);
+	}
+
+	.mas ul {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		gap: var(--espacio-1);
+	}
+
+	.fila {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		align-items: center;
+		gap: var(--espacio-2);
+		width: 100%;
+		min-height: var(--toque-min);
+		padding: var(--espacio-2) var(--espacio-3);
+		border: 1px solid var(--borde);
+		border-radius: var(--radio-s);
+		background: var(--tarjeta);
+		text-align: left;
+		font: inherit;
+		font-size: var(--texto-s); /* R3: el nombre más largo (47 caracteres) en 2 líneas al lado del valor */
+		color: inherit;
+		cursor: pointer;
+	}
+
+	.fila:hover {
+		border-color: var(--primario);
+	}
+
+	.nombre-fila {
+		overflow-wrap: anywhere;
+	}
+
+	.valor-fila {
+		white-space: nowrap;
+		font-weight: 600;
+	}
+
+	.pie-bloque {
+		margin: 0;
+	}
+
 	.acciones {
 		display: grid;
 		grid-template-columns: 1fr;
