@@ -303,13 +303,18 @@
 		elegirIndicador(o.codigo);
 		// AC-V39: lo que cambió además del corte (filtros que vuelven a «Todas», período, nivel), en un solo anuncio
 		const partes = o.reinicia.map((d) => `${d}: ${todasLas(d)}`);
-		if (estado.periodo !== periodoAntes) partes.push(`Período: ${estado.periodo}`);
+		if (estado.periodo !== periodoAntes) partes.push(`Período: ${etiquetaPeriodo(estado.periodo)}`);
 		if (estado.nivel !== nivelAntes) partes.push(`Nivel: ${opcionNivel(data.catalogo, estado.nivel).etiqueta}`);
 		if (partes.length) anunciarNivel(partes.join(', '));
 		// si el grupo del radio elegido desaparece (otro período sin esa dimensión), el foco no se pierde
 		await tick();
-		if (document.activeElement === document.body)
-			document.querySelector<HTMLInputElement>('.ver-por input:checked, .lista-indicadores input:checked')?.focus();
+		if (document.activeElement === document.body) {
+			// primero «Ver por»; si no queda, el control visible del indicador (la lista en escritorio, el desplegable en celular)
+			const visible = (e: HTMLElement | null) => (e && e.offsetParent !== null ? e : null);
+			(visible(document.querySelector<HTMLElement>('.ver-por input:checked')) ??
+				visible(document.querySelector<HTMLElement>('.lista-indicadores input:checked')) ??
+				visible(document.querySelector<HTMLElement>('#indicador-movil')))?.focus();
+		}
 	}
 
 	// AC-V41 (#249): hay indicadores de este tema y nivel educativo que no van al mapa
