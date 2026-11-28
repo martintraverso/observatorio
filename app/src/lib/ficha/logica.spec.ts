@@ -13,7 +13,8 @@ import {
 	decimalesComunes,
 	densidad,
 	fuentesDeFicha,
-	geometriaMiniSerie,
+	geometriaDetalle,
+	tablaAperturas,
 	indicesEtiquetas,
 	marcasRedondas,
 	notaNoAditiva,
@@ -431,15 +432,37 @@ describe('F4.7b1: educación en la ficha (AC-E27, AC-E28, AC-E29)', () => {
 		expect(prim.cortes).toEqual([CORTE_SIN_MOTIVO]);
 	});
 
-	it('el gráfico chico ubica cada punto por año y no une la línea sobre un año sin dato', () => {
-		const g = geometriaMiniSerie([[{ anio: '2020', valor: 1 }, { anio: '2022', valor: 2 }, { anio: '2023', valor: 3 }], [{ anio: '2024', valor: 4 }]], 104, 20, 2);
-		expect(g.map((t) => [t.tramo, t.puntos.map((p) => p.anio)])).toEqual([
+	const M = { izq: 2, der: 2, arriba: 0, abajo: 0 };
+	it('AC-V50 (#278): el gráfico del detalle ubica cada punto por año, no une la línea sobre un año sin dato y cada tramo es una serie', () => {
+		const g = geometriaDetalle([[{ anio: '2020', valor: 1 }, { anio: '2022', valor: 2 }, { anio: '2023', valor: 3 }], [{ anio: '2024', valor: 4 }]], 104, 20, M);
+		expect(g.series.map((t) => [t.tramo, t.puntos.map((p) => p.anio)])).toEqual([
 			[0, ['2020']],
 			[0, ['2022', '2023']],
 			[1, ['2024']]
 		]);
 		// x por año: 2020 en 2, 2024 en 102, 2022 a mitad de camino
-		expect(g.flatMap((t) => t.puntos.map((p) => p.cx))).toEqual([2, 52, 77, 102]);
+		expect(g.series.flatMap((t) => t.puntos.map((p) => p.cx))).toEqual([2, 52, 77, 102]);
+	});
+	it('AC-V50 (revisión de #278): el año anterior de una apertura es el de su mismo indicador, aunque otra tenga la misma etiqueta', () => {
+		const v = (indicador: string, valor: number) =>
+			({ observacion: { indicador, valor } as Observacion, etiqueta: 'Tasa de promoción (total)', unidad: '%', calculado: true });
+		const t = tablaAperturas([v('t__primero', 100), v('t__segundo', 97)], [v('t__segundo', 95.89), v('t__primero', 98.96), v('t__tercero', 90)]);
+		expect(t.map((f) => [f.indicador, f.anterior, f.ultimo])).toEqual([
+			['t__primero', 98.96, 100],
+			['t__segundo', 95.89, 97]
+		]);
+		expect(tablaAperturas([v('t__cuarto', 99)], [v('t__primero', 98)])[0].anterior).toBeNull(); // sin su año anterior
+	});
+	it('AC-V50/AC-V20: marcas redondas en y, al menos 4 años en x y aviso si el eje no empieza en 0', () => {
+		const serie = ['2018', '2019', '2020', '2021', '2022', '2023', '2024'].map((anio, i) => ({ anio, valor: 96.2 + i * 0.4 }));
+		const g = geometriaDetalle([serie], 300, 160, { izq: 40, der: 10, arriba: 10, abajo: 24 });
+		expect(g.marcasY.map((m) => m.valor).every((v) => Number.isInteger(v * 2))).toBe(true);
+		expect(g.marcasY.length).toBeLessThanOrEqual(6);
+		expect(g.etiquetasX.length).toBeGreaterThanOrEqual(4);
+		expect(g.etiquetasX[0].anio).toBe('2018');
+		expect(g.etiquetasX.at(-1)!.anio).toBe('2024');
+		expect(g.empiezaEnCero).toBe(false);
+		expect(geometriaDetalle([[{ anio: '2023', valor: 0 }, { anio: '2024', valor: 8 }]], 300, 160, M).empiezaEnCero).toBe(true);
 	});
 
 	it('F4.7b3: la serie nacional de matrícula empieza por el total del sistema, después los niveles, cada apertura tras lo que abre', () => {

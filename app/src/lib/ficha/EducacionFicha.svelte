@@ -1,24 +1,14 @@
 <script lang="ts">
 	// F4.7b1 (#210, AC-E27, AC-E29): la educación de la ficha, una fila por cuadro del anuario del MEC con el valor
-	// que lo resume en su último año, y el detalle (aperturas y notas del cuadro) plegado.
+	// que lo resume en su último año. M12.4a (#278, AC-V49/AC-V50): sin gráfico chico; «Evolución y detalle», plegado,
+	// con el gráfico con ejes, las aperturas en tabla (los dos últimos años) y las notas del cuadro.
 	import { publicado } from '../formato.ts';
-	import { geometriaMiniSerie, type cuadrosEducacion } from './logica.ts';
+	import TablaDesplazable from '../TablaDesplazable.svelte';
+	import GraficoCuadro from './GraficoCuadro.svelte';
+	import type { cuadrosEducacion } from './logica.ts';
 
 	let { niveles }: { niveles: ReturnType<typeof cuadrosEducacion> } = $props();
-
-	type Cuadro = ReturnType<typeof cuadrosEducacion>[number]['grupos'][number]['cuadros'][number];
-	// F4.7b2 (#211, decisión del mantenedor): un gráfico chico por fila con la serie del valor que resume el cuadro.
-	const W = 160;
-	const H = 36;
-	const M = 4;
-	/** Lo que dice el gráfico, en texto (para lectores de pantalla). */
-	function descripcion(c: Cuadro): string {
-		const unidad = c.principal?.unidad ?? '';
-		return (
-			'Evolución: ' +
-			c.tramos.map((t) => t.map((p) => `${p.anio}: ${publicado(p.valor)}${unidad ? ` ${unidad}` : ''}`).join('; ')).join(' — serie cortada — ')
-		);
-	}
+	let abiertos = $state<Record<string, boolean>>({});
 </script>
 
 {#each niveles as n (n.nivel)}
@@ -42,40 +32,50 @@
 						{:else}
 							<p class="valor suave">Ver el detalle ({c.anio}).</p>
 						{/if}
-						{#if c.tramos.flat().length > 1}
-							<figure class="mini-serie">
-								<svg viewBox="0 0 {W} {H}" width={W} height={H} role="img" aria-label={descripcion(c)}>
-									{#each geometriaMiniSerie(c.tramos, W, H, M) as t, i (i)}
-										<polyline class="tramo" class:otro={t.tramo % 2 === 1} points={t.puntos.map((p) => `${p.cx},${p.cy}`).join(' ')} />
-										{#each t.puntos as p (p.anio)}<circle class="punto" class:otro={t.tramo % 2 === 1} cx={p.cx} cy={p.cy} r="2.5" />{/each}
-									{/each}
-								</svg>
-								<figcaption class="suave">
-									{c.tramos[0][0].anio}–{c.tramos.at(-1)!.at(-1)!.anio}
-									{#if c.cortes.length}<span class="corte">· Serie cortada: {c.cortes.join(' ')}</span>{/if}
-								</figcaption>
-							</figure>
-						{/if}
 						<p class="fuente suave">{c.fuente}</p>
-						{#if c.aperturas.length || c.nota}
-							<details>
-								<summary>Detalle y notas del cuadro {c.cuadro}</summary>
-								{#if c.aperturas.length}
-									<ul class="aperturas">
-										{#each c.aperturas as a (a.observacion.indicador)}
-											<li>
-												<span>{a.etiqueta}</span>
-												<span class="num">
-													{publicado(a.observacion.valor)}
-													{a.unidad} · {c.anio}
-													{#if a.calculado}<span class="calculado">calculado por el observatorio</span>{/if}
-												</span>
-											</li>
-										{/each}
-									</ul>
+						{#if c.tramos.flat().length > 1 || c.tabla.length || c.nota}
+							<button
+								type="button"
+								class="ver-detalle"
+								aria-expanded={!!abiertos[c.cuadro]}
+								aria-controls="detalle-{c.cuadro}"
+								onclick={() => (abiertos[c.cuadro] = !abiertos[c.cuadro])}
+							>
+								Evolución y detalle del cuadro {c.cuadro}
+							</button>
+							<div class="detalle" id="detalle-{c.cuadro}" hidden={!abiertos[c.cuadro]}>
+								{#if abiertos[c.cuadro]}
+									{#if c.tramos.flat().length > 1}
+										<GraficoCuadro tramos={c.tramos} unidad={c.principal?.unidad ?? ''} cortes={c.cortes} />
+									{/if}
+									{#if c.tabla.length}
+										<TablaDesplazable etiqueta="Aperturas del cuadro {c.cuadro}" clase="tabla-apilada">
+											<table>
+												<caption class="visualmente-oculto">Aperturas del cuadro {c.cuadro}</caption>
+												<thead>
+													<tr>
+														<th scope="col">Apertura</th>
+														{#each c.anios as a (a)}<th scope="col" class="num">{a}</th>{/each}
+													</tr>
+												</thead>
+												<tbody>
+													{#each c.tabla as f (f.indicador)}
+														<tr>
+															<th scope="row">
+																{f.etiqueta}
+																{#if f.calculado}<span class="calculado">calculado</span>{/if}
+															</th>
+															{#if c.anios.length > 1}<td class="num" data-etiqueta={c.anios[0]}>{publicado(f.anterior)}</td>{/if}
+															<td class="num" data-etiqueta={c.anios.at(-1)}><span>{publicado(f.ultimo)} <span class="unidad">{f.unidad}</span></span></td>
+														</tr>
+													{/each}
+												</tbody>
+											</table>
+										</TablaDesplazable>
+									{/if}
+									{#if c.nota}<p class="nota">{c.nota}</p>{/if}
 								{/if}
-								{#if c.nota}<p class="nota">{c.nota}</p>{/if}
-							</details>
+							</div>
 						{/if}
 					</li>
 				{/each}
@@ -95,8 +95,7 @@
 		margin: var(--espacio-3) 0 var(--espacio-2);
 	}
 
-	.cuadros,
-	.aperturas {
+	.cuadros {
 		list-style: none;
 		margin: 0;
 		padding: 0;
@@ -119,65 +118,65 @@
 		font-size: var(--texto-s);
 	}
 
-	.mini-serie {
-		margin: var(--espacio-1) 0;
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: var(--espacio-2);
-	}
-
-	.mini-serie svg {
-		flex: none;
-		overflow: visible;
-	}
-
-	.mini-serie figcaption {
-		font-size: var(--texto-s);
-	}
-
-	.tramo {
-		fill: none;
-		stroke: var(--primario);
-		stroke-width: 2;
-	}
-
-	.punto {
-		fill: var(--primario);
-	}
-
-	/* el tramo de otro concepto (AC-E30): otro trazo, para que no se lea como una sola línea */
-	.tramo.otro {
-		stroke-dasharray: 4 3;
-	}
-
-	.punto.otro {
-		fill: var(--tarjeta);
-		stroke: var(--primario);
-		stroke-width: 1.5;
-	}
-
 	.calculado {
 		margin-left: var(--espacio-2);
 		font-size: var(--texto-s);
 		font-style: italic;
 	}
 
-	details summary {
-		cursor: pointer;
+	.ver-detalle {
 		min-height: var(--toque-min);
-		display: flex;
-		align-items: center;
+		padding: 0 var(--espacio-3);
+		border: 1px solid var(--borde);
+		border-radius: var(--radio-s);
+		background: var(--tarjeta);
+		color: var(--primario);
+		font: inherit;
+		font-size: var(--texto-s);
+		cursor: pointer;
+		text-align: left;
 	}
 
-	.aperturas li {
-		display: flex;
-		flex-wrap: wrap;
-		justify-content: space-between;
-		gap: var(--espacio-2);
-		padding: var(--espacio-1) 0;
-		border-bottom: 1px dotted var(--borde);
+	.ver-detalle[aria-expanded='true'] {
+		border-color: var(--primario);
+	}
+
+	.detalle {
+		padding-top: var(--espacio-3);
+	}
+
+	table {
+		border-collapse: collapse;
+		width: 100%;
+		font-size: var(--texto-s);
+	}
+
+	th,
+	td {
+		padding: var(--espacio-1) var(--espacio-2);
+		border-bottom: 1px solid var(--borde);
+		text-align: left;
+		vertical-align: top;
+	}
+
+	/* la columna de la apertura toma el lugar que queda y se ajusta: los años siempre se ven */
+	tbody th,
+	thead th:first-child {
+		width: 100%;
+	}
+
+	tbody th {
+		font-weight: 400;
 		overflow-wrap: anywhere;
+	}
+
+	td.num,
+	th.num {
+		white-space: nowrap;
+	}
+
+	.unidad {
+		color: var(--texto-suave);
 	}
 
 	.num {
