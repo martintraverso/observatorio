@@ -71,7 +71,8 @@ def crear_servidor(base: Base) -> MCPServer:
     @servidor.tool(description="Lista las fuentes activas del observatorio: nombre, organismo, licencia, página, "
                                "frecuencia, la última captura (archivo, sha256, fecha de proceso) y el texto para citarla.")
     def listar_fuentes() -> dict:
-        filas = con.execute("""
+        # un cursor por llamada: el SDK corre las herramientas síncronas en hilos
+        filas = con.cursor().execute("""
             select f.id, f.nombre, f.organismo, f.licencia, f.pagina, f.frecuencia, c.archivo, c.sha256, c.fecha_proceso
             from fuentes f
             left join (select *, row_number() over (partition by fuente_id order by fecha_proceso desc, archivo desc) n
@@ -93,10 +94,15 @@ def crear_servidor(base: Base) -> MCPServer:
 def main() -> int:
     try:
         base = obtener_base()
+        servidor = crear_servidor(base)
     except ErrorDatos as e:
         print(f"observatorio-mcp: {e}", file=sys.stderr)
         return 1
-    crear_servidor(base).run("stdio")
+    except duckdb.Error as e:  # un archivo que no es una base DuckDB (OBS_MCP_DB mal apuntado, una copia dañada)
+        print(f"observatorio-mcp: no se pudo abrir la base {base.ruta}: {e}. Si es la de la caché, borrala para que "
+              "se vuelva a bajar; si es OBS_MCP_DB, apuntala a un observatorio.duckdb.", file=sys.stderr)
+        return 1
+    servidor.run("stdio")
     return 0
 
 

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import sys
@@ -115,8 +116,10 @@ class _Release(BaseHTTPRequestHandler):
         srv = self.server
         srv.pedidos.append(self.path)
         if self.path == "/latest":
-            cuerpo = json.dumps({"tag_name": srv.tag, "assets": [
-                {"name": "observatorio.duckdb", "browser_download_url": f"http://127.0.0.1:{srv.server_port}/base"}]}).encode()
+            assets = [] if srv.sin_asset else [{
+                "name": "observatorio.duckdb", "browser_download_url": f"http://127.0.0.1:{srv.server_port}/base",
+                "size": len(srv.contenido), "digest": "sha256:" + (srv.digest or hashlib.sha256(srv.contenido).hexdigest())}]
+            cuerpo = json.dumps({"tag_name": srv.tag, "assets": assets}).encode()
         elif self.path == "/base":
             cuerpo = srv.contenido
         else:
@@ -125,7 +128,8 @@ class _Release(BaseHTTPRequestHandler):
         self.send_response(200)
         self.send_header("Content-Length", str(len(cuerpo)))
         self.end_headers()
-        self.wfile.write(cuerpo)
+        # `cortar`: anuncia el largo entero y manda la mitad (una conexión que se corta)
+        self.wfile.write(cuerpo[: len(cuerpo) // 2] if (srv.cortar and self.path == "/base") else cuerpo)
 
     def log_message(self, *a):
         pass
@@ -135,6 +139,7 @@ class _Release(BaseHTTPRequestHandler):
 def github(monkeypatch, tmp_path):
     srv = ThreadingHTTPServer(("127.0.0.1", 0), _Release)
     srv.tag, srv.contenido, srv.pedidos = "datos-1", b"base uno", []
+    srv.sin_asset, srv.cortar, srv.digest = False, False, None
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     monkeypatch.delenv("OBS_MCP_DB", raising=False)
     monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / "cache"))
@@ -178,3 +183,46 @@ def test_mcp5_las_herramientas_avisan_si_los_datos_son_de_la_copia_sin_red(salid
     assert r["release"] == "datos-1" and r["aviso"].startswith("Sin conexión")
 
 
+
+
+def _al_otro_dia(github, **cambios):
+    obtener_base(ahora=1000)
+    github.tag, github.contenido = "datos-2", b"base dos, mas larga"
+    for k, v in cambios.items():
+        setattr(github, k, v)
+    return obtener_base(ahora=1000 + 25 * 3600)
+
+
+def test_mcp5_una_descarga_cortada_no_reemplaza_la_copia(github):
+    """Revisión: el servidor anuncia el largo y corta a la mitad; la copia y su etiqueta quedan, con aviso, y no queda
+    ningún temporal en la caché."""
+    b = _al_otro_dia(github, cortar=True)
+    assert b.release == "datos-1" and b.ruta.read_bytes() == b"base uno" and "incompleta" in b.nota
+    assert sorted(p.name for p in b.ruta.parent.iterdir()) == ["observatorio.duckdb", "release.json"]
+
+
+def test_mcp5_un_archivo_que_no_coincide_con_el_sha256_no_reemplaza_la_copia(github):
+    b = _al_otro_dia(github, digest="0" * 64)
+    assert b.release == "datos-1" and b.ruta.read_bytes() == b"base uno" and "sha256" in b.nota
+
+
+def test_mcp5_un_release_sin_la_base_usa_la_copia(github):
+    """Revisión: un «latest» sin observatorio.duckdb (un release que no es de datos) no tira el servidor."""
+    b = _al_otro_dia(github, sin_asset=True)
+    assert b.release == "datos-1" and "no tiene observatorio.duckdb" in b.nota
+
+
+def test_mcp5_un_release_json_roto_se_toma_como_sin_copia(github):
+    b = obtener_base(ahora=1000)
+    (b.ruta.parent / "release.json").write_text("{a medio", encoding="utf-8")
+    assert obtener_base(ahora=1001).release == "datos-1" and "/latest" in github.pedidos[-2:]
+
+
+def test_mcp3_una_base_que_no_es_duckdb_da_un_mensaje_y_no_un_traceback(tmp_path, monkeypatch, capsys):
+    from observatorio_mcp.servidor import main
+
+    falsa = tmp_path / "observatorio.duckdb"
+    falsa.write_bytes(b"no soy una base")
+    monkeypatch.setenv("OBS_MCP_DB", str(falsa))
+    assert main() == 1
+    assert "no se pudo abrir la base" in capsys.readouterr().err
