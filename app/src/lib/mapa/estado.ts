@@ -353,3 +353,77 @@ export function filasComparacion(valores: ValoresPorNivel, indicador: string, pe
 		valor: valores[t.nivel]?.indicadores[indicador]?.[periodo]?.[t.codigo] ?? null
 	}));
 }
+
+// ---------------------------------------------------------------- «Ver por» (M12.2b, #250)
+
+export interface OpcionVerPor {
+	/** null = «Todas/Todos» (sin esa dimensión). */
+	valor: string | null;
+	etiqueta: string;
+	/** El indicador que se dibuja al elegirla. */
+	codigo: string;
+	activo: boolean;
+	/** Dimensiones que vuelven a «Todas» al elegirla porque la combinación no existe (AC-V39). */
+	reinicia: string[];
+}
+
+export interface FiltroVerPor {
+	dimension: string;
+	opciones: OpcionVerPor[];
+}
+
+const DIMENSIONES_FEMENINAS = new Set(['Área', 'Administración']);
+
+/** «Todas» o «Todos» según la dimensión («Todas» las áreas, «Todos» los sexos). */
+export function todasLas(dimension: string): string {
+	return DIMENSIONES_FEMENINAS.has(dimension) ? 'Todas' : 'Todos';
+}
+
+/**
+ * AC-V38/AC-V39 (#250): los filtros «Ver por» de la familia del indicador elegido. Una dimensión por cada una de sus
+ * aperturas, con «Todas/Todos» primero y después solo los valores que existen en la familia y tienen datos en el nivel
+ * y el período actuales (`conDatos`). Cada opción dice qué indicador dibuja; si la combinación con los otros filtros no
+ * existe, va a la que más se parece y nombra las dimensiones que vuelven a «Todas» (nunca ofrece una que no existe).
+ * Una dimensión con un solo valor no se muestra, salvo que sea la elegida (para poder volver al total).
+ */
+export function verPor(indicadores: IndicadorMapa[], actual: IndicadorMapa | undefined, conDatos: (codigo: string) => boolean): FiltroVerPor[] {
+	if (!actual) return [];
+	const familia = familiaDe(actual);
+	// toda la familia (también lo que no tiene datos en este período: el total de II-3.2.11 llega a 2023 y sus cortes
+	// por sexo son de 2024); los valores que se ofrecen salen solo de los miembros con datos (y del elegido)
+	const familiaEntera = indicadores.filter((i) => familiaDe(i) === familia);
+	const aperturas = new Map(familiaEntera.map((i) => [i.codigo, Object.fromEntries((i.apertura ?? []).map((a) => [a.dimension, a.valor]))]));
+	const conDatosAqui = new Set(familiaEntera.filter((i) => i.codigo === actual.codigo || conDatos(i.codigo)).map((i) => i.codigo));
+	const elegido = aperturas.get(actual.codigo) ?? {};
+	const dimensiones = [...new Set(familiaEntera.filter((i) => conDatosAqui.has(i.codigo)).flatMap((i) => (i.apertura ?? []).map((a) => a.dimension)))];
+	// el miembro con exactamente esa combinación, o el que más coincide con ella (sin la dimensión si `valor` es null).
+	// Un valor se ofrece solo si su destino tiene datos aquí; «Todas» siempre (es la vuelta al total), prefiriendo uno con
+	// datos y, si no hay, el que más coincide aunque cambie el período (la página lo anuncia).
+	function destino(dimension: string, valor: string | null): { codigo: string; reinicia: string[] } | null {
+		const buscado: Record<string, string> = { ...elegido };
+		if (valor === null) delete buscado[dimension];
+		else buscado[dimension] = valor;
+		let mejor: { codigo: string; reinicia: string[]; costo: number } | null = null;
+		for (const [codigo, ap] of aperturas) {
+			if ((ap[dimension] ?? null) !== valor) continue;
+			if (valor !== null && !conDatosAqui.has(codigo)) continue;
+			if (Object.keys(ap).some((d) => d !== dimension && ap[d] !== buscado[d])) continue; // no agrega otros filtros
+			const reinicia = Object.keys(buscado).filter((d) => d !== dimension && ap[d] !== buscado[d]);
+			const costo = reinicia.length * 2 + (conDatosAqui.has(codigo) ? 0 : 1);
+			if (!mejor || costo < mejor.costo) mejor = { codigo, reinicia, costo };
+		}
+		return mejor && { codigo: mejor.codigo, reinicia: mejor.reinicia };
+	}
+	const filtros: FiltroVerPor[] = [];
+	for (const d of dimensiones) {
+		const valores = [...new Set([...aperturas].filter(([c]) => conDatosAqui.has(c)).map(([, ap]) => ap[d]).filter((v): v is string => !!v))];
+		if (valores.length < 2 && !elegido[d]) continue;
+		const opciones: OpcionVerPor[] = [];
+		for (const v of [null, ...valores]) {
+			const a = destino(d, v);
+			if (a) opciones.push({ valor: v, etiqueta: v ?? todasLas(d), codigo: a.codigo, activo: (elegido[d] ?? null) === v, reinicia: a.reinicia });
+		}
+		if (opciones.length > 1) filtros.push({ dimension: d, opciones });
+	}
+	return filtros;
+}
