@@ -98,6 +98,9 @@ GitHub Actions           manual + weekly; pipeline/correr.py, pytest, publishes 
 app/                     static site (SvelteKit, M4) reading the published files
         │
 GitHub Pages (chosen by the maintainer, 2026-11-17)
+
+servidor_mcp/            M13: local stdio MCP server (`observatorio-mcp`) reading observatorio.duckdb of the
+                         latest "datos-*" release (cached per user, read-only, active sources only; docs/PLAN_mcp.md)
 ```
  
 Stack: Python 3.12, geopandas, pyogrio, shapely ≥ 2.1, pandas, pyarrow, duckdb, pytest. App: to be decided in the plan (recommended: SvelteKit with `adapter-static`, MapLibre GL JS, PMTiles).

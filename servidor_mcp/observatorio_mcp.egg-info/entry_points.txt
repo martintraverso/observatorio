@@ -1,0 +1,2 @@
+[console_scripts]
+observatorio-mcp = observatorio_mcp.servidor:main

@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "observatorio-mcp"
+version = "0.1.0"
+description = "Servidor MCP del Observatorio Uruguay: datos públicos de Uruguay con su fuente, para usar desde un LLM."
+readme = "README.md"
+requires-python = ">=3.11"
+# D-MCP.5/D-MCP.6: el SDK oficial de MCP (aprobado) y duckdb; fuera del requirements.txt del pipeline
+dependencies = ["mcp>=2.3,<3", "duckdb>=1.1"]
+
+[project.scripts]
+observatorio-mcp = "observatorio_mcp.servidor:main"
+
+[tool.setuptools]
+packages = ["observatorio_mcp"]

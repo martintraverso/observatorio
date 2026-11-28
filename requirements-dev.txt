@@ -1,3 +1,4 @@
 -r requirements.txt
 ruff==0.17.5
 pmtiles==3.8.1
+mcp==2.3.0  # M13 (D-MCP.6): el servidor MCP (servidor_mcp/) y sus tests; no es del pipeline

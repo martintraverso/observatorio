@@ -170,6 +170,10 @@ gh release create crudos datos/crudo/Unidades_Geoestadisticas_Censo_2023.zip --l
 
 Para agregar otro original: `gh release upload crudos RUTA_AL_ARCHIVO` (sin `--clobber`). Los originales son inmutables: si la fuente publica una versión nueva con el mismo nombre, se sube con otro nombre y se actualiza `archivo_original` en `fuentes/<id>.yml`.
 
+## Servidor MCP (para usar los datos desde un LLM)
+
+`servidor_mcp/` es un servidor [MCP](https://modelcontextprotocol.io) local: le da a Claude Desktop o Claude Code los datos del último release, con su fuente. Se instala con `uvx --from "git+https://github.com/martintraverso/observatorio#subdirectory=servidor_mcp" observatorio-mcp`; ver [`servidor_mcp/README.md`](servidor_mcp/README.md).
+
 ## Fuente y licencia de los datos
 
 Instituto Nacional de Estadística (INE), Unidades geoestadísticas Censo 2023. Según sus metadatos: *"El uso es libre, citando como fuente al INE."* Contacto de cartografía: cartogra@ine.gub.uy.
