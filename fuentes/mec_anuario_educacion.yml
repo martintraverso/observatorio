@@ -19961,7 +19961,7 @@ cuadros:
       2022: C
       2023: C
       2024: C
-    ola: 2
+    ola: 1
     unidad: estudiantes
     anios:
     - 2020
@@ -19969,6 +19969,298 @@ cuadros:
     - 2022
     - 2023
     - 2024
+    mapeo:
+      2020:
+      - col: B
+        ruta: TOTAL
+        id: edu_ii_7_2_5_ingreso_total
+        concepto: INGRESO/TOTAL
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256).
+          La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.'
+      - col: C
+        ruta: INGRESADOS/SEXO/V
+        id: edu_ii_7_2_5_ingreso_sexo_v
+        concepto: INGRESO/SEXO/V
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256).
+          La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.'
+      - col: D
+        ruta: INGRESADOS/SEXO/M
+        id: edu_ii_7_2_5_ingreso_sexo_m
+        concepto: INGRESO/SEXO/M
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256).
+          La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.'
+      - col: E
+        ruta: columna 5
+        id: edu_ii_7_2_5_matricula_total
+        concepto: MATRÍCULA/TOTAL
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256).
+          La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.'
+      - col: F
+        ruta: MATRÍCULA/SEXO/V
+        id: edu_ii_7_2_5_matricula_sexo_v
+        concepto: MATRÍCULA/SEXO/V
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256).
+          La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.'
+      - col: G
+        ruta: MATRÍCULA/SEXO/M
+        id: edu_ii_7_2_5_matricula_sexo_m
+        concepto: MATRÍCULA/SEXO/M
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256).
+          La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.'
+      - col: H
+        ruta: TOTAL
+        id: edu_ii_7_2_5_egreso_total
+        concepto: EGRESO/TOTAL
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256).
+          La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.'
+      - col: I
+        ruta: EGRESADOS (UDELAR datos preliminares)/SEXO/V
+        id: edu_ii_7_2_5_egreso_sexo_v
+        concepto: EGRESO/SEXO/V
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256).
+          La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.'
+      - col: J
+        ruta: EGRESADOS (UDELAR datos preliminares)/SEXO/M
+        id: edu_ii_7_2_5_egreso_sexo_m
+        concepto: EGRESO/SEXO/M
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256).
+          La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.'
+      2021:
+      - col: B
+        ruta: TOTAL
+        id: edu_ii_7_2_5_ingreso_total
+        concepto: INGRESO/TOTAL
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256).
+          La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.'
+      - col: C
+        ruta: INGRESADOS/SEXO/V
+        id: edu_ii_7_2_5_ingreso_sexo_v
+        concepto: INGRESO/SEXO/V
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256).
+          La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.'
+      - col: D
+        ruta: INGRESADOS/SEXO/M
+        id: edu_ii_7_2_5_ingreso_sexo_m
+        concepto: INGRESO/SEXO/M
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256).
+          La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.'
+      - col: E
+        ruta: columna 5
+        id: edu_ii_7_2_5_matricula_total
+        concepto: MATRÍCULA/TOTAL
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256).
+          La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.'
+      - col: F
+        ruta: MATRÍCULA/SEXO/V
+        id: edu_ii_7_2_5_matricula_sexo_v
+        concepto: MATRÍCULA/SEXO/V
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256).
+          La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.'
+      - col: G
+        ruta: MATRÍCULA/SEXO/M
+        id: edu_ii_7_2_5_matricula_sexo_m
+        concepto: MATRÍCULA/SEXO/M
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256).
+          La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.'
+      - col: H
+        ruta: TOTAL
+        id: edu_ii_7_2_5_egreso_total
+        concepto: EGRESO/TOTAL
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256).
+          La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.'
+      - col: I
+        ruta: EGRESADOS (UDELAR datos preliminares)/SEXO/V
+        id: edu_ii_7_2_5_egreso_sexo_v
+        concepto: EGRESO/SEXO/V
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256).
+          La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.'
+      - col: J
+        ruta: EGRESADOS (UDELAR datos preliminares)/SEXO/M
+        id: edu_ii_7_2_5_egreso_sexo_m
+        concepto: EGRESO/SEXO/M
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256).
+          La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.'
+      2022:
+      - col: B
+        ruta: TOTAL
+        id: edu_ii_7_2_5_ingreso_total
+        concepto: INGRESO/TOTAL
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256).
+          La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.'
+      - col: C
+        ruta: INGRESADOS/SEXO/V
+        id: edu_ii_7_2_5_ingreso_sexo_v
+        concepto: INGRESO/SEXO/V
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256).
+          La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.'
+      - col: D
+        ruta: INGRESADOS/SEXO/M
+        id: edu_ii_7_2_5_ingreso_sexo_m
+        concepto: INGRESO/SEXO/M
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256).
+          La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.'
+      - col: E
+        ruta: columna 5
+        id: edu_ii_7_2_5_matricula_total
+        concepto: MATRÍCULA/TOTAL
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256).
+          La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.'
+      - col: F
+        ruta: MATRÍCULA/SEXO/V
+        id: edu_ii_7_2_5_matricula_sexo_v
+        concepto: MATRÍCULA/SEXO/V
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256).
+          La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.'
+      - col: G
+        ruta: MATRÍCULA/SEXO/M
+        id: edu_ii_7_2_5_matricula_sexo_m
+        concepto: MATRÍCULA/SEXO/M
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256).
+          La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.'
+      - col: H
+        ruta: TOTAL
+        id: edu_ii_7_2_5_egreso_total
+        concepto: EGRESO/TOTAL
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256).
+          La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.'
+      - col: I
+        ruta: EGRESADOS (UDELAR datos preliminares)/SEXO/V
+        id: edu_ii_7_2_5_egreso_sexo_v
+        concepto: EGRESO/SEXO/V
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256).
+          La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.'
+      - col: J
+        ruta: EGRESADOS (UDELAR datos preliminares)/SEXO/M
+        id: edu_ii_7_2_5_egreso_sexo_m
+        concepto: EGRESO/SEXO/M
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256).
+          La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.'
+      2023:
+      - col: B
+        ruta: TOTAL
+        id: edu_ii_7_2_5_ingreso_total
+        concepto: INGRESO/TOTAL
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256).
+          La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.'
+      - col: C
+        ruta: INGRESADOS/SEXO/V
+        id: edu_ii_7_2_5_ingreso_sexo_v
+        concepto: INGRESO/SEXO/V
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256).
+          La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.'
+      - col: D
+        ruta: INGRESADOS/SEXO/M
+        id: edu_ii_7_2_5_ingreso_sexo_m
+        concepto: INGRESO/SEXO/M
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256).
+          La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.'
+      - col: E
+        ruta: columna 5
+        id: edu_ii_7_2_5_matricula_total
+        concepto: MATRÍCULA/TOTAL
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256).
+          La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.'
+      - col: F
+        ruta: MATRÍCULA/SEXO/V
+        id: edu_ii_7_2_5_matricula_sexo_v
+        concepto: MATRÍCULA/SEXO/V
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256).
+          La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.'
+      - col: G
+        ruta: MATRÍCULA/SEXO/M
+        id: edu_ii_7_2_5_matricula_sexo_m
+        concepto: MATRÍCULA/SEXO/M
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256).
+          La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.'
+      - col: H
+        ruta: TOTAL
+        id: edu_ii_7_2_5_egreso_total
+        concepto: EGRESO/TOTAL
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256).
+          La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.'
+      - col: I
+        ruta: EGRESADOS (UDELAR datos preliminares)/SEXO/V
+        id: edu_ii_7_2_5_egreso_sexo_v
+        concepto: EGRESO/SEXO/V
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256).
+          La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.'
+      - col: J
+        ruta: EGRESADOS (UDELAR datos preliminares)/SEXO/M
+        id: edu_ii_7_2_5_egreso_sexo_m
+        concepto: EGRESO/SEXO/M
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256).
+          La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.'
+      2024:
+      - col: B
+        ruta: TOTAL
+        id: edu_ii_7_2_5_ingreso_total
+        concepto: INGRESO/TOTAL
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256).
+          La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.'
+      - col: C
+        ruta: INGRESO/SEXO/V
+        id: edu_ii_7_2_5_ingreso_sexo_v
+        concepto: INGRESO/SEXO/V
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256).
+          La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.'
+      - col: D
+        ruta: INGRESO/SEXO/M
+        id: edu_ii_7_2_5_ingreso_sexo_m
+        concepto: INGRESO/SEXO/M
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256).
+          La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.'
+      - col: E
+        ruta: columna 5
+        id: edu_ii_7_2_5_matricula_total
+        concepto: MATRÍCULA/TOTAL
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256).
+          La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.'
+      - col: F
+        ruta: MATRÍCULA/SEXO/V
+        id: edu_ii_7_2_5_matricula_sexo_v
+        concepto: MATRÍCULA/SEXO/V
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256).
+          La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.'
+      - col: G
+        ruta: MATRÍCULA/SEXO/M
+        id: edu_ii_7_2_5_matricula_sexo_m
+        concepto: MATRÍCULA/SEXO/M
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256).
+          La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.'
+      - col: H
+        ruta: TOTAL
+        id: edu_ii_7_2_5_egreso_total
+        concepto: EGRESO/TOTAL
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256).
+          La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.'
+      - col: I
+        ruta: EGRESO/SEXO/V
+        id: edu_ii_7_2_5_egreso_sexo_v
+        concepto: EGRESO/SEXO/V
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256).
+          La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.'
+      - col: J
+        ruta: EGRESO/SEXO/M
+        id: edu_ii_7_2_5_egreso_sexo_m
+        concepto: EGRESO/SEXO/M
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256).
+          La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.'
+    solo_filas:
+    - UdelaR
+    - UTEC
+    rotulos_de_fila:
+      TOTAL UNIVERSIDADES PÚBLICAS: TOTAL
+      TOTAL UDELAR: UdelaR
+      UNIVERSIDAD TECNOLÓGICA -UTEC: UTEC
+    datos_de_otro_anio:
+      2021:
+      - Notas:(*) no se incluye Competencia Notoria ni Actuación Documentada. PEDECIBA - Programa de Desarrollo de las Ciencias Básicas. (1) Incluye inscripción provisoria
+        sujeta a aprobación del Consejo de Facultad. A partir del año 2020 los ingresos y egresos del Convenio IPES ( ANEP) - Udelar se dejan de registrar como carreras
+        compartidas y se incluyen en los servicios respectivos y los ingresos a Maestría en Ciencias Humanas de Humanidades no se detallan por opción.
+      2022:
+      - Notas:(*) no se incluye Competencia Notoria ni Actuación Documentada. PEDECIBA - Programa de Desarrollo de las Ciencias Básicas. (1) Incluye inscripción provisoria
+        sujeta a aprobación del Consejo de Facultad. A partir del año 2020 los ingresos y egresos del Convenio IPES ( ANEP) - Udelar se dejan de registrar como carreras
+        compartidas y se incluyen en los servicios respectivos y los ingresos a Maestría en Ciencias Humanas de Humanidades no se detallan por opción.
   II-7.2.6:
     titulo: ESTUDIANTES INGRESADOS, MATRICULADOS Y EGRESADOS EN PROGRAMAS DE POSGRADO DE UNIVERSIDADES PRIVADAS, POR SEXO SEGÚN INSTITUCIÓN, SERVICIO UNIVERSITARIO,
       DEPARTAMENTO Y CARRERA
@@ -19978,7 +20270,7 @@ cuadros:
       2022: C
       2023: C
       2024: C
-    ola: 2
+    ola: 1
     unidad: estudiantes
     anios:
     - 2020
@@ -19986,6 +20278,293 @@ cuadros:
     - 2022
     - 2023
     - 2024
+    mapeo:
+      2020:
+      - col: B
+        ruta: TOTAL
+        id: edu_ii_7_2_6_ingreso_total
+        concepto: INGRESO/TOTAL
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      - col: C
+        ruta: INGRESADOS/SEXO/V
+        id: edu_ii_7_2_6_ingreso_sexo_v
+        concepto: INGRESO/SEXO/V
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      - col: D
+        ruta: INGRESADOS/SEXO/M
+        id: edu_ii_7_2_6_ingreso_sexo_m
+        concepto: INGRESO/SEXO/M
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      - col: E
+        ruta: TOTAL
+        id: edu_ii_7_2_6_matricula_total
+        concepto: MATRÍCULA/TOTAL
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      - col: F
+        ruta: MATRICULADOS/SEXO/V
+        id: edu_ii_7_2_6_matricula_sexo_v
+        concepto: MATRÍCULA/SEXO/V
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      - col: G
+        ruta: MATRICULADOS/SEXO/M
+        id: edu_ii_7_2_6_matricula_sexo_m
+        concepto: MATRÍCULA/SEXO/M
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      - col: H
+        ruta: TOTAL
+        id: edu_ii_7_2_6_egreso_total
+        concepto: EGRESO/TOTAL
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      - col: I
+        ruta: EGRESADOS/SEXO/V
+        id: edu_ii_7_2_6_egreso_sexo_v
+        concepto: EGRESO/SEXO/V
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      - col: J
+        ruta: EGRESADOS/SEXO/M
+        id: edu_ii_7_2_6_egreso_sexo_m
+        concepto: EGRESO/SEXO/M
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      2021:
+      - col: B
+        ruta: TOTAL
+        id: edu_ii_7_2_6_ingreso_total
+        concepto: INGRESO/TOTAL
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      - col: C
+        ruta: INGRESADOS/SEXO/V
+        id: edu_ii_7_2_6_ingreso_sexo_v
+        concepto: INGRESO/SEXO/V
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      - col: D
+        ruta: INGRESADOS/SEXO/M
+        id: edu_ii_7_2_6_ingreso_sexo_m
+        concepto: INGRESO/SEXO/M
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      - col: E
+        ruta: TOTAL
+        id: edu_ii_7_2_6_matricula_total
+        concepto: MATRÍCULA/TOTAL
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      - col: F
+        ruta: MATRICULADOS/SEXO/V
+        id: edu_ii_7_2_6_matricula_sexo_v
+        concepto: MATRÍCULA/SEXO/V
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      - col: G
+        ruta: MATRICULADOS/SEXO/M
+        id: edu_ii_7_2_6_matricula_sexo_m
+        concepto: MATRÍCULA/SEXO/M
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      - col: H
+        ruta: TOTAL
+        id: edu_ii_7_2_6_egreso_total
+        concepto: EGRESO/TOTAL
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      - col: I
+        ruta: EGRESADOS/SEXO/V
+        id: edu_ii_7_2_6_egreso_sexo_v
+        concepto: EGRESO/SEXO/V
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      - col: J
+        ruta: EGRESADOS/SEXO/M
+        id: edu_ii_7_2_6_egreso_sexo_m
+        concepto: EGRESO/SEXO/M
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      2022:
+      - col: B
+        ruta: TOTAL
+        id: edu_ii_7_2_6_ingreso_total
+        concepto: INGRESO/TOTAL
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      - col: C
+        ruta: INGRESADOS/SEXO/V
+        id: edu_ii_7_2_6_ingreso_sexo_v
+        concepto: INGRESO/SEXO/V
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      - col: D
+        ruta: INGRESADOS/SEXO/M
+        id: edu_ii_7_2_6_ingreso_sexo_m
+        concepto: INGRESO/SEXO/M
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      - col: E
+        ruta: TOTAL
+        id: edu_ii_7_2_6_matricula_total
+        concepto: MATRÍCULA/TOTAL
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      - col: F
+        ruta: MATRICULADOS/SEXO/V
+        id: edu_ii_7_2_6_matricula_sexo_v
+        concepto: MATRÍCULA/SEXO/V
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      - col: G
+        ruta: MATRICULADOS/SEXO/M
+        id: edu_ii_7_2_6_matricula_sexo_m
+        concepto: MATRÍCULA/SEXO/M
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      - col: H
+        ruta: TOTAL
+        id: edu_ii_7_2_6_egreso_total
+        concepto: EGRESO/TOTAL
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      - col: I
+        ruta: EGRESADOS/SEXO/V
+        id: edu_ii_7_2_6_egreso_sexo_v
+        concepto: EGRESO/SEXO/V
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      - col: J
+        ruta: EGRESADOS/SEXO/M
+        id: edu_ii_7_2_6_egreso_sexo_m
+        concepto: EGRESO/SEXO/M
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      2023:
+      - col: B
+        ruta: TOTAL
+        id: edu_ii_7_2_6_ingreso_total
+        concepto: INGRESO/TOTAL
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      - col: C
+        ruta: INGRESADOS/SEXO/V
+        id: edu_ii_7_2_6_ingreso_sexo_v
+        concepto: INGRESO/SEXO/V
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      - col: D
+        ruta: INGRESADOS/SEXO/M
+        id: edu_ii_7_2_6_ingreso_sexo_m
+        concepto: INGRESO/SEXO/M
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      - col: E
+        ruta: TOTAL
+        id: edu_ii_7_2_6_matricula_total
+        concepto: MATRÍCULA/TOTAL
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      - col: F
+        ruta: MATRICULADOS/SEXO/V
+        id: edu_ii_7_2_6_matricula_sexo_v
+        concepto: MATRÍCULA/SEXO/V
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      - col: G
+        ruta: MATRICULADOS/SEXO/M
+        id: edu_ii_7_2_6_matricula_sexo_m
+        concepto: MATRÍCULA/SEXO/M
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      - col: H
+        ruta: TOTAL
+        id: edu_ii_7_2_6_egreso_total
+        concepto: EGRESO/TOTAL
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      - col: I
+        ruta: EGRESADOS/SEXO/V
+        id: edu_ii_7_2_6_egreso_sexo_v
+        concepto: EGRESO/SEXO/V
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      - col: J
+        ruta: EGRESADOS/SEXO/M
+        id: edu_ii_7_2_6_egreso_sexo_m
+        concepto: EGRESO/SEXO/M
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      2024:
+      - col: B
+        ruta: TOTAL
+        id: edu_ii_7_2_6_ingreso_total
+        concepto: INGRESO/TOTAL
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      - col: C
+        ruta: INGRESO/SEXO/V
+        id: edu_ii_7_2_6_ingreso_sexo_v
+        concepto: INGRESO/SEXO/V
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      - col: D
+        ruta: INGRESO/SEXO/M
+        id: edu_ii_7_2_6_ingreso_sexo_m
+        concepto: INGRESO/SEXO/M
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      - col: E
+        ruta: TOTAL
+        id: edu_ii_7_2_6_matricula_total
+        concepto: MATRÍCULA/TOTAL
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      - col: F
+        ruta: MATRÍCULA/SEXO/V
+        id: edu_ii_7_2_6_matricula_sexo_v
+        concepto: MATRÍCULA/SEXO/V
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      - col: G
+        ruta: MATRÍCULA/SEXO/M
+        id: edu_ii_7_2_6_matricula_sexo_m
+        concepto: MATRÍCULA/SEXO/M
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      - col: H
+        ruta: TOTAL
+        id: edu_ii_7_2_6_egreso_total
+        concepto: EGRESO/TOTAL
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      - col: I
+        ruta: EGRESO/SEXO/V
+        id: edu_ii_7_2_6_egreso_sexo_v
+        concepto: EGRESO/SEXO/V
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      - col: J
+        ruta: EGRESO/SEXO/M
+        id: edu_ii_7_2_6_egreso_sexo_m
+        concepto: EGRESO/SEXO/M
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+    solo_filas:
+    - UCU$
+    - UNIVERSIDAD ORT URUGUAY
+    - UNIVERSIDAD DE MONTEVIDEO
+    - UNIVERSIDAD DE LA EMPRESA
+    - UNIVERSIDAD CLAEH
+    rotulos_de_fila:
+      UNIVERSIDAD DE LA EMPRESA: UNIVERSIDAD DE LA EMPRESA
+    datos_de_otro_anio:
+      2024:
+      - '** Último dato disponible de la Universidad de la Empresa año 2023.'
   II-7.2.7:
     titulo: ESTUDIANTES INGRESADOS, MATRICULADOS Y EGRESADOS EN PROGRAMAS DE POSGRADO DE INSTITUTOS UNIVERSITARIOS, POR SEXO SEGÚN INSTITUCIÓN, SERVICIO UNIVERSITARIO,
       DEPARTAMENTO Y CARRERA
@@ -19995,7 +20574,7 @@ cuadros:
       2022: C
       2023: C
       2024: C
-    ola: 2
+    ola: 1
     unidad: estudiantes
     anios:
     - 2020
@@ -20003,6 +20582,301 @@ cuadros:
     - 2022
     - 2023
     - 2024
+    mapeo:
+      2020:
+      - col: B
+        ruta: TOTAL
+        id: edu_ii_7_2_7_ingreso_total
+        concepto: INGRESO/TOTAL
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      - col: C
+        ruta: INGRESADOS/SEXO/V
+        id: edu_ii_7_2_7_ingreso_sexo_v
+        concepto: INGRESO/SEXO/V
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      - col: D
+        ruta: INGRESADOS/SEXO/M
+        id: edu_ii_7_2_7_ingreso_sexo_m
+        concepto: INGRESO/SEXO/M
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      - col: E
+        ruta: TOTAL
+        id: edu_ii_7_2_7_matricula_total
+        concepto: MATRÍCULA/TOTAL
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      - col: F
+        ruta: MATRICULADOS/SEXO/V
+        id: edu_ii_7_2_7_matricula_sexo_v
+        concepto: MATRÍCULA/SEXO/V
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      - col: G
+        ruta: MATRICULADOS/SEXO/M
+        id: edu_ii_7_2_7_matricula_sexo_m
+        concepto: MATRÍCULA/SEXO/M
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      - col: H
+        ruta: TOTAL
+        id: edu_ii_7_2_7_egreso_total
+        concepto: EGRESO/TOTAL
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      - col: I
+        ruta: EGRESADOS/SEXO/V
+        id: edu_ii_7_2_7_egreso_sexo_v
+        concepto: EGRESO/SEXO/V
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      - col: J
+        ruta: EGRESADOS/SEXO/M
+        id: edu_ii_7_2_7_egreso_sexo_m
+        concepto: EGRESO/SEXO/M
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      2021:
+      - col: B
+        ruta: TOTAL
+        id: edu_ii_7_2_7_ingreso_total
+        concepto: INGRESO/TOTAL
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      - col: C
+        ruta: INGRESADOS/SEXO/V
+        id: edu_ii_7_2_7_ingreso_sexo_v
+        concepto: INGRESO/SEXO/V
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      - col: D
+        ruta: INGRESADOS/SEXO/M
+        id: edu_ii_7_2_7_ingreso_sexo_m
+        concepto: INGRESO/SEXO/M
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      - col: E
+        ruta: TOTAL
+        id: edu_ii_7_2_7_matricula_total
+        concepto: MATRÍCULA/TOTAL
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      - col: F
+        ruta: MATRICULADOS/SEXO/V
+        id: edu_ii_7_2_7_matricula_sexo_v
+        concepto: MATRÍCULA/SEXO/V
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      - col: G
+        ruta: MATRICULADOS/SEXO/M
+        id: edu_ii_7_2_7_matricula_sexo_m
+        concepto: MATRÍCULA/SEXO/M
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      - col: H
+        ruta: TOTAL
+        id: edu_ii_7_2_7_egreso_total
+        concepto: EGRESO/TOTAL
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      - col: I
+        ruta: EGRESADOS/SEXO/V
+        id: edu_ii_7_2_7_egreso_sexo_v
+        concepto: EGRESO/SEXO/V
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      - col: J
+        ruta: EGRESADOS/SEXO/M
+        id: edu_ii_7_2_7_egreso_sexo_m
+        concepto: EGRESO/SEXO/M
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      2022:
+      - col: B
+        ruta: TOTAL
+        id: edu_ii_7_2_7_ingreso_total
+        concepto: INGRESO/TOTAL
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      - col: C
+        ruta: INGRESADOS/SEXO/V
+        id: edu_ii_7_2_7_ingreso_sexo_v
+        concepto: INGRESO/SEXO/V
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      - col: D
+        ruta: INGRESADOS/SEXO/M
+        id: edu_ii_7_2_7_ingreso_sexo_m
+        concepto: INGRESO/SEXO/M
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      - col: E
+        ruta: TOTAL
+        id: edu_ii_7_2_7_matricula_total
+        concepto: MATRÍCULA/TOTAL
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      - col: F
+        ruta: MATRICULADOS/SEXO/V
+        id: edu_ii_7_2_7_matricula_sexo_v
+        concepto: MATRÍCULA/SEXO/V
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      - col: G
+        ruta: MATRICULADOS/SEXO/M
+        id: edu_ii_7_2_7_matricula_sexo_m
+        concepto: MATRÍCULA/SEXO/M
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      - col: H
+        ruta: TOTAL
+        id: edu_ii_7_2_7_egreso_total
+        concepto: EGRESO/TOTAL
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      - col: I
+        ruta: EGRESADOS/SEXO/V
+        id: edu_ii_7_2_7_egreso_sexo_v
+        concepto: EGRESO/SEXO/V
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      - col: J
+        ruta: EGRESADOS/SEXO/M
+        id: edu_ii_7_2_7_egreso_sexo_m
+        concepto: EGRESO/SEXO/M
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      2023:
+      - col: B
+        ruta: TOTAL
+        id: edu_ii_7_2_7_ingreso_total
+        concepto: INGRESO/TOTAL
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      - col: C
+        ruta: INGRESADOS/SEXO/V
+        id: edu_ii_7_2_7_ingreso_sexo_v
+        concepto: INGRESO/SEXO/V
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      - col: D
+        ruta: INGRESADOS/SEXO/M
+        id: edu_ii_7_2_7_ingreso_sexo_m
+        concepto: INGRESO/SEXO/M
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      - col: E
+        ruta: TOTAL
+        id: edu_ii_7_2_7_matricula_total
+        concepto: MATRÍCULA/TOTAL
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      - col: F
+        ruta: MATRICULADOS/SEXO/V
+        id: edu_ii_7_2_7_matricula_sexo_v
+        concepto: MATRÍCULA/SEXO/V
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      - col: G
+        ruta: MATRICULADOS/SEXO/M
+        id: edu_ii_7_2_7_matricula_sexo_m
+        concepto: MATRÍCULA/SEXO/M
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      - col: H
+        ruta: TOTAL
+        id: edu_ii_7_2_7_egreso_total
+        concepto: EGRESO/TOTAL
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      - col: I
+        ruta: EGRESADOS/SEXO/V
+        id: edu_ii_7_2_7_egreso_sexo_v
+        concepto: EGRESO/SEXO/V
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      - col: J
+        ruta: EGRESADOS/SEXO/M
+        id: edu_ii_7_2_7_egreso_sexo_m
+        concepto: EGRESO/SEXO/M
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      2024:
+      - col: B
+        ruta: TOTAL
+        id: edu_ii_7_2_7_ingreso_total
+        concepto: INGRESO/TOTAL
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      - col: C
+        ruta: INGRESO/SEXO/V
+        id: edu_ii_7_2_7_ingreso_sexo_v
+        concepto: INGRESO/SEXO/V
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      - col: D
+        ruta: INGRESO/SEXO/M
+        id: edu_ii_7_2_7_ingreso_sexo_m
+        concepto: INGRESO/SEXO/M
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      - col: E
+        ruta: TOTAL
+        id: edu_ii_7_2_7_matricula_total
+        concepto: MATRÍCULA/TOTAL
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      - col: F
+        ruta: MATRÍCULA/SEXO/V
+        id: edu_ii_7_2_7_matricula_sexo_v
+        concepto: MATRÍCULA/SEXO/V
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      - col: G
+        ruta: MATRÍCULA/SEXO/M
+        id: edu_ii_7_2_7_matricula_sexo_m
+        concepto: MATRÍCULA/SEXO/M
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      - col: H
+        ruta: TOTAL
+        id: edu_ii_7_2_7_egreso_total
+        concepto: EGRESO/TOTAL
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      - col: I
+        ruta: EGRESO/SEXO/V
+        id: edu_ii_7_2_7_egreso_sexo_v
+        concepto: EGRESO/SEXO/V
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+      - col: J
+        ruta: EGRESO/SEXO/M
+        id: edu_ii_7_2_7_egreso_sexo_m
+        concepto: EGRESO/SEXO/M
+        comprobado: 'renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida
+          (#256).'
+    solo_filas:
+    - APU-INSTITUTO UNIVERSITARIO DE POSTGRADO EN PSICOANÁLISIS (IUPP)
+    - INSTITUTO UNIVERSITARIO CENTRO DE ESTUDIO Y DIAGNOSTICO DE LAS DISGNANCIAS DEL URUGUAY (IUCEDDU)
+    - Centro de Altos Estudios Nacionales (CALEN)
+    - ESCUELA DE GUERRA NAVAL
+    - Instituto de Perfeccionamiento y Estudios Superiores -IPES
+    - INST UNIV FRANCISCO DE ASÍS
+    - POLITÉCNICO DE PUNTA DEL ESTE
+    - AUDEPP
+    - INST UNIV ASOCIACIÓN CRISTIANA DE JÓVENES
+    - FLACSO
+    - CENTRO UNO
+    - CEDIIAP
+    - IMES
+    rotulos_de_fila:
+      INSTITUTO UNIVERSITARIO DE POSTGRADO EN PSICOANÁLISIS (IUPP): APU-INSTITUTO UNIVERSITARIO DE POSTGRADO EN PSICOANÁLISIS (IUPP)
+      Escuela de Guerra Naval (ESGUE): ESCUELA DE GUERRA NAVAL
+      FRANCISCO DE ASIS: INST UNIV FRANCISCO DE ASÍS
+      IUACJ: INST UNIV ASOCIACIÓN CRISTIANA DE JÓVENES
   II-7.2.8:
     titulo: EVOLUCIÓN DE LA MATRÍCULA UNIVERSITARIA DE GRADO Y POSTGRADO POR AÑO LECTIVO, SEGÚN INSTITUCIÓN.
     tipos:

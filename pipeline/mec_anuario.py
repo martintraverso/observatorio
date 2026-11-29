@@ -395,7 +395,10 @@ def parsear_cuadro(xlsx: bytes, codigo: str, anio: int, mapeo: list[dict], tipo:
         es_total = tipo != "A" and (plegar(rotulo) in FILAS_PAIS or plegar(rotulo).startswith("total "))
         # #172 (mantenedor): en los cuadros por institución, solo el TOTAL y las filas de institución (`solo_filas`,
         # por el comienzo del rótulo); las carreras, años y niveles de formación que cuelgan de ellas no se cargan
-        if solo_filas and tipo != "A" and not es_total and not any(plegar(rotulo).startswith(plegar(x)) for x in solo_filas):
+        # #256: un rótulo que termina en «$» se compara entero («UCU$» no alcanza a «UCU BUSSINESS SCHOOL», que es de la UCU)
+        if solo_filas and tipo != "A" and not es_total and not any(
+            plegar(rotulo) == plegar(x[:-1]) if x.endswith("$") else plegar(rotulo).startswith(plegar(x)) for x in solo_filas
+        ):
             salteadas += 1
             continue
         if es_total:
