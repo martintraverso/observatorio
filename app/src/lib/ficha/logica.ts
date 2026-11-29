@@ -294,6 +294,26 @@ export interface CuadroEducacion {
 	/** AC-V50 (#278): los dos últimos años del cuadro (o el único) y la tabla de aperturas con esos años. */
 	anios: string[];
 	tabla: FilaApertura[];
+	/** AC-V48 (#279): el título corto del cuadro (registro revisado) o, si no tiene, el del MEC. */
+	tituloCorto: string;
+	/** AC-V48: el valor anterior del mismo concepto (el punto anterior del último tramo) y su año; null si es el primero. */
+	anterior: { anio: string; valor: number } | null;
+	/** AC-V48: el total del país que publica la fuente para el valor principal en ese año; null si no se publica. */
+	pais: number | null;
+}
+
+/**
+ * AC-V48 (#279): el cambio contra el año anterior, en palabras, con una flecha que es solo decoración (va con
+ * aria-hidden): «0,9 puntos más que en 2023», «13 menos que en 2023», «sin cambios desde 2023» o «primer año con datos».
+ */
+export function cambioCuadro(valor: number | null, anterior: { anio: string; valor: number } | null, unidad: string): { flecha: string; texto: string } {
+	if (valor === null || !anterior) return { flecha: '', texto: 'primer año con datos' };
+	const d = valor - anterior.valor;
+	const umbral = unidad === '%' ? 0.05 : 0.5;
+	if (Math.abs(d) < umbral) return { flecha: '', texto: `sin cambios desde ${anterior.anio}` };
+	const n = new Intl.NumberFormat('es-UY', { maximumFractionDigits: unidad === '%' ? 1 : 0 }).format(Math.abs(d));
+	const cuanto = unidad === '%' ? `${n} ${n === '1' ? 'punto' : 'puntos'}` : n;
+	return { flecha: d > 0 ? '▲' : '▼', texto: `${cuanto} ${d > 0 ? 'más' : 'menos'} que en ${anterior.anio}` };
 }
 
 /** Una fila de la tabla de aperturas del detalle: el valor de cada uno de los dos últimos años (null si no hay). */
@@ -434,7 +454,7 @@ const TASA_TOTAL = /^edu_ii_\d+_\d+_\d+_(total_)?(rendimiento(_escolar)?_)?tasa_
  * que resume cada cuadro en su último año, sus aperturas, la nota del cuadro y la fuente con el año del anuario.
  */
 export function cuadrosEducacion(
-	f: Pick<Ficha, 'observaciones' | 'indicadores' | 'capturas'>
+	f: Pick<Ficha, 'observaciones' | 'indicadores' | 'capturas' | 'cuadrosEducacion' | 'paisEducacion'>
 ): { nivel: string; grupos: { grupo: string; cuadros: CuadroEducacion[] }[] }[] {
 	const porCuadro = new Map<string, Observacion[]>();
 	for (const o of f.observaciones) {
@@ -504,6 +524,13 @@ export function cuadrosEducacion(
 			// AC-V50: las aperturas en tabla, con los dos últimos años del cuadro (filas = apertura)
 			anios: anios.slice(-2),
 			tabla: tablaAperturas(valores.filter((v) => v !== principal), anios.length > 1 ? valoresDe(anios.at(-2)!) : []),
+			tituloCorto: f.cuadrosEducacion?.[cuadro] ?? titulo,
+			anterior: (() => {
+				const t = tramos.at(-1) ?? [];
+				const p = t.at(-1)?.anio === anio ? t.at(-2) : undefined; // el anterior del mismo concepto (AC-E30)
+				return p ? { anio: p.anio, valor: p.valor } : null;
+			})(),
+			pais: principal ? (f.paisEducacion?.[principal.observacion.indicador]?.[anio] ?? null) : null,
 			nota: (base && f.indicadores[base].nota) || '',
 			fuente: `Fuente: MEC, Anuario Estadístico de Educación ${anioAnuario}, cuadro ${cuadro}`,
 			tramos,

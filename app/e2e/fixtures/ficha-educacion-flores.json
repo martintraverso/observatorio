@@ -2236,5 +2236,135 @@
    "pagina": "https://www.gub.uy/ministerio-educacion-cultura/datos-y-estadisticas/datos",
    "url_descarga": "https://www.gub.uy/ministerio-educacion-cultura/sites/ministerio-educacion-cultura/files/2026-02/Anuario%20Estad%C3%ADstico%20de%20Educaci%C3%B3n%202024.xlsx"
   }
+ },
+ "cuadros": {
+  "II-2.2.1": "Matrícula en primaria común",
+  "II-2.2.13": "Promoción en primaria pública por área",
+  "II-3.1.1": "Liceos y escuelas de media básica"
+ },
+ "pais": {
+  "edu_ii_2_2_13_rendimiento_escolar_no_promovidos_area_demografica_rural": {
+   "2024": 140.0
+  },
+  "edu_ii_2_2_13_rendimiento_escolar_no_promovidos_area_demografica_urbana": {
+   "2024": 4678.0
+  },
+  "edu_ii_2_2_13_rendimiento_escolar_no_promovidos_total": {
+   "2024": 4818.0
+  },
+  "edu_ii_2_2_13_rendimiento_escolar_promovidos_area_demografica_rural": {
+   "2024": 12137.0
+  },
+  "edu_ii_2_2_13_rendimiento_escolar_promovidos_area_demografica_urbana": {
+   "2024": 220430.0
+  },
+  "edu_ii_2_2_13_rendimiento_escolar_promovidos_total": {
+   "2024": 232567.0
+  },
+  "edu_ii_2_2_13_rendimiento_escolar_tasa_promocion_area_demografica_rural": {
+   "2024": 98.85965626781787
+  },
+  "edu_ii_2_2_13_rendimiento_escolar_tasa_promocion_area_demografica_urbana": {
+   "2024": 97.92188638342485
+  },
+  "edu_ii_2_2_13_rendimiento_escolar_tasa_promocion_total": {
+   "2024": 97.97038566042505
+  },
+  "edu_ii_2_2_1_forma_de_administracion_privada_sexo_m": {
+   "2024": 23192.0
+  },
+  "edu_ii_2_2_1_forma_de_administracion_privada_sexo_v": {
+   "2024": 24367.0
+  },
+  "edu_ii_2_2_1_forma_de_administracion_privada_total": {
+   "2024": 47559.0
+  },
+  "edu_ii_2_2_1_forma_de_administracion_publica_sexo_m": {
+   "2024": 115185.0
+  },
+  "edu_ii_2_2_1_forma_de_administracion_publica_sexo_v": {
+   "2024": 122200.0
+  },
+  "edu_ii_2_2_1_forma_de_administracion_publica_total": {
+   "2024": 237385.0
+  },
+  "edu_ii_2_2_1_forma_de_administracion_total_mujer": {
+   "2023": 139655.0
+  },
+  "edu_ii_2_2_1_forma_de_administracion_total_varon": {
+   "2023": 147955.0
+  },
+  "edu_ii_2_2_1_pct_privada": {
+   "2024": 16.690647986972877
+  },
+  "edu_ii_2_2_1_total": {
+   "2024": 284944.0
+  },
+  "edu_ii_3_1_1_dges_total_liceos_publicos": {
+   "2024": 324.0
+  },
+  "edu_ii_3_1_1_modalidad_dgeip_escuelas_con_ciclo_basico_rural": {
+   "2024": 42.0
+  },
+  "edu_ii_3_1_1_modalidad_dges_forma_de_administracion_liceos_privados_c_basico_y_bachillerato": {
+   "2024": 164.0
+  },
+  "edu_ii_3_1_1_modalidad_dges_forma_de_administracion_liceos_privados_ciclo_basico": {
+   "2024": 27.0
+  },
+  "edu_ii_3_1_1_modalidad_dges_forma_de_administracion_liceos_publicos_diurnos_oficiales_c_basico_y_bachillerato": {
+   "2024": 182.0
+  },
+  "edu_ii_3_1_1_modalidad_dges_forma_de_administracion_liceos_publicos_diurnos_oficiales_ciclo_basico": {
+   "2024": 78.0
+  },
+  "edu_ii_3_1_1_modalidad_dges_forma_de_administracion_liceos_publicos_extra_edad_oficiales_nocturno_y_diurno_c_basico_y_bachillerato": {
+   "2024": 56.0
+  },
+  "edu_ii_3_1_1_modalidad_dges_forma_de_administracion_liceos_publicos_extra_edad_oficiales_nocturno_y_diurno_ciclo_basico": {
+   "2024": 8.0
+  },
+  "edu_ii_3_1_1_modalidad_dges_forma_de_administracion_total_liceos_privados": {
+   "2024": 191.0
+  },
+  "edu_ii_3_1_1_modalidad_dgetp_forma_de_administracion_escuelas_de_cbt_y_tecnica": {
+   "2023": 146.0
+  },
+  "edu_ii_3_1_1_modalidad_dgetp_forma_de_administracion_escuelas_de_cbt_y_tecnica_reparticiones": {
+   "2024": 74.0
+  },
+  "edu_ii_3_1_1_modalidad_dgetp_forma_de_administracion_total_privados": {
+   "2024": 5.0
+  },
+  "edu_ii_3_1_1_modalidad_dgetp_forma_de_administracion_total_privados_escuelas_de_cbt_y_tecnica": {
+   "2024": 5.0
+  },
+  "edu_ii_3_1_1_modalidad_dgetp_forma_de_administracion_total_publicos": {
+   "2024": 224.0
+  },
+  "edu_ii_3_1_1_modalidad_dgetp_forma_de_administracion_total_publicos_escuelas_de_cbt_y_tecnica": {
+   "2024": 150.0
+  },
+  "edu_ii_3_1_1_modalidad_dgetp_total_escuelas_de_cbt_y_tecnica": {
+   "2024": 229.0
+  },
+  "edu_ii_3_1_1_modalidad_forma_de_administracion_escuelas_de_cbt_y_tecnica": {
+   "2023": 5.0
+  },
+  "edu_ii_3_1_1_modalidad_forma_de_administracion_total_escuelas_de_cbt_y_tecnica": {
+   "2022": 222.0
+  },
+  "edu_ii_3_1_1_total_general": {
+   "2024": 786.0
+  },
+  "edu_ii_3_1_1_total_general_sin_privados": {
+   "2022": 795.0
+  },
+  "edu_ii_3_1_1_total_privados": {
+   "2024": 196.0
+  },
+  "edu_ii_3_1_1_total_publicos": {
+   "2024": 590.0
+  }
  }
 }

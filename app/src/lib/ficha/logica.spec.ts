@@ -15,6 +15,7 @@ import {
 	fuentesDeFicha,
 	geometriaDetalle,
 	tablaAperturas,
+	cambioCuadro,
 	indicesEtiquetas,
 	marcasRedondas,
 	notaNoAditiva,
@@ -452,6 +453,13 @@ describe('F4.7b1: educación en la ficha (AC-E27, AC-E28, AC-E29)', () => {
 			['t__segundo', 95.89, 97]
 		]);
 		expect(tablaAperturas([v('t__cuarto', 99)], [v('t__primero', 98)])[0].anterior).toBeNull(); // sin su año anterior
+	});
+	it('AC-V48 (#279): el cambio contra el año anterior en palabras, con la flecha aparte', () => {
+		expect(cambioCuadro(2112, { anio: '2023', valor: 2125 }, 'estudiantes')).toEqual({ flecha: '▼', texto: '13 menos que en 2023' });
+		expect(cambioCuadro(16.7, { anio: '2023', valor: 15.8 }, '%')).toEqual({ flecha: '▲', texto: '0,9 puntos más que en 2023' });
+		expect(cambioCuadro(16, { anio: '2023', valor: 15 }, '%')).toEqual({ flecha: '▲', texto: '1 punto más que en 2023' });
+		expect(cambioCuadro(10, { anio: '2023', valor: 10 }, 'establecimientos')).toEqual({ flecha: '', texto: 'sin cambios desde 2023' });
+		expect(cambioCuadro(10, null, 'establecimientos')).toEqual({ flecha: '', texto: 'primer año con datos' });
 	});
 	it('AC-V50/AC-V20: marcas redondas en y, al menos 4 años en x y aviso si el eje no empieza en 0', () => {
 		const serie = ['2018', '2019', '2020', '2021', '2022', '2023', '2024'].map((anio, i) => ({ anio, valor: 96.2 + i * 0.4 }));
