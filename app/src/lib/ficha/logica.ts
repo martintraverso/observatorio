@@ -306,8 +306,14 @@ export interface CuadroEducacion {
  * AC-V48 (#279): el cambio contra el año anterior, en palabras, con una flecha que es solo decoración (va con
  * aria-hidden): «0,9 puntos más que en 2023», «13 menos que en 2023», «sin cambios desde 2023» o «primer año con datos».
  */
-export function cambioCuadro(valor: number | null, anterior: { anio: string; valor: number } | null, unidad: string): { flecha: string; texto: string } {
-	if (valor === null || !anterior) return { flecha: '', texto: 'primer año con datos' };
+export function cambioCuadro(
+	valor: number | null,
+	anterior: { anio: string; valor: number } | null,
+	unidad: string,
+	cortado = false
+): { flecha: string; texto: string } {
+	// revisión de #279: si el último año empieza otro concepto (AC-E30), hay años anteriores pero no comparables
+	if (valor === null || !anterior) return { flecha: '', texto: cortado ? 'sin año anterior comparable (cambió la definición)' : 'primer año con datos' };
 	const d = valor - anterior.valor;
 	const umbral = unidad === '%' ? 0.05 : 0.5;
 	if (Math.abs(d) < umbral) return { flecha: '', texto: `sin cambios desde ${anterior.anio}` };

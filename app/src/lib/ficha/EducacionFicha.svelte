@@ -29,7 +29,7 @@
 					<li class="cuadro tarjeta" data-cuadro={c.cuadro} class:abierta={!!abiertos[c.cuadro]}>
 						<p class="titulo" title={c.titulo}>{c.tituloCorto}</p>
 						{#if c.principal}
-							{@const cambio = cambioCuadro(c.principal.observacion.valor, c.anterior, c.principal.unidad)}
+							{@const cambio = cambioCuadro(c.principal.observacion.valor, c.anterior, c.principal.unidad, c.tramos.length > 1)}
 							<p class="valor">
 								<span class="cifra">{publicado(c.principal.observacion.valor)}</span>
 								<span class="unidad">{c.principal.unidad} · {c.anio}</span>
@@ -189,7 +189,6 @@
 	}
 
 	.calculado {
-		margin-left: var(--espacio-2);
 		font-size: var(--texto-s);
 		font-style: italic;
 	}

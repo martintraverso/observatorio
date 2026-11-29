@@ -460,6 +460,8 @@ describe('F4.7b1: educación en la ficha (AC-E27, AC-E28, AC-E29)', () => {
 		expect(cambioCuadro(16, { anio: '2023', valor: 15 }, '%')).toEqual({ flecha: '▲', texto: '1 punto más que en 2023' });
 		expect(cambioCuadro(10, { anio: '2023', valor: 10 }, 'establecimientos')).toEqual({ flecha: '', texto: 'sin cambios desde 2023' });
 		expect(cambioCuadro(10, null, 'establecimientos')).toEqual({ flecha: '', texto: 'primer año con datos' });
+		// revisión: el último año empieza otro concepto (AC-E30): hay años anteriores, pero no comparables
+		expect(cambioCuadro(10, null, 'establecimientos', true)).toEqual({ flecha: '', texto: 'sin año anterior comparable (cambió la definición)' });
 	});
 	it('AC-V50/AC-V20: marcas redondas en y, al menos 4 años en x y aviso si el eje no empieza en 0', () => {
 		const serie = ['2018', '2019', '2020', '2021', '2022', '2023', '2024'].map((anio, i) => ({ anio, valor: 96.2 + i * 0.4 }));

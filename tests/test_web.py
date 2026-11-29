@@ -739,3 +739,14 @@ def test_279_cada_cuadro_con_datos_tiene_titulo_corto(web):
     titulos = titulos_de_cuadros()
     cat = json.loads((web / "educacion_catalogo.json").read_text(encoding="utf-8"))
     assert {c["cuadro"] for c in cat} <= set(titulos)
+
+
+def test_279_el_registro_de_titulos_rechaza_uno_invalido(tmp_path):
+    import pytest
+    from web import ErrorRegistroMapa, titulos_de_cuadros
+
+    for malo in ('II-2.2.1: "' + "x" * 49 + '"', 'II-2.2.1: "Matrícula / sexo"', 'II-2.2.1: "Cuadro II-2.2.1"'):
+        p = tmp_path / "cuadros.yml"
+        p.write_text(malo + "\n", encoding="utf-8")
+        with pytest.raises(ErrorRegistroMapa):
+            titulos_de_cuadros(p)

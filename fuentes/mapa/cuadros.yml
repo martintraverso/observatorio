@@ -1,66 +1,66 @@
 # Títulos cortos de los cuadros del anuario del MEC (#279, AC-V48): el título de cada tarjeta de la ficha, en vez del
 # del MEC (que pasa de 100 caracteres). Registro revisado: ≤ 48 caracteres, sin código de cuadro, «/», «·» ni «*».
 # Mantenedor en #252: se arma en el mismo PR que las tarjetas y se revisa ahí. Un cuadro sin título usa el del MEC.
-II-1.1.1: Establecimientos de inicial de la DGEIP
+II-1.1.1: Establecimientos públicos de inicial
 II-1.1.2: Establecimientos de primera infancia e inicial
 II-1.2.1: Matrícula en primera infancia e inicial
 II-1.2.2: Matrícula en inicial pública por edad
 II-1.2.3: Matrícula en inicial privada por nivel
 II-1.2.4: Matrícula en inicial por sexo
 II-1.2.5: Matrícula en inicial por edad
-II-1.2.6: Matrícula en inicial pública por área
-II-1.2.7: Matrícula en centros privados del INAU
+II-1.2.6: Matrícula en inicial pública, urbana y rural
+II-1.2.7: Matrícula en centros habilitados por el INAU
 II-1.3.1: Docentes de inicial pública
 II-1.3.2: Docentes de inicial privada
-II-1.3.3: Personal de centros privados del INAU
-II-1.3.4: Docencia directa en el INAU por formación
+II-1.3.3: Personal de centros supervisados por el INAU
+II-1.3.4: Docencia directa en centros INAU, por formación
 II-1.3.5: Docencia directa en centros privados
 II-2.1.1: Escuelas de primaria
-II-2.1.2: Escuelas públicas comunes por área
+II-2.1.2: Escuelas públicas comunes, urbanas y rurales
 II-2.1.3: Escuelas públicas de educación especial
 II-2.1.4: Escuelas privadas por tipo de educación
 II-2.2.1: Matrícula en primaria común
 II-2.2.2: Matrícula en primaria pública por tipo
-II-2.2.3: Matrícula en primaria pública por área
+II-2.2.3: Matrícula en primaria pública, urbana y rural
 II-2.2.4: Matrícula en educación especial pública
-II-2.2.5: Educación especial pública por edad
+II-2.2.5: Matrícula en especial pública por edad
 II-2.2.6: Matrícula en primaria privada por tipo
-II-2.2.7: Educación especial privada por edad
+II-2.2.7: Matrícula en especial privada por edad
 II-2.2.8: Matrícula en primaria por edad
 II-2.2.9: Matrícula en primaria pública por edad
 II-2.2.10: Matrícula en primaria privada por edad
 II-2.2.11: Matrícula en primaria por grado
 II-2.2.12: Promoción en primaria por grado
-II-2.2.13: Promoción en primaria pública por área
+II-2.2.13: Promoción en primaria pública, urbana y rural
 II-2.2.14: Promoción en primaria pública por sexo
 II-2.2.15: Promoción en primaria privada por sexo
-II-2.2.16: Egresados de primaria pública por área
+II-2.2.16: Egresados de primaria pública, urbana y rural
 II-2.2.17: Egresados de primaria común
 II-2.2.18: Asistencia insuficiente en primaria pública
 II-2.3.1: Docentes de primaria pública
 II-2.3.2: Docentes de primaria privada
 II-3.1.1: Liceos y escuelas de media básica
 II-3.1.2: Locales de educación media
-II-3.2.1: Matrícula en media básica general por área
+II-3.2.1: Media básica general, Montevideo e Interior
 II-3.2.2: Matrícula en media básica tecnológica (UTU)
 II-3.2.3: Matrícula en ciclo básico rural
 II-3.2.4: Matrícula en media básica general por grado
 II-3.2.5: Matrícula en media básica privada
 II-3.2.6: Matrícula en media básica pública
 II-3.2.7: Matrícula en media básica técnica por edad
-II-3.2.8: Matrícula en UTU básica por área
+II-3.2.8: UTU básica por área de conocimiento
 II-3.2.9: Matrícula en media básica general por edad
 II-3.2.10: Promoción en media básica técnica
 II-3.2.11: Promoción en media básica general
-II-3.2.12: Promoción en media básica técnica por sexo
+II-3.2.12: Promoción en media básica técnica por grado
 II-3.3.1: Docentes y horas de media básica general
 II-3.3.2: Docentes de UTU en media básica
 II-3.4.1: Grupos de media básica general
 II-4.1.1: Liceos y escuelas de media superior
-II-4.2.1: Matrícula en media superior general por área
+II-4.2.1: Media superior general, Montevideo e Interior
 II-4.2.2: Matrícula en media superior tecnológica (UTU)
-II-4.2.3: Matrícula en UTU superior por edad
-II-4.2.4: Matrícula en UTU superior por área
+II-4.2.3: Media superior técnica por edad
+II-4.2.4: Media superior técnica por área de conocimiento
 II-4.2.5: Matrícula en media superior general
 II-4.2.6: Quinto año público por orientación
 II-4.2.7: Quinto año privado por orientación
@@ -71,7 +71,7 @@ II-4.2.11: Matrícula en media superior pública
 II-4.2.12: Matrícula en media superior por edad
 II-4.2.13: Promoción en media superior técnica
 II-4.2.14: Promoción en media superior general
-II-4.2.15: Promoción en técnica superior por grado
+II-4.2.15: Promoción en media superior técnica por grado
 II-4.3.1: Docentes y horas de media superior general
 II-4.3.2: Docentes de UTU en media superior
 II-4.4.1: Grupos de media superior general
