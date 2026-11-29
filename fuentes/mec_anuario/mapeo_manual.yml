@@ -98,6 +98,9 @@ repetidas:
   II-7.2.1: derecha  # #255: «TOTAL» de INGRESO, MATRÍCULA y EGRESO, cada uno del grupo a su derecha
   II-7.2.2: derecha
   II-7.2.3: derecha
+  II-7.2.5: derecha  # #256: «TOTAL» de INGRESO, MATRÍCULA y EGRESO de posgrado, cada uno del grupo a su derecha
+  II-7.2.6: derecha
+  II-7.2.7: derecha
 
 # renombres (D5): columnas cuyo encabezado en el archivo está mal; el concepto se decide comparando con los
 # años vecinos. Clave: columna del archivo de ese año.
@@ -192,6 +195,35 @@ renombres:
     2024:
       motivo: los tres «TOTAL» son el de INGRESO, MATRÍCULA y EGRESO a su derecha (#255).
       columnas: *ii_7_2_x
+  # #256: posgrado por institución. 2020–2023 rotulan «INGRESADOS», «MATRICULADOS» (o «MATRÍCULA») y «EGRESADOS» lo que
+  # 2024 rotula «INGRESO», «MATRÍCULA» y «EGRESO»: mismo cuadro y misma medida. En II-7.2.5 el TOTAL de matrícula (E)
+  # no tiene rótulo en ningún año: es la suma de su grupo (2024: 356 = 187 + 169).
+  II-7.2.5:
+    2020: &ii_7_2_5
+      motivo: >-
+        «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO»
+        de 2024 (#256). La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.
+      columnas: *ii_7_2_x
+    2021: *ii_7_2_5
+    2022: *ii_7_2_5
+    2023: *ii_7_2_5
+    2024: *ii_7_2_5
+  II-7.2.6:
+    2020: &ii_7_2_6
+      motivo: >-
+        «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y
+        misma medida (#256).
+      columnas: *ii_7_2_x
+    2021: *ii_7_2_6
+    2022: *ii_7_2_6
+    2023: *ii_7_2_6
+    2024: *ii_7_2_6
+  II-7.2.7:
+    2020: *ii_7_2_6
+    2021: *ii_7_2_6
+    2022: *ii_7_2_6
+    2023: *ii_7_2_6
+    2024: *ii_7_2_6
   II-7.1.2:
     2020: &ii_7_1_2_hasta_2022
       motivo: >-
@@ -410,6 +442,16 @@ observaciones_sin_cargar:
       patron: ""
       categorias: [fundacion_politecnico_de_punta_del_este]
       motivo: "La Fundación Politécnico de Punta del Este en 2020 no se carga: el anuario publica 0 en los totales con el sexo «s/d» (y en 2021–2023 todo «s/d»); el 0 no es un dato (mantenedor, #173 y #241)."
+  II-7.2.5:  # #256 (mantenedor): la matrícula de posgrado de la UdelaR es «s/d» los cinco años
+    anios: [2020, 2021, 2022, 2023, 2024]
+    patron: matricula
+    categorias: [total]
+    motivo: "La matrícula del TOTAL de universidades públicas no se carga: la UdelaR la publica «s/d» todos los años, así que el TOTAL es solo la UTEC (que sí se carga) y se leería como el de todas las públicas (mantenedor, #256). El ingreso y el egreso del TOTAL sí se cargan."
+  II-7.2.6:  # D4 por fila (#256), como II-7.2.2: el pie de 2024 dice que la UDE publica su último dato, de 2023 (los mismos valores)
+    anios: [2024]
+    patron: ""
+    categorias: [universidad_de_la_empresa]
+    motivo: "La Universidad de la Empresa en 2024 no se carga: el anuario repite su dato de 2023 (pie: «Último dato disponible de la Universidad de la Empresa año 2023»), que ya se cargó con su año (D4, #256)."
   II-7.1.2:  # #241 (mantenedor): la UdelaR es la única oferta de posgrado del departamento y viene «0» con sexo «s/d»
     - anios: [2023]
       patron: matricula_total
@@ -472,6 +514,16 @@ solo_filas:
   II-7.2.3: ["INST UNIV ASOCIACIÓN CRISTIANA DE JÓVENES", "INST METODISTA UNIV CRANDON", "INST UNIV MONSEÑOR MARIANO SOLER",
              "INST UNIV FRANCISCO DE ASÍS", "INST UNIV CEDIIAP", "FUNDACIÓN POLITÉCNICO DE PUNTA DEL ESTE",
              "INSTITUTO UNIVERSITARIO ELBIO FERNÁNDEZ", "INSTITUTO MILITAR DE ESTUDIOS SUPERIORES", "ESCUELA NACIONAL DE POLICÍA"]
+  # #256 (mantenedor en #242): posgrado por institución, igual que el grado. «UCU$»: solo la fila de la universidad, no la
+  # de su «UCU BUSSINESS SCHOOL». II-7.2.7: los nombres que cambian entre años se leen con el de 2024 (`rotulos_de_fila`).
+  II-7.2.5: ["UdelaR", "UTEC"]
+  II-7.2.6: ["UCU$", "UNIVERSIDAD ORT URUGUAY", "UNIVERSIDAD DE MONTEVIDEO", "UNIVERSIDAD DE LA EMPRESA", "UNIVERSIDAD CLAEH"]
+  II-7.2.7: ["APU-INSTITUTO UNIVERSITARIO DE POSTGRADO EN PSICOANÁLISIS (IUPP)",
+             "INSTITUTO UNIVERSITARIO CENTRO DE ESTUDIO Y DIAGNOSTICO DE LAS DISGNANCIAS DEL URUGUAY (IUCEDDU)",
+             "Centro de Altos Estudios Nacionales (CALEN)", "ESCUELA DE GUERRA NAVAL",
+             "Instituto de Perfeccionamiento y Estudios Superiores -IPES", "INST UNIV FRANCISCO DE ASÍS",
+             "POLITÉCNICO DE PUNTA DEL ESTE", "AUDEPP", "INST UNIV ASOCIACIÓN CRISTIANA DE JÓVENES", "FLACSO", "CENTRO UNO$",
+             "CEDIIAP", "IMES"]
 
 # columnas_fuera_del_cuadro (#255): columnas sin encabezado, a la derecha del cuadro, con números sueltos que no son
 # del cuadro (cuentas de trabajo). Se marcan `omitir`: no se cargan y el archivo no frena por ellas (AC-E9).
@@ -520,6 +572,18 @@ rotulos_de_fila:
     "UNIVERSIDAD TECNOLÓGICA -UTEC": "UTEC"   # 2020–2023; « UTEC» en 2024
   II-7.2.2:
     "UNIVERSIDAD DE LA EMPRESA": "UNIVERSIDAD DE LA EMPRESA"  # 2024 «…**» (llamada): el nombre del indicador no depende del año
+  # #256: posgrado, con los mismos rótulos que el grado
+  II-7.2.5:
+    "TOTAL UNIVERSIDADES PÚBLICAS": "TOTAL"
+    "TOTAL UDELAR": "UdelaR"
+    "UNIVERSIDAD TECNOLÓGICA -UTEC": "UTEC"
+  II-7.2.6:
+    "UNIVERSIDAD DE LA EMPRESA": "UNIVERSIDAD DE LA EMPRESA"  # 2024 «…**»
+  II-7.2.7:  # el nombre de 2024 para la misma institución en todos los años (AC-E13: un id por institución)
+    "INSTITUTO UNIVERSITARIO DE POSTGRADO EN PSICOANÁLISIS (IUPP)": "APU-INSTITUTO UNIVERSITARIO DE POSTGRADO EN PSICOANÁLISIS (IUPP)"  # 2020–2021
+    "Escuela de Guerra Naval (ESGUE)": "ESCUELA DE GUERRA NAVAL"            # 2020
+    "FRANCISCO DE ASIS": "INST UNIV FRANCISCO DE ASÍS"                      # 2020–2021
+    "IUACJ": "INST UNIV ASOCIACIÓN CRISTIANA DE JÓVENES"                     # 2021
 
 # filas_de_establecimiento (#173, mantenedor): cuadros A con filas de establecimiento entre los territorios; no se
 # cargan, por nombre (sin tildes ni mayúsculas). `sangradas`: las que se saltean solo si el rótulo empieza con espacios
@@ -673,6 +737,10 @@ controles_excepciones:
       2024:
         motivo: "el TOTAL incluye a la Universidad de la Empresa, que repite su dato de 2023 y en 2024 no se carga (D4): las instituciones cargadas no suman el total"
         indicadores: [edu_ii_7_2_2_ingreso_total, edu_ii_7_2_2_ingreso_sexo_v, edu_ii_7_2_2_ingreso_sexo_m, edu_ii_7_2_2_matricula_total, edu_ii_7_2_2_matricula_sexo_v, edu_ii_7_2_2_matricula_sexo_m, edu_ii_7_2_2_egreso_total, edu_ii_7_2_2_egreso_sexo_v, edu_ii_7_2_2_egreso_sexo_m]
+    II-7.2.6:  # #256, como II-7.2.2
+      2024:
+        motivo: "el TOTAL incluye a la Universidad de la Empresa, que repite su dato de 2023 y en 2024 no se carga (D4): las instituciones cargadas no suman el total"
+        indicadores: [edu_ii_7_2_6_ingreso_total, edu_ii_7_2_6_ingreso_sexo_v, edu_ii_7_2_6_ingreso_sexo_m, edu_ii_7_2_6_matricula_total, edu_ii_7_2_6_matricula_sexo_v, edu_ii_7_2_6_matricula_sexo_m, edu_ii_7_2_6_egreso_total, edu_ii_7_2_6_egreso_sexo_v, edu_ii_7_2_6_egreso_sexo_m]
     II-7.2.3:  # #255
       2023:
         motivo: "el TOTAL incluye al Instituto Metodista Universitario Crandon, que repite su dato de 2022 y en 2023 no se carga (D4): las instituciones cargadas no suman el total"

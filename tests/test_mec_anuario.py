@@ -588,3 +588,35 @@ def test_269_la_serie_por_institucion_de_ii_7_2_8():
     assert any(p.startswith("UdelaR: Hasta el 2017") for p in d.attrs["pie"])
     with pytest.raises(mec.ErrorAnuario, match="AC-E10"):
         mec.parsear_serie_instituciones(XLSX[2024], 2023)
+
+
+def test_256_posgrado_por_institucion_con_el_mismo_id_entre_anios():
+    """#256 (mantenedor en #242): en II-7.2.5–7 se cargan el TOTAL y las instituciones, a nivel país; servicios,
+    departamentos y carreras no (AC-E20). «UCU$» no alcanza a la «UCU BUSSINESS SCHOOL», que es de la UCU. En II-7.2.7
+    los nombres que cambian entre años se leen con el de 2024 (AC-E13: un id por institución)."""
+    for anio in (2023, 2024):
+        c = cuadro("II-7.2.5", anio)
+        assert set(c.datos.territorio_id) == {mec.PAIS}
+        assert {i.split("__")[1] for i in c.datos.indicador} == {"total", "udelar", "utec"}, anio
+    c = cuadro("II-7.2.5", 2024)
+    assert valor(c, "edu_ii_7_2_5_ingreso_total__total", "pais/UY") == 2783
+    assert valor(c, "edu_ii_7_2_5_matricula_total__utec", "pais/UY") == 356  # la columna E, sin rótulo en el archivo
+    c = cuadro("II-7.2.6", 2024)
+    assert {i.split("__")[1] for i in c.datos.indicador} == {"total", "ucu", "universidad_ort_uruguay", "universidad_de_montevideo",
+                                                             "universidad_de_la_empresa", "universidad_claeh"}
+    assert valor(c, "edu_ii_7_2_6_matricula_total__ucu", "pais/UY") == 1441
+    c = cuadro("II-7.2.7", 2024)
+    assert valor(c, "edu_ii_7_2_7_matricula_total__total", "pais/UY") == 407
+    assert valor(c, "edu_ii_7_2_7_ingreso_total__flacso", "pais/UY") == 110
+    instituciones_2023 = {i.split("__")[1] for i in cuadro("II-7.2.7", 2023).datos.indicador}
+    assert "apu_instituto_universitario_de_postgrado_en_psicoanalisis_iupp" in instituciones_2023
+
+
+def test_256_un_rotulo_con_signo_pesos_se_compara_entero():
+    """#256: «UCU$» en `solo_filas` toma solo la fila «UCU»; sin el «$», «UCU BUSSINESS SCHOOL» sería otra categoría."""
+    e = REG["cuadros"]["II-7.2.6"]
+    c = mec.parsear_cuadro(XLSX[2024], "II-7.2.6", 2024, e["mapeo"][2024], "C", (), None, ["UCU"])
+    assert "edu_ii_7_2_6_ingreso_total__ucu_bussiness_school" in set(c.datos.indicador)
+    c = mec.parsear_cuadro(XLSX[2024], "II-7.2.6", 2024, e["mapeo"][2024], "C", (), None, ["UCU$"])
+    assert "edu_ii_7_2_6_ingreso_total__ucu_bussiness_school" not in set(c.datos.indicador)
+    assert "edu_ii_7_2_6_ingreso_total__ucu" in set(c.datos.indicador)

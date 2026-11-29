@@ -643,3 +643,23 @@ def test_269_control_de_la_serie_por_institucion():
     res = Resultado()
     control_serie_instituciones(obs([("priv", "2012", 8), ("a", "2012", 3), ("b", "2012", 4)]), manual, res, Excepciones(manual), set())
     assert res.controles.fallas == [] and any("del archivo" in a for a in res.advertencias)
+
+
+def test_256_la_matricula_del_total_de_universidades_publicas_no_se_carga():
+    """#256 (mantenedor): en II-7.2.5 la matrícula de la UdelaR es «s/d» todos los años, así que la del TOTAL es solo la
+    UTEC: no se carga (la de la UTEC sí, y el ingreso del TOTAL también). En II-7.2.6 la UDE de 2024 repite 2023 (D4)."""
+    from mec_anuario_cargar import quitar_sin_cargar
+
+    manual = yaml.safe_load((RAIZ / "fuentes" / "mec_anuario" / "mapeo_manual.yml").read_text(encoding="utf-8"))
+    cuadro_de = {"edu_ii_7_2_5_matricula_total": "II-7.2.5", "edu_ii_7_2_5_matricula_sexo_v": "II-7.2.5",
+                 "edu_ii_7_2_5_ingreso_total": "II-7.2.5", "edu_ii_7_2_6_ingreso_total": "II-7.2.6"}
+    obs = pd.DataFrame([
+        {"indicador": i, "territorio_id": "INE-2023/pais/UY", "periodo": p, "valor": v}
+        for i, p, v in (("edu_ii_7_2_5_matricula_total__total", "2024", 356), ("edu_ii_7_2_5_matricula_sexo_v__total", "2020", 116),
+                        ("edu_ii_7_2_5_matricula_total__utec", "2024", 356), ("edu_ii_7_2_5_ingreso_total__total", "2024", 2783),
+                        ("edu_ii_7_2_6_ingreso_total__universidad_de_la_empresa", "2024", 138),
+                        ("edu_ii_7_2_6_ingreso_total__universidad_de_la_empresa", "2023", 138))])
+    quedan = quitar_sin_cargar(obs, manual["observaciones_sin_cargar"], cuadro_de)
+    assert sorted(zip(quedan.indicador, quedan.periodo)) == [
+        ("edu_ii_7_2_5_ingreso_total__total", "2024"), ("edu_ii_7_2_5_matricula_total__utec", "2024"),
+        ("edu_ii_7_2_6_ingreso_total__universidad_de_la_empresa", "2023")]
