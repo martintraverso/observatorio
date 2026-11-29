@@ -606,6 +606,14 @@ def test_256_posgrado_por_institucion_con_el_mismo_id_entre_anios():
                                                              "universidad_de_la_empresa", "universidad_claeh"}
     assert valor(c, "edu_ii_7_2_6_matricula_total__ucu", "pais/UY") == 1441
     c = cuadro("II-7.2.7", 2024)
+    assert {i.split("__")[1] for i in c.datos.indicador} == {
+        "total", "apu_instituto_universitario_de_postgrado_en_psicoanalisis_iupp",
+        "instituto_universitario_centro_de_estudio_y_diagnostico_de_las_disgnancias_del_uruguay_iuceddu",
+        "centro_de_altos_estudios_nacionales_calen", "instituto_de_perfeccionamiento_y_estudios_superiores_ipes", "flacso",
+        "inst_univ_francisco_de_asis", "centro_uno", "inst_univ_asociacion_cristiana_de_jovenes", "cediiap", "imes",
+        "escuela_de_guerra_naval", "audepp"}
+    for cod in ("II-7.2.6", "II-7.2.7"):
+        assert set(cuadro(cod, 2024).datos.territorio_id) == {mec.PAIS}, cod
     assert valor(c, "edu_ii_7_2_7_matricula_total__total", "pais/UY") == 407
     assert valor(c, "edu_ii_7_2_7_ingreso_total__flacso", "pais/UY") == 110
     instituciones_2023 = {i.split("__")[1] for i in cuadro("II-7.2.7", 2023).datos.indicador}

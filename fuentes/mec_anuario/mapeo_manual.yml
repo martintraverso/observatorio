@@ -446,6 +446,7 @@ observaciones_sin_cargar:
     anios: [2020, 2021, 2022, 2023, 2024]
     patron: matricula
     categorias: [total]
+    # si un anuario nuevo trae la matrícula de la UdelaR, esta regla se revisa (el TOTAL sería otra vez el de todas)
     motivo: "La matrícula del TOTAL de universidades públicas no se carga: la UdelaR la publica «s/d» todos los años, así que el TOTAL es solo la UTEC (que sí se carga) y se leería como el de todas las públicas (mantenedor, #256). El ingreso y el egreso del TOTAL sí se cargan."
   II-7.2.6:  # D4 por fila (#256), como II-7.2.2: el pie de 2024 dice que la UDE publica su último dato, de 2023 (los mismos valores)
     anios: [2024]
@@ -522,7 +523,7 @@ solo_filas:
              "INSTITUTO UNIVERSITARIO CENTRO DE ESTUDIO Y DIAGNOSTICO DE LAS DISGNANCIAS DEL URUGUAY (IUCEDDU)",
              "Centro de Altos Estudios Nacionales (CALEN)", "ESCUELA DE GUERRA NAVAL",
              "Instituto de Perfeccionamiento y Estudios Superiores -IPES", "INST UNIV FRANCISCO DE ASÍS",
-             "POLITÉCNICO DE PUNTA DEL ESTE", "AUDEPP", "INST UNIV ASOCIACIÓN CRISTIANA DE JÓVENES", "FLACSO", "CENTRO UNO$",
+             "POLITÉCNICO DE PUNTA DEL ESTE", "AUDEPP", "INST UNIV ASOCIACIÓN CRISTIANA DE JÓVENES", "FLACSO", "CENTRO UNO",
              "CEDIIAP", "IMES"]
 
 # columnas_fuera_del_cuadro (#255): columnas sin encabezado, a la derecha del cuadro, con números sueltos que no son
