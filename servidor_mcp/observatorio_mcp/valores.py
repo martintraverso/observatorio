@@ -80,6 +80,7 @@ class Valores:
         if not periodos:
             raise ToolError(f"El indicador «{indicador}» no tiene valores publicados.")
         nombres = [p for p, _ in periodos]
+        periodo = periodo.strip() if periodo else None
         if periodo is None:
             periodo, elegido = nombres[-1], "el último con datos del indicador"
         elif periodo not in nombres:
@@ -123,8 +124,9 @@ class Valores:
         """§4.4: por qué no hay y dónde sí hay (territorios que lo contienen, otros niveles), sin sus valores."""
         nivel = self.territorios[id_]["nivel"]
         niveles = list(ind["niveles"] or [])
-        if nivel not in niveles:
-            motivo = f"no se publica por {ETIQUETA.get(nivel, nivel).lower()}"
+        etiqueta = ETIQUETA.get(nivel, nivel)
+        if ind["niveles"] is not None and nivel not in niveles:  # sin metadatos de niveles no se afirma que no se publica
+            motivo = f"no se publica por {etiqueta if etiqueta.isupper() else etiqueta.lower()}"
         else:
             motivo = f"sin dato para {periodo}"
         contenedores = self._contenedores(id_)

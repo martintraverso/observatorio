@@ -460,15 +460,17 @@ def test_mcp13_sin_dato_para_el_periodo_ofrece_el_que_lo_contiene_sin_su_valor(b
     assert sd["alternativas"]["periodos_con_dato_en_este_territorio"] == []
 
 
-def test_mcp13_pertenece_a_cuenta_como_contenedor(servidor, base):
-    """AC-MCP13: un segmento sin dato en un período ofrece también la localidad a la que pertenece (`pertenece_a`)."""
+def test_mcp13_pertenece_a_cuenta_como_contenedor(base, tmp_path):
+    """AC-MCP13: un segmento sin dato (borrado en una copia) ofrece también la localidad a la que pertenece
+    (`pertenece_a`), si la localidad tiene dato en ese período."""
     con = duckdb.connect(str(base.ruta), read_only=True)
-    seg, loc = con.execute("select origen_id, destino_id from correspondencias c join territorios t on t.id = c.destino_id "
-                           "where tipo = 'pertenece_a' and destino_id in (select territorio_id from observaciones "
-                           "where indicador = 'pob_total') order by 1 limit 1").fetchone()
-    from observatorio_mcp.valores import Valores
-    v = Valores(con, {t["id"]: t for t in crear_servidor(base)._busqueda.territorios})
-    assert loc in v._contenedores(seg)
+    seg, loc = con.execute("select origen_id, destino_id from correspondencias where tipo = 'pertenece_a' and destino_id "
+                           "in (select territorio_id from observaciones where indicador = 'pob_total') order by 1 limit 1").fetchone()
+    con.close()
+    s = crear_servidor(copia_de_base(base, tmp_path, f"delete from observaciones where indicador = 'pob_total' "
+                                                     f"and territorio_id = '{seg}'"))
+    (sd,) = llamar(s, "obtener_valores", {"indicador": "pob_total", "territorios": [seg]})["sin_dato"]
+    assert loc in [t["id"] for t in sd["alternativas"]["territorios_que_lo_contienen"]]
 
 
 def test_mcp14_todo_valor_devuelto_esta_en_observaciones(servidor, base):
@@ -514,12 +516,19 @@ def test_mcp15_estimados_y_calculados_marcados_con_la_formula(base, tmp_path):
     assert r["indicador"]["calculado"] is True and r["indicador"]["formula"] == "pob_mujeres / pob_total × 100"
 
 
-def test_mcp17_sin_periodo_usa_el_ultimo_y_lo_dice(servidor):
-    """AC-MCP17: sin período, el último con datos, y el resultado dice cuál y por qué."""
-    r = llamar(servidor, "obtener_valores", {"indicador": "pob_total", "territorios": ["departamento/07"]})
-    assert r["periodo"] == "2023" and "último" in r["periodo_elegido"]
-    r = llamar(servidor, "obtener_valores", {"indicador": "pob_total", "territorios": ["departamento/07"], "periodo": "2023"})
-    assert r["periodo_elegido"] == "el pedido"
+def test_mcp17_sin_periodo_usa_el_ultimo_y_lo_dice(base, tmp_path):
+    """AC-MCP17: sin período, el último con datos por su fecha de fin (no por la etiqueta), y el resultado dice cuál.
+    En una copia con dos períodos más de Flores cuyas etiquetas ordenan al revés que sus fechas."""
+    otro = ("insert into observaciones select indicador, territorio_id, '{p}', DATE '{i}', DATE '{f}', tipo_periodo, "
+            "valor + {d}, es_estimado, captura_id from observaciones where indicador = 'pob_total' "
+            "and territorio_id = 'INE-2023/departamento/07'")
+    s = crear_servidor(copia_de_base(base, tmp_path, otro.format(p="Z-antes", i="2011-01-01", f="2011-01-01", d=1),
+                                     otro.format(p="A-despues", i="2030-01-01", f="2030-01-01", d=2)))
+    r = llamar(s, "obtener_valores", {"indicador": "pob_total", "territorios": ["departamento/07"]})
+    assert r["periodo"] == "A-despues" and r["periodo_elegido"] == "el último con datos del indicador"
+    assert r["valores"][0]["periodo"]["etiqueta"] == "A-despues"
+    r = llamar(s, "obtener_valores", {"indicador": "pob_total", "territorios": ["departamento/07"], "periodo": " 2023 "})
+    assert r["periodo"] == "2023" and r["periodo_elegido"] == "el pedido"
 
 
 @pytest.mark.parametrize("args, herramienta", [
