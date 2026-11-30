@@ -628,3 +628,18 @@ def test_256_un_rotulo_con_signo_pesos_se_compara_entero():
     c = mec.parsear_cuadro(XLSX[2024], "II-7.2.6", 2024, e["mapeo"][2024], "C", (), None, ["UCU$"])
     assert "edu_ii_7_2_6_ingreso_total__ucu_bussiness_school" not in set(c.datos.indicador)
     assert "edu_ii_7_2_6_ingreso_total__ucu" in set(c.datos.indicador)
+
+
+def test_257_personal_universitario_por_institucion():
+    """#257 (mantenedor en #242): en II-7.3.1 se cargan el TOTAL y cada institución, por carga horaria y sexo, a nivel
+    país. Las filas de función y los subtotales por sector no se cargan: «Total Personal Docente» y los «TOTAL …» de
+    sector no abren un grupo (`rotulos_de_fila`), y «TOTAL UDELAR DOCENTE Y NO DOCENTE*» es la UdelaR."""
+    c = cuadro("II-7.3.1", 2024)
+    assert set(c.datos.territorio_id) == {mec.PAIS}
+    cats = {i.split("__")[1] for i in c.datos.indicador}
+    assert "udelar" in cats and "flacso" in cats and "ucu" in cats
+    assert not any(x.startswith(("personal", "subtotal", "docente", "no_desagregable")) for x in cats)
+    assert valor(c, "edu_ii_7_3_1_carga_horaria_semanal_total__udelar", "pais/UY") == 18056
+    assert valor(c, "edu_ii_7_3_1_carga_horaria_semanal_19_y_sexo_m__ucu", "pais/UY") == 1154
+    c = cuadro("II-7.3.1", 2023)
+    assert "total" not in {i.split("__")[1] for i in c.datos.indicador}  # 2023 y 2024 no publican el total del cuadro

@@ -20901,7 +20901,7 @@ cuadros:
       2022: C
       2023: C
       2024: C
-    ola: 2
+    ola: 1
     unidad: docentes
     anios:
     - 2020
@@ -20909,6 +20909,200 @@ cuadros:
     - 2022
     - 2023
     - 2024
+    mapeo:
+      2020:
+      - col: B
+        ruta: Carga horaria semanal/TOTAL
+        id: edu_ii_7_3_1_carga_horaria_semanal_total
+      - col: C
+        ruta: Carga horaria semanal/19 y -/Total
+        id: edu_ii_7_3_1_carga_horaria_semanal_19_y_total
+      - col: D
+        ruta: Carga horaria semanal/19 y -/Sexo/V
+        id: edu_ii_7_3_1_carga_horaria_semanal_19_y_sexo_v
+      - col: E
+        ruta: Carga horaria semanal/19 y -/Sexo/M
+        id: edu_ii_7_3_1_carga_horaria_semanal_19_y_sexo_m
+      - col: F
+        ruta: Carga horaria semanal/20 a 39/Total
+        id: edu_ii_7_3_1_carga_horaria_semanal_20_a_39_total
+      - col: G
+        ruta: Carga horaria semanal/20 a 39/Sexo/V
+        id: edu_ii_7_3_1_carga_horaria_semanal_20_a_39_sexo_v
+      - col: H
+        ruta: Carga horaria semanal/20 a 39/Sexo/M
+        id: edu_ii_7_3_1_carga_horaria_semanal_20_a_39_sexo_m
+      - col: I
+        ruta: Carga horaria semanal/40 y +/Total
+        id: edu_ii_7_3_1_carga_horaria_semanal_40_y_total
+      - col: J
+        ruta: Carga horaria semanal/40 y +/Sexo/V
+        id: edu_ii_7_3_1_carga_horaria_semanal_40_y_sexo_v
+      - col: K
+        ruta: Carga horaria semanal/40 y +/Sexo/M
+        id: edu_ii_7_3_1_carga_horaria_semanal_40_y_sexo_m
+      2021:
+      - col: B
+        ruta: Carga horaria semanal/TOTAL
+        id: edu_ii_7_3_1_carga_horaria_semanal_total
+      - col: C
+        ruta: Carga horaria semanal/19 y -/Total
+        id: edu_ii_7_3_1_carga_horaria_semanal_19_y_total
+      - col: D
+        ruta: Carga horaria semanal/19 y -/Sexo/V
+        id: edu_ii_7_3_1_carga_horaria_semanal_19_y_sexo_v
+      - col: E
+        ruta: Carga horaria semanal/19 y -/Sexo/M
+        id: edu_ii_7_3_1_carga_horaria_semanal_19_y_sexo_m
+      - col: F
+        ruta: Carga horaria semanal/20 a 39/Total
+        id: edu_ii_7_3_1_carga_horaria_semanal_20_a_39_total
+      - col: G
+        ruta: Carga horaria semanal/20 a 39/Sexo/V
+        id: edu_ii_7_3_1_carga_horaria_semanal_20_a_39_sexo_v
+      - col: H
+        ruta: Carga horaria semanal/20 a 39/Sexo/M
+        id: edu_ii_7_3_1_carga_horaria_semanal_20_a_39_sexo_m
+      - col: I
+        ruta: Carga horaria semanal/40 y +/Total
+        id: edu_ii_7_3_1_carga_horaria_semanal_40_y_total
+      - col: J
+        ruta: Carga horaria semanal/40 y +/Sexo/V
+        id: edu_ii_7_3_1_carga_horaria_semanal_40_y_sexo_v
+      - col: K
+        ruta: Carga horaria semanal/40 y +/Sexo/M
+        id: edu_ii_7_3_1_carga_horaria_semanal_40_y_sexo_m
+      2022:
+      - col: B
+        ruta: Carga horaria semanal/TOTAL
+        id: edu_ii_7_3_1_carga_horaria_semanal_total
+      - col: C
+        ruta: Carga horaria semanal/19 y -/Total
+        id: edu_ii_7_3_1_carga_horaria_semanal_19_y_total
+      - col: D
+        ruta: Carga horaria semanal/19 y -/Sexo/V
+        id: edu_ii_7_3_1_carga_horaria_semanal_19_y_sexo_v
+      - col: E
+        ruta: Carga horaria semanal/19 y -/Sexo/M
+        id: edu_ii_7_3_1_carga_horaria_semanal_19_y_sexo_m
+      - col: F
+        ruta: Carga horaria semanal/20 a 39/Total
+        id: edu_ii_7_3_1_carga_horaria_semanal_20_a_39_total
+      - col: G
+        ruta: Carga horaria semanal/20 a 39/Sexo/V
+        id: edu_ii_7_3_1_carga_horaria_semanal_20_a_39_sexo_v
+      - col: H
+        ruta: Carga horaria semanal/20 a 39/Sexo/M
+        id: edu_ii_7_3_1_carga_horaria_semanal_20_a_39_sexo_m
+      - col: I
+        ruta: Carga horaria semanal/40 y +/Total
+        id: edu_ii_7_3_1_carga_horaria_semanal_40_y_total
+      - col: J
+        ruta: Carga horaria semanal/40 y +/Sexo/V
+        id: edu_ii_7_3_1_carga_horaria_semanal_40_y_sexo_v
+      - col: K
+        ruta: Carga horaria semanal/40 y +/Sexo/M
+        id: edu_ii_7_3_1_carga_horaria_semanal_40_y_sexo_m
+      2023:
+      - col: B
+        ruta: Carga horaria semanal/TOTAL
+        id: edu_ii_7_3_1_carga_horaria_semanal_total
+      - col: C
+        ruta: Carga horaria semanal/19 y -/Total
+        id: edu_ii_7_3_1_carga_horaria_semanal_19_y_total
+      - col: D
+        ruta: Carga horaria semanal/19 y -/Sexo/V
+        id: edu_ii_7_3_1_carga_horaria_semanal_19_y_sexo_v
+      - col: E
+        ruta: Carga horaria semanal/19 y -/Sexo/M
+        id: edu_ii_7_3_1_carga_horaria_semanal_19_y_sexo_m
+      - col: F
+        ruta: Carga horaria semanal/20 a 39/Total
+        id: edu_ii_7_3_1_carga_horaria_semanal_20_a_39_total
+      - col: G
+        ruta: Carga horaria semanal/20 a 39/Sexo/V
+        id: edu_ii_7_3_1_carga_horaria_semanal_20_a_39_sexo_v
+      - col: H
+        ruta: Carga horaria semanal/20 a 39/Sexo/M
+        id: edu_ii_7_3_1_carga_horaria_semanal_20_a_39_sexo_m
+      - col: I
+        ruta: Carga horaria semanal/40 y +/Total
+        id: edu_ii_7_3_1_carga_horaria_semanal_40_y_total
+      - col: J
+        ruta: Carga horaria semanal/40 y +/Sexo/V
+        id: edu_ii_7_3_1_carga_horaria_semanal_40_y_sexo_v
+      - col: K
+        ruta: Carga horaria semanal/40 y +/Sexo/M
+        id: edu_ii_7_3_1_carga_horaria_semanal_40_y_sexo_m
+      2024:
+      - col: B
+        ruta: Carga horaria semanal/TOTAL
+        id: edu_ii_7_3_1_carga_horaria_semanal_total
+      - col: C
+        ruta: Carga horaria semanal/19 y -/Total
+        id: edu_ii_7_3_1_carga_horaria_semanal_19_y_total
+      - col: D
+        ruta: Carga horaria semanal/19 y -/Sexo/V
+        id: edu_ii_7_3_1_carga_horaria_semanal_19_y_sexo_v
+      - col: E
+        ruta: Carga horaria semanal/19 y -/Sexo/M
+        id: edu_ii_7_3_1_carga_horaria_semanal_19_y_sexo_m
+      - col: F
+        ruta: Carga horaria semanal/20 a 39/Total
+        id: edu_ii_7_3_1_carga_horaria_semanal_20_a_39_total
+      - col: G
+        ruta: Carga horaria semanal/20 a 39/Sexo/V
+        id: edu_ii_7_3_1_carga_horaria_semanal_20_a_39_sexo_v
+      - col: H
+        ruta: Carga horaria semanal/20 a 39/Sexo/M
+        id: edu_ii_7_3_1_carga_horaria_semanal_20_a_39_sexo_m
+      - col: I
+        ruta: Carga horaria semanal/40 y +/Total
+        id: edu_ii_7_3_1_carga_horaria_semanal_40_y_total
+      - col: J
+        ruta: Carga horaria semanal/40 y +/Sexo/V
+        id: edu_ii_7_3_1_carga_horaria_semanal_40_y_sexo_v
+      - col: K
+        ruta: Carga horaria semanal/40 y +/Sexo/M
+        id: edu_ii_7_3_1_carga_horaria_semanal_40_y_sexo_m
+    solo_filas:
+    - UdelaR
+    - UNIVERSIDAD TECNOLÓGICA (UTEC)
+    - UCU$
+    - UNIVERSIDAD ORT URUGUAY
+    - UNIVERSIDAD DE MONTEVIDEO
+    - UNIVERSIDAD DE LA EMPRESA
+    - UNIVERSIDAD CLAEH
+    - INST METODISTA UNIV CRANDON
+    - INST UNIV DE POSTGRADO EN PSICOANÁLISIS (APU)
+    - INST UNIV ASOCIACIÓN CRISTIANA DE JÓVENES
+    - INST UNIV MONSEÑOR MARIANO SOLER
+    - INST UNIV FRANCISCO DE ASÍS
+    - INST UNIV CEDIIAP
+    - Fundación Politécnico de Punta del Este
+    - Centro de Altos Estudios Nacionales
+    - Escuela de Guerra Naval (ESGUE)
+    - IPES
+    - Instituto Universitario Elbio Fernández
+    - AUDEPP
+    - IUCEDDU
+    - INSTITUTO MILITAR DE ESTUDIOS SUPERIORES
+    - ESCUELA NACIONAL DE POLICÍA
+    - FLACSO
+    rotulos_de_fila:
+      TOTAL DOCENTE Y NO DOCENTE: TOTAL
+      TOTAL UDELAR DOCENTE Y NO DOCENTE: UdelaR
+      UNIVERSIDAD DE LA EMPRESA: UNIVERSIDAD DE LA EMPRESA
+      Total Personal Docente: 'Subtotal: personal docente'
+      Total Personal NO Docente: 'Subtotal: personal no docente'
+      TOTAL INSTITUCIONES UNIVERSITARIAS PÚBLICAS DOCENTE Y NO DOCENTE: 'Subtotal: instituciones públicas'
+      TOTAL PRIVADOS DOCENTE Y NO DOCENTE: 'Subtotal: instituciones privadas'
+      TOTAL SEGURIDAD Y DEFENSA DOCENTE Y NO DOCENTE: 'Subtotal: seguridad y defensa'
+    datos_de_otro_anio:
+      2023:
+      - 'Nota: - último dato disponible del Instituto Metodista Universitario Crandon año 2022.'
+      2024:
+      - '** Último dato disponible de UDE año 2023.'
   II-8.1.1:
     titulo: ESTUDIANTES MATRICULADOS EN CURSOS DE EDUCACIÓN TÉCNICA PARA JÓVENES Y ADULTOS POR GRANDES ÁREAS Y SEXO SEGÚN TIPO DE CURSO
     tipos:

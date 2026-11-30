@@ -663,3 +663,26 @@ def test_256_la_matricula_del_total_de_universidades_publicas_no_se_carga():
     assert sorted(zip(quedan.indicador, quedan.periodo)) == [
         ("edu_ii_7_2_5_ingreso_total__total", "2024"), ("edu_ii_7_2_5_matricula_total__utec", "2024"),
         ("edu_ii_7_2_6_ingreso_total__universidad_de_la_empresa", "2023")]
+
+
+def test_257_sexo_de_la_udelar_y_del_total_y_filas_en_cero_no_se_cargan():
+    """#257 (mantenedor): el sexo de la UdelaR y el del TOTAL no se cargan en ningún año (sí su carga horaria); las
+    filas con 0 en todas las celdas (IUACJ 2023–2024, Crandon 2024, Politécnico 2020) y la UDE 2024 (D4) tampoco."""
+    from mec_anuario_cargar import quitar_sin_cargar
+
+    manual = yaml.safe_load((RAIZ / "fuentes" / "mec_anuario" / "mapeo_manual.yml").read_text(encoding="utf-8"))
+    base = "edu_ii_7_3_1_carga_horaria_semanal"
+    cuadro_de = {f"{base}_19_y_sexo_v": "II-7.3.1", f"{base}_total": "II-7.3.1", f"{base}_19_y_total": "II-7.3.1"}
+    filas = (
+        (f"{base}_19_y_sexo_v__udelar", "2021", 1743), (f"{base}_19_y_sexo_v__total", "2022", 5073),
+        (f"{base}_19_y_total__udelar", "2021", 3663), (f"{base}_19_y_sexo_v__ucu", "2021", 805),
+        (f"{base}_total__inst_univ_asociacion_cristiana_de_jovenes", "2023", 0),
+        (f"{base}_total__inst_univ_asociacion_cristiana_de_jovenes", "2021", 255),
+        (f"{base}_total__inst_metodista_univ_crandon", "2024", 0), (f"{base}_total__universidad_de_la_empresa", "2024", 1208),
+        (f"{base}_total__fundacion_politecnico_de_punta_del_este", "2020", 0),
+    )
+    obs = pd.DataFrame([{"indicador": i, "territorio_id": "INE-2023/pais/UY", "periodo": p, "valor": v} for i, p, v in filas])
+    quedan = quitar_sin_cargar(obs, manual["observaciones_sin_cargar"], cuadro_de)
+    assert sorted(zip(quedan.indicador, quedan.periodo)) == [
+        (f"{base}_19_y_sexo_v__ucu", "2021"), (f"{base}_19_y_total__udelar", "2021"),
+        (f"{base}_total__inst_univ_asociacion_cristiana_de_jovenes", "2021")]
