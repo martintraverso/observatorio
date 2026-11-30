@@ -21,7 +21,7 @@ from observatorio_mcp.datos import Base, ErrorDatos, obtener_base
 from observatorio_mcp.servidor import crear_servidor
 
 RAIZ = Path(__file__).resolve().parents[1]
-HERRAMIENTAS = {"listar_fuentes", "buscar_territorios", "buscar_indicadores"}
+HERRAMIENTAS = {"listar_fuentes", "buscar_territorios", "buscar_indicadores", "obtener_valores"}
 
 
 @pytest.fixture(scope="module")
@@ -395,3 +395,147 @@ def test_mcp11_las_respuestas_reales_no_pasan_de_25_kb(servidor):
     for texto in conversar(servidor, todas):
         assert len(texto.encode()) <= busqueda.MAX_BYTES
         assert json.loads(texto)["devueltos"] <= 100
+
+
+# ---------------------------------------------------------------- MCP.4a (#292): valores, AC-MCP12…MCP15 y MCP17
+
+def copia_de_base(base, tmp_path, *sentencias) -> Base:
+    """Una copia de la base del fixture con cambios (una fuente, un valor estimado…), para probar casos que no trae."""
+    import shutil
+    copia = tmp_path / "observatorio.duckdb"
+    shutil.copy(base.ruta, copia)
+    with duckdb.connect(str(copia)) as con:
+        for sql in sentencias:
+            con.execute(sql)
+    return Base(copia, "datos-prueba")
+
+
+def test_mcp12_cada_valor_trae_unidad_periodo_nivel_marcas_nota_y_cita(servidor, base):
+    """AC-MCP12: unidad, período (etiqueta, inicio, fin, tipo), nivel, nombre del territorio, es_estimado, calculado,
+    nota y la cita: fuente, archivo, sha256, fecha de proceso y captura_id (los de la captura del valor)."""
+    r = llamar(servidor, "obtener_valores", {"indicador": "pob_total", "territorios": ["departamento/07", "INE-2023/seccion/0701"]})
+    assert r["release"] == "datos-prueba" and r["sin_dato"] == [] and len(r["valores"]) == 2
+    con = duckdb.connect(str(base.ruta), read_only=True)
+    nota = con.execute("select nota from indicadores where codigo = 'pob_total'").fetchone()[0]
+    assert r["indicador"]["nota"] == nota and r["indicador"]["calculado"] is False
+    for v in r["valores"]:
+        t = v["territorio"]
+        assert t["nombre"] and t["nivel"] in ("departamento", "seccion")
+        assert v["unidad"] == "personas" and v["es_estimado"] is False and v["calculado"] is False
+        captura, inicio, fin, tipo = con.execute(
+            "select captura_id, periodo_inicio, periodo_fin, tipo_periodo from observaciones where indicador = 'pob_total' "
+            "and territorio_id = ? and periodo = '2023'", [t["id"]]).fetchone()
+        assert v["periodo"] == {"etiqueta": "2023", "inicio": str(inicio), "fin": str(fin), "tipo": tipo}
+        archivo, sha, fecha = con.execute("select archivo, sha256, fecha_proceso from capturas where id = ?", [captura]).fetchone()
+        c = v["cita"]
+        assert (c["captura_id"], c["archivo"], c["sha256"], c["fecha_proceso"]) == (captura, archivo, sha, fecha)
+        assert c["fuente"] and c["organismo"] and sha[:12] in c["texto"] and "Período 2023" in c["texto"]
+    assert r["valores"][0]["territorio"] == {"id": "INE-2023/departamento/07", "nombre": "Flores", "nivel": "departamento"}
+
+
+def test_mcp13_un_nivel_que_no_se_publica_dice_por_que_y_donde_si(servidor):
+    """AC-MCP13 (§4.4): el Censo no publica la población del país en el fixture: `sin_dato` con «no se publica por
+    país» y los otros niveles; ningún valor en su lugar."""
+    r = llamar(servidor, "obtener_valores", {"indicador": "pob_total", "territorios": ["pais/UY"]})
+    assert r["valores"] == []
+    (s,) = r["sin_dato"]
+    assert s["territorio"]["id"] == "INE-2023/pais/UY" and s["sin_dato"] is True
+    assert s["motivo"] == "no se publica por país"
+    assert "departamento" in s["alternativas"]["otros_niveles"] and "pais" not in s["alternativas"]["otros_niveles"]
+    assert "valor" not in json.dumps(s)
+
+
+def test_mcp13_sin_dato_para_el_periodo_ofrece_el_que_lo_contiene_sin_su_valor(base, tmp_path):
+    """AC-MCP13: sin el valor de una sección (borrado en una copia), dice «sin dato para 2023» y ofrece el
+    departamento que la contiene, sin dar su valor en lugar del de la sección."""
+    s = crear_servidor(copia_de_base(base, tmp_path, "delete from observaciones where indicador = 'pob_total' "
+                                                     "and territorio_id = 'INE-2023/seccion/0703'"))
+    r = llamar(s, "obtener_valores", {"indicador": "pob_total", "territorios": ["seccion/0703"]})
+    assert r["valores"] == []
+    (sd,) = r["sin_dato"]
+    assert sd["motivo"] == "sin dato para 2023"
+    contienen = [t["id"] for t in sd["alternativas"]["territorios_que_lo_contienen"]]
+    assert "INE-2023/departamento/07" in contienen
+    assert all(set(t) == {"id", "nombre", "nivel"} for t in sd["alternativas"]["territorios_que_lo_contienen"])
+    assert sd["alternativas"]["periodos_con_dato_en_este_territorio"] == []
+
+
+def test_mcp13_pertenece_a_cuenta_como_contenedor(servidor, base):
+    """AC-MCP13: un segmento sin dato en un período ofrece también la localidad a la que pertenece (`pertenece_a`)."""
+    con = duckdb.connect(str(base.ruta), read_only=True)
+    seg, loc = con.execute("select origen_id, destino_id from correspondencias c join territorios t on t.id = c.destino_id "
+                           "where tipo = 'pertenece_a' and destino_id in (select territorio_id from observaciones "
+                           "where indicador = 'pob_total') order by 1 limit 1").fetchone()
+    from observatorio_mcp.valores import Valores
+    v = Valores(con, {t["id"]: t for t in crear_servidor(base)._busqueda.territorios})
+    assert loc in v._contenedores(seg)
+
+
+def test_mcp14_todo_valor_devuelto_esta_en_observaciones(servidor, base):
+    """AC-MCP14 (§4.1): cada valor que devuelve obtener_valores sobre el fixture —todos los indicadores en todos los
+    territorios— existe tal cual en `observaciones`; la población de un departamento es la publicada, nunca la suma de
+    sus secciones o segmentos."""
+    con = duckdb.connect(str(base.ruta), read_only=True)
+    publicadas = {(i, t, p): v for i, t, p, v in con.execute(
+        "select indicador, territorio_id, periodo, valor from observaciones").fetchall()}
+    indicadores = [c for (c,) in con.execute("select codigo from indicadores").fetchall()]
+    territorios = [t for (t,) in con.execute("select id from territorios order by id").fetchall()]
+    devueltos = []
+
+    async def todos(c):
+        for ind in indicadores:
+            for i in range(0, len(territorios), 20):
+                r = await c.call_tool("obtener_valores", {"indicador": ind, "territorios": territorios[i:i + 20]})
+                assert not r.is_error, r.content[0].text
+                d = json.loads(r.content[0].text)
+                devueltos.extend((ind, v["territorio"]["id"], v["periodo"]["etiqueta"], v["valor"]) for v in d["valores"])
+                assert len(d["valores"]) + len(d["sin_dato"]) == len(territorios[i:i + 20])
+    conversar(servidor, todos)
+    assert devueltos
+    for ind, t, p, v in devueltos:
+        assert publicadas.get((ind, t, p)) == v, (ind, t, p, v)
+    flores = {t: v for ind, t, p, v in devueltos if ind == "pob_total"}
+    secciones = sum(v for t, v in flores.items() if "/seccion/07" in t)
+    assert flores["INE-2023/departamento/07"] == publicadas[("pob_total", "INE-2023/departamento/07", "2023")]
+    assert flores["INE-2023/departamento/07"] != secciones  # el INE ubica parte de la población solo por departamento
+
+
+def test_mcp15_estimados_y_calculados_marcados_con_la_formula(base, tmp_path):
+    """AC-MCP15 (§4.2): un valor estimado dice `es_estimado` y un indicador calculado dice `calculado` con su fórmula
+    (en una copia del fixture, que no trae ninguno de los dos)."""
+    s = crear_servidor(copia_de_base(
+        base, tmp_path,
+        "update observaciones set es_estimado = true where indicador = 'pob_mujeres' and territorio_id = 'INE-2023/seccion/0701'",
+        "update indicadores set es_derivado = true, formula = 'pob_mujeres / pob_total × 100' where codigo = 'pob_mujeres'"))
+    r = llamar(s, "obtener_valores", {"indicador": "pob_mujeres", "territorios": ["seccion/0701", "seccion/0702"]})
+    marcas = {v["territorio"]["id"]: (v["es_estimado"], v["calculado"], v.get("formula")) for v in r["valores"]}
+    assert marcas == {"INE-2023/seccion/0701": (True, True, "pob_mujeres / pob_total × 100"),
+                      "INE-2023/seccion/0702": (False, True, "pob_mujeres / pob_total × 100")}
+    assert r["indicador"]["calculado"] is True and r["indicador"]["formula"] == "pob_mujeres / pob_total × 100"
+
+
+def test_mcp17_sin_periodo_usa_el_ultimo_y_lo_dice(servidor):
+    """AC-MCP17: sin período, el último con datos, y el resultado dice cuál y por qué."""
+    r = llamar(servidor, "obtener_valores", {"indicador": "pob_total", "territorios": ["departamento/07"]})
+    assert r["periodo"] == "2023" and "último" in r["periodo_elegido"]
+    r = llamar(servidor, "obtener_valores", {"indicador": "pob_total", "territorios": ["departamento/07"], "periodo": "2023"})
+    assert r["periodo_elegido"] == "el pedido"
+
+
+@pytest.mark.parametrize("args, herramienta", [
+    ({"indicador": "pob_inventada", "territorios": ["departamento/07"]}, "buscar_indicadores"),
+    ({"indicador": "pob_total", "territorios": ["departamento/99"]}, "buscar_territorios"),
+    ({"indicador": "pob_total", "territorios": ["departamento/07"], "periodo": "1996"}, "buscar_indicadores"),
+])
+def test_mcp17_lo_desconocido_da_un_error_que_nombra_la_herramienta_de_busqueda(servidor, args, herramienta):
+    """AC-MCP17: un período, indicador o territorio desconocido es un error que dice qué herramienta usar."""
+    assert herramienta in error_de(servidor, "obtener_valores", args)
+
+
+def test_mcp11_obtener_valores_no_pasa_de_25_kb_ni_de_20_territorios(servidor, base):
+    """AC-MCP11: con 20 territorios (el máximo) la respuesta no pasa de ~25 kB; 21 es un error del esquema."""
+    con = duckdb.connect(str(base.ruta), read_only=True)
+    ids = [t for (t,) in con.execute("select id from territorios where nivel = 'segmento' order by id limit 21").fetchall()]
+    r = conversar(servidor, lambda c: c.call_tool("obtener_valores", {"indicador": "pob_total", "territorios": ids[:20]}))
+    assert not r.is_error and len(r.content[0].text.encode()) <= busqueda.MAX_BYTES
+    assert error_de(servidor, "obtener_valores", {"indicador": "pob_total", "territorios": ids})

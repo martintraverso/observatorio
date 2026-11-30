@@ -8,10 +8,12 @@ from typing import Annotated
 
 import duckdb
 from mcp.server.mcpserver import MCPServer
+from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import Field
 
-from .busqueda import LIMITE, LIMITE_MAX, Busqueda, paginar
+from .busqueda import LIMITE, LIMITE_MAX, MAX_BYTES, Busqueda, bytes_resultado, paginar
 from .datos import Base, ErrorDatos, obtener_base
+from .valores import MAX_TERRITORIOS, Valores, texto_cita
 
 Limite = Annotated[int, Field(ge=1, le=LIMITE_MAX, description=f"Cuántos resultados devolver (por defecto {LIMITE}, "
                                                                f"como mucho {LIMITE_MAX}).")]
@@ -86,7 +88,7 @@ def crear_servidor(base: Base) -> MCPServer:
             where f.estado = 'activa' order by f.nombre""").fetchall()
         fuentes = []
         for id_, nombre, organismo, licencia, pagina, frecuencia, archivo, sha, fecha in filas:
-            cita = f"{organismo}, {nombre}." + (f" Archivo {archivo} (sha256 {sha[:12]}…), procesado el {str(fecha)[:10]}." if archivo else "")
+            cita = texto_cita(organismo, nombre, archivo, sha, fecha)
             fuentes.append({"id": id_, "nombre": nombre, "organismo": organismo, "licencia": licencia, "pagina": pagina,
                             "frecuencia": frecuencia,
                             "ultima_captura": {"archivo": archivo, "sha256": sha, "fecha_proceso": fecha} if archivo else None,
@@ -118,7 +120,26 @@ def crear_servidor(base: Base) -> MCPServer:
                            limite: Limite = LIMITE) -> dict:
         return busqueda.buscar_indicadores(texto, tema, nivel, limite, cabecera())
 
-    servidor._conexion = con  # para los tests (AC-MCP6: solo lectura)
+    valores = Valores(con, busqueda.por_id)
+
+    @servidor.tool(description=(
+        "Devuelve el valor publicado de un indicador en uno o más territorios (hasta " + str(MAX_TERRITORIOS) + "), "
+        "con unidad, período, nivel, si es estimado o calculado (con la fórmula), la nota del indicador y la cita (fuente, archivo, "
+        "sha256, fecha de proceso, captura_id). Sin período, usa el último con datos y lo dice. Si un territorio no "
+        "tiene dato, lo dice en sin_dato con el motivo y los territorios que lo contienen y los niveles que sí lo "
+        "tienen: nunca sumes ni sustituyas, pedí el valor de la alternativa si hace falta. Los ids salen de "
+        "buscar_indicadores y buscar_territorios."))
+    def obtener_valores(indicador: Annotated[str, Field(description="Código del indicador (de buscar_indicadores).")],
+                        territorios: Annotated[list[str], Field(min_length=1, max_length=MAX_TERRITORIOS,
+                                                                description="Ids de territorio (de buscar_territorios).")],
+                        periodo: Annotated[str | None, Field(description="Período, p. ej. «2023»; sin él, el último.")] = None
+                        ) -> dict:
+        resultado = {**cabecera(), **valores.obtener(indicador, territorios, periodo)}
+        if bytes_resultado(resultado) > MAX_BYTES:  # AC-MCP11
+            raise ToolError(f"La respuesta pasa de {MAX_BYTES // 1000} kB: pedí menos territorios por llamada.")
+        return resultado
+
+    servidor._conexion, servidor._busqueda = con, busqueda  # para los tests (AC-MCP6: solo lectura)
     return servidor
 
 

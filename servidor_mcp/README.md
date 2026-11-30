@@ -22,6 +22,7 @@ En Claude Desktop o Claude Code, como servidor stdio con el comando `observatori
 - `listar_fuentes`: las fuentes activas, con su última captura y el texto para citarla.
 - `buscar_territorios(texto, nivel?, depto?, limite?)`: el id de un territorio a partir de su nombre o código INE, sin importar tildes ni mayúsculas, ordenado como el buscador de la app. Las secciones y los segmentos se encuentran por código, o por nombre o número si se pide ese nivel dentro de un departamento («sección 3» de Flores es la 0703).
 - `buscar_indicadores(texto, tema?, nivel?, limite?)`: código, nombre, unidad, tema, fuente, niveles y períodos con datos, y si es calculado (con su fórmula).
+- `obtener_valores(indicador, territorios, periodo?)`: el valor publicado en hasta 20 territorios, con unidad, período, nivel, si es estimado o calculado (con la fórmula) y la cita (fuente, archivo, sha256, fecha de proceso, `captura_id`); la nota del indicador va una vez. Sin período, el último con datos. Si un territorio no tiene dato, `sin_dato` dice el motivo («no se publica por sección censal», «sin dato para 2023») y qué territorios que lo contienen y qué niveles sí lo tienen, sin dar sus valores en su lugar: nunca se suma ni se sustituye.
 
 Cada lista devuelve 20 resultados por defecto y como mucho 100, sin pasar de ~25 kB, y dice cuántos hay en total y cuántos quedaron afuera (`total`, `hay_mas`, `cuantos_mas`).
 

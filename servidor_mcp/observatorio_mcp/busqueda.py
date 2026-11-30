@@ -32,7 +32,7 @@ def plegar(texto: str) -> str:
     return " ".join(sin_tildes.lower().split())
 
 
-def _bytes(datos: dict) -> int:
+def bytes_resultado(datos: dict) -> int:
     """El largo en bytes del texto que manda el SDK: JSON con sangría de 2 (mcp.server.mcpserver.utilities)."""
     return len(pydantic_core.to_json(datos, fallback=str, indent=2))
 
@@ -47,12 +47,12 @@ def paginar(filas: list[dict], limite: int, clave: str, cabecera: dict | None = 
         return {**(cabecera or {}), "total": len(filas), "devueltos": min(n, len(filas)), "hay_mas": mas > 0,
                 "cuantos_mas": mas, clave: filas[:n]}
 
-    if _bytes(armar(limite)) <= MAX_BYTES:
+    if bytes_resultado(armar(limite)) <= MAX_BYTES:
         return armar(limite)
     bajo, alto = 1, limite  # la mayor cantidad que entra: entra `bajo`, no entra `alto`
     while alto - bajo > 1:
         medio = (bajo + alto) // 2
-        bajo, alto = (medio, alto) if _bytes(armar(medio)) <= MAX_BYTES else (bajo, medio)
+        bajo, alto = (medio, alto) if bytes_resultado(armar(medio)) <= MAX_BYTES else (bajo, medio)
     return armar(bajo)
 
 
