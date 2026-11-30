@@ -457,7 +457,7 @@ observaciones_sin_cargar:
     - anios: [2020, 2021, 2022, 2023, 2024]
       patron: sexo
       categorias: [udelar, total]
-      motivo: "El sexo de la UdelaR no se carga: es «s/d» o 0 en 2020, 2023 y 2024, y en 2021–2022 el pie dice que no se dispone de la información por sexo. El sexo del TOTAL tampoco: en 2020 deja afuera a la UdelaR y en 2021–2022 la incluye (mantenedor, #242 y #257). Sí se cargan las dos por carga horaria."
+      motivo: "El sexo de la UdelaR no se carga: es «s/d» o 0 en 2020, 2023 y 2024; en 2021 y 2022 trae números, pero el pie de 2020 y 2021 dice que no se dispone de la información por sexo. El sexo del TOTAL tampoco: en 2020 deja afuera a la UdelaR y en 2021–2022 la incluye (mantenedor, #242 y #257). Sí se cargan las dos por carga horaria."
     - anios: [2024]  # D4 por fila, como II-7.2.2
       patron: ""
       categorias: [universidad_de_la_empresa]
