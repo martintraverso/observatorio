@@ -16,3 +16,13 @@ En Claude Desktop o Claude Code, como servidor stdio con el comando `observatori
 - Después usa esa copia y busca un release más nuevo como mucho una vez cada 24 horas.
 - Sin red, usa la copia que tiene y lo dice.
 - `OBS_MCP_DB=/ruta/observatorio.duckdb` usa una base local (desarrollo y tests). La base se abre en solo lectura.
+
+## Herramientas
+
+- `listar_fuentes`: las fuentes activas, con su última captura y el texto para citarla.
+- `buscar_territorios(texto, nivel?, depto?, limite?)`: el id de un territorio a partir de su nombre o código INE, sin importar tildes ni mayúsculas, ordenado como el buscador de la app. Las secciones y los segmentos se encuentran por código, o por nombre o número si se pide ese nivel dentro de un departamento («sección 3» de Flores es la 0703).
+- `buscar_indicadores(texto, tema?, nivel?, limite?)`: código, nombre, unidad, tema, fuente, niveles y períodos con datos, y si es calculado (con su fórmula).
+
+Cada lista devuelve 20 resultados por defecto y como mucho 100, sin pasar de ~25 kB, y dice cuántos hay en total y cuántos quedaron afuera (`total`, `hay_mas`, `cuantos_mas`).
+
+Recurso: `observatorio://reglas` (las reglas de los datos y un glosario).
