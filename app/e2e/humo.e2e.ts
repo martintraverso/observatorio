@@ -19,7 +19,8 @@ const RUTAS = [
 	{ ruta: 'datos', titulo: 'Datos' },
 	{ ruta: 'fuentes', titulo: 'Fuentes' },
 	{ ruta: 'educacion', titulo: 'Catálogo de educación' },
-	{ ruta: 'territorio/departamento/07', titulo: 'Flores' }
+	{ ruta: 'territorio/departamento/07', titulo: 'Flores' },
+	{ ruta: 'territorio/pais/UY', titulo: 'Uruguay' } // #281
 ];
 
 async function sinErroresDeConsola(page: Page) {
@@ -54,7 +55,9 @@ for (const { ruta, titulo } of RUTAS) {
 			await page.goto(ruta);
 			await page.waitForLoadState('networkidle');
 			const chicos = await page.evaluate(() => {
-				const selector = 'button, input:not([type="radio"]), select, [role="tab"], [role="combobox"], nav a, td a, .acciones a, label.chip, .segmentado label, label.indicador';
+				// #281: una casilla dentro de su <label> (Aguinaldo, Valor locativo) se toca en la etiqueta: se mide la etiqueta,
+				// como con los radios
+				const selector = 'button, input:not([type="radio"]):not(label > input[type="checkbox"]), label:has(> input[type="checkbox"]), select, [role="tab"], [role="combobox"], nav a, td a, .acciones a, label.chip, .segmentado label, label.indicador';
 				return [...document.querySelectorAll<HTMLElement>(selector)]
 					.filter((e) => e.offsetParent !== null && !e.closest('.maplibregl-ctrl-attrib, .visualmente-oculto'))
 					.map((e) => ({ e: `${e.tagName.toLowerCase()} ${(e.textContent || e.getAttribute('aria-label') || '').trim().slice(0, 30)}`, alto: e.getBoundingClientRect().height }))
@@ -66,6 +69,14 @@ for (const { ruta, titulo } of RUTAS) {
 
 		test('sin scroll horizontal de la página', async ({ page }) => {
 			await page.goto(ruta);
+			// #281: la educación de una ficha llega al bajar a la sección (#227); se mide también con ella cargada
+			const educacion = page.locator('#educacion');
+			if (await educacion.count()) {
+				await educacion.scrollIntoViewIfNeeded();
+				await page.waitForLoadState('networkidle');
+				// si la ficha tiene educación, se espera a que llegue algo concreto (su primer selector o tarjeta)
+				await educacion.locator('select, .cuadro').first().waitFor({ timeout: 10_000 }).catch(() => {});
+			}
 			const desborde = await page.evaluate(
 				() => document.documentElement.scrollWidth - document.documentElement.clientWidth
 			);

@@ -186,8 +186,10 @@
 </div>
 
 <style>
+	/* #281 (AC-G4, R4): la columna no toma el ancho de la opción más larga del selector */
 	.serie {
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		gap: var(--espacio-3);
 	}
 
@@ -294,6 +296,8 @@
 
 	/* con el estilo de los demás selectores del sitio (AC-V20) */
 	select {
+		max-width: 100%;
+		min-width: 0;
 		min-height: var(--toque-min);
 		border: 1px solid var(--borde);
 		border-radius: var(--radio-m);
