@@ -620,6 +620,8 @@ etiquetados con su comprobación con sumas (D5), y columnas con datos de otro a�
   - G `PRIVADA*/Total` omitir: ya cargado desde el anuario 2020, con los mismos valores (D4)
   - H `PRIVADA*/SEXO/Varón` omitir: ya cargado desde el anuario 2020, con los mismos valores (D4)
   - I `PRIVADA*/SEXO/Mujer` omitir: ya cargado desde el anuario 2020, con los mismos valores (D4)
+- **II-2.2.17 2024:**
+  - B `TOTAL` → `TOTAL solo pública` (renombre a mano: la privada es «s/d» en todo el cuadro y el TOTAL (B) es solo la pública (país: 39.727 = pública 39.727; 2023: 47.053 = 38.959 + 8.094): otro alcance que el TOTAL de 2020–2023, otro id (AC-E13, mantenedor en #283).)
 - **II-2.3.2 2023:**
   - B `DEPARTAMENTO` omitir: ya cargado desde el anuario 2022, con los mismos valores (D4)
   - C `TOTAL` omitir: ya cargado desde el anuario 2022, con los mismos valores (D4)

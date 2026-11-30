@@ -8625,7 +8625,10 @@ cuadros:
       2024:
       - col: B
         ruta: TOTAL
-        id: edu_ii_2_2_17_total
+        id: edu_ii_2_2_17_total_solo_publica
+        concepto: TOTAL solo pública
+        comprobado: 'renombre a mano: la privada es «s/d» en todo el cuadro y el TOTAL (B) es solo la pública (país: 39.727 = pública 39.727; 2023: 47.053 = 38.959
+          + 8.094): otro alcance que el TOTAL de 2020–2023, otro id (AC-E13, mantenedor en #283).'
       - col: C
         ruta: PÚBLICA/Total
         id: edu_ii_2_2_17_publica_total

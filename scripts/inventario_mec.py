@@ -407,6 +407,9 @@ def conceptos_2024(cuadros: dict, manual: dict) -> None:
         if e["ola"] != 1 or not m24:
             continue
         ids24 = {x["id"] for x in mapeo[2024]}
+        # #283: una columna que en 2024 se renombró a mano a otro concepto (II-2.2.17: el TOTAL es solo la pública) deja
+        # libre su id de antes: los años anteriores lo conservan, sin buscarle equivalente en 2024
+        ids24 |= {id_indicador(cod, x["ruta"]) for x in mapeo[2024] if str(x.get("comprobado", "")).startswith("renombre a mano")}
         s24 = [(_norm(x.get("concepto", x["ruta"])), x["id"]) for x in m24]
         omitidas24 = [_norm(x.get("concepto", x["ruta"])) for x in mapeo[2024] if x.get("omitir")]
         recientes = [_norm(x.get("concepto", x["ruta"])) for a in (2023, 2024) for x in mapeo.get(a) or []]
