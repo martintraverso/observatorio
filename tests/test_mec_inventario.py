@@ -319,3 +319,23 @@ def test_255_ii_7_2_1_a_3_un_id_por_medida_en_los_cinco_anios():
         assert all(v == ids[2024] for v in ids.values()), cod
     omitidas = {x["col"] for x in REG["cuadros"]["II-7.2.2"]["mapeo"][2024] if x.get("omitir")}
     assert omitidas == {"AB", "AE", "AF"}
+
+
+def test_256_ii_7_2_5_a_7_un_id_por_medida_en_los_cinco_anios():
+    """#256: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» de 2020–2023 son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de
+    2024 (renombres), y la columna E de II-7.2.5, sin rótulo, es el TOTAL de matrícula: un id por medida y año."""
+    for cod in ("II-7.2.5", "II-7.2.6", "II-7.2.7"):
+        e = REG["cuadros"][cod]
+        assert e["ola"] == 1 and all(t == "C" for t in e["tipos"].values()), cod
+        ids = {a: {x["col"]: x["id"] for x in m if not x.get("omitir")} for a, m in e["mapeo"].items()}
+        assert all(v == ids[2024] for v in ids.values()), cod
+        assert ids[2024]["E"] == f"edu_{cod.replace('.', '_').replace('-', '_').lower()}_matricula_total", cod
+
+
+def test_257_ii_7_3_1_un_id_por_carga_horaria_y_sexo_en_los_cinco_anios():
+    """#257: II-7.3.1 en la ola 1, tipo C, con el mismo id por columna en 2020–2024."""
+    e = REG["cuadros"]["II-7.3.1"]
+    assert e["ola"] == 1 and all(t == "C" for t in e["tipos"].values())
+    ids = {a: {x["col"]: x["id"] for x in m if not x.get("omitir")} for a, m in e["mapeo"].items()}
+    assert all(v == ids[2024] for v in ids.values())
+    assert ids[2024]["D"] == "edu_ii_7_3_1_carga_horaria_semanal_19_y_sexo_v"

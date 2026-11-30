@@ -588,3 +588,58 @@ def test_269_la_serie_por_institucion_de_ii_7_2_8():
     assert any(p.startswith("UdelaR: Hasta el 2017") for p in d.attrs["pie"])
     with pytest.raises(mec.ErrorAnuario, match="AC-E10"):
         mec.parsear_serie_instituciones(XLSX[2024], 2023)
+
+
+def test_256_posgrado_por_institucion_con_el_mismo_id_entre_anios():
+    """#256 (mantenedor en #242): en II-7.2.5–7 se cargan el TOTAL y las instituciones, a nivel país; servicios,
+    departamentos y carreras no (AC-E20). «UCU$» no alcanza a la «UCU BUSSINESS SCHOOL», que es de la UCU. En II-7.2.7
+    los nombres que cambian entre años se leen con el de 2024 (AC-E13: un id por institución)."""
+    for anio in (2023, 2024):
+        c = cuadro("II-7.2.5", anio)
+        assert set(c.datos.territorio_id) == {mec.PAIS}
+        assert {i.split("__")[1] for i in c.datos.indicador} == {"total", "udelar", "utec"}, anio
+    c = cuadro("II-7.2.5", 2024)
+    assert valor(c, "edu_ii_7_2_5_ingreso_total__total", "pais/UY") == 2783
+    assert valor(c, "edu_ii_7_2_5_matricula_total__utec", "pais/UY") == 356  # la columna E, sin rótulo en el archivo
+    c = cuadro("II-7.2.6", 2024)
+    assert {i.split("__")[1] for i in c.datos.indicador} == {"total", "ucu", "universidad_ort_uruguay", "universidad_de_montevideo",
+                                                             "universidad_de_la_empresa", "universidad_claeh"}
+    assert valor(c, "edu_ii_7_2_6_matricula_total__ucu", "pais/UY") == 1441
+    c = cuadro("II-7.2.7", 2024)
+    assert {i.split("__")[1] for i in c.datos.indicador} == {
+        "total", "apu_instituto_universitario_de_postgrado_en_psicoanalisis_iupp",
+        "instituto_universitario_centro_de_estudio_y_diagnostico_de_las_disgnancias_del_uruguay_iuceddu",
+        "centro_de_altos_estudios_nacionales_calen", "instituto_de_perfeccionamiento_y_estudios_superiores_ipes", "flacso",
+        "inst_univ_francisco_de_asis", "centro_uno", "inst_univ_asociacion_cristiana_de_jovenes", "cediiap", "imes",
+        "escuela_de_guerra_naval", "audepp"}
+    for cod in ("II-7.2.6", "II-7.2.7"):
+        assert set(cuadro(cod, 2024).datos.territorio_id) == {mec.PAIS}, cod
+    assert valor(c, "edu_ii_7_2_7_matricula_total__total", "pais/UY") == 407
+    assert valor(c, "edu_ii_7_2_7_ingreso_total__flacso", "pais/UY") == 110
+    instituciones_2023 = {i.split("__")[1] for i in cuadro("II-7.2.7", 2023).datos.indicador}
+    assert "apu_instituto_universitario_de_postgrado_en_psicoanalisis_iupp" in instituciones_2023
+
+
+def test_256_un_rotulo_con_signo_pesos_se_compara_entero():
+    """#256: «UCU$» en `solo_filas` toma solo la fila «UCU»; sin el «$», «UCU BUSSINESS SCHOOL» sería otra categoría."""
+    e = REG["cuadros"]["II-7.2.6"]
+    c = mec.parsear_cuadro(XLSX[2024], "II-7.2.6", 2024, e["mapeo"][2024], "C", (), None, ["UCU"])
+    assert "edu_ii_7_2_6_ingreso_total__ucu_bussiness_school" in set(c.datos.indicador)
+    c = mec.parsear_cuadro(XLSX[2024], "II-7.2.6", 2024, e["mapeo"][2024], "C", (), None, ["UCU$"])
+    assert "edu_ii_7_2_6_ingreso_total__ucu_bussiness_school" not in set(c.datos.indicador)
+    assert "edu_ii_7_2_6_ingreso_total__ucu" in set(c.datos.indicador)
+
+
+def test_257_personal_universitario_por_institucion():
+    """#257 (mantenedor en #242): en II-7.3.1 se cargan el TOTAL y cada institución, por carga horaria y sexo, a nivel
+    país. Las filas de función y los subtotales por sector no se cargan: «Total Personal Docente» y los «TOTAL …» de
+    sector no abren un grupo (`rotulos_de_fila`), y «TOTAL UDELAR DOCENTE Y NO DOCENTE*» es la UdelaR."""
+    c = cuadro("II-7.3.1", 2024)
+    assert set(c.datos.territorio_id) == {mec.PAIS}
+    cats = {i.split("__")[1] for i in c.datos.indicador}
+    assert "udelar" in cats and "flacso" in cats and "ucu" in cats
+    assert not any(x.startswith(("personal", "subtotal", "docente", "no_desagregable")) for x in cats)
+    assert valor(c, "edu_ii_7_3_1_carga_horaria_semanal_total__udelar", "pais/UY") == 18056
+    assert valor(c, "edu_ii_7_3_1_carga_horaria_semanal_19_y_sexo_m__ucu", "pais/UY") == 1154
+    c = cuadro("II-7.3.1", 2023)
+    assert "total" not in {i.split("__")[1] for i in c.datos.indicador}  # 2023 y 2024 no publican el total del cuadro

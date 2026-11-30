@@ -80,7 +80,9 @@ def ola(codigo: str) -> int:
     if n[:2] == (7, 1):
         return 1
     # F4.8d2a (#255): universitaria de grado por institución
-    if n[:2] == (7, 2) and n[2] in {1, 2, 3}:
+    if n[:2] == (7, 2) and n[2] in {1, 2, 3, 5, 6, 7}:  # F4.8d2b (#256): posgrado por institución
+        return 1
+    if n == (7, 3, 1):  # F4.8d2c (#257): personal universitario por institución
         return 1
     # F4.8d3a (#268): origen de los estudiantes por institución
     if n == (7, 2, 4):
