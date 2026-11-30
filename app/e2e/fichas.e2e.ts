@@ -705,7 +705,7 @@ test('AC-V48 (#279): tarjetas de cifra en grilla, con título corto, cifra KPI, 
 test('#281 (AC-G4, R4): la ficha del país con su educación no desborda a lo ancho, aunque un indicador tenga un nombre largo', async ({ page }) => {
 	const E = JSON.parse(readFileSync('e2e/fixtures/ficha-educacion-pais.json', 'utf-8'));
 	// el selector de la serie nacional toma el ancho de su opción más larga: un nombre del MEC de ~200 caracteres
-	const largo = Object.keys(E.indicadores).find((k) => k.startsWith('edu_serie') || /matricula/.test(k)) ?? Object.keys(E.indicadores)[0];
+	const largo = 'edu_serie_cenfores_inau'; // una de las series nacionales del selector
 	E.indicadores[largo] = { ...E.indicadores[largo], nombre: 'Estudiantes matriculados en el sistema educativo por nivel, forma de administración, modalidad, área demográfica y sexo según departamento y localidad, con apertura por grado y edades simples' };
 	await conEducacion(page, 'pais/UY', E);
 	await page.goto('fichas');
@@ -714,6 +714,7 @@ test('#281 (AC-G4, R4): la ficha del país con su educación no desborda a lo an
 	const s = page.locator('#educacion');
 	await s.scrollIntoViewIfNeeded();
 	await expect(s.getByRole('combobox').first()).toBeVisible();
+	await expect(s.getByRole('combobox').first().locator('option', { hasText: 'con apertura por grado y edades simples' })).toHaveCount(1);
 	const desborde = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 	expect(desborde).toBeLessThanOrEqual(0);
 });

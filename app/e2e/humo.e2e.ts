@@ -74,6 +74,8 @@ for (const { ruta, titulo } of RUTAS) {
 			if (await educacion.count()) {
 				await educacion.scrollIntoViewIfNeeded();
 				await page.waitForLoadState('networkidle');
+				// si la ficha tiene educación, se espera a que llegue algo concreto (su primer selector o tarjeta)
+				await educacion.locator('select, .cuadro').first().waitFor({ timeout: 10_000 }).catch(() => {});
 			}
 			const desborde = await page.evaluate(
 				() => document.documentElement.scrollWidth - document.documentElement.clientWidth
