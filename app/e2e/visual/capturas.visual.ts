@@ -177,5 +177,8 @@ test('AC-V53: captura ficha-departamento-educacion', async ({ page }) => {
 	await esperarQuieta(page);
 	await mapasQuietos(page);
 	await fechasFijas(page);
+	// el índice de secciones es fijo arriba y taparía el comienzo de la sección según el desplazamiento (ya está en
+	// la captura `ficha-departamento`)
+	await page.getByRole('navigation', { name: 'Secciones de la ficha' }).evaluate((n) => (n.style.visibility = 'hidden'));
 	await expect(seccion).toHaveScreenshot('ficha-departamento-educacion.png', OPCIONES);
 });
