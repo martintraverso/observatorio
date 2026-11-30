@@ -31,6 +31,7 @@
 		nivelesOfrecidos,
 		opcionNivel,
 		territorioAlCambiarNivel,
+		tituloPanel,
 		totalDelPais,
 		TEMAS,
 		urlDesdeEstado,
@@ -61,6 +62,8 @@
 	let anchoLeyenda = $state(0);
 
 	let indicador = $derived(data.indicadores.find((i) => i.codigo === estado.indicador) ?? data.indicadores[0]);
+	// #289 (V-32, R3): leyenda y barra compacta con el nombre corto y su apertura, como el título del panel (AC-V43)
+	let nombreIndicador = $derived(tituloPanel(indicador, data.indicadores));
 	// AC-E26 (#214): un tema con niveles educativos (Educación) filtra la lista por el nivel elegido
 	let grupo = $state<string | null>(null);
 	let grupos = $derived(gruposDelTema(data.indicadores, tema));
@@ -89,7 +92,7 @@
 	let opcionesAbiertas = $state(false);
 	let resumenOpciones = $derived(
 		[
-			indicador?.nombre ?? tema,
+			nombreIndicador ?? tema,
 			formaNivel === 'oculto' ? null : opcionNivel(data.catalogo, estado.nivel).etiqueta,
 			indicador ? etiquetaPeriodo(estado.periodo) : null
 		]
@@ -335,7 +338,7 @@
 {#snippet leyenda()}
 	{#if indicador && !aviso}
 		<Leyenda
-			titulo={indicador.nombre}
+			titulo={nombreIndicador ?? indicador.nombre}
 			unidad={indicador.unidad}
 			{clases}
 			{fuente}
