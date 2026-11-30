@@ -303,6 +303,9 @@ def con_corte(indicadores: pd.DataFrame, registro: Path | None = None) -> pd.Dat
                 for x in m or []:
                     if "AC-E13" in (x.get("motivo_d6") or ""):
                         cortes[x["id"]] = x["motivo_d6"].split(": ", 1)[-1]
+                    # #283: un renombre a mano a otro concepto lleva el mismo formato en su motivo (II-2.2.17 2024)
+                    elif "concepto distinto (AC-E13): " in (x.get("comprobado") or ""):
+                        cortes[x["id"]] = x["comprobado"].split("concepto distinto (AC-E13): ", 1)[1]
     return indicadores.assign(corte=indicadores.codigo.map(cortes).fillna(""))
 
 

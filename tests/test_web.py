@@ -715,3 +715,16 @@ def test_mcp2_v_publicadas_solo_trae_fuentes_activas():
     c.execute(f"create view v_publicadas as {VISTA_PUBLICADAS}")
     assert c.execute("select count(*) from v_observaciones").fetchone()[0] == 2
     assert c.execute("select indicador from v_publicadas").fetchall() == [("a",)]
+
+
+def test_283_el_renombre_de_2024_de_ii_2_2_17_corta_la_serie_con_su_motivo():
+    """#283 (revisión): el TOTAL de 2024 de II-2.2.17, solo la pública, lleva `corte` con el motivo del renombre (como los
+    de D6), sin el prefijo interno; el TOTAL de 2020–2023 no."""
+    import pandas as pd
+    from web import con_corte
+
+    ind = pd.DataFrame({"codigo": ["edu_ii_2_2_17_solo_publica_total", "edu_ii_2_2_17_total"]})
+    corte = dict(zip(ind.codigo, con_corte(ind).corte))
+    assert corte["edu_ii_2_2_17_solo_publica_total"].startswith("en 2024 la privada no tiene dato")
+    assert "AC-E13" not in corte["edu_ii_2_2_17_solo_publica_total"]
+    assert corte["edu_ii_2_2_17_total"] == ""

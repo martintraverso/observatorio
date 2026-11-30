@@ -346,6 +346,6 @@ def test_283_ii_2_2_17_el_total_de_2024_solo_publica_va_a_otro_id():
     2020–2023 conservan `…_total`: el renombre de 2024 no los manda a buscar otro equivalente (D6)."""
     e = REG["cuadros"]["II-2.2.17"]
     ids = {a: {x["col"]: x["id"] for x in m} for a, m in e["mapeo"].items()}
-    assert ids[2024]["B"] == "edu_ii_2_2_17_total_solo_publica"
+    assert ids[2024]["B"] == "edu_ii_2_2_17_solo_publica_total"
     assert all(ids[a]["B"] == "edu_ii_2_2_17_total" for a in (2020, 2021, 2022, 2023))
     assert all(ids[a]["C"] == "edu_ii_2_2_17_publica_total" for a in ids)

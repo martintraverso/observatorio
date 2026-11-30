@@ -646,9 +646,9 @@ def test_257_personal_universitario_por_institucion():
 
 
 def test_283_el_total_de_2024_de_ii_2_2_17_no_sigue_la_serie_del_total():
-    """#283: el TOTAL de 2024 (solo la pública, 39.727) queda en `…_total_solo_publica`; el de 2023 (con la privada de
+    """#283: el TOTAL de 2024 (solo la pública, 39.727) queda en `…_solo_publica_total`; el de 2023 (con la privada de
     2020, 47.053) sigue en `…_total`. Así la serie del TOTAL no muestra una caída que es un cambio de alcance."""
     c = cuadro("II-2.2.17", 2024)
-    assert valor(c, "edu_ii_2_2_17_total_solo_publica", "pais/UY") == 39727 == valor(c, "edu_ii_2_2_17_publica_total", "pais/UY")
+    assert valor(c, "edu_ii_2_2_17_solo_publica_total", "pais/UY") == 39727 == valor(c, "edu_ii_2_2_17_publica_total", "pais/UY")
     assert "edu_ii_2_2_17_total" not in set(c.datos.indicador)
     assert valor(cuadro("II-2.2.17", 2023), "edu_ii_2_2_17_total", "pais/UY") == 47053
