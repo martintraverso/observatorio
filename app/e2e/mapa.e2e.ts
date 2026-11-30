@@ -604,3 +604,11 @@ test('#227 y AC-F5: el CSV del panel del mapa trae la educación del territorio,
 	const filas = readFileSync((await descarga.path())!, 'utf-8').trim().split('\r\n').slice(1);
 	expect(filas.filter((l) => l.split(',')[4].startsWith('edu_'))).toHaveLength(E.observaciones.length);
 });
+
+// #289 (V-32, R3, AC-V34): la leyenda y la barra compacta (celular y tableta) usan el nombre corto con su apertura,
+// como el panel (AC-V43), no el nombre largo de la fuente: «Personas: mujeres», no «Mujeres».
+test('#289: la leyenda y la barra compacta usan el nombre corto', async ({ page }) => {
+	await page.goto('?indicador=pob_mujeres&nivel=departamento&periodo=2023');
+	await expect(leyenda(page).locator('visible=true').getByRole('heading')).toContainText('Personas: mujeres');
+	await expect(page.locator('.barra-opciones .resumen')).toHaveText(/^Personas: mujeres · /);
+});

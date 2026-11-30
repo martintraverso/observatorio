@@ -715,3 +715,51 @@ def test_mcp2_v_publicadas_solo_trae_fuentes_activas():
     c.execute(f"create view v_publicadas as {VISTA_PUBLICADAS}")
     assert c.execute("select count(*) from v_observaciones").fetchone()[0] == 2
     assert c.execute("select indicador from v_publicadas").fetchall() == [("a",)]
+
+
+def test_283_el_renombre_de_2024_de_ii_2_2_17_corta_la_serie_con_su_motivo():
+    """#283 (revisión): el TOTAL de 2024 de II-2.2.17, solo la pública, lleva `corte` con el motivo del renombre (como los
+    de D6), sin el prefijo interno; el TOTAL de 2020–2023 no."""
+    import pandas as pd
+    from web import con_corte
+
+    ind = pd.DataFrame({"codigo": ["edu_ii_2_2_17_solo_publica_total", "edu_ii_2_2_17_total"]})
+    corte = dict(zip(ind.codigo, con_corte(ind).corte))
+    assert corte["edu_ii_2_2_17_solo_publica_total"].startswith("en 2024 la privada no tiene dato")
+    assert "AC-E13" not in corte["edu_ii_2_2_17_solo_publica_total"]
+    assert corte["edu_ii_2_2_17_total"] == ""
+
+
+def test_279_la_parte_de_educacion_trae_titulos_cortos_y_el_total_del_pais():
+    """AC-V48 (#279): el educacion.json de una ficha trae el título corto de cada cuadro (registro revisado) y el total
+    del país publicado de cada indicador en su último año en la ficha; la del país no lo repite."""
+    from web import separar_educacion
+
+    f = {"nivel": "departamento", "padres": [], "contenidos": {},
+         "observaciones": [{"indicador": "e", "periodo": "2023", "captura_id": "c"}, {"indicador": "e", "periodo": "2024", "captura_id": "c"}],
+         "indicadores": {"e": {"cuadro": "II-2.2.1"}}, "capturas": {"c": {"fuente_id": "mec"}}, "fuentes": {"mec": {}}}
+    _, parte = separar_educacion(f, {"e"}, {"II-2.2.1": "Matrícula en primaria común"}, {"e": {"2023": 1.0, "2024": 2.0}})
+    assert parte["cuadros"] == {"II-2.2.1": "Matrícula en primaria común"}
+    assert parte["pais"] == {"e": {"2024": 2.0}}
+    _, del_pais = separar_educacion({**f, "nivel": "pais"}, {"e"}, {}, {"e": {"2024": 2.0}})
+    assert "pais" not in del_pais
+
+
+def test_279_cada_cuadro_con_datos_tiene_titulo_corto(web):
+    """AC-V48 (#279): el registro tiene un título corto válido para cada cuadro del catálogo de educación."""
+    from web import titulos_de_cuadros
+
+    titulos = titulos_de_cuadros()
+    cat = json.loads((web / "educacion_catalogo.json").read_text(encoding="utf-8"))
+    assert {c["cuadro"] for c in cat} <= set(titulos)
+
+
+def test_279_el_registro_de_titulos_rechaza_uno_invalido(tmp_path):
+    import pytest
+    from web import ErrorRegistroMapa, titulos_de_cuadros
+
+    for malo in ('II-2.2.1: "' + "x" * 49 + '"', 'II-2.2.1: "Matrícula / sexo"', 'II-2.2.1: "Cuadro II-2.2.1"'):
+        p = tmp_path / "cuadros.yml"
+        p.write_text(malo + "\n", encoding="utf-8")
+        with pytest.raises(ErrorRegistroMapa):
+            titulos_de_cuadros(p)

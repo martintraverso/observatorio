@@ -80,7 +80,9 @@ def ola(codigo: str) -> int:
     if n[:2] == (7, 1):
         return 1
     # F4.8d2a (#255): universitaria de grado por institución
-    if n[:2] == (7, 2) and n[2] in {1, 2, 3}:
+    if n[:2] == (7, 2) and n[2] in {1, 2, 3, 5, 6, 7}:  # F4.8d2b (#256): posgrado por institución
+        return 1
+    if n == (7, 3, 1):  # F4.8d2c (#257): personal universitario por institución
         return 1
     # F4.8d3a (#268): origen de los estudiantes por institución
     if n == (7, 2, 4):
@@ -405,6 +407,10 @@ def conceptos_2024(cuadros: dict, manual: dict) -> None:
         if e["ola"] != 1 or not m24:
             continue
         ids24 = {x["id"] for x in mapeo[2024]}
+        # #283: una columna que en 2024 se renombró a mano a otro concepto (II-2.2.17: el TOTAL es solo la pública) deja
+        # libre su id de antes: los años anteriores lo conservan, sin buscarle equivalente en 2024
+        liberados24 = {id_indicador(cod, x["ruta"]) for x in mapeo[2024]
+                       if str(x.get("comprobado", "")).startswith("renombre a mano")} - ids24
         s24 = [(_norm(x.get("concepto", x["ruta"])), x["id"]) for x in m24]
         omitidas24 = [_norm(x.get("concepto", x["ruta"])) for x in mapeo[2024] if x.get("omitir")]
         recientes = [_norm(x.get("concepto", x["ruta"])) for a in (2023, 2024) for x in mapeo.get(a) or []]
@@ -431,6 +437,9 @@ def conceptos_2024(cuadros: dict, manual: dict) -> None:
                              and (len([y for y in s_sin if y not in ("v", "m")]) <= 1 or privada_reciente)
                              # «TOTAL LICEOS PÚBLICOS» o «… PRIVADOS» dicen su cobertura: no cambia
                              and not any("public" in y or "privad" in y for y in s))
+                if x["id"] in liberados24:  # sin «AC-E13» en el motivo: el corte va en el id nuevo de 2024, no en este
+                    x["motivo_d6"] = "en 2024 esta columna se renombra a mano a otro concepto: los años anteriores conservan su id"
+                    continue
                 if x["id"] in ids24:
                     if cobertura:  # mismo id que 2024 pero otra cobertura: id propio, como `_solo_publica` (AC-E13)
                         x["id"] = x["id"] + "_sin_privados"

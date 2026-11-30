@@ -291,6 +291,65 @@ export interface CuadroEducacion {
 	tramos: { anio: string; valor: number; indicador: string }[][];
 	/** Por qué se corta la serie (el motivo del registro, AC-E30); vacío si no se corta. */
 	cortes: string[];
+	/** AC-V50 (#278): los dos últimos años del cuadro (o el único) y la tabla de aperturas con esos años. */
+	anios: string[];
+	tabla: FilaApertura[];
+	/** AC-V48 (#279): el título corto del cuadro (registro revisado) o, si no tiene, el del MEC. */
+	tituloCorto: string;
+	/** AC-V48: el valor anterior del mismo concepto (el punto anterior del último tramo) y su año; null si es el primero. */
+	anterior: { anio: string; valor: number } | null;
+	/** AC-V48: el total del país que publica la fuente para el valor principal en ese año; null si no se publica. */
+	pais: number | null;
+}
+
+/**
+ * AC-V48 (#279): el cambio contra el año anterior, en palabras, con una flecha que es solo decoración (va con
+ * aria-hidden): «0,9 puntos más que en 2023», «13 menos que en 2023», «sin cambios desde 2023» o «primer año con datos».
+ */
+export function cambioCuadro(
+	valor: number | null,
+	anterior: { anio: string; valor: number } | null,
+	unidad: string,
+	cortado = false
+): { flecha: string; texto: string } {
+	// revisión de #279: si el último año empieza otro concepto (AC-E30), hay años anteriores pero no comparables
+	if (valor === null || !anterior) return { flecha: '', texto: cortado ? 'sin año anterior comparable (cambió la definición)' : 'primer año con datos' };
+	const d = valor - anterior.valor;
+	const umbral = unidad === '%' ? 0.05 : 0.5;
+	if (Math.abs(d) < umbral) return { flecha: '', texto: `sin cambios desde ${anterior.anio}` };
+	const n = new Intl.NumberFormat('es-UY', { maximumFractionDigits: unidad === '%' ? 1 : 0 }).format(Math.abs(d));
+	const cuanto = unidad === '%' ? `${n} ${n === '1' ? 'punto' : 'puntos'}` : n;
+	return { flecha: d > 0 ? '▲' : '▼', texto: `${cuanto} ${d > 0 ? 'más' : 'menos'} que en ${anterior.anio}` };
+}
+
+/** Una fila de la tabla de aperturas del detalle: el valor de cada uno de los dos últimos años (null si no hay). */
+export interface FilaApertura {
+	/** El indicador de la fila (también es la clave: dos aperturas pueden tener la misma etiqueta, II-2.2.12 por grado). */
+	indicador: string;
+	etiqueta: string;
+	unidad: string;
+	calculado: boolean;
+	anterior: number | null;
+	ultimo: number | null;
+}
+
+/**
+ * AC-V50: las aperturas del último año con su valor del año anterior. El año anterior es el del **mismo indicador**
+ * (el mismo corte, AC-E13): nunca se empareja por la etiqueta, que puede repetirse (revisión de #278: los grados de
+ * II-2.2.12 tienen la misma etiqueta). Si el indicador no tiene ese año, null.
+ */
+export function tablaAperturas(ultimo: ValorEducacion[], anterior: ValorEducacion[]): FilaApertura[] {
+	const previo = new Map(anterior.map((v) => [v.observacion.indicador, v.observacion.valor]));
+	return [...ultimo]
+		.sort((a, b) => a.etiqueta.localeCompare(b.etiqueta, 'es') || a.observacion.indicador.localeCompare(b.observacion.indicador))
+		.map((v) => ({
+			indicador: v.observacion.indicador,
+			etiqueta: v.etiqueta,
+			unidad: v.unidad,
+			calculado: v.calculado,
+			anterior: previo.get(v.observacion.indicador) ?? null,
+			ultimo: v.observacion.valor
+		}));
 }
 
 type IndicadorConCorte = { corte?: string | null };
@@ -298,38 +357,59 @@ type IndicadorConCorte = { corte?: string | null };
 /** El aviso de un corte de serie cuando el registro no dice el motivo (AC-E30). */
 export const CORTE_SIN_MOTIVO = 'el anuario publica este total en otra columna; puede no medir lo mismo';
 
+/** Un punto del gráfico del detalle, con su posición en el lienzo. */
+export interface PuntoDetalle {
+	anio: string;
+	valor: number;
+	cx: number;
+	cy: number;
+}
+
 /**
- * Geometría del gráfico chico de una fila (F4.7b2): x por año (no por posición), y entre el mínimo y el máximo. Cada
- * tramo se parte donde falta un año, para no unir la línea sobre un año sin dato; `tramo` dice a qué tramo pertenece
- * (los tramos de otro concepto se dibujan con otro trazo, AC-E30).
+ * M12.4a (#278, AC-V50): la geometría del gráfico de «Evolución y detalle». x por año (no por posición); y entre
+ * marcas redondas (AC-V20), que pueden no empezar en 0 (`empiezaEnCero` lo dice para el pie). Cada tramo de otro
+ * concepto (AC-E30) es una serie aparte, y dentro de un tramo la línea se parte donde falta un año. Las etiquetas del
+ * eje x son al menos 4 años (todos si hay menos).
  */
-export function geometriaMiniSerie(
+export function geometriaDetalle(
 	tramos: { anio: string; valor: number }[][],
 	ancho: number,
 	alto: number,
-	margen: number
-): { tramo: number; puntos: { anio: string; valor: number; cx: number; cy: number }[] }[] {
+	m: { izq: number; der: number; arriba: number; abajo: number }
+): {
+	series: { tramo: number; puntos: PuntoDetalle[] }[];
+	marcasY: { valor: number; y: number }[];
+	etiquetasX: { anio: string; x: number }[];
+	empiezaEnCero: boolean;
+} {
 	const pts = tramos.flat();
-	if (!pts.length) return [];
-	const anios = pts.map((p) => Number(p.anio));
-	const [a0, a1] = [Math.min(...anios), Math.max(...anios)];
+	if (!pts.length) return { series: [], marcasY: [], etiquetasX: [], empiezaEnCero: true };
+	const anios = [...new Set(pts.map((p) => Number(p.anio)))].sort((a, b) => a - b);
+	const [a0, a1] = [anios[0], anios.at(-1)!];
 	const vs = pts.map((p) => p.valor);
-	const [min, max] = [Math.min(...vs), Math.max(...vs)];
-	const x = (a: string) => margen + ((Number(a) - a0) * (ancho - 2 * margen)) / Math.max(1, a1 - a0);
-	const y = (v: number) => (max === min ? alto / 2 : alto - margen - ((v - min) * (alto - 2 * margen)) / (max - min));
-	const salida: { tramo: number; puntos: { anio: string; valor: number; cx: number; cy: number }[] }[] = [];
+	const marcas = marcasRedondas(Math.min(...vs), Math.max(...vs));
+	const [y0, y1] = [marcas[0], marcas.at(-1)!];
+	const x = (a: number) => m.izq + ((a - a0) * (ancho - m.izq - m.der)) / Math.max(1, a1 - a0);
+	const y = (v: number) => alto - m.abajo - ((v - y0) * (alto - m.arriba - m.abajo)) / (y1 - y0 || 1);
+	const series: { tramo: number; puntos: PuntoDetalle[] }[] = [];
 	tramos.forEach((t, i) => {
-		let actual: { anio: string; valor: number; cx: number; cy: number }[] = [];
+		let actual: PuntoDetalle[] = [];
 		t.forEach((p, k) => {
 			if (k > 0 && Number(p.anio) - Number(t[k - 1].anio) > 1) {
-				salida.push({ tramo: i, puntos: actual });
+				series.push({ tramo: i, puntos: actual });
 				actual = [];
 			}
-			actual.push({ ...p, cx: x(p.anio), cy: y(p.valor) });
+			actual.push({ ...p, cx: x(Number(p.anio)), cy: y(p.valor) });
 		});
-		salida.push({ tramo: i, puntos: actual });
+		if (actual.length) series.push({ tramo: i, puntos: actual });
 	});
-	return salida;
+	const etiquetas = indicesEtiquetas(anios.length, Math.max(4, Math.min(anios.length, 6))).map((i) => anios[i]);
+	return {
+		series,
+		marcasY: marcas.map((v) => ({ valor: v, y: y(v) })),
+		etiquetasX: [...new Set(etiquetas)].map((a) => ({ anio: String(a), x: x(a) })),
+		empiezaEnCero: y0 <= 0
+	};
 }
 
 /** La ruta de la columna de origen de un indicador del anuario («FORMA DE ADMINISTRACIÓN/PÚBLICA/TOTAL»). */
@@ -380,7 +460,7 @@ const TASA_TOTAL = /^edu_ii_\d+_\d+_\d+_(total_)?(rendimiento(_escolar)?_)?tasa_
  * que resume cada cuadro en su último año, sus aperturas, la nota del cuadro y la fuente con el año del anuario.
  */
 export function cuadrosEducacion(
-	f: Pick<Ficha, 'observaciones' | 'indicadores' | 'capturas'>
+	f: Pick<Ficha, 'observaciones' | 'indicadores' | 'capturas' | 'cuadrosEducacion' | 'paisEducacion'>
 ): { nivel: string; grupos: { grupo: string; cuadros: CuadroEducacion[] }[] }[] {
 	const porCuadro = new Map<string, Observacion[]>();
 	for (const o of f.observaciones) {
@@ -447,6 +527,16 @@ export function cuadrosEducacion(
 			anio,
 			principal,
 			aperturas: valores.filter((v) => v !== principal).sort((a, b) => a.etiqueta.localeCompare(b.etiqueta, 'es')),
+			// AC-V50: las aperturas en tabla, con los dos últimos años del cuadro (filas = apertura)
+			anios: anios.slice(-2),
+			tabla: tablaAperturas(valores.filter((v) => v !== principal), anios.length > 1 ? valoresDe(anios.at(-2)!) : []),
+			tituloCorto: f.cuadrosEducacion?.[cuadro] ?? titulo,
+			anterior: (() => {
+				const t = tramos.at(-1) ?? [];
+				const p = t.at(-1)?.anio === anio ? t.at(-2) : undefined; // el anterior del mismo concepto (AC-E30)
+				return p ? { anio: p.anio, valor: p.valor } : null;
+			})(),
+			pais: principal ? (f.paisEducacion?.[principal.observacion.indicador]?.[anio] ?? null) : null,
 			nota: (base && f.indicadores[base].nota) || '',
 			fuente: `Fuente: MEC, Anuario Estadístico de Educación ${anioAnuario}, cuadro ${cuadro}`,
 			tramos,

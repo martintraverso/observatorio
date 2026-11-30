@@ -1,24 +1,22 @@
 <script lang="ts">
 	// F4.7b1 (#210, AC-E27, AC-E29): la educación de la ficha, una fila por cuadro del anuario del MEC con el valor
-	// que lo resume en su último año, y el detalle (aperturas y notas del cuadro) plegado.
+	// que lo resume en su último año. M12.4a (#278, AC-V49/AC-V50): sin gráfico chico; «Evolución y detalle», plegado,
+	// con el gráfico con ejes, las aperturas en tabla (los dos últimos años) y las notas del cuadro.
 	import { publicado } from '../formato.ts';
-	import { geometriaMiniSerie, type cuadrosEducacion } from './logica.ts';
+	import TablaDesplazable from '../TablaDesplazable.svelte';
+	import GraficoCuadro from './GraficoCuadro.svelte';
+	import { cambioCuadro, type cuadrosEducacion } from './logica.ts';
 
 	let { niveles }: { niveles: ReturnType<typeof cuadrosEducacion> } = $props();
-
-	type Cuadro = ReturnType<typeof cuadrosEducacion>[number]['grupos'][number]['cuadros'][number];
-	// F4.7b2 (#211, decisión del mantenedor): un gráfico chico por fila con la serie del valor que resume el cuadro.
-	const W = 160;
-	const H = 36;
-	const M = 4;
-	/** Lo que dice el gráfico, en texto (para lectores de pantalla). */
-	function descripcion(c: Cuadro): string {
-		const unidad = c.principal?.unidad ?? '';
-		return (
-			'Evolución: ' +
-			c.tramos.map((t) => t.map((p) => `${p.anio}: ${publicado(p.valor)}${unidad ? ` ${unidad}` : ''}`).join('; ')).join(' — serie cortada — ')
-		);
-	}
+	let abiertos = $state<Record<string, boolean>>({});
+	// AC-V51: los años de los anuarios y los cuadros de la sección, para la fuente al pie
+	let pie = $derived.by(() => {
+		const cs = niveles.flatMap((n) => n.grupos.flatMap((g) => g.cuadros));
+		if (!cs.length) return null;
+		const anios = [...new Set(cs.map((c) => /(\d{4}), cuadro/.exec(c.fuente)?.[1]).filter(Boolean))].sort();
+		const rango = anios.length > 1 ? `${anios[0]}–${anios.at(-1)}` : (anios[0] ?? '');
+		return { anios: rango, cuadros: cs.length > 1 ? `${cs[0].cuadro} a ${cs.at(-1)!.cuadro}` : cs[0].cuadro };
+	});
 </script>
 
 {#each niveles as n (n.nivel)}
@@ -28,54 +26,64 @@
 			<h4>{g.grupo}</h4>
 			<ul class="cuadros">
 				{#each g.cuadros as c (c.cuadro)}
-					<li class="cuadro">
-						<p class="titulo">{c.titulo}</p>
+					<li class="cuadro tarjeta" data-cuadro={c.cuadro} class:abierta={!!abiertos[c.cuadro]}>
+						<p class="titulo" title={c.titulo}>{c.tituloCorto}</p>
 						{#if c.principal}
+							{@const cambio = cambioCuadro(c.principal.observacion.valor, c.anterior, c.principal.unidad, c.tramos.length > 1)}
 							<p class="valor">
-								{#if !/(^|· )Total$/.test(c.principal.etiqueta) && c.principal.etiqueta !== 'Tasa de promoción (total)'}
-									<span class="suave">{c.principal.etiqueta}:</span>
-								{/if}
-								<strong>{publicado(c.principal.observacion.valor)} {c.principal.unidad}</strong>
-								<span class="suave">· {c.anio}</span>
-								{#if c.principal.calculado}<span class="calculado">calculado por el observatorio</span>{/if}
+								<span class="cifra">{publicado(c.principal.observacion.valor)}</span>
+								<span class="unidad">{c.principal.unidad} · {c.anio}</span>
 							</p>
+							<p class="cambio">{#if cambio.flecha}<span class="flecha" aria-hidden="true">{cambio.flecha}</span>{/if}{cambio.texto}</p>
+							{#if c.pais !== null}<p class="pais suave">País: {publicado(c.pais)} {c.principal.unidad}</p>{/if}
+							{#if c.principal.calculado}<p class="calculado">calculado</p>{/if}
 						{:else}
 							<p class="valor suave">Ver el detalle ({c.anio}).</p>
 						{/if}
-						{#if c.tramos.flat().length > 1}
-							<figure class="mini-serie">
-								<svg viewBox="0 0 {W} {H}" width={W} height={H} role="img" aria-label={descripcion(c)}>
-									{#each geometriaMiniSerie(c.tramos, W, H, M) as t, i (i)}
-										<polyline class="tramo" class:otro={t.tramo % 2 === 1} points={t.puntos.map((p) => `${p.cx},${p.cy}`).join(' ')} />
-										{#each t.puntos as p (p.anio)}<circle class="punto" class:otro={t.tramo % 2 === 1} cx={p.cx} cy={p.cy} r="2.5" />{/each}
-									{/each}
-								</svg>
-								<figcaption class="suave">
-									{c.tramos[0][0].anio}–{c.tramos.at(-1)!.at(-1)!.anio}
-									{#if c.cortes.length}<span class="corte">· Serie cortada: {c.cortes.join(' ')}</span>{/if}
-								</figcaption>
-							</figure>
-						{/if}
-						<p class="fuente suave">{c.fuente}</p>
-						{#if c.aperturas.length || c.nota}
-							<details>
-								<summary>Detalle y notas del cuadro {c.cuadro}</summary>
-								{#if c.aperturas.length}
-									<ul class="aperturas">
-										{#each c.aperturas as a (a.observacion.indicador)}
-											<li>
-												<span>{a.etiqueta}</span>
-												<span class="num">
-													{publicado(a.observacion.valor)}
-													{a.unidad} · {c.anio}
-													{#if a.calculado}<span class="calculado">calculado por el observatorio</span>{/if}
-												</span>
-											</li>
-										{/each}
-									</ul>
+						{#if c.tramos.flat().length > 1 || c.tabla.length || c.nota}
+							<button
+								type="button"
+								class="ver-detalle"
+								aria-expanded={!!abiertos[c.cuadro]}
+								aria-controls="detalle-{c.cuadro}"
+								onclick={() => (abiertos[c.cuadro] = !abiertos[c.cuadro])}
+							>
+								Evolución y detalle del cuadro {c.cuadro}
+							</button>
+							<div class="detalle" id="detalle-{c.cuadro}" hidden={!abiertos[c.cuadro]}>
+								{#if abiertos[c.cuadro]}
+									<p class="titulo-mec suave">{c.titulo} (cuadro {c.cuadro})</p>
+									{#if c.tramos.flat().length > 1}
+										<GraficoCuadro tramos={c.tramos} unidad={c.principal?.unidad ?? ''} cortes={c.cortes} />
+									{/if}
+									{#if c.tabla.length}
+										<TablaDesplazable etiqueta="Aperturas del cuadro {c.cuadro}" clase="tabla-apilada">
+											<table>
+												<caption class="visualmente-oculto">Aperturas del cuadro {c.cuadro}</caption>
+												<thead>
+													<tr>
+														<th scope="col">Apertura</th>
+														{#each c.anios as a (a)}<th scope="col" class="num">{a}</th>{/each}
+													</tr>
+												</thead>
+												<tbody>
+													{#each c.tabla as f (f.indicador)}
+														<tr>
+															<th scope="row">
+																{f.etiqueta}
+																{#if f.calculado}<span class="calculado">calculado</span>{/if}
+															</th>
+															{#if c.anios.length > 1}<td class="num" data-etiqueta={c.anios[0]}>{publicado(f.anterior)}</td>{/if}
+															<td class="num" data-etiqueta={c.anios.at(-1)}><span>{publicado(f.ultimo)} <span class="unidad">{f.unidad}</span></span></td>
+														</tr>
+													{/each}
+												</tbody>
+											</table>
+										</TablaDesplazable>
+									{/if}
+									{#if c.nota}<p class="nota">{c.nota}</p>{/if}
 								{/if}
-								{#if c.nota}<p class="nota">{c.nota}</p>{/if}
-							</details>
+							</div>
 						{/if}
 					</li>
 				{/each}
@@ -83,6 +91,16 @@
 		{/each}
 	</div>
 {/each}
+
+{#if pie}
+	<!-- AC-V51 (#279): la fuente, una vez por sección; cada detalle conserva el código de su cuadro -->
+	<div class="pie-educacion">
+		<p class="suave">
+			Fuente de esta sección: MEC, Anuario Estadístico de Educación {pie.anios} (cuadros {pie.cuadros}).
+			«Calculado»: lo calcula el observatorio a partir de los valores que publica el MEC (una tasa o un porcentaje).
+		</p>
+	</div>
+{/if}
 
 <style>
 	h3 {
@@ -95,16 +113,69 @@
 		margin: var(--espacio-3) 0 var(--espacio-2);
 	}
 
-	.cuadros,
-	.aperturas {
+	.cuadros {
 		list-style: none;
 		margin: 0;
 		padding: 0;
 	}
 
-	.cuadro {
-		border-top: 1px solid var(--borde);
-		padding: var(--espacio-2) 0;
+	/* AC-V48: tarjetas en grilla, 3 columnas desde 1024, 2 desde 768, 1 en celular; la abierta ocupa la fila */
+	.cuadros {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--espacio-3);
+	}
+
+	@media (min-width: 768px) {
+		.cuadros {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+
+	@media (min-width: 1024px) {
+		.cuadros {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
+	}
+
+	.tarjeta {
+		display: flex;
+		flex-direction: column;
+		gap: var(--espacio-1);
+		padding: var(--espacio-3);
+		border: 1px solid var(--borde);
+		border-radius: var(--radio-m, 12px);
+		background: var(--tarjeta);
+		min-width: 0;
+	}
+
+	.tarjeta.abierta {
+		grid-column: 1 / -1;
+	}
+
+	.cifra {
+		font-family: var(--fuente-titulos);
+		font-size: 2rem; /* ≥ 28 px, estilo KPI */
+		font-weight: 600;
+		line-height: 1.1;
+	}
+
+	.cambio,
+	.pais {
+		font-size: var(--texto-s);
+	}
+
+	.flecha {
+		margin-right: 0.35em;
+	}
+
+	.titulo-mec {
+		font-size: var(--texto-s);
+	}
+
+	.pie-educacion {
+		margin-top: var(--espacio-4);
+		font-size: var(--texto-s);
 	}
 
 	.cuadro p {
@@ -113,71 +184,69 @@
 
 	.titulo {
 		font-weight: 600;
-	}
-
-	.fuente {
-		font-size: var(--texto-s);
-	}
-
-	.mini-serie {
-		margin: var(--espacio-1) 0;
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: var(--espacio-2);
-	}
-
-	.mini-serie svg {
-		flex: none;
-		overflow: visible;
-	}
-
-	.mini-serie figcaption {
-		font-size: var(--texto-s);
-	}
-
-	.tramo {
-		fill: none;
-		stroke: var(--primario);
-		stroke-width: 2;
-	}
-
-	.punto {
-		fill: var(--primario);
-	}
-
-	/* el tramo de otro concepto (AC-E30): otro trazo, para que no se lea como una sola línea */
-	.tramo.otro {
-		stroke-dasharray: 4 3;
-	}
-
-	.punto.otro {
-		fill: var(--tarjeta);
-		stroke: var(--primario);
-		stroke-width: 1.5;
+		/* ≤ 2 líneas: el título corto entra (≤ 48 caracteres); el del MEC va en el detalle */
+		overflow-wrap: anywhere;
 	}
 
 	.calculado {
-		margin-left: var(--espacio-2);
 		font-size: var(--texto-s);
 		font-style: italic;
 	}
 
-	details summary {
-		cursor: pointer;
+	.ver-detalle {
+		margin-top: auto;
 		min-height: var(--toque-min);
-		display: flex;
-		align-items: center;
+		padding: 0 var(--espacio-3);
+		border: 1px solid var(--borde);
+		border-radius: var(--radio-s);
+		background: var(--tarjeta);
+		color: var(--primario);
+		font: inherit;
+		font-size: var(--texto-s);
+		cursor: pointer;
+		text-align: left;
 	}
 
-	.aperturas li {
-		display: flex;
-		flex-wrap: wrap;
-		justify-content: space-between;
-		gap: var(--espacio-2);
-		padding: var(--espacio-1) 0;
-		border-bottom: 1px dotted var(--borde);
+	.ver-detalle[aria-expanded='true'] {
+		border-color: var(--primario);
+	}
+
+	.detalle {
+		padding-top: var(--espacio-3);
+	}
+
+	table {
+		border-collapse: collapse;
+		width: 100%;
+		font-size: var(--texto-s);
+	}
+
+	th,
+	td {
+		padding: var(--espacio-1) var(--espacio-2);
+		border-bottom: 1px solid var(--borde);
+		text-align: left;
+		vertical-align: top;
+	}
+
+	/* la columna de la apertura toma el lugar que queda y se ajusta: los años siempre se ven */
+	tbody th,
+	thead th:first-child {
+		width: 100%;
+	}
+
+	tbody th {
+		font-weight: 400;
 		overflow-wrap: anywhere;
+	}
+
+	td.num,
+	th.num {
+		white-space: nowrap;
+	}
+
+	.unidad {
+		color: var(--texto-suave);
 	}
 
 	.num {

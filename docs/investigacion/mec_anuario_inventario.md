@@ -111,11 +111,11 @@ Ola por cuadro y tipo por año; «·» = no está ese año; «∅» = sin datos 
 | II-7.2.2 | ESTUDIANTES INGRESADOS, MATRICULADOS Y EGRESADOS EN PROGRAMAS DE GRADO DE UNIVERSIDADES PR | C | 1 | estudiantes | C | C | C | C | C |
 | II-7.2.3 | ESTUDIANTES INGRESADOS, MATRICULADOS Y EGRESADOS EN PROGRAMAS DE GRADO DE INSTITUTOS UNIVE | C | 1 | estudiantes | C | C | C | C | C |
 | II-7.2.4 | ESTUDIANTES INGRESADOS Y MATRICULADOS EN UNIVERSIDADES E INSTITUTOS UNIVERSITARIOS DE GRAD | C | 1 | estudiantes | C | C | C | C | C |
-| II-7.2.5 | ESTUDIANTES INGRESADOS, MATRICULADOS Y EGRESADOS EN PROGRAMAS DE POSGRADO DE UNIVERSIDADES | C | 2 | estudiantes | C | C | C | C | C |
-| II-7.2.6 | ESTUDIANTES INGRESADOS, MATRICULADOS Y EGRESADOS EN PROGRAMAS DE POSGRADO DE UNIVERSIDADES | C | 2 | estudiantes | C | C | C | C | C |
-| II-7.2.7 | ESTUDIANTES INGRESADOS, MATRICULADOS Y EGRESADOS EN PROGRAMAS DE POSGRADO DE INSTITUTOS UN | C | 2 | estudiantes | C | C | C | C | C |
+| II-7.2.5 | ESTUDIANTES INGRESADOS, MATRICULADOS Y EGRESADOS EN PROGRAMAS DE POSGRADO DE UNIVERSIDADES | C | 1 | estudiantes | C | C | C | C | C |
+| II-7.2.6 | ESTUDIANTES INGRESADOS, MATRICULADOS Y EGRESADOS EN PROGRAMAS DE POSGRADO DE UNIVERSIDADES | C | 1 | estudiantes | C | C | C | C | C |
+| II-7.2.7 | ESTUDIANTES INGRESADOS, MATRICULADOS Y EGRESADOS EN PROGRAMAS DE POSGRADO DE INSTITUTOS UN | C | 1 | estudiantes | C | C | C | C | C |
 | II-7.2.8 | EVOLUCIÓN DE LA MATRÍCULA UNIVERSITARIA DE GRADO Y POSTGRADO POR AÑO LECTIVO, SEGÚN INSTIT | C | 2 | estudiantes | C | C | C | C | C |
-| II-7.3.1 | PERSONAL DOCENTE Y NO DOCENTE DE INSTITUCIONES UNIVERSITARIAS POR CARGA HORARIA SEMANAL Y  | C | 2 | docentes | C | C | C | C | C |
+| II-7.3.1 | PERSONAL DOCENTE Y NO DOCENTE DE INSTITUCIONES UNIVERSITARIAS POR CARGA HORARIA SEMANAL Y  | C | 1 | docentes | C | C | C | C | C |
 | II-8.1.1 | ESTUDIANTES MATRICULADOS EN CURSOS DE EDUCACIÓN TÉCNICA PARA JÓVENES Y ADULTOS POR GRANDES | B | 2 | estudiantes | B | B | B | B | B |
 | II-8.1.2 | ESTUDIANTES MATRICULADOS EN CURSOS DE EDUCACIÓN TÉCNICA PARA JÓVENES Y ADULTOS POR EDAD SE | B | 2 | estudiantes | B | B | B | B | B |
 | II-8.1.3 | ESTUDIANTES MATRICULADOS EN EDUCACIÓN TÉCNICA EN NIVEL DE FORMACIÓN PROFESIONAL | A | 2 | estudiantes | A | A | A | A | A |
@@ -204,6 +204,9 @@ signifique lo mismo: ver la sección siguiente.
 - **II-7.2.1**, 2023 → 2024: + `EGRESO/SEXO/M`; + `EGRESO/SEXO/V`; + `INGRESO/SEXO/M`; + `INGRESO/SEXO/V`; + `MATRÍCULA/SEXO/M`; + `MATRÍCULA/SEXO/V`; − `EGRESADOS (UdelaR datos preliminares)/SEXO/M`; − `EGRESADOS (UdelaR datos preliminares)/SEXO/V`; − `INGRESADOS/SEXO/M`; − `INGRESADOS/SEXO/V`; − `MATRICULADOS/SEXO/M`; − `MATRICULADOS/SEXO/V`
 - **II-7.2.2**, 2023 → 2024: + `EGRESO/SEXO/M`; + `EGRESO/SEXO/V`; + `INGRESO/SEXO/M`; + `INGRESO/SEXO/V`; + `MATRÍCULA/SEXO/M`; + `MATRÍCULA/SEXO/V`; − `EGRESADOS/SEXO/M`; − `EGRESADOS/SEXO/V`; − `INGRESADOS/SEXO/M`; − `INGRESADOS/SEXO/V`; − `MATRICULADOS/SEXO/M`; − `MATRICULADOS/SEXO/V`
 - **II-7.2.3**, 2023 → 2024: + `EGRESO/SEXO/M`; + `EGRESO/SEXO/V`; + `INGRESO/SEXO/M`; + `INGRESO/SEXO/V`; + `MATRÍCULA/SEXO/M`; + `MATRÍCULA/SEXO/V`; − `EGRESADOS/SEXO/M`; − `EGRESADOS/SEXO/V`; − `INGRESADOS/SEXO/M`; − `INGRESADOS/SEXO/V`; − `MATRICULADOS/SEXO/M`; − `MATRICULADOS/SEXO/V`
+- **II-7.2.5**, 2023 → 2024: + `EGRESO/SEXO/M`; + `EGRESO/SEXO/V`; + `INGRESO/SEXO/M`; + `INGRESO/SEXO/V`; − `EGRESADOS (UDELAR datos preliminares)/SEXO/M`; − `EGRESADOS (UDELAR datos preliminares)/SEXO/V`; − `INGRESADOS/SEXO/M`; − `INGRESADOS/SEXO/V`
+- **II-7.2.6**, 2023 → 2024: + `EGRESO/SEXO/M`; + `EGRESO/SEXO/V`; + `INGRESO/SEXO/M`; + `INGRESO/SEXO/V`; + `MATRÍCULA/SEXO/M`; + `MATRÍCULA/SEXO/V`; − `EGRESADOS/SEXO/M`; − `EGRESADOS/SEXO/V`; − `INGRESADOS/SEXO/M`; − `INGRESADOS/SEXO/V`; − `MATRICULADOS/SEXO/M`; − `MATRICULADOS/SEXO/V`
+- **II-7.2.7**, 2023 → 2024: + `EGRESO/SEXO/M`; + `EGRESO/SEXO/V`; + `INGRESO/SEXO/M`; + `INGRESO/SEXO/V`; + `MATRÍCULA/SEXO/M`; + `MATRÍCULA/SEXO/V`; − `EGRESADOS/SEXO/M`; − `EGRESADOS/SEXO/V`; − `INGRESADOS/SEXO/M`; − `INGRESADOS/SEXO/V`; − `MATRICULADOS/SEXO/M`; − `MATRICULADOS/SEXO/V`
 
 ## Mismo encabezado, otro significado
 
@@ -617,6 +620,8 @@ etiquetados con su comprobación con sumas (D5), y columnas con datos de otro a�
   - G `PRIVADA*/Total` omitir: ya cargado desde el anuario 2020, con los mismos valores (D4)
   - H `PRIVADA*/SEXO/Varón` omitir: ya cargado desde el anuario 2020, con los mismos valores (D4)
   - I `PRIVADA*/SEXO/Mujer` omitir: ya cargado desde el anuario 2020, con los mismos valores (D4)
+- **II-2.2.17 2024:**
+  - B `TOTAL` → `SOLO PÚBLICA/TOTAL` (renombre a mano: concepto distinto (AC-E13): en 2024 la privada no tiene dato y el TOTAL es solo la pública; hasta 2023 incluía la privada)
 - **II-2.3.2 2023:**
   - B `DEPARTAMENTO` omitir: ya cargado desde el anuario 2022, con los mismos valores (D4)
   - C `TOTAL` omitir: ya cargado desde el anuario 2022, con los mismos valores (D4)
@@ -1087,6 +1092,156 @@ etiquetados con su comprobación con sumas (D5), y columnas con datos de otro a�
   - H `TOTAL` → `EGRESO/TOTAL` (renombre a mano: los tres «TOTAL» son el de INGRESO, MATRÍCULA y EGRESO a su derecha (#255).)
   - I `EGRESO/SEXO/V` → `EGRESO/SEXO/V` (renombre a mano: los tres «TOTAL» son el de INGRESO, MATRÍCULA y EGRESO a su derecha (#255).)
   - J `EGRESO/SEXO/M` → `EGRESO/SEXO/M` (renombre a mano: los tres «TOTAL» son el de INGRESO, MATRÍCULA y EGRESO a su derecha (#255).)
+- **II-7.2.5 2020:**
+  - B `TOTAL` → `INGRESO/TOTAL` (renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256). La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.)
+  - C `INGRESADOS/SEXO/V` → `INGRESO/SEXO/V` (renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256). La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.)
+  - D `INGRESADOS/SEXO/M` → `INGRESO/SEXO/M` (renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256). La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.)
+  - E `columna 5` → `MATRÍCULA/TOTAL` (renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256). La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.)
+  - F `MATRÍCULA/SEXO/V` → `MATRÍCULA/SEXO/V` (renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256). La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.)
+  - G `MATRÍCULA/SEXO/M` → `MATRÍCULA/SEXO/M` (renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256). La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.)
+  - H `TOTAL` → `EGRESO/TOTAL` (renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256). La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.)
+  - I `EGRESADOS (UDELAR datos preliminares)/SEXO/V` → `EGRESO/SEXO/V` (renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256). La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.)
+  - J `EGRESADOS (UDELAR datos preliminares)/SEXO/M` → `EGRESO/SEXO/M` (renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256). La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.)
+- **II-7.2.5 2021:**
+  - B `TOTAL` → `INGRESO/TOTAL` (renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256). La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.)
+  - C `INGRESADOS/SEXO/V` → `INGRESO/SEXO/V` (renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256). La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.)
+  - D `INGRESADOS/SEXO/M` → `INGRESO/SEXO/M` (renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256). La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.)
+  - E `columna 5` → `MATRÍCULA/TOTAL` (renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256). La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.)
+  - F `MATRÍCULA/SEXO/V` → `MATRÍCULA/SEXO/V` (renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256). La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.)
+  - G `MATRÍCULA/SEXO/M` → `MATRÍCULA/SEXO/M` (renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256). La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.)
+  - H `TOTAL` → `EGRESO/TOTAL` (renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256). La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.)
+  - I `EGRESADOS (UDELAR datos preliminares)/SEXO/V` → `EGRESO/SEXO/V` (renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256). La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.)
+  - J `EGRESADOS (UDELAR datos preliminares)/SEXO/M` → `EGRESO/SEXO/M` (renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256). La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.)
+- **II-7.2.5 2022:**
+  - B `TOTAL` → `INGRESO/TOTAL` (renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256). La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.)
+  - C `INGRESADOS/SEXO/V` → `INGRESO/SEXO/V` (renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256). La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.)
+  - D `INGRESADOS/SEXO/M` → `INGRESO/SEXO/M` (renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256). La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.)
+  - E `columna 5` → `MATRÍCULA/TOTAL` (renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256). La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.)
+  - F `MATRÍCULA/SEXO/V` → `MATRÍCULA/SEXO/V` (renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256). La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.)
+  - G `MATRÍCULA/SEXO/M` → `MATRÍCULA/SEXO/M` (renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256). La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.)
+  - H `TOTAL` → `EGRESO/TOTAL` (renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256). La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.)
+  - I `EGRESADOS (UDELAR datos preliminares)/SEXO/V` → `EGRESO/SEXO/V` (renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256). La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.)
+  - J `EGRESADOS (UDELAR datos preliminares)/SEXO/M` → `EGRESO/SEXO/M` (renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256). La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.)
+- **II-7.2.5 2023:**
+  - B `TOTAL` → `INGRESO/TOTAL` (renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256). La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.)
+  - C `INGRESADOS/SEXO/V` → `INGRESO/SEXO/V` (renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256). La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.)
+  - D `INGRESADOS/SEXO/M` → `INGRESO/SEXO/M` (renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256). La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.)
+  - E `columna 5` → `MATRÍCULA/TOTAL` (renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256). La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.)
+  - F `MATRÍCULA/SEXO/V` → `MATRÍCULA/SEXO/V` (renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256). La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.)
+  - G `MATRÍCULA/SEXO/M` → `MATRÍCULA/SEXO/M` (renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256). La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.)
+  - H `TOTAL` → `EGRESO/TOTAL` (renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256). La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.)
+  - I `EGRESADOS (UDELAR datos preliminares)/SEXO/V` → `EGRESO/SEXO/V` (renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256). La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.)
+  - J `EGRESADOS (UDELAR datos preliminares)/SEXO/M` → `EGRESO/SEXO/M` (renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256). La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.)
+- **II-7.2.5 2024:**
+  - B `TOTAL` → `INGRESO/TOTAL` (renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256). La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.)
+  - C `INGRESO/SEXO/V` → `INGRESO/SEXO/V` (renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256). La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.)
+  - D `INGRESO/SEXO/M` → `INGRESO/SEXO/M` (renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256). La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.)
+  - E `columna 5` → `MATRÍCULA/TOTAL` (renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256). La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.)
+  - F `MATRÍCULA/SEXO/V` → `MATRÍCULA/SEXO/V` (renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256). La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.)
+  - G `MATRÍCULA/SEXO/M` → `MATRÍCULA/SEXO/M` (renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256). La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.)
+  - H `TOTAL` → `EGRESO/TOTAL` (renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256). La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.)
+  - I `EGRESO/SEXO/V` → `EGRESO/SEXO/V` (renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256). La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.)
+  - J `EGRESO/SEXO/M` → `EGRESO/SEXO/M` (renombre a mano: «INGRESADOS», «MATRÍCULA» y «EGRESADOS (UDELAR datos preliminares)» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024 (#256). La columna E no tiene rótulo en ningún año: es el TOTAL de matrícula, la suma de su grupo.)
+- **II-7.2.6 2020:**
+  - B `TOTAL` → `INGRESO/TOTAL` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+  - C `INGRESADOS/SEXO/V` → `INGRESO/SEXO/V` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+  - D `INGRESADOS/SEXO/M` → `INGRESO/SEXO/M` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+  - E `TOTAL` → `MATRÍCULA/TOTAL` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+  - F `MATRICULADOS/SEXO/V` → `MATRÍCULA/SEXO/V` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+  - G `MATRICULADOS/SEXO/M` → `MATRÍCULA/SEXO/M` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+  - H `TOTAL` → `EGRESO/TOTAL` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+  - I `EGRESADOS/SEXO/V` → `EGRESO/SEXO/V` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+  - J `EGRESADOS/SEXO/M` → `EGRESO/SEXO/M` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+- **II-7.2.6 2021:**
+  - B `TOTAL` → `INGRESO/TOTAL` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+  - C `INGRESADOS/SEXO/V` → `INGRESO/SEXO/V` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+  - D `INGRESADOS/SEXO/M` → `INGRESO/SEXO/M` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+  - E `TOTAL` → `MATRÍCULA/TOTAL` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+  - F `MATRICULADOS/SEXO/V` → `MATRÍCULA/SEXO/V` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+  - G `MATRICULADOS/SEXO/M` → `MATRÍCULA/SEXO/M` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+  - H `TOTAL` → `EGRESO/TOTAL` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+  - I `EGRESADOS/SEXO/V` → `EGRESO/SEXO/V` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+  - J `EGRESADOS/SEXO/M` → `EGRESO/SEXO/M` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+- **II-7.2.6 2022:**
+  - B `TOTAL` → `INGRESO/TOTAL` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+  - C `INGRESADOS/SEXO/V` → `INGRESO/SEXO/V` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+  - D `INGRESADOS/SEXO/M` → `INGRESO/SEXO/M` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+  - E `TOTAL` → `MATRÍCULA/TOTAL` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+  - F `MATRICULADOS/SEXO/V` → `MATRÍCULA/SEXO/V` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+  - G `MATRICULADOS/SEXO/M` → `MATRÍCULA/SEXO/M` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+  - H `TOTAL` → `EGRESO/TOTAL` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+  - I `EGRESADOS/SEXO/V` → `EGRESO/SEXO/V` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+  - J `EGRESADOS/SEXO/M` → `EGRESO/SEXO/M` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+- **II-7.2.6 2023:**
+  - B `TOTAL` → `INGRESO/TOTAL` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+  - C `INGRESADOS/SEXO/V` → `INGRESO/SEXO/V` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+  - D `INGRESADOS/SEXO/M` → `INGRESO/SEXO/M` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+  - E `TOTAL` → `MATRÍCULA/TOTAL` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+  - F `MATRICULADOS/SEXO/V` → `MATRÍCULA/SEXO/V` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+  - G `MATRICULADOS/SEXO/M` → `MATRÍCULA/SEXO/M` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+  - H `TOTAL` → `EGRESO/TOTAL` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+  - I `EGRESADOS/SEXO/V` → `EGRESO/SEXO/V` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+  - J `EGRESADOS/SEXO/M` → `EGRESO/SEXO/M` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+- **II-7.2.6 2024:**
+  - B `TOTAL` → `INGRESO/TOTAL` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+  - C `INGRESO/SEXO/V` → `INGRESO/SEXO/V` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+  - D `INGRESO/SEXO/M` → `INGRESO/SEXO/M` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+  - E `TOTAL` → `MATRÍCULA/TOTAL` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+  - F `MATRÍCULA/SEXO/V` → `MATRÍCULA/SEXO/V` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+  - G `MATRÍCULA/SEXO/M` → `MATRÍCULA/SEXO/M` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+  - H `TOTAL` → `EGRESO/TOTAL` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+  - I `EGRESO/SEXO/V` → `EGRESO/SEXO/V` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+  - J `EGRESO/SEXO/M` → `EGRESO/SEXO/M` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+- **II-7.2.7 2020:**
+  - B `TOTAL` → `INGRESO/TOTAL` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+  - C `INGRESADOS/SEXO/V` → `INGRESO/SEXO/V` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+  - D `INGRESADOS/SEXO/M` → `INGRESO/SEXO/M` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+  - E `TOTAL` → `MATRÍCULA/TOTAL` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+  - F `MATRICULADOS/SEXO/V` → `MATRÍCULA/SEXO/V` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+  - G `MATRICULADOS/SEXO/M` → `MATRÍCULA/SEXO/M` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+  - H `TOTAL` → `EGRESO/TOTAL` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+  - I `EGRESADOS/SEXO/V` → `EGRESO/SEXO/V` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+  - J `EGRESADOS/SEXO/M` → `EGRESO/SEXO/M` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+- **II-7.2.7 2021:**
+  - B `TOTAL` → `INGRESO/TOTAL` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+  - C `INGRESADOS/SEXO/V` → `INGRESO/SEXO/V` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+  - D `INGRESADOS/SEXO/M` → `INGRESO/SEXO/M` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+  - E `TOTAL` → `MATRÍCULA/TOTAL` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+  - F `MATRICULADOS/SEXO/V` → `MATRÍCULA/SEXO/V` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+  - G `MATRICULADOS/SEXO/M` → `MATRÍCULA/SEXO/M` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+  - H `TOTAL` → `EGRESO/TOTAL` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+  - I `EGRESADOS/SEXO/V` → `EGRESO/SEXO/V` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+  - J `EGRESADOS/SEXO/M` → `EGRESO/SEXO/M` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+- **II-7.2.7 2022:**
+  - B `TOTAL` → `INGRESO/TOTAL` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+  - C `INGRESADOS/SEXO/V` → `INGRESO/SEXO/V` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+  - D `INGRESADOS/SEXO/M` → `INGRESO/SEXO/M` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+  - E `TOTAL` → `MATRÍCULA/TOTAL` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+  - F `MATRICULADOS/SEXO/V` → `MATRÍCULA/SEXO/V` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+  - G `MATRICULADOS/SEXO/M` → `MATRÍCULA/SEXO/M` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+  - H `TOTAL` → `EGRESO/TOTAL` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+  - I `EGRESADOS/SEXO/V` → `EGRESO/SEXO/V` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+  - J `EGRESADOS/SEXO/M` → `EGRESO/SEXO/M` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+- **II-7.2.7 2023:**
+  - B `TOTAL` → `INGRESO/TOTAL` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+  - C `INGRESADOS/SEXO/V` → `INGRESO/SEXO/V` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+  - D `INGRESADOS/SEXO/M` → `INGRESO/SEXO/M` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+  - E `TOTAL` → `MATRÍCULA/TOTAL` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+  - F `MATRICULADOS/SEXO/V` → `MATRÍCULA/SEXO/V` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+  - G `MATRICULADOS/SEXO/M` → `MATRÍCULA/SEXO/M` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+  - H `TOTAL` → `EGRESO/TOTAL` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+  - I `EGRESADOS/SEXO/V` → `EGRESO/SEXO/V` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+  - J `EGRESADOS/SEXO/M` → `EGRESO/SEXO/M` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+- **II-7.2.7 2024:**
+  - B `TOTAL` → `INGRESO/TOTAL` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+  - C `INGRESO/SEXO/V` → `INGRESO/SEXO/V` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+  - D `INGRESO/SEXO/M` → `INGRESO/SEXO/M` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+  - E `TOTAL` → `MATRÍCULA/TOTAL` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+  - F `MATRÍCULA/SEXO/V` → `MATRÍCULA/SEXO/V` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+  - G `MATRÍCULA/SEXO/M` → `MATRÍCULA/SEXO/M` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+  - H `TOTAL` → `EGRESO/TOTAL` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+  - I `EGRESO/SEXO/V` → `EGRESO/SEXO/V` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+  - J `EGRESO/SEXO/M` → `EGRESO/SEXO/M` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
 
 ## Conceptos según el anuario 2024 (D6, F4.3b-2)
 
@@ -1131,7 +1286,8 @@ de 2024 (`equivale_2024`); las demás conservan su id con un `motivo_d6`. Lo que
   - 28 × categoría o columna que 2024 no publica (discontinuada o reclasificada)
   - 4 × 2024 publica este grupo con otro desglose (p. ej. por sexo): sin columna equivalente
   - 2 × concepto distinto (AC-E13): hasta 2022 el total no incluye privados; desde 2023 sí
-- **II-2.2.17:** 0 equivalencias, 3 con motivo
+- **II-2.2.17:** 0 equivalencias, 7 con motivo
+  - 4 × en 2024 esta columna se renombra a mano a otro concepto: los años anteriores conservan su id
   - 3 × categoría o columna que 2024 no publica (discontinuada o reclasificada)
 - **II-3.1.1:** 10 equivalencias, 11 con motivo
   - 2020 C `MODALIDAD/TOTAL LICEOS PÚBLICOS` → `edu_ii_3_1_1_dges_total_liceos_publicos` (misma columna dentro de otro grupo del encabezado)

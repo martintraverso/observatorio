@@ -303,6 +303,9 @@ def con_corte(indicadores: pd.DataFrame, registro: Path | None = None) -> pd.Dat
                 for x in m or []:
                     if "AC-E13" in (x.get("motivo_d6") or ""):
                         cortes[x["id"]] = x["motivo_d6"].split(": ", 1)[-1]
+                    # #283: un renombre a mano a otro concepto lleva el mismo formato en su motivo (II-2.2.17 2024)
+                    elif "concepto distinto (AC-E13): " in (x.get("comprobado") or ""):
+                        cortes[x["id"]] = x["comprobado"].split("concepto distinto (AC-E13): ", 1)[1]
     return indicadores.assign(corte=indicadores.codigo.map(cortes).fillna(""))
 
 
@@ -635,7 +638,8 @@ def construir_fichas(territorios, obs, indicadores, capturas, fuentes, correspon
     return fichas
 
 
-def separar_educacion(f: dict, edu: set[str]) -> tuple[dict, dict | None]:
+def separar_educacion(f: dict, edu: set[str], titulos: dict[str, str] | None = None,
+                      pais: dict[str, dict[str, float]] | None = None) -> tuple[dict, dict | None]:
     """F4.10a (#227, decisión del mantenedor en #222): la educación de una ficha va en un archivo aparte
     (`fichas/<nivel>/<código>/educacion.json`) que la app pide al ver la sección. La ficha principal queda sin los
     valores de educación (los suyos y los de sus padres y contenidos) y lo avisa con `educacion: true` (en la ficha, si
@@ -669,7 +673,31 @@ def separar_educacion(f: dict, edu: set[str]) -> tuple[dict, dict | None]:
              "indicadores": {k: f["indicadores"][k] for k in sorted({o["indicador"] for o in propias})},
              "capturas": {k: f["capturas"][k] for k in sorted(caps)},
              "fuentes": {k: f["fuentes"][k] for k in sorted({f["capturas"][c]["fuente_id"] for c in caps})}}
+    # M12.4b (#279, AC-V48): el título corto de cada cuadro (registro revisado) y el total del país que publica la
+    # fuente para cada indicador en su último año en esta ficha (la tarjeta dice «País: …»; nunca se suma, §4).
+    cuadros = {i.get("cuadro") for i in parte["indicadores"].values()} - {None, ""}
+    if titulos:
+        parte["cuadros"] = {c: titulos[c] for c in sorted(cuadros) if c in titulos}
+    if pais and f["nivel"] != "pais":
+        ultimo: dict[str, str] = {}
+        for o in propias:
+            ultimo[o["indicador"]] = max(ultimo.get(o["indicador"], ""), o["periodo"])
+        parte["pais"] = {k: {p: pais[k][p]} for k, p in sorted(ultimo.items()) if p in pais.get(k, {})}
     return principal, parte
+
+
+REGISTRO_CUADROS = RAIZ / "fuentes" / "mapa" / "cuadros.yml"
+
+
+def titulos_de_cuadros(registro: Path | None = None) -> dict[str, str]:
+    """#279: los títulos cortos de los cuadros del MEC (≤ 48 caracteres, sin código, «/», «·» ni «*»)."""
+    import yaml
+
+    r = yaml.safe_load((registro or REGISTRO_CUADROS).read_text(encoding="utf-8")) or {}
+    malos = [c for c, t in r.items() if len(t) > MAX_NOMBRE_CORTO or any(x in t for x in "/·*") or "II-" in t]
+    if malos:
+        raise ErrorRegistroMapa(f"títulos de cuadro que no cumplen AC-V48: {malos[:5]}")
+    return r
 
 
 # ---------------------------------------------------------------- descargas (página Datos, AC-D1/D2)
@@ -798,8 +826,14 @@ def main(argv=None):
     resumenes = resumenes_del_registro(args.fuentes)
     fichas = construir_fichas(territorios, obs, indicadores, capturas, fuentes, correspondencias, advertencias, resumenes)
     edu = set(indicadores.codigo[indicadores.tema == "Educación"])
+    titulos = titulos_de_cuadros()
+    o_pais = obs[obs.indicador.isin(edu) & (obs.territorio_id == territorios.loc[territorios.nivel == "pais", "id"].iloc[0])
+                 & obs.valor.notna()]
+    pais_edu: dict[str, dict[str, float]] = {}
+    for i, p, v in zip(o_pais.indicador, o_pais.periodo, o_pais.valor):
+        pais_edu.setdefault(i, {})[p] = v
     for f in fichas.values():
-        principal, parte = separar_educacion(f, edu)  # F4.10a (#227): la educación, aparte
+        principal, parte = separar_educacion(f, edu, titulos, pais_edu)  # F4.10a (#227): la educación, aparte
         escribir_json(web / "fichas" / f["nivel"] / f"{f['codigo']}.json", principal)
         if parte:
             escribir_json(web / "fichas" / f["nivel"] / f["codigo"] / "educacion.json", parte)
