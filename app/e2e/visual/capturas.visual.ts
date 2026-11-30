@@ -12,7 +12,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { stringify, unflatten } from 'devalue';
 import { readFileSync } from 'node:fs';
-import { esperarQuieta } from './ayudas';
+import { detectarDesbordes, esperarQuieta } from './ayudas';
 
 const indice = JSON.parse(readFileSync('build/datos-web/territorios_index.json', 'utf-8')) as { nivel: string; codigo: string; depto: string }[];
 /** El fixture tiene unos pocos cientos de territorios; los datos completos, más de 5000. */
@@ -154,6 +154,7 @@ test('AC-V53: captura mapa-educacion-seleccion', async ({ page }) => {
 	const panel = page.getByRole('complementary', { name: 'Territorio seleccionado' });
 	await expect(panel.getByRole('heading', { name: 'Flores', exact: true })).toBeVisible();
 	await expect(panel.getByText('Promoción en primaria pública · 2024')).toBeVisible();
+	expect(await detectarDesbordes(page)).toEqual([]); // R4 / AC-V5, con los datos de educación
 	await capturar(page, 'mapa-educacion-seleccion');
 });
 
@@ -179,6 +180,7 @@ test('AC-V53: captura ficha-departamento-educacion', async ({ page }) => {
 	await fechasFijas(page);
 	// el índice de secciones es fijo arriba y taparía el comienzo de la sección según el desplazamiento (ya está en
 	// la captura `ficha-departamento`)
+	expect(await detectarDesbordes(page)).toEqual([]); // R4 / AC-V5, con los datos de educación
 	await page.getByRole('navigation', { name: 'Secciones de la ficha' }).evaluate((n) => (n.style.visibility = 'hidden'));
 	await expect(seccion).toHaveScreenshot('ficha-departamento-educacion.png', OPCIONES);
 });
