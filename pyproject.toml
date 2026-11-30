@@ -17,7 +17,7 @@ select = ["E4", "E7", "E9", "F", "I"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["pipeline"]  # para importar pipeline/comun desde los tests
+pythonpath = ["pipeline", "servidor_mcp"]  # pipeline/comun y el servidor MCP (M13) desde los tests
 addopts = "-ra"
 
 [tool.ruff.lint.isort]
