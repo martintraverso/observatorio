@@ -330,3 +330,12 @@ def test_256_ii_7_2_5_a_7_un_id_por_medida_en_los_cinco_anios():
         ids = {a: {x["col"]: x["id"] for x in m if not x.get("omitir")} for a, m in e["mapeo"].items()}
         assert all(v == ids[2024] for v in ids.values()), cod
         assert ids[2024]["E"] == f"edu_{cod.replace('.', '_').replace('-', '_').lower()}_matricula_total", cod
+
+
+def test_257_ii_7_3_1_un_id_por_carga_horaria_y_sexo_en_los_cinco_anios():
+    """#257: II-7.3.1 en la ola 1, tipo C, con el mismo id por columna en 2020–2024."""
+    e = REG["cuadros"]["II-7.3.1"]
+    assert e["ola"] == 1 and all(t == "C" for t in e["tipos"].values())
+    ids = {a: {x["col"]: x["id"] for x in m if not x.get("omitir")} for a, m in e["mapeo"].items()}
+    assert all(v == ids[2024] for v in ids.values())
+    assert ids[2024]["D"] == "edu_ii_7_3_1_carga_horaria_semanal_19_y_sexo_v"

@@ -453,6 +453,31 @@ observaciones_sin_cargar:
     patron: ""
     categorias: [universidad_de_la_empresa]
     motivo: "La Universidad de la Empresa en 2024 no se carga: el anuario repite su dato de 2023 (pie: «Último dato disponible de la Universidad de la Empresa año 2023»), que ya se cargó con su año (D4, #256)."
+  II-7.3.1:  # #257 (mantenedor en #242 y #257)
+    - anios: [2020, 2021, 2022, 2023, 2024]
+      patron: sexo
+      categorias: [udelar, total]
+      motivo: "El sexo de la UdelaR no se carga: es «s/d» o 0 en 2020, 2023 y 2024; en 2021 y 2022 trae números, pero el pie de 2020 y 2021 dice que no se dispone de la información por sexo. El sexo del TOTAL tampoco: en 2020 deja afuera a la UdelaR y en 2021–2022 la incluye (mantenedor, #242 y #257). Sí se cargan las dos por carga horaria."
+    - anios: [2024]  # D4 por fila, como II-7.2.2
+      patron: ""
+      categorias: [universidad_de_la_empresa]
+      motivo: "La Universidad de la Empresa en 2024 no se carga: el anuario repite su dato de 2023 (pie: «Último dato disponible de UDE año 2023»), que ya se cargó con su año (D4, #257)."
+    - anios: [2023]  # D4 por fila, como II-7.2.3
+      patron: ""
+      categorias: [inst_metodista_univ_crandon]
+      motivo: "El Instituto Metodista Universitario Crandon en 2023 no se carga: el anuario repite su dato de 2022 (pie: «último dato disponible … año 2022»), que ya se cargó con su año (D4, #257)."
+    - anios: [2024]
+      patron: ""
+      categorias: [inst_metodista_univ_crandon, inst_univ_asociacion_cristiana_de_jovenes]
+      motivo: "El Crandon y el IUACJ publican 0 en todas las celdas: una institución sin personal no es un dato (mantenedor, #257)."
+    - anios: [2023]
+      patron: ""
+      categorias: [inst_univ_asociacion_cristiana_de_jovenes]
+      motivo: "El IUACJ publica 0 en todas las celdas: una institución sin personal no es un dato (mantenedor, #257)."
+    - anios: [2020]
+      patron: ""
+      categorias: [fundacion_politecnico_de_punta_del_este]
+      motivo: "La Fundación Politécnico de Punta del Este publica 0 en todas las celdas (y «s/d» en 2021–2024): no es un dato (mantenedor, #257, como #173 y #241)."
   II-7.1.2:  # #241 (mantenedor): la UdelaR es la única oferta de posgrado del departamento y viene «0» con sexo «s/d»
     - anios: [2023]
       patron: matricula_total
@@ -525,6 +550,15 @@ solo_filas:
              "Instituto de Perfeccionamiento y Estudios Superiores -IPES", "INST UNIV FRANCISCO DE ASÍS",
              "POLITÉCNICO DE PUNTA DEL ESTE", "AUDEPP", "INST UNIV ASOCIACIÓN CRISTIANA DE JÓVENES", "FLACSO", "CENTRO UNO",
              "CEDIIAP", "IMES"]
+  # #257 (mantenedor en #242): personal por institución, por carga horaria y sexo; las filas de función (docente,
+  # investigación, gestión, no docente…) y los subtotales por sector de 2020–2022 no se cargan
+  II-7.3.1: ["UdelaR", "UNIVERSIDAD TECNOLÓGICA (UTEC)", "UCU$", "UNIVERSIDAD ORT URUGUAY", "UNIVERSIDAD DE MONTEVIDEO",
+             "UNIVERSIDAD DE LA EMPRESA", "UNIVERSIDAD CLAEH", "INST METODISTA UNIV CRANDON",
+             "INST UNIV DE POSTGRADO EN PSICOANÁLISIS (APU)", "INST UNIV ASOCIACIÓN CRISTIANA DE JÓVENES",
+             "INST UNIV MONSEÑOR MARIANO SOLER", "INST UNIV FRANCISCO DE ASÍS", "INST UNIV CEDIIAP",
+             "Fundación Politécnico de Punta del Este", "Centro de Altos Estudios Nacionales", "Escuela de Guerra Naval (ESGUE)",
+             "IPES", "Instituto Universitario Elbio Fernández", "AUDEPP", "IUCEDDU", "INSTITUTO MILITAR DE ESTUDIOS SUPERIORES",
+             "ESCUELA NACIONAL DE POLICÍA", "FLACSO"]
 
 # columnas_fuera_del_cuadro (#255): columnas sin encabezado, a la derecha del cuadro, con números sueltos que no son
 # del cuadro (cuentas de trabajo). Se marcan `omitir`: no se cargan y el archivo no frena por ellas (AC-E9).
@@ -580,6 +614,15 @@ rotulos_de_fila:
     "UNIVERSIDAD TECNOLÓGICA -UTEC": "UTEC"
   II-7.2.6:
     "UNIVERSIDAD DE LA EMPRESA": "UNIVERSIDAD DE LA EMPRESA"  # 2024 «…**»
+  II-7.3.1:  # #257: el total del cuadro (2020–2022) y la UdelaR; los subtotales no son instituciones y no abren un grupo
+    "TOTAL DOCENTE Y NO DOCENTE": "TOTAL"
+    "TOTAL UDELAR DOCENTE Y NO DOCENTE": "UdelaR"  # «…*» (llamada del pie)
+    "UNIVERSIDAD DE LA EMPRESA": "UNIVERSIDAD DE LA EMPRESA"  # 2024 «…**»
+    "Total Personal Docente": "Subtotal: personal docente"
+    "Total Personal NO Docente": "Subtotal: personal no docente"
+    "TOTAL INSTITUCIONES UNIVERSITARIAS PÚBLICAS DOCENTE Y NO DOCENTE": "Subtotal: instituciones públicas"
+    "TOTAL PRIVADOS DOCENTE Y NO DOCENTE": "Subtotal: instituciones privadas"
+    "TOTAL SEGURIDAD Y DEFENSA DOCENTE Y NO DOCENTE": "Subtotal: seguridad y defensa"
   II-7.2.7:  # el nombre de 2024 para la misma institución en todos los años (AC-E13: un id por institución)
     "INSTITUTO UNIVERSITARIO DE POSTGRADO EN PSICOANÁLISIS (IUPP)": "APU-INSTITUTO UNIVERSITARIO DE POSTGRADO EN PSICOANÁLISIS (IUPP)"  # 2020–2021
     "Escuela de Guerra Naval (ESGUE)": "ESCUELA DE GUERRA NAVAL"            # 2020
@@ -738,6 +781,10 @@ controles_excepciones:
       2024:
         motivo: "el TOTAL incluye a la Universidad de la Empresa, que repite su dato de 2023 y en 2024 no se carga (D4): las instituciones cargadas no suman el total"
         indicadores: [edu_ii_7_2_2_ingreso_total, edu_ii_7_2_2_ingreso_sexo_v, edu_ii_7_2_2_ingreso_sexo_m, edu_ii_7_2_2_matricula_total, edu_ii_7_2_2_matricula_sexo_v, edu_ii_7_2_2_matricula_sexo_m, edu_ii_7_2_2_egreso_total, edu_ii_7_2_2_egreso_sexo_v, edu_ii_7_2_2_egreso_sexo_m]
+    II-7.3.1:  # #257, como II-7.2.8 2000: diferencia del archivo, se carga tal cual
+      2020:
+        motivo: "el TOTAL (27.025) es la suma de los subtotales por sector, y el de los privados (8.031) es 109 menos que sus propias instituciones (8.140): las instituciones suman 109 más que el TOTAL (diferencia del archivo; 2021 y 2022 cierran exacto)"
+        indicadores: [edu_ii_7_3_1_carga_horaria_semanal_total, edu_ii_7_3_1_carga_horaria_semanal_19_y_total, edu_ii_7_3_1_carga_horaria_semanal_20_a_39_total, edu_ii_7_3_1_carga_horaria_semanal_40_y_total]
     II-7.2.6:  # #256, como II-7.2.2
       2024:
         motivo: "el TOTAL incluye a la Universidad de la Empresa, que repite su dato de 2023 y en 2024 no se carga (D4): las instituciones cargadas no suman el total"
