@@ -98,7 +98,7 @@ async function conEducacion(page: Page) {
 	await sumar('valores/departamento.json', (j) => ({ ...j, indicadores: { ...(j.indicadores as object), ...MAPA_EDU.departamento } }));
 	// el fixture no publica totales del país (no hay `valores/pais.json`): el de educación lo trae el fixture del MEC
 	await page.route('**/datos-web/valores/pais.json', (route) =>
-		route.fulfill({ json: { nivel: 'pais', indicadores: MAPA_EDU.pais, estimados: [] } })
+		route.fulfill({ json: { nivel: 'pais', indicadores: MAPA_EDU.pais, estimados: {} } })
 	);
 	await sumar('fichas/departamento/07.json', (f) => ({
 		...f,
@@ -131,14 +131,19 @@ async function mapaConEducacion(page: Page, ruta: string) {
 		}
 		await route.fulfill({ response: r, json: cuerpo });
 	});
-	await page.goto('fichas');
-	// un enlace de la propia app: SvelteKit lo sigue sin recargar y pide los datos del mapa
-	await page.evaluate((destino) => {
-		const a = document.createElement('a');
-		a.href = destino;
-		document.body.append(a);
-		a.click();
-	}, new URL(ruta, page.url()).href);
+	// Un enlace de la propia app: SvelteKit lo sigue sin recargar y pide los datos del mapa. Si todavía no hidrató, el
+	// navegador carga el `/` prerenderizado (sin educación) y el mapa cae en Población: se reintenta hasta que el panel
+	// muestre Educación, para no tomar nunca esa captura como referencia.
+	await expect(async () => {
+		await page.goto('fichas');
+		await page.evaluate((destino) => {
+			const a = document.createElement('a');
+			a.href = destino;
+			document.body.append(a);
+			a.click();
+		}, new URL(ruta, page.url()).href);
+		await expect(page.getByRole('heading', { name: 'Más de Educación en Flores' })).toBeVisible({ timeout: 5_000 });
+	}).toPass({ timeout: 45_000 });
 }
 
 test('AC-V53: captura mapa-educacion-seleccion', async ({ page }) => {
@@ -148,6 +153,7 @@ test('AC-V53: captura mapa-educacion-seleccion', async ({ page }) => {
 	await expect(page).toHaveURL(new RegExp(`indicador=${D3}`));
 	const panel = page.getByRole('complementary', { name: 'Territorio seleccionado' });
 	await expect(panel.getByRole('heading', { name: 'Flores', exact: true })).toBeVisible();
+	await expect(panel.getByText('Promoción en primaria pública · 2024')).toBeVisible();
 	await capturar(page, 'mapa-educacion-seleccion');
 });
 
@@ -157,13 +163,16 @@ test('AC-V53: captura mapa-educacion-seleccion', async ({ page }) => {
 test('AC-V53: captura ficha-departamento-educacion', async ({ page }) => {
 	test.skip(!ES_FIXTURE, 'las capturas de referencia son del fixture (el CI de cada PR)');
 	await conEducacion(page);
-	await page.goto('fichas');
-	await page.getByRole('link', { name: 'Flores', exact: true }).first().click();
-	await expect(page).toHaveURL(/territorio\/departamento\/07$/);
 	const seccion = page.locator('#educacion');
-	await seccion.scrollIntoViewIfNeeded();
-	// la sección pide su archivo al acercarse a la pantalla: se espera a que lleguen las tarjetas
-	await expect(seccion.locator('.cuadro').first()).toBeVisible();
+	// sin hidratar, el clic carga la ficha prerenderizada (sin educación): se reintenta hasta que lleguen las tarjetas
+	await expect(async () => {
+		await page.goto('fichas');
+		await page.getByRole('link', { name: 'Flores', exact: true }).first().click();
+		await expect(page).toHaveURL(/territorio\/departamento\/07$/);
+		await seccion.scrollIntoViewIfNeeded();
+		// la sección pide su archivo al acercarse a la pantalla
+		await expect(seccion.locator('.cuadro').first()).toBeVisible({ timeout: 5_000 });
+	}).toPass({ timeout: 45_000 });
 	await expect(seccion.getByText('Cargando…')).toHaveCount(0);
 	await esperarQuieta(page);
 	await mapasQuietos(page);
