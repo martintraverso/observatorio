@@ -338,7 +338,7 @@
 {#snippet leyenda()}
 	{#if indicador && !aviso}
 		<Leyenda
-			titulo={nombreIndicador ?? indicador.nombre}
+			titulo={nombreIndicador ?? ''}
 			unidad={indicador.unidad}
 			{clases}
 			{fuente}

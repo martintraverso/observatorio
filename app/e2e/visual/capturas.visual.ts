@@ -159,7 +159,9 @@ test('AC-V53: captura mapa-educacion-seleccion', async ({ page }) => {
 	await expect(leyenda).toContainText('Promoción en primaria pública');
 	await expect(leyenda).not.toContainText('educación primaria común');
 	const resumen = page.locator('.barra-opciones .resumen');
-	if (await resumen.isVisible()) {
+	// la barra compacta está en celular y tableta (≤ 900 px, AC-V13): ahí tiene que verse
+	if (page.viewportSize()!.width <= 900) {
+		await expect(resumen).toBeVisible();
 		await expect(resumen).toHaveText(/^Promoción en primaria pública · /);
 		const lineas = await resumen.evaluate((e) => Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight)));
 		expect(lineas).toBeLessThanOrEqual(2);
