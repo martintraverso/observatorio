@@ -339,3 +339,13 @@ def test_257_ii_7_3_1_un_id_por_carga_horaria_y_sexo_en_los_cinco_anios():
     ids = {a: {x["col"]: x["id"] for x in m if not x.get("omitir")} for a, m in e["mapeo"].items()}
     assert all(v == ids[2024] for v in ids.values())
     assert ids[2024]["D"] == "edu_ii_7_3_1_carga_horaria_semanal_19_y_sexo_v"
+
+
+def test_283_ii_2_2_17_el_total_de_2024_solo_publica_va_a_otro_id():
+    """#283 (mantenedor): en 2024 la privada de II-2.2.17 es «s/d» y el TOTAL es solo la pública: va a otro id (AC-E13).
+    2020–2023 conservan `…_total`: el renombre de 2024 no los manda a buscar otro equivalente (D6)."""
+    e = REG["cuadros"]["II-2.2.17"]
+    ids = {a: {x["col"]: x["id"] for x in m} for a, m in e["mapeo"].items()}
+    assert ids[2024]["B"] == "edu_ii_2_2_17_solo_publica_total"
+    assert all(ids[a]["B"] == "edu_ii_2_2_17_total" for a in (2020, 2021, 2022, 2023))
+    assert all(ids[a]["C"] == "edu_ii_2_2_17_publica_total" for a in ids)

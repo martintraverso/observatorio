@@ -717,6 +717,19 @@ def test_mcp2_v_publicadas_solo_trae_fuentes_activas():
     assert c.execute("select indicador from v_publicadas").fetchall() == [("a",)]
 
 
+def test_283_el_renombre_de_2024_de_ii_2_2_17_corta_la_serie_con_su_motivo():
+    """#283 (revisión): el TOTAL de 2024 de II-2.2.17, solo la pública, lleva `corte` con el motivo del renombre (como los
+    de D6), sin el prefijo interno; el TOTAL de 2020–2023 no."""
+    import pandas as pd
+    from web import con_corte
+
+    ind = pd.DataFrame({"codigo": ["edu_ii_2_2_17_solo_publica_total", "edu_ii_2_2_17_total"]})
+    corte = dict(zip(ind.codigo, con_corte(ind).corte))
+    assert corte["edu_ii_2_2_17_solo_publica_total"].startswith("en 2024 la privada no tiene dato")
+    assert "AC-E13" not in corte["edu_ii_2_2_17_solo_publica_total"]
+    assert corte["edu_ii_2_2_17_total"] == ""
+
+
 def test_279_la_parte_de_educacion_trae_titulos_cortos_y_el_total_del_pais():
     """AC-V48 (#279): el educacion.json de una ficha trae el título corto de cada cuadro (registro revisado) y el total
     del país publicado de cada indicador en su último año en la ficha; la del país no lo repite."""

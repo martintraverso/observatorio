@@ -149,6 +149,15 @@ renombres:
         en las de territorio sí lo es. Está en el mismo lugar que los TOTAL de INGRESO y EGRESO, que suman su grupo.
       columnas:
         E: MATRÍCULA/TOTAL
+  II-2.2.17:
+    2024:
+      # #283 (mantenedor): país 39.727 = pública 39.727; 2023: 47.053 = 38.959 + 8.094. El texto después de
+      # «concepto distinto (AC-E13): » es la nota del corte en la ficha (como los de D6).
+      motivo: >-
+        concepto distinto (AC-E13): en 2024 la privada no tiene dato y el TOTAL es solo la pública; hasta 2023 incluía
+        la privada
+      columnas:
+        B: SOLO PÚBLICA/TOTAL
   II-7.2.1:
     2020: &ii_7_2_1_hasta_2023
       motivo: >-
@@ -486,6 +495,9 @@ observaciones_sin_cargar:
 
 # notas_indicador (#241, mantenedor): una nota que se agrega a la de un indicador (id base; vale para sus categorías).
 notas_indicador:
+  # #283 (mantenedor): el TOTAL de 2021–2023 suma la privada de 2020 (pie); el de 2024 es solo la pública y va a otro id
+  edu_ii_2_2_17_total: "En 2021–2023 la privada es la de 2020 (pie del anuario: no estaba el dato del año al cierre), así que el TOTAL de esos años suma la pública del año y la privada de 2020. En 2024 la privada es «s/d» y el total, solo la pública, va como otro indicador (mantenedor, #283)."
+  edu_ii_2_2_17_solo_publica_total: "En 2024 la privada es «s/d» y el anuario publica como TOTAL solo la pública: otro alcance que el TOTAL de 2020–2023, otro indicador (AC-E13, mantenedor, #283)."
   edu_ii_7_2_8_matricula: "La UdelaR, las universidades públicas, el total de universidades y el TOTAL se cargan desde 2018: hasta 2017 la UdelaR es una proyección y desde 2018 cuenta al «Estudiante Activo» (mantenedor, #269). La UDE en 2024 repite 2023 y no se carga."
   edu_ii_7_2_4_total: &nota_7_2_4 "Origen de los estudiantes: el de la UdelaR no se carga (el anuario lo publica como un reparto estimado, con decimales), ni sus totales con decimales; el del posgrado de la UCU en 2022–2023 tampoco (es el departamento de residencia); la UDE en 2024 y el Crandon en 2023 repiten el año anterior y no se cargan (mantenedor, #243 y #268)."
   edu_ii_7_2_4_origen_de_los_estudiantes_total_uruguay: *nota_7_2_4
