@@ -8514,6 +8514,7 @@ cuadros:
       - col: B
         ruta: TOTAL
         id: edu_ii_2_2_17_total
+        motivo_d6: 'en 2024 esta columna se renombra a mano a otro concepto: los años anteriores conservan su id'
       - col: C
         ruta: PÚBLICA/Total
         id: edu_ii_2_2_17_publica_total
@@ -8542,6 +8543,7 @@ cuadros:
       - col: B
         ruta: TOTAL
         id: edu_ii_2_2_17_total
+        motivo_d6: 'en 2024 esta columna se renombra a mano a otro concepto: los años anteriores conservan su id'
       - col: C
         ruta: PÚBLICA/Total
         id: edu_ii_2_2_17_publica_total
@@ -8570,6 +8572,7 @@ cuadros:
       - col: B
         ruta: TOTAL
         id: edu_ii_2_2_17_total
+        motivo_d6: 'en 2024 esta columna se renombra a mano a otro concepto: los años anteriores conservan su id'
       - col: C
         ruta: PÚBLICA/Total
         id: edu_ii_2_2_17_publica_total
@@ -8598,6 +8601,7 @@ cuadros:
       - col: B
         ruta: TOTAL
         id: edu_ii_2_2_17_total
+        motivo_d6: 'en 2024 esta columna se renombra a mano a otro concepto: los años anteriores conservan su id'
       - col: C
         ruta: PÚBLICA/Total
         id: edu_ii_2_2_17_publica_total

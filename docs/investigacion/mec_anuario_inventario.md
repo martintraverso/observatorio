@@ -1286,7 +1286,8 @@ de 2024 (`equivale_2024`); las demás conservan su id con un `motivo_d6`. Lo que
   - 28 × categoría o columna que 2024 no publica (discontinuada o reclasificada)
   - 4 × 2024 publica este grupo con otro desglose (p. ej. por sexo): sin columna equivalente
   - 2 × concepto distinto (AC-E13): hasta 2022 el total no incluye privados; desde 2023 sí
-- **II-2.2.17:** 0 equivalencias, 3 con motivo
+- **II-2.2.17:** 0 equivalencias, 7 con motivo
+  - 4 × en 2024 esta columna se renombra a mano a otro concepto: los años anteriores conservan su id
   - 3 × categoría o columna que 2024 no publica (discontinuada o reclasificada)
 - **II-3.1.1:** 10 equivalencias, 11 con motivo
   - 2020 C `MODALIDAD/TOTAL LICEOS PÚBLICOS` → `edu_ii_3_1_1_dges_total_liceos_publicos` (misma columna dentro de otro grupo del encabezado)
