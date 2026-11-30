@@ -6,7 +6,7 @@
 // historia que lo corrige saque la marca. Así el arnés prueba que detecta cada problema.
 import { expect, test } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import { nivelesOfrecidos } from '../../src/lib/mapa/estado.ts';
+import { nivelesOfrecidos, tituloPanel, type IndicadorMapa } from '../../src/lib/mapa/estado.ts';
 import { abrirOpciones, detectarDesbordes, esperarQuieta, revisarSegmentado, sinTextoInterno } from './ayudas';
 
 type Territorio = { nivel: string; codigo: string; nombre: string; depto: string };
@@ -218,7 +218,8 @@ test('AC-V17: la fuente y el período de la leyenda no repiten un año', async (
 	for (const i of indicadores.filter((x) => (x as { mapa?: boolean }).mapa !== false && (x.niveles_mapa ?? x.niveles).includes('departamento')) as unknown as { codigo: string; nombre: string }[]) {
 		await page.goto(`?indicador=${i.codigo}&nivel=departamento`);
 		const leyenda = page.getByRole('region', { name: 'Leyenda' }).locator('visible=true');
-		await expect(leyenda.getByRole('heading')).toContainText(i.nombre);
+		// #289: el nombre corto con su apertura, como el panel (AC-V43)
+		await expect(leyenda.getByRole('heading')).toContainText(tituloPanel(i as unknown as IndicadorMapa, indicadores as unknown as IndicadorMapa[])!);
 		const texto = (await leyenda.locator('.fuente').first().textContent()) ?? '';
 		const anios = texto.match(/\b(19|20)\d{2}\b/g) ?? [];
 		expect(new Set(anios).size, texto).toBe(anios.length);

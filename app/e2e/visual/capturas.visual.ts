@@ -154,6 +154,18 @@ test('AC-V53: captura mapa-educacion-seleccion', async ({ page }) => {
 	const panel = page.getByRole('complementary', { name: 'Territorio seleccionado' });
 	await expect(panel.getByRole('heading', { name: 'Flores', exact: true })).toBeVisible();
 	await expect(panel.getByText('Promoción en primaria pública · 2024')).toBeVisible();
+	// #289 (V-32): la leyenda y la barra compacta tampoco usan el nombre largo del cuadro; la barra, en ≤ 2 líneas
+	const leyenda = page.getByRole('region', { name: 'Leyenda' }).locator('visible=true').getByRole('heading');
+	await expect(leyenda).toContainText('Promoción en primaria pública');
+	await expect(leyenda).not.toContainText('educación primaria común');
+	const resumen = page.locator('.barra-opciones .resumen');
+	// la barra compacta está en celular y tableta (≤ 900 px, AC-V13): ahí tiene que verse
+	if (page.viewportSize()!.width <= 900) {
+		await expect(resumen).toBeVisible();
+		await expect(resumen).toHaveText(/^Promoción en primaria pública · /);
+		const lineas = await resumen.evaluate((e) => Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight)));
+		expect(lineas).toBeLessThanOrEqual(2);
+	}
 	expect(await detectarDesbordes(page)).toEqual([]); // R4 / AC-V5, con los datos de educación
 	await capturar(page, 'mapa-educacion-seleccion');
 });
