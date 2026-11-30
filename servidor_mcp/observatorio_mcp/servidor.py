@@ -4,11 +4,17 @@ herramientas curadas (sin SQL, D-MCP.3), nombres y textos en español (D-MCP.4) 
 from __future__ import annotations
 
 import sys
+from typing import Annotated
 
 import duckdb
 from mcp.server.mcpserver import MCPServer
+from pydantic import Field
 
+from .busqueda import LIMITE, LIMITE_MAX, Busqueda, paginar
 from .datos import Base, ErrorDatos, obtener_base
+
+Limite = Annotated[int, Field(ge=1, le=LIMITE_MAX, description=f"Cuántos resultados devolver (por defecto {LIMITE}, "
+                                                               f"como mucho {LIMITE_MAX}).")]
 
 REGLAS = """# Reglas de los datos del Observatorio Uruguay
 
@@ -85,7 +91,32 @@ def crear_servidor(base: Base) -> MCPServer:
                             "frecuencia": frecuencia,
                             "ultima_captura": {"archivo": archivo, "sha256": sha, "fecha_proceso": fecha} if archivo else None,
                             "cita": cita})
-        return envoltorio({"fuentes": fuentes})
+        return envoltorio(paginar(fuentes, LIMITE_MAX, "fuentes"))
+
+    busqueda = Busqueda(con)
+
+    @servidor.tool(description=(
+        "Busca territorios de Uruguay por nombre o código INE, sin importar tildes ni mayúsculas, y devuelve su id "
+        "para pedir valores. Cada resultado trae id, nivel, código, nombre, departamento (depto), padre y contexto. "
+        "Filtros opcionales: nivel (" + ", ".join(busqueda.niveles) + ") y depto (código INE de dos cifras o nombre). "
+        "Las secciones y los segmentos se encuentran por código, o por nombre si se pide ese nivel. Sin texto, con "
+        "nivel o depto, lista los territorios. Devuelve como mucho 100 y dice cuántos más hay (hay_mas, cuantos_mas)."))
+    def buscar_territorios(texto: Annotated[str, Field(description="Nombre o código INE, p. ej. «paysandu» o «0701».")] = "",
+                           nivel: Annotated[str | None, Field(description="Solo este nivel.")] = None,
+                           depto: Annotated[str | None, Field(description="Solo dentro de este departamento.")] = None,
+                           limite: Limite = LIMITE) -> dict:
+        return envoltorio(busqueda.buscar_territorios(texto, nivel, depto, limite))
+
+    @servidor.tool(description=(
+        "Busca indicadores (población, viviendas, trabajo, ingresos, educación…) por palabras del nombre o por "
+        "código. Cada resultado trae código, nombre, unidad, tema, fuente, los niveles y los períodos con datos y si es "
+        "calculado por el observatorio (con su fórmula). Filtros opcionales: tema (" + ", ".join(busqueda.temas) + ") "
+        "y nivel (solo indicadores con datos en ese nivel). Devuelve como mucho 100 y dice cuántos más hay."))
+    def buscar_indicadores(texto: Annotated[str, Field(description="Palabras del nombre o el código, p. ej. «desempleo».")] = "",
+                           tema: Annotated[str | None, Field(description="Solo este tema.")] = None,
+                           nivel: Annotated[str | None, Field(description="Solo con datos en este nivel.")] = None,
+                           limite: Limite = LIMITE) -> dict:
+        return envoltorio(busqueda.buscar_indicadores(texto, tema, nivel, limite))
 
     servidor._conexion = con  # para los tests (AC-MCP6: solo lectura)
     return servidor

@@ -15,11 +15,12 @@ import duckdb
 import pytest
 from mcp import StdioServerParameters
 from mcp.client import Client
-from observatorio_mcp import datos
+from observatorio_mcp import busqueda, datos
 from observatorio_mcp.datos import Base, ErrorDatos, obtener_base
 from observatorio_mcp.servidor import crear_servidor
 
 RAIZ = Path(__file__).resolve().parents[1]
+HERRAMIENTAS = {"listar_fuentes", "buscar_territorios", "buscar_indicadores"}
 
 
 @pytest.fixture(scope="module")
@@ -45,7 +46,7 @@ def test_mcp3_lista_herramientas_en_espanol_y_el_recurso_de_reglas(servidor):
     async def f(c):
         return await c.list_tools(), await c.list_resources(), await c.read_resource("observatorio://reglas")
     herramientas, recursos, reglas = conversar(servidor, f)
-    assert {t.name for t in herramientas.tools} == {"listar_fuentes"}
+    assert {t.name for t in herramientas.tools} == HERRAMIENTAS
     for t in herramientas.tools:
         assert t.description and any(p in t.description for p in (" las ", " de ", " del ")), t.name
         assert t.input_schema["type"] == "object"
@@ -60,7 +61,7 @@ def test_mcp3_observatorio_mcp_arranca_un_servidor_stdio(salida):
     async def correr():
         async with Client(params) as c:
             return [t.name for t in (await c.list_tools()).tools]
-    assert anyio.run(correr) == ["listar_fuentes"]
+    assert set(anyio.run(correr)) == HERRAMIENTAS
 
 
 def test_mcp4_las_instrucciones_dicen_datos_reglas_y_como_citar(servidor):
@@ -226,3 +227,144 @@ def test_mcp3_una_base_que_no_es_duckdb_da_un_mensaje_y_no_un_traceback(tmp_path
     monkeypatch.setenv("OBS_MCP_DB", str(falsa))
     assert main() == 1
     assert "no se pudo abrir la base" in capsys.readouterr().err
+
+
+# ---------------------------------------------------------------- MCP.3 (#262): búsqueda, AC-MCP8…MCP11
+
+def llamar(servidor, herramienta, argumentos):
+    r = conversar(servidor, lambda c: c.call_tool(herramienta, argumentos))
+    assert not r.is_error, r.content[0].text
+    return json.loads(r.content[0].text)
+
+
+def error_de(servidor, herramienta, argumentos) -> str:
+    r = conversar(servidor, lambda c: c.call_tool(herramienta, argumentos))
+    assert r.is_error
+    return r.content[0].text
+
+
+def test_mcp8_plegar_es_el_de_la_app_y_el_pipeline():
+    """AC-MCP8: el plegado es el mismo de pipeline/web.py (y de app/src/lib/busqueda.ts)."""
+    from web import plegar
+    for texto in ("Paysandú", "  SAN   José ", "Tacuarembó", "Ñangapiré", "Juan José Castro", "Sección 05"):
+        assert busqueda.plegar(texto) == plegar(texto)
+
+
+@pytest.mark.parametrize("texto, esperado", [("flores", "departamento/07"), ("SAN JOSE", "departamento/16"),
+                                             ("san josé", "departamento/16"), ("trinidad", "localidad/07320"),
+                                             ("uruguay", "pais/UY"), ("07", "departamento/07"), ("0703", "seccion/0703")])
+def test_mcp8_buscar_territorios_sin_tildes_ni_mayusculas(servidor, texto, esperado):
+    """AC-MCP8: sin importar tildes ni mayúsculas, el primero es el esperado; cada resultado trae id, nivel, nombre,
+    depto y padre."""
+    r = llamar(servidor, "buscar_territorios", {"texto": texto})
+    assert r["release"] == "datos-prueba"
+    primero = r["territorios"][0]
+    assert primero["id"].endswith("/" + esperado), r["territorios"][:3]
+    for t in r["territorios"]:
+        assert {"id", "nivel", "nombre", "depto", "padre"} <= set(t)
+
+
+def test_mcp8_paysandu_devuelve_el_departamento_primero(servidor, base):
+    """AC-MCP8: `buscar_territorios("paysandu")` devuelve `departamento/11` primero (antes que la localidad
+    «Paysandu»). Con los datos completos; en el fixture, el mismo orden con Flores y su sección."""
+    con = duckdb.connect(str(base.ruta), read_only=True)
+    if not con.execute("select 1 from territorios where id like '%/departamento/11'").fetchone():
+        pytest.skip("el fixture no tiene Paysandú (corre con OBS_DATOS=completo)")
+    r = llamar(servidor, "buscar_territorios", {"texto": "paysandu"})
+    assert r["territorios"][0]["id"].endswith("/departamento/11")
+    assert r["territorios"][0]["nombre"] == "Paysandú" and r["territorios"][0]["padre"] is None
+
+
+def test_mcp8_el_padre_y_el_contexto(servidor):
+    """AC-MCP8: la sección dice su padre (el departamento) y el contexto como la app."""
+    t = llamar(servidor, "buscar_territorios", {"texto": "0701"})["territorios"][0]
+    assert t["padre"] == {"id": "INE-2023/departamento/07", "nombre": "Flores"}
+    assert t["depto"] == "07" and t["nivel"] == "seccion" and t["contexto"] == "Sección censal · Flores"
+
+
+def test_mcp9_filtra_por_nivel_y_depto(servidor):
+    """AC-MCP9: filtra por nivel y por depto (código o nombre); «sección 3» dentro de Flores es la 0703."""
+    r = llamar(servidor, "buscar_territorios", {"nivel": "seccion", "depto": "Flores"})
+    assert r["total"] == 6 and {t["nivel"] for t in r["territorios"]} == {"seccion"}
+    assert {t["depto"] for t in r["territorios"]} == {"07"}
+    assert llamar(servidor, "buscar_territorios", {"nivel": "seccion", "depto": "7"})["total"] == 6
+    r = llamar(servidor, "buscar_territorios", {"texto": "sección 3", "nivel": "seccion", "depto": "07"})
+    assert [t["id"] for t in r["territorios"]] == ["INE-2023/seccion/0703"]
+    r = llamar(servidor, "buscar_territorios", {"texto": "flores", "nivel": "localidad"})
+    assert all(t["nivel"] == "localidad" for t in r["territorios"])
+    assert "Niveles:" in error_de(servidor, "buscar_territorios", {"texto": "x", "nivel": "provincia"})
+    assert "departamento" in error_de(servidor, "buscar_territorios", {"depto": "Atlantida del Sur"})
+
+
+def test_mcp9_como_mucho_20_por_defecto_con_hay_mas(servidor):
+    """AC-MCP9: como mucho 20 resultados por defecto, con `hay_mas` y cuántos más hay."""
+    r = llamar(servidor, "buscar_territorios", {"nivel": "segmento"})
+    assert r["total"] > 20 and r["devueltos"] == len(r["territorios"]) == 20
+    assert r["hay_mas"] is True and r["cuantos_mas"] == r["total"] - 20
+    r = llamar(servidor, "buscar_territorios", {"texto": "flores"})
+    assert r["hay_mas"] is (r["total"] > 20)
+
+
+def test_mcp10_buscar_indicadores_trae_lo_que_hace_falta(servidor, base):
+    """AC-MCP10: código, nombre, unidad, tema, fuente, niveles y períodos con datos, y `calculado` (es_derivado)."""
+    r = llamar(servidor, "buscar_indicadores", {"texto": "personas"})
+    i = r["indicadores"][0]
+    assert i["codigo"] == "pob_total" and i["nombre"] == "Personas" and i["unidad"] == "personas"
+    assert i["tema"] == "Población" and i["fuente"] and i["calculado"] is False
+    con = duckdb.connect(str(base.ruta), read_only=True)
+    niveles, periodos = con.execute("select niveles, periodos from indicadores_web where codigo = 'pob_total'").fetchone()
+    assert i["niveles"] == list(niveles)
+    assert i["periodos"]["cantidad"] == len(periodos) and i["periodos"]["ultimo"] == periodos[-1]
+    derivados = dict(con.execute("select codigo, es_derivado from indicadores").fetchall())
+    todos = llamar(servidor, "buscar_indicadores", {"limite": 100})["indicadores"]
+    assert todos and all(x["calculado"] is bool(derivados[x["codigo"]]) for x in todos)
+
+
+def test_mcp10_solo_fuentes_activas(servidor, base):
+    """AC-MCP10 y D-MCP.7: solo indicadores de fuentes activas."""
+    con = duckdb.connect(str(base.ruta), read_only=True)
+    activos = {c for (c,) in con.execute("select i.codigo from indicadores i join fuentes f on f.id = i.fuente_id "
+                                         "where f.estado = 'activa'").fetchall()}
+    r = llamar(servidor, "buscar_indicadores", {"limite": 100})
+    assert {i["codigo"] for i in r["indicadores"]} <= activos and r["total"] == len(activos)
+
+
+def test_mcp10_filtra_por_tema_y_nivel(servidor):
+    """AC-MCP10: por tema (sin importar tildes) y por nivel: solo los que tienen datos en ese nivel."""
+    r = llamar(servidor, "buscar_indicadores", {"tema": "poblacion"})
+    assert r["total"] == 3 and {i["tema"] for i in r["indicadores"]} == {"Población"}
+    r = llamar(servidor, "buscar_indicadores", {"nivel": "segmento"})
+    assert r["total"] and all("segmento" in i["niveles"] for i in r["indicadores"])
+    r = llamar(servidor, "buscar_indicadores", {"texto": "personas", "nivel": "pais"})
+    assert all("pais" in i["niveles"] for i in r["indicadores"])
+    assert "Temas:" in error_de(servidor, "buscar_indicadores", {"tema": "Astronomía"})
+
+
+def test_mcp11_limite_por_defecto_20_y_como_mucho_100(servidor):
+    """AC-MCP11: cada herramienta con lista acepta `limite` de 1 a 100 (por defecto 20); más de 100 es un error."""
+    herramientas = {t.name: t for t in conversar(servidor, lambda c: c.list_tools()).tools}
+    for nombre in ("buscar_territorios", "buscar_indicadores"):
+        lim = herramientas[nombre].input_schema["properties"]["limite"]
+        assert lim["default"] == 20 and lim["maximum"] == 100 and lim["minimum"] == 1
+        assert conversar(servidor, lambda c, n=nombre: c.call_tool(n, {"nivel": "segmento", "limite": 101})).is_error
+    r = llamar(servidor, "buscar_territorios", {"nivel": "segmento", "limite": 100})
+    assert r["devueltos"] == min(100, r["total"])
+
+
+def test_mcp11_ningun_resultado_pasa_de_100_filas_ni_25_kb():
+    """AC-MCP11: una lista se corta en 100 filas y en ~25 kB de texto, y dice cuántas quedaron afuera."""
+    filas = [{"nombre": "x" * 400, "n": i} for i in range(300)]
+    r = busqueda.paginar(filas, 500, "filas")
+    assert r["devueltos"] < 100 and len(json.dumps(r, ensure_ascii=False, indent=2).encode()) <= busqueda.MAX_BYTES
+    assert r["total"] == 300 and r["hay_mas"] and r["cuantos_mas"] == 300 - r["devueltos"]
+    assert busqueda.paginar(filas[:5], 20, "filas")["hay_mas"] is False
+
+
+def test_mcp11_las_respuestas_reales_no_pasan_de_25_kb(servidor):
+    """AC-MCP11: con el límite máximo, ninguna herramienta devuelve más de ~25 kB ni más de 100 filas."""
+    for nombre, args in (("buscar_territorios", {"nivel": "segmento", "limite": 100}),
+                         ("buscar_indicadores", {"limite": 100}), ("listar_fuentes", {})):
+        r = conversar(servidor, lambda c, n=nombre, a=args: c.call_tool(n, a))
+        texto = r.content[0].text
+        assert len(texto.encode()) <= busqueda.MAX_BYTES, nombre
+        assert json.loads(texto)["devueltos"] <= 100
