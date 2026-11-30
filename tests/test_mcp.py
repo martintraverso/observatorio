@@ -12,6 +12,7 @@ from pathlib import Path
 
 import anyio
 import duckdb
+import pydantic_core
 import pytest
 from mcp import StdioServerParameters
 from mcp.client import Client
@@ -290,6 +291,9 @@ def test_mcp9_filtra_por_nivel_y_depto(servidor):
     assert llamar(servidor, "buscar_territorios", {"nivel": "seccion", "depto": "7"})["total"] == 6
     r = llamar(servidor, "buscar_territorios", {"texto": "sección 3", "nivel": "seccion", "depto": "07"})
     assert [t["id"] for t in r["territorios"]] == ["INE-2023/seccion/0703"]
+    r = llamar(servidor, "buscar_territorios", {"texto": "Sección 3", "depto": "Flores"})  # sin nivel
+    assert r["territorios"][0]["id"] == "INE-2023/seccion/0703"
+    assert llamar(servidor, "buscar_territorios", {"texto": "7"})["total"] == 0  # como la app: 2 caracteres o más
     r = llamar(servidor, "buscar_territorios", {"texto": "flores", "nivel": "localidad"})
     assert all(t["nivel"] == "localidad" for t in r["territorios"])
     assert "Niveles:" in error_de(servidor, "buscar_territorios", {"texto": "x", "nivel": "provincia"})
@@ -320,13 +324,20 @@ def test_mcp10_buscar_indicadores_trae_lo_que_hace_falta(servidor, base):
     assert todos and all(x["calculado"] is bool(derivados[x["codigo"]]) for x in todos)
 
 
-def test_mcp10_solo_fuentes_activas(servidor, base):
-    """AC-MCP10 y D-MCP.7: solo indicadores de fuentes activas."""
-    con = duckdb.connect(str(base.ruta), read_only=True)
-    activos = {c for (c,) in con.execute("select i.codigo from indicadores i join fuentes f on f.id = i.fuente_id "
-                                         "where f.estado = 'activa'").fetchall()}
-    r = llamar(servidor, "buscar_indicadores", {"limite": 100})
-    assert {i["codigo"] for i in r["indicadores"]} <= activos and r["total"] == len(activos)
+def test_mcp10_solo_fuentes_activas(base, tmp_path):
+    """AC-MCP10 y D-MCP.7: con una fuente «en preparación» en una copia de la base, sus indicadores no aparecen."""
+    import shutil
+    copia = tmp_path / "observatorio.duckdb"
+    shutil.copy(base.ruta, copia)
+    with duckdb.connect(str(copia)) as con:
+        fuente = con.execute("select fuente_id from indicadores where codigo = 'viviendas_total'").fetchone()[0]
+        con.execute("update fuentes set estado = 'en preparación' where id = ?", [fuente])
+        activos = {c for (c,) in con.execute("select i.codigo from indicadores i join fuentes f on f.id = i.fuente_id "
+                                             "where f.estado = 'activa'").fetchall()}
+    s = crear_servidor(Base(copia, "datos-prueba"))
+    r = llamar(s, "buscar_indicadores", {"limite": 100})
+    assert {i["codigo"] for i in r["indicadores"]} == activos and r["total"] == len(activos)
+    assert "viviendas_total" not in activos and llamar(s, "buscar_indicadores", {"texto": "viviendas"})["total"] == 0
 
 
 def test_mcp10_filtra_por_tema_y_nivel(servidor):
@@ -352,19 +363,35 @@ def test_mcp11_limite_por_defecto_20_y_como_mucho_100(servidor):
 
 
 def test_mcp11_ningun_resultado_pasa_de_100_filas_ni_25_kb():
-    """AC-MCP11: una lista se corta en 100 filas y en ~25 kB de texto, y dice cuántas quedaron afuera."""
-    filas = [{"nombre": "x" * 400, "n": i} for i in range(300)]
-    r = busqueda.paginar(filas, 500, "filas")
-    assert r["devueltos"] < 100 and len(json.dumps(r, ensure_ascii=False, indent=2).encode()) <= busqueda.MAX_BYTES
-    assert r["total"] == 300 and r["hay_mas"] and r["cuantos_mas"] == 300 - r["devueltos"]
+    """AC-MCP11 (revisión de #291): el tope se mide sobre el resultado entero —cabecera, totales y la lista anidada—
+    como lo manda el SDK, con filas de muchas líneas, para cualquier límite; y entran todas las filas que caben."""
+    filas = [{"id": f"INE-2023/segmento/{i:07d}", "nombre": "Segmento " + "x" * 60, "depto": "07",
+              "padre": {"id": "INE-2023/seccion/0701", "nombre": "Sección 01"}, "contexto": "Segmento censal · Flores",
+              "lista": [f"p{j}" for j in range(8)]} for i in range(300)]
+    cabecera = {"release": "datos-prueba", "aviso": "Sin conexión: " + "y" * 200}
+    for limite in range(1, 101):
+        r = busqueda.paginar(filas, limite, "filas", cabecera)
+        tam = len(pydantic_core.to_json(r, indent=2))
+        assert tam <= busqueda.MAX_BYTES and r["devueltos"] <= limite, limite
+        assert r["total"] == 300 and r["cuantos_mas"] == 300 - r["devueltos"] and r["hay_mas"]
+        if r["devueltos"] < limite:  # recortó por tamaño: una fila más ya no entra
+            n = r["devueltos"] + 1
+            uno_mas = {**r, "devueltos": n, "cuantos_mas": 300 - n, "filas": filas[:n]}
+            assert len(pydantic_core.to_json(uno_mas, indent=2)) > busqueda.MAX_BYTES
+    assert r["release"] == "datos-prueba" and list(r)[:2] == ["release", "aviso"]
     assert busqueda.paginar(filas[:5], 20, "filas")["hay_mas"] is False
 
 
 def test_mcp11_las_respuestas_reales_no_pasan_de_25_kb(servidor):
-    """AC-MCP11: con el límite máximo, ninguna herramienta devuelve más de ~25 kB ni más de 100 filas."""
-    for nombre, args in (("buscar_territorios", {"nivel": "segmento", "limite": 100}),
-                         ("buscar_indicadores", {"limite": 100}), ("listar_fuentes", {})):
-        r = conversar(servidor, lambda c, n=nombre, a=args: c.call_tool(n, a))
-        texto = r.content[0].text
-        assert len(texto.encode()) <= busqueda.MAX_BYTES, nombre
+    """AC-MCP11: con cualquier límite, ninguna herramienta devuelve más de ~25 kB ni más de 100 filas (el texto que
+    recibe el cliente)."""
+    async def todas(c):
+        textos = [(await c.call_tool("listar_fuentes", {})).content[0].text]
+        for limite in (1, 20, 50, 80, 100):
+            for nombre, args in (("buscar_territorios", {"nivel": "segmento"}), ("buscar_territorios", {"texto": "se"}),
+                                 ("buscar_indicadores", {})):
+                textos.append((await c.call_tool(nombre, {**args, "limite": limite})).content[0].text)
+        return textos
+    for texto in conversar(servidor, todas):
+        assert len(texto.encode()) <= busqueda.MAX_BYTES
         assert json.loads(texto)["devueltos"] <= 100

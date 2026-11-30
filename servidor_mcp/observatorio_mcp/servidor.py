@@ -65,9 +65,9 @@ def crear_servidor(base: Base) -> MCPServer:
     con = duckdb.connect(str(base.ruta), read_only=True)  # AC-MCP6: solo lectura
     servidor = MCPServer("observatorio-uruguay", title="Observatorio Uruguay", instructions=instrucciones(con, base))
 
-    def envoltorio(datos: dict) -> dict:
+    def cabecera() -> dict:
         """Cada resultado dice de qué release salen los datos (AC-MCP5) y, sin red, que es la copia guardada."""
-        return {"release": base.release, **({"aviso": base.nota} if base.nota else {}), **datos}
+        return {"release": base.release, **({"aviso": base.nota} if base.nota else {})}
 
     @servidor.resource("observatorio://reglas", name="reglas", title="Reglas de los datos",
                        description="Las reglas de los datos del observatorio y un glosario.", mime_type="text/markdown")
@@ -91,7 +91,7 @@ def crear_servidor(base: Base) -> MCPServer:
                             "frecuencia": frecuencia,
                             "ultima_captura": {"archivo": archivo, "sha256": sha, "fecha_proceso": fecha} if archivo else None,
                             "cita": cita})
-        return envoltorio(paginar(fuentes, LIMITE_MAX, "fuentes"))
+        return paginar(fuentes, LIMITE_MAX, "fuentes", cabecera())
 
     busqueda = Busqueda(con)
 
@@ -105,7 +105,7 @@ def crear_servidor(base: Base) -> MCPServer:
                            nivel: Annotated[str | None, Field(description="Solo este nivel.")] = None,
                            depto: Annotated[str | None, Field(description="Solo dentro de este departamento.")] = None,
                            limite: Limite = LIMITE) -> dict:
-        return envoltorio(busqueda.buscar_territorios(texto, nivel, depto, limite))
+        return busqueda.buscar_territorios(texto, nivel, depto, limite, cabecera())
 
     @servidor.tool(description=(
         "Busca indicadores (población, viviendas, trabajo, ingresos, educación…) por palabras del nombre o por "
@@ -116,7 +116,7 @@ def crear_servidor(base: Base) -> MCPServer:
                            tema: Annotated[str | None, Field(description="Solo este tema.")] = None,
                            nivel: Annotated[str | None, Field(description="Solo con datos en este nivel.")] = None,
                            limite: Limite = LIMITE) -> dict:
-        return envoltorio(busqueda.buscar_indicadores(texto, tema, nivel, limite))
+        return busqueda.buscar_indicadores(texto, tema, nivel, limite, cabecera())
 
     servidor._conexion = con  # para los tests (AC-MCP6: solo lectura)
     return servidor

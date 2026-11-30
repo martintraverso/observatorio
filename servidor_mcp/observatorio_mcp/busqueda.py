@@ -4,11 +4,11 @@ base del release: el servidor las envuelve como herramientas. El plegado y el or
 
 from __future__ import annotations
 
-import json
 import re
 import unicodedata
 
 import duckdb
+import pydantic_core
 from mcp.server.mcpserver.exceptions import ToolError  # el mensaje llega al LLM; un error cualquiera, no
 
 LIMITE = 20  # filas por defecto en una lista (AC-MCP11)
@@ -32,15 +32,28 @@ def plegar(texto: str) -> str:
     return " ".join(sin_tildes.lower().split())
 
 
-def paginar(filas: list[dict], limite: int, clave: str) -> dict:
-    """Hasta `limite` filas (como mucho 100) y no más de ~25 kB: dice cuántas hay en total y cuántas quedaron afuera."""
+def _bytes(datos: dict) -> int:
+    """El largo en bytes del texto que manda el SDK: JSON con sangría de 2 (mcp.server.mcpserver.utilities)."""
+    return len(pydantic_core.to_json(datos, fallback=str, indent=2))
+
+
+def paginar(filas: list[dict], limite: int, clave: str, cabecera: dict | None = None) -> dict:
+    """El resultado entero (la cabecera —release, aviso—, los totales y la lista bajo `clave`) con hasta `limite` filas
+    (como mucho 100) y no más de MAX_BYTES tal como lo recibe el cliente. Dice cuántas hay y cuántas quedaron afuera."""
     limite = max(1, min(int(limite), LIMITE_MAX))
-    pagina = filas[:limite]
-    # medido como lo manda el SDK (JSON con sangría de 2), en bytes, con margen para el resto del resultado
-    while len(pagina) > 1 and len(json.dumps(pagina, ensure_ascii=False, indent=2).encode()) > MAX_BYTES - 1000:
-        pagina = pagina[: len(pagina) * 3 // 4]
-    mas = len(filas) - len(pagina)
-    return {"total": len(filas), "devueltos": len(pagina), "hay_mas": mas > 0, "cuantos_mas": mas, clave: pagina}
+
+    def armar(n: int) -> dict:
+        mas = len(filas) - min(n, len(filas))
+        return {**(cabecera or {}), "total": len(filas), "devueltos": min(n, len(filas)), "hay_mas": mas > 0,
+                "cuantos_mas": mas, clave: filas[:n]}
+
+    if _bytes(armar(limite)) <= MAX_BYTES:
+        return armar(limite)
+    bajo, alto = 1, limite  # la mayor cantidad que entra: entra `bajo`, no entra `alto`
+    while alto - bajo > 1:
+        medio = (bajo + alto) // 2
+        bajo, alto = (medio, alto) if _bytes(armar(medio)) <= MAX_BYTES else (bajo, medio)
+    return armar(bajo)
 
 
 class Busqueda:
@@ -120,12 +133,14 @@ class Busqueda:
         return None
 
     def buscar_territorios(self, texto: str = "", nivel: str | None = None, depto: str | None = None,
-                           limite: int = LIMITE) -> dict:
+                           limite: int = LIMITE, cabecera: dict | None = None) -> dict:
         nivel, depto, q = self._nivel(nivel), self._depto(depto), plegar(texto)
         if not q and not (nivel or depto):
             raise ToolError("Pasá un texto (al menos 2 letras o un código INE), o un nivel o un departamento para listar.")
-        if nivel == "seccion" and depto and (m := re.fullmatch(r"(?:seccion\s*)?(\d{1,2})", q)):
-            q = depto + m.group(1).zfill(2)  # «sección 3» o «3» dentro de un departamento: el código 0703
+        # «sección 3» dentro de un departamento (o «3» si se pidió el nivel sección): el código 0703
+        if depto and (m := re.fullmatch(r"seccion\s*(\d{1,2})" if nivel is None else r"(?:seccion\s*)?(\d{1,2})", q)) \
+                and nivel in (None, "seccion"):
+            q = depto + m.group(1).zfill(2)
         es_numero = q.isdigit()
         encontrados = []
         for t in self.territorios:
@@ -133,7 +148,7 @@ class Busqueda:
                 continue
             if not q:
                 encontrados.append((0, t))
-            elif len(q) >= 2 or es_numero:
+            elif len(q) >= 2:  # como la app: menos de 2 caracteres no busca
                 if (p := self._puntuar_territorio(t, q, es_numero, nivel)) is not None:
                     encontrados.append((p, t))
         orden = {n: i for i, n in enumerate(ORDEN_NIVEL)}
@@ -146,7 +161,7 @@ class Busqueda:
                           "depto": t["depto"] or None,
                           "padre": {"id": padre["id"], "nombre": padre["nombre"]} if padre else None,
                           "contexto": self.contexto(t)})
-        return paginar(filas, limite, "territorios")
+        return paginar(filas, limite, "territorios", cabecera)
 
     # ------------------------------------------------------------------ indicadores
 
@@ -175,7 +190,7 @@ class Busqueda:
         return None
 
     def buscar_indicadores(self, texto: str = "", tema: str | None = None, nivel: str | None = None,
-                           limite: int = LIMITE) -> dict:
+                           limite: int = LIMITE, cabecera: dict | None = None) -> dict:
         tema, nivel, q = self._tema(tema), self._nivel(nivel), plegar(texto)
         encontrados = []
         for i in self.indicadores:
@@ -196,4 +211,4 @@ class Busqueda:
             if fila["calculado"] and i["formula"]:
                 fila["formula"] = i["formula"]
             filas.append(fila)
-        return paginar(filas, limite, "indicadores")
+        return paginar(filas, limite, "indicadores", cabecera)
