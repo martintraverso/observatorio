@@ -661,9 +661,7 @@ test('#227 y AC-F6: la cita y «Fuentes de esta ficha» nombran al MEC sin bajar
 	await expect(page.locator('#fuentes')).toContainText('Anuario Estadístico de Educación (MEC)');
 });
 
-test('AC-V50 (revisión de #278): abrir el detalle de II-2.2.12 en la ficha del país no rompe la ficha y cada grado tiene su año anterior', async ({ page }, info) => {
-	// en celular la ficha del país hoy desborda a lo ancho (issue aparte) y el navegador la achica: el clic se prueba en escritorio
-	test.skip(info.project.name === 'movil', 'la ficha del país desborda en celular: issue #281');
+test('AC-V50 (revisión de #278): abrir el detalle de II-2.2.12 en la ficha del país no rompe la ficha y cada grado tiene su año anterior', async ({ page }) => {
 	const errores: string[] = [];
 	page.on('pageerror', (e) => errores.push(e.message));
 	await page.goto('territorio/pais/UY');
@@ -702,4 +700,20 @@ test('AC-V48 (#279): tarjetas de cifra en grilla, con título corto, cifra KPI, 
 	await expect(cuadro('II-2.2.13').locator('.calculado')).toHaveText('calculado');
 	// la fuente, una vez al pie de la sección (AC-V51), con los años y los cuadros
 	await expect(s.locator('.pie-educacion')).toHaveText(/^Fuente de esta sección: MEC, Anuario Estadístico de Educación 2024 \(cuadros II-2\.2\.1 a II-3\.1\.1\)\./);
+});
+
+test('#281 (AC-G4, R4): la ficha del país con su educación no desborda a lo ancho, aunque un indicador tenga un nombre largo', async ({ page }) => {
+	const E = JSON.parse(readFileSync('e2e/fixtures/ficha-educacion-pais.json', 'utf-8'));
+	// el selector de la serie nacional toma el ancho de su opción más larga: un nombre del MEC de ~200 caracteres
+	const largo = Object.keys(E.indicadores).find((k) => k.startsWith('edu_serie') || /matricula/.test(k)) ?? Object.keys(E.indicadores)[0];
+	E.indicadores[largo] = { ...E.indicadores[largo], nombre: 'Estudiantes matriculados en el sistema educativo por nivel, forma de administración, modalidad, área demográfica y sexo según departamento y localidad, con apertura por grado y edades simples' };
+	await conEducacion(page, 'pais/UY', E);
+	await page.goto('fichas');
+	await page.getByRole('link', { name: 'Uruguay', exact: true }).last().click();
+	await expect(page).toHaveURL(/territorio\/pais\/UY$/);
+	const s = page.locator('#educacion');
+	await s.scrollIntoViewIfNeeded();
+	await expect(s.getByRole('combobox').first()).toBeVisible();
+	const desborde = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+	expect(desborde).toBeLessThanOrEqual(0);
 });
