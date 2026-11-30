@@ -94,9 +94,10 @@ The general criteria (AC-P*, AC-T*, AC-W*, AC-G*) and the visual criteria in `do
 - **AC-E28** [auto] Fichas of section, segment, locality, barrio and CCZ say "Educación: datos por departamento" and link to the department ficha (AC-V24 pattern).
 - **AC-E29** [manual] Next to each education value the app shows:
   - the unit and the year;
-  - "Fuente: MEC, Anuario Estadístico de Educación <año>, cuadro <código>";
   - the table's notes, in the collapsible notes block;
-  - "calculado por el observatorio" for derived values.
+  - "calculado" for derived values.
+
+  *Amended by AC-V51 (M12.4b, #279):* the source is written once per education section, at its foot ("Fuente de esta sección: MEC, Anuario Estadístico de Educación <años> (cuadros …)"), not next to each value; each table's detail keeps its table code.
 - **AC-E30** [manual] When a breakdown changes meaning between years (AC-E13), the chart shows two separate series, not one joined line, and a note explains the change.
 - **AC-E31** [auto] CSV downloads include education rows with `tipo_periodo`, `periodo_inicio`, `periodo_fin`, unit, table code and `es_derivado`.
 **Wave 2 and completeness**

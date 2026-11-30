@@ -5,10 +5,18 @@
 	import { publicado } from '../formato.ts';
 	import TablaDesplazable from '../TablaDesplazable.svelte';
 	import GraficoCuadro from './GraficoCuadro.svelte';
-	import type { cuadrosEducacion } from './logica.ts';
+	import { cambioCuadro, type cuadrosEducacion } from './logica.ts';
 
 	let { niveles }: { niveles: ReturnType<typeof cuadrosEducacion> } = $props();
 	let abiertos = $state<Record<string, boolean>>({});
+	// AC-V51: los años de los anuarios y los cuadros de la sección, para la fuente al pie
+	let pie = $derived.by(() => {
+		const cs = niveles.flatMap((n) => n.grupos.flatMap((g) => g.cuadros));
+		if (!cs.length) return null;
+		const anios = [...new Set(cs.map((c) => /(\d{4}), cuadro/.exec(c.fuente)?.[1]).filter(Boolean))].sort();
+		const rango = anios.length > 1 ? `${anios[0]}–${anios.at(-1)}` : (anios[0] ?? '');
+		return { anios: rango, cuadros: cs.length > 1 ? `${cs[0].cuadro} a ${cs.at(-1)!.cuadro}` : cs[0].cuadro };
+	});
 </script>
 
 {#each niveles as n (n.nivel)}
@@ -18,21 +26,20 @@
 			<h4>{g.grupo}</h4>
 			<ul class="cuadros">
 				{#each g.cuadros as c (c.cuadro)}
-					<li class="cuadro">
-						<p class="titulo">{c.titulo}</p>
+					<li class="cuadro tarjeta" data-cuadro={c.cuadro} class:abierta={!!abiertos[c.cuadro]}>
+						<p class="titulo" title={c.titulo}>{c.tituloCorto}</p>
 						{#if c.principal}
+							{@const cambio = cambioCuadro(c.principal.observacion.valor, c.anterior, c.principal.unidad, c.tramos.length > 1)}
 							<p class="valor">
-								{#if !/(^|· )Total$/.test(c.principal.etiqueta) && c.principal.etiqueta !== 'Tasa de promoción (total)'}
-									<span class="suave">{c.principal.etiqueta}:</span>
-								{/if}
-								<strong>{publicado(c.principal.observacion.valor)} {c.principal.unidad}</strong>
-								<span class="suave">· {c.anio}</span>
-								{#if c.principal.calculado}<span class="calculado">calculado por el observatorio</span>{/if}
+								<span class="cifra">{publicado(c.principal.observacion.valor)}</span>
+								<span class="unidad">{c.principal.unidad} · {c.anio}</span>
 							</p>
+							<p class="cambio">{#if cambio.flecha}<span class="flecha" aria-hidden="true">{cambio.flecha}</span>{/if}{cambio.texto}</p>
+							{#if c.pais !== null}<p class="pais suave">País: {publicado(c.pais)} {c.principal.unidad}</p>{/if}
+							{#if c.principal.calculado}<p class="calculado">calculado</p>{/if}
 						{:else}
 							<p class="valor suave">Ver el detalle ({c.anio}).</p>
 						{/if}
-						<p class="fuente suave">{c.fuente}</p>
 						{#if c.tramos.flat().length > 1 || c.tabla.length || c.nota}
 							<button
 								type="button"
@@ -45,6 +52,7 @@
 							</button>
 							<div class="detalle" id="detalle-{c.cuadro}" hidden={!abiertos[c.cuadro]}>
 								{#if abiertos[c.cuadro]}
+									<p class="titulo-mec suave">{c.titulo} (cuadro {c.cuadro})</p>
 									{#if c.tramos.flat().length > 1}
 										<GraficoCuadro tramos={c.tramos} unidad={c.principal?.unidad ?? ''} cortes={c.cortes} />
 									{/if}
@@ -84,6 +92,16 @@
 	</div>
 {/each}
 
+{#if pie}
+	<!-- AC-V51 (#279): la fuente, una vez por sección; cada detalle conserva el código de su cuadro -->
+	<div class="pie-educacion">
+		<p class="suave">
+			Fuente de esta sección: MEC, Anuario Estadístico de Educación {pie.anios} (cuadros {pie.cuadros}).
+			«Calculado»: lo calcula el observatorio a partir de los valores que publica el MEC (una tasa o un porcentaje).
+		</p>
+	</div>
+{/if}
+
 <style>
 	h3 {
 		font-size: var(--texto-m);
@@ -101,9 +119,63 @@
 		padding: 0;
 	}
 
-	.cuadro {
-		border-top: 1px solid var(--borde);
-		padding: var(--espacio-2) 0;
+	/* AC-V48: tarjetas en grilla, 3 columnas desde 1024, 2 desde 768, 1 en celular; la abierta ocupa la fila */
+	.cuadros {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--espacio-3);
+	}
+
+	@media (min-width: 768px) {
+		.cuadros {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+
+	@media (min-width: 1024px) {
+		.cuadros {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
+	}
+
+	.tarjeta {
+		display: flex;
+		flex-direction: column;
+		gap: var(--espacio-1);
+		padding: var(--espacio-3);
+		border: 1px solid var(--borde);
+		border-radius: var(--radio-m, 12px);
+		background: var(--tarjeta);
+		min-width: 0;
+	}
+
+	.tarjeta.abierta {
+		grid-column: 1 / -1;
+	}
+
+	.cifra {
+		font-family: var(--fuente-titulos);
+		font-size: 2rem; /* ≥ 28 px, estilo KPI */
+		font-weight: 600;
+		line-height: 1.1;
+	}
+
+	.cambio,
+	.pais {
+		font-size: var(--texto-s);
+	}
+
+	.flecha {
+		margin-right: 0.35em;
+	}
+
+	.titulo-mec {
+		font-size: var(--texto-s);
+	}
+
+	.pie-educacion {
+		margin-top: var(--espacio-4);
+		font-size: var(--texto-s);
 	}
 
 	.cuadro p {
@@ -112,19 +184,17 @@
 
 	.titulo {
 		font-weight: 600;
-	}
-
-	.fuente {
-		font-size: var(--texto-s);
+		/* ≤ 2 líneas: el título corto entra (≤ 48 caracteres); el del MEC va en el detalle */
+		overflow-wrap: anywhere;
 	}
 
 	.calculado {
-		margin-left: var(--espacio-2);
 		font-size: var(--texto-s);
 		font-style: italic;
 	}
 
 	.ver-detalle {
+		margin-top: auto;
 		min-height: var(--toque-min);
 		padding: 0 var(--espacio-3);
 		border: 1px solid var(--borde);
