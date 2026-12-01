@@ -52,8 +52,8 @@ Let an LLM (Claude Desktop, Claude Code or any other MCP client) answer question
 - AC-MCP8…MCP11.
 
 ### MCP.4 — Values and series with the data rules · Alta · M · blocked by MCP.3
-- `obtener_valores(indicador, territorios, periodo?)` and `obtener_serie(indicador, territorio)`.
-- Missing value → explicit `sin_dato` with the reason and the nearest alternatives (containing territories from `padre_id`/`correspondencias`, other levels with data). Concept changes (`corte`) split a series. Every value carries its citation.
+- `obtener_valores(indicador, territorios, periodo?)` and `obtener_serie(indicador, territorio, hasta?)`.
+- Missing value → explicit `sin_dato` with the reason and the nearest alternatives (containing territories from `padre_id`/`correspondencias`, other levels with data). Concept changes (`corte`) are flagged with the other indicators of the table, never joined (#293). Every value carries its citation.
 - AC-MCP12…MCP17.
 
 ### MCP.5 — Compare, rank and territory summary · Media · M · blocked by MCP.4
