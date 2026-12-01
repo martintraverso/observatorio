@@ -163,7 +163,7 @@ Criteria: none of their own (documentation); prepares AC-C1, AC-C14.
 - Add the `seccional_policial` entry to `NIVELES_CATALOGO` in `pipeline/web.py`, with `en_mapa: False` until F5.3 ships the layer. The M11 comment already reserves its place between municipio and sección.
 
 ### F5.3 — The `seccional_policial` level
-Criteria: AC-C1, AC-C2, AC-C3, AC-C4.
+Criteria: AC-C1, AC-C2, AC-C3, AC-C4, AC-C4b.
 - New module `pipeline/mi_seccionales.py`, its own geography script (D6):
   - reads the KML from the raw capture;
   - parses the attributes from each placemark's description table: DEPARTAMEN, SECCION, CODIGODPTO, CODIGOSECC, NOMBRE_1;
@@ -276,7 +276,7 @@ Criteria: AC-C24, AC-C28 (map part).
 - **Review:** run the `revisar-ui` skill before the PR. Screenshots at 1440 and 390: the map at departamento, at seccional (whole country) and at barrio.
 
 ### F5.10 — Fichas, labels and downloads
-Criteria: AC-C25, AC-C26, AC-C27, AC-C28 (fichas), AC-C29.
+Criteria: AC-C25, AC-C26, AC-C27, AC-C28 (fichas), AC-C29, AC-C32.
 - **Section:** add a "Seguridad" section to `app/src/lib/ficha/logica.ts` (`{ id: 'seguridad', titulo: 'Seguridad', temas: ['Seguridad'] }`) for país, departamento, seccional and barrio.
   - It follows D-M12.4: cards with the value, the written change from the previous year and the país total, then the detail chart and table. Today those cards exist only for education (`EducacionFicha.svelte`, MEC-specific); reuse `cambioCuadro` and `GraficoCuadro.svelte` and write the six-crime table (AC-C25) as new code.
   - The país ficha shows homicides in prisons as a separate line.
