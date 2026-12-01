@@ -41,7 +41,7 @@ anuarios:
     bytes: 1577158
     publicado: 20/12/2021
     actualizado: 29 de setiembre 2022
-    revisado: '2026-11-26'
+    revisado: '2026-12-01'
   2021:
     pagina: https://www.gub.uy/ministerio-educacion-cultura/datos-y-estadisticas/datos/anuario-estadistico-educacion-2021
     url: https://www.gub.uy/ministerio-educacion-cultura/sites/ministerio-educacion-cultura/files/2023-01/Anuario%20Estad%C3%ADstico%20de%20Educaci%C3%B3n%202021.xlsx
@@ -50,7 +50,7 @@ anuarios:
     bytes: 2353845
     publicado: 18/01/2023
     actualizado: null
-    revisado: '2026-11-26'
+    revisado: '2026-12-01'
   2022:
     pagina: https://www.gub.uy/ministerio-educacion-cultura/datos-y-estadisticas/datos/anuario-estadistico-educacion-2022
     url: https://www.gub.uy/ministerio-educacion-cultura/sites/ministerio-educacion-cultura/files/2023-12/Anuario%20Estad%C3%ADstico%20de%20Educaci%C3%B3n%202022_0.xlsx
@@ -59,7 +59,7 @@ anuarios:
     bytes: 2311783
     publicado: 18/12/2023
     actualizado: null
-    revisado: '2026-11-26'
+    revisado: '2026-12-01'
   2023:
     pagina: https://www.gub.uy/ministerio-educacion-cultura/datos-y-estadisticas/datos/anuario-estadistico-educacion-2023
     url: https://www.gub.uy/ministerio-educacion-cultura/sites/ministerio-educacion-cultura/files/2025-04/Anuario%20Estad%C3%ADstico%20de%20Educaci%C3%B3n%202023.xlsx
@@ -68,7 +68,7 @@ anuarios:
     bytes: 2353734
     publicado: 15/11/2024
     actualizado: 02/04/2025
-    revisado: '2026-11-26'
+    revisado: '2026-12-01'
   2024:
     pagina: https://www.gub.uy/ministerio-educacion-cultura/datos-y-estadisticas/datos/anuario-estadistico-educacion-2024
     url: https://www.gub.uy/ministerio-educacion-cultura/sites/ministerio-educacion-cultura/files/2026-02/Anuario%20Estad%C3%ADstico%20de%20Educaci%C3%B3n%202024.xlsx
@@ -77,7 +77,7 @@ anuarios:
     bytes: 1706786
     publicado: 02/01/2026
     actualizado: 13/02/2026
-    revisado: '2026-11-26'
+    revisado: '2026-12-01'
 serie_nacional:
   hoja: MATRÍCULA DEL SISTEMA 2002-<año>
   tipo: B
@@ -21117,7 +21117,7 @@ cuadros:
       2022: B
       2023: B
       2024: B
-    ola: 2
+    ola: 1
     unidad: estudiantes
     anios:
     - 2020
@@ -21125,6 +21125,172 @@ cuadros:
     - 2022
     - 2023
     - 2024
+    mapeo:
+      2020:
+      - col: B
+        ruta: TOTAL/Total
+        id: edu_ii_8_1_1_total_total
+        repetida: true
+      - col: C
+        ruta: TOTAL/Total
+        id: edu_ii_8_1_1_total_total__2
+        repetida: true
+      - col: D
+        ruta: TOTAL/SEXO/VARÓN
+        id: edu_ii_8_1_1_total_sexo_varon
+      - col: E
+        ruta: TOTAL/SEXO/MUJER
+        id: edu_ii_8_1_1_total_sexo_mujer
+      - col: F
+        ruta: GRANDES ÁREAS/MONTEVIDEO/Total
+        id: edu_ii_8_1_1_grandes_areas_montevideo_total
+      - col: G
+        ruta: GRANDES ÁREAS/MONTEVIDEO/SEXO/V
+        id: edu_ii_8_1_1_grandes_areas_montevideo_sexo_v
+      - col: H
+        ruta: GRANDES ÁREAS/MONTEVIDEO/SEXO/M
+        id: edu_ii_8_1_1_grandes_areas_montevideo_sexo_m
+      - col: I
+        ruta: GRANDES ÁREAS/RESTO DEL PAÍS/Total
+        id: edu_ii_8_1_1_grandes_areas_resto_del_pais_total
+      - col: J
+        ruta: GRANDES ÁREAS/RESTO DEL PAÍS/SEXO/V
+        id: edu_ii_8_1_1_grandes_areas_resto_del_pais_sexo_v
+      - col: K
+        ruta: GRANDES ÁREAS/RESTO DEL PAÍS/SEXO/M
+        id: edu_ii_8_1_1_grandes_areas_resto_del_pais_sexo_m
+      2021:
+      - col: B
+        ruta: TOTAL/Total
+        id: edu_ii_8_1_1_total_total
+        repetida: true
+      - col: C
+        ruta: TOTAL/Total
+        id: edu_ii_8_1_1_total_total__2
+        repetida: true
+      - col: D
+        ruta: TOTAL/SEXO/Mujer
+        id: edu_ii_8_1_1_total_sexo_mujer
+      - col: E
+        ruta: TOTAL/SEXO/Varón
+        id: edu_ii_8_1_1_total_sexo_varon
+      - col: F
+        ruta: GRANDES ÁREAS/MONTEVIDEO/Total
+        id: edu_ii_8_1_1_grandes_areas_montevideo_total
+      - col: G
+        ruta: GRANDES ÁREAS/MONTEVIDEO/SEXO/M
+        id: edu_ii_8_1_1_grandes_areas_montevideo_sexo_m
+      - col: H
+        ruta: GRANDES ÁREAS/MONTEVIDEO/SEXO/V
+        id: edu_ii_8_1_1_grandes_areas_montevideo_sexo_v
+      - col: I
+        ruta: GRANDES ÁREAS/RESTO DEL PAÍS/Total
+        id: edu_ii_8_1_1_grandes_areas_resto_del_pais_total
+      - col: J
+        ruta: GRANDES ÁREAS/RESTO DEL PAÍS/SEXO/M
+        id: edu_ii_8_1_1_grandes_areas_resto_del_pais_sexo_m
+      - col: K
+        ruta: GRANDES ÁREAS/RESTO DEL PAÍS/SEXO/V
+        id: edu_ii_8_1_1_grandes_areas_resto_del_pais_sexo_v
+      2022:
+      - col: B
+        ruta: TOTAL/Total
+        id: edu_ii_8_1_1_total_total
+        repetida: true
+      - col: C
+        ruta: TOTAL/Total
+        id: edu_ii_8_1_1_total_total__2
+        repetida: true
+      - col: D
+        ruta: TOTAL/SEXO/Mujer
+        id: edu_ii_8_1_1_total_sexo_mujer
+      - col: E
+        ruta: TOTAL/SEXO/Varón
+        id: edu_ii_8_1_1_total_sexo_varon
+      - col: F
+        ruta: GRANDES ÁREAS/MONTEVIDEO/Total
+        id: edu_ii_8_1_1_grandes_areas_montevideo_total
+      - col: G
+        ruta: GRANDES ÁREAS/MONTEVIDEO/SEXO/M
+        id: edu_ii_8_1_1_grandes_areas_montevideo_sexo_m
+      - col: H
+        ruta: GRANDES ÁREAS/MONTEVIDEO/SEXO/V
+        id: edu_ii_8_1_1_grandes_areas_montevideo_sexo_v
+      - col: I
+        ruta: GRANDES ÁREAS/RESTO DEL PAÍS/Total
+        id: edu_ii_8_1_1_grandes_areas_resto_del_pais_total
+      - col: J
+        ruta: GRANDES ÁREAS/RESTO DEL PAÍS/SEXO/M
+        id: edu_ii_8_1_1_grandes_areas_resto_del_pais_sexo_m
+      - col: K
+        ruta: GRANDES ÁREAS/RESTO DEL PAÍS/SEXO/V
+        id: edu_ii_8_1_1_grandes_areas_resto_del_pais_sexo_v
+      2023:
+      - col: B
+        ruta: TOTAL/Total
+        id: edu_ii_8_1_1_total_total
+        repetida: true
+      - col: C
+        ruta: TOTAL/Total
+        id: edu_ii_8_1_1_total_total__2
+        repetida: true
+      - col: D
+        ruta: TOTAL/SEXO/Mujer
+        id: edu_ii_8_1_1_total_sexo_mujer
+      - col: E
+        ruta: TOTAL/SEXO/Varón
+        id: edu_ii_8_1_1_total_sexo_varon
+      - col: F
+        ruta: GRANDES ÁREAS/MONTEVIDEO/Total
+        id: edu_ii_8_1_1_grandes_areas_montevideo_total
+      - col: G
+        ruta: GRANDES ÁREAS/MONTEVIDEO/SEXO/M
+        id: edu_ii_8_1_1_grandes_areas_montevideo_sexo_m
+      - col: H
+        ruta: GRANDES ÁREAS/MONTEVIDEO/SEXO/V
+        id: edu_ii_8_1_1_grandes_areas_montevideo_sexo_v
+      - col: I
+        ruta: GRANDES ÁREAS/RESTO DEL PAÍS/Total
+        id: edu_ii_8_1_1_grandes_areas_resto_del_pais_total
+      - col: J
+        ruta: GRANDES ÁREAS/RESTO DEL PAÍS/SEXO/M
+        id: edu_ii_8_1_1_grandes_areas_resto_del_pais_sexo_m
+      - col: K
+        ruta: GRANDES ÁREAS/RESTO DEL PAÍS/SEXO/V
+        id: edu_ii_8_1_1_grandes_areas_resto_del_pais_sexo_v
+      2024:
+      - col: B
+        ruta: TOTAL/Total
+        id: edu_ii_8_1_1_total_total
+        repetida: true
+      - col: C
+        ruta: TOTAL/Total
+        id: edu_ii_8_1_1_total_total__2
+        repetida: true
+      - col: D
+        ruta: TOTAL/SEXO/Mujer
+        id: edu_ii_8_1_1_total_sexo_mujer
+      - col: E
+        ruta: TOTAL/SEXO/Varón
+        id: edu_ii_8_1_1_total_sexo_varon
+      - col: F
+        ruta: GRANDES ÁREAS/MONTEVIDEO/Total
+        id: edu_ii_8_1_1_grandes_areas_montevideo_total
+      - col: G
+        ruta: GRANDES ÁREAS/MONTEVIDEO/SEXO/M
+        id: edu_ii_8_1_1_grandes_areas_montevideo_sexo_m
+      - col: H
+        ruta: GRANDES ÁREAS/MONTEVIDEO/SEXO/V
+        id: edu_ii_8_1_1_grandes_areas_montevideo_sexo_v
+      - col: I
+        ruta: GRANDES ÁREAS/RESTO DEL PAÍS/Total
+        id: edu_ii_8_1_1_grandes_areas_resto_del_pais_total
+      - col: J
+        ruta: GRANDES ÁREAS/RESTO DEL PAÍS/SEXO/M
+        id: edu_ii_8_1_1_grandes_areas_resto_del_pais_sexo_m
+      - col: K
+        ruta: GRANDES ÁREAS/RESTO DEL PAÍS/SEXO/V
+        id: edu_ii_8_1_1_grandes_areas_resto_del_pais_sexo_v
   II-8.1.2:
     titulo: ESTUDIANTES MATRICULADOS EN CURSOS DE EDUCACIÓN TÉCNICA PARA JÓVENES Y ADULTOS POR EDAD SEGÚN TIPO DE CURSO
     tipos:
@@ -21133,7 +21299,7 @@ cuadros:
       2022: B
       2023: B
       2024: B
-    ola: 2
+    ola: 1
     unidad: estudiantes
     anios:
     - 2020
@@ -21141,6 +21307,250 @@ cuadros:
     - 2022
     - 2023
     - 2024
+    mapeo:
+      2020:
+      - col: B
+        ruta: TOTAL
+        id: edu_ii_8_1_2_total
+      - col: C
+        ruta: 14 años
+        id: edu_ii_8_1_2_14_anos
+      - col: D
+        ruta: 15 años
+        id: edu_ii_8_1_2_15_anos
+      - col: E
+        ruta: 16 años
+        id: edu_ii_8_1_2_16_anos
+      - col: F
+        ruta: 17 años
+        id: edu_ii_8_1_2_17_anos
+      - col: G
+        ruta: 18años
+        id: edu_ii_8_1_2_18anos
+        motivo_d6: categoría o columna que 2024 no publica (discontinuada o reclasificada)
+      - col: H
+        ruta: 19años
+        id: edu_ii_8_1_2_19anos
+        motivo_d6: categoría o columna que 2024 no publica (discontinuada o reclasificada)
+      - col: I
+        ruta: 20 a 24 años
+        id: edu_ii_8_1_2_20_a_24_anos
+        motivo_d6: categoría o columna que 2024 no publica (discontinuada o reclasificada)
+      - col: J
+        ruta: 25 a 29 años
+        id: edu_ii_8_1_2_25_a_29_anos
+      - col: K
+        ruta: 30 años y más
+        id: edu_ii_8_1_2_30_anos_y_mas
+        motivo_d6: categoría o columna que 2024 no publica (discontinuada o reclasificada)
+      2021:
+      - col: B
+        ruta: TOTAL
+        id: edu_ii_8_1_2_total
+      - col: C
+        ruta: 11 años
+        id: edu_ii_8_1_2_11_anos
+      - col: D
+        ruta: 12 años
+        id: edu_ii_8_1_2_12_anos
+      - col: E
+        ruta: 13 años
+        id: edu_ii_8_1_2_13_anos
+      - col: F
+        ruta: 14 años
+        id: edu_ii_8_1_2_14_anos
+      - col: G
+        ruta: 15 años
+        id: edu_ii_8_1_2_15_anos
+      - col: H
+        ruta: 16 años
+        id: edu_ii_8_1_2_16_anos
+      - col: I
+        ruta: 17 años
+        id: edu_ii_8_1_2_17_anos
+      - col: J
+        ruta: 18 años
+        id: edu_ii_8_1_2_18_anos
+      - col: K
+        ruta: 19 años
+        id: edu_ii_8_1_2_19_anos
+      - col: L
+        ruta: 20 años
+        id: edu_ii_8_1_2_20_anos
+      - col: M
+        ruta: 21 años
+        id: edu_ii_8_1_2_21_anos
+      - col: N
+        ruta: 22 años
+        id: edu_ii_8_1_2_22_anos
+      - col: O
+        ruta: 23 años
+        id: edu_ii_8_1_2_23_anos
+      - col: P
+        ruta: 24 años
+        id: edu_ii_8_1_2_24_anos
+      - col: Q
+        ruta: 25 a 29 años
+        id: edu_ii_8_1_2_25_a_29_anos
+      - col: R
+        ruta: 30 y más años
+        id: edu_ii_8_1_2_30_y_mas_anos
+      2022:
+      - col: B
+        ruta: TOTAL
+        id: edu_ii_8_1_2_total
+      - col: C
+        ruta: 11 años
+        id: edu_ii_8_1_2_11_anos
+      - col: D
+        ruta: 12 años
+        id: edu_ii_8_1_2_12_anos
+      - col: E
+        ruta: 13 años
+        id: edu_ii_8_1_2_13_anos
+      - col: F
+        ruta: 14 años
+        id: edu_ii_8_1_2_14_anos
+      - col: G
+        ruta: 15 años
+        id: edu_ii_8_1_2_15_anos
+      - col: H
+        ruta: 16 años
+        id: edu_ii_8_1_2_16_anos
+      - col: I
+        ruta: 17 años
+        id: edu_ii_8_1_2_17_anos
+      - col: J
+        ruta: 18 años
+        id: edu_ii_8_1_2_18_anos
+      - col: K
+        ruta: 19 años
+        id: edu_ii_8_1_2_19_anos
+      - col: L
+        ruta: 20 años
+        id: edu_ii_8_1_2_20_anos
+      - col: M
+        ruta: 21 años
+        id: edu_ii_8_1_2_21_anos
+      - col: N
+        ruta: 22 años
+        id: edu_ii_8_1_2_22_anos
+      - col: O
+        ruta: 23 años
+        id: edu_ii_8_1_2_23_anos
+      - col: P
+        ruta: 24 años
+        id: edu_ii_8_1_2_24_anos
+      - col: Q
+        ruta: 25 a 29 años
+        id: edu_ii_8_1_2_25_a_29_anos
+      - col: R
+        ruta: 30 y más años
+        id: edu_ii_8_1_2_30_y_mas_anos
+      2023:
+      - col: B
+        ruta: TOTAL
+        id: edu_ii_8_1_2_total
+      - col: C
+        ruta: 11 años
+        id: edu_ii_8_1_2_11_anos
+      - col: D
+        ruta: 12 años
+        id: edu_ii_8_1_2_12_anos
+      - col: E
+        ruta: 13 años
+        id: edu_ii_8_1_2_13_anos
+      - col: F
+        ruta: 14 años
+        id: edu_ii_8_1_2_14_anos
+      - col: G
+        ruta: 15 años
+        id: edu_ii_8_1_2_15_anos
+      - col: H
+        ruta: 16 años
+        id: edu_ii_8_1_2_16_anos
+      - col: I
+        ruta: 17 años
+        id: edu_ii_8_1_2_17_anos
+      - col: J
+        ruta: 18 años
+        id: edu_ii_8_1_2_18_anos
+      - col: K
+        ruta: 19 años
+        id: edu_ii_8_1_2_19_anos
+      - col: L
+        ruta: 20 años
+        id: edu_ii_8_1_2_20_anos
+      - col: M
+        ruta: 21 años
+        id: edu_ii_8_1_2_21_anos
+      - col: N
+        ruta: 22 años
+        id: edu_ii_8_1_2_22_anos
+      - col: O
+        ruta: 23 años
+        id: edu_ii_8_1_2_23_anos
+      - col: P
+        ruta: 24 años
+        id: edu_ii_8_1_2_24_anos
+      - col: Q
+        ruta: 25 a 29 años
+        id: edu_ii_8_1_2_25_a_29_anos
+      - col: R
+        ruta: 30 y más años
+        id: edu_ii_8_1_2_30_y_mas_anos
+      2024:
+      - col: B
+        ruta: TOTAL
+        id: edu_ii_8_1_2_total
+      - col: C
+        ruta: 11 años
+        id: edu_ii_8_1_2_11_anos
+      - col: D
+        ruta: 12 años
+        id: edu_ii_8_1_2_12_anos
+      - col: E
+        ruta: 13 años
+        id: edu_ii_8_1_2_13_anos
+      - col: F
+        ruta: 14 años
+        id: edu_ii_8_1_2_14_anos
+      - col: G
+        ruta: 15 años
+        id: edu_ii_8_1_2_15_anos
+      - col: H
+        ruta: 16 años
+        id: edu_ii_8_1_2_16_anos
+      - col: I
+        ruta: 17 años
+        id: edu_ii_8_1_2_17_anos
+      - col: J
+        ruta: 18 años
+        id: edu_ii_8_1_2_18_anos
+      - col: K
+        ruta: 19 años
+        id: edu_ii_8_1_2_19_anos
+      - col: L
+        ruta: 20 años
+        id: edu_ii_8_1_2_20_anos
+      - col: M
+        ruta: 21 años
+        id: edu_ii_8_1_2_21_anos
+      - col: N
+        ruta: 22 años
+        id: edu_ii_8_1_2_22_anos
+      - col: O
+        ruta: 23 años
+        id: edu_ii_8_1_2_23_anos
+      - col: P
+        ruta: 24 años
+        id: edu_ii_8_1_2_24_anos
+      - col: Q
+        ruta: 25 a 29 años
+        id: edu_ii_8_1_2_25_a_29_anos
+      - col: R
+        ruta: 30 y más años
+        id: edu_ii_8_1_2_30_y_mas_anos
   II-8.1.3:
     titulo: ESTUDIANTES MATRICULADOS EN EDUCACIÓN TÉCNICA EN NIVEL DE FORMACIÓN PROFESIONAL
     tipos:
@@ -21149,7 +21559,7 @@ cuadros:
       2022: A
       2023: A
       2024: A
-    ola: 2
+    ola: 1
     unidad: estudiantes
     anios:
     - 2020
@@ -21157,6 +21567,27 @@ cuadros:
     - 2022
     - 2023
     - 2024
+    mapeo:
+      2020:
+      - col: B
+        ruta: Total
+        id: edu_ii_8_1_3_total
+      2021:
+      - col: B
+        ruta: Total
+        id: edu_ii_8_1_3_total
+      2022:
+      - col: B
+        ruta: Total
+        id: edu_ii_8_1_3_total
+      2023:
+      - col: B
+        ruta: Total
+        id: edu_ii_8_1_3_total
+      2024:
+      - col: B
+        ruta: Total
+        id: edu_ii_8_1_3_total
   II-8.1.4:
     titulo: ESTUDIANTES MATRICULADOS EN EDUCACIÓN TÉCNICA POR TIPO DE CURSO SEGÚN ÁREAS Y SECTORES DE ESTUDIO
     tipos:
@@ -21165,7 +21596,7 @@ cuadros:
       2022: B
       2023: B
       2024: B
-    ola: 2
+    ola: 1
     unidad: estudiantes
     anios:
     - 2020
@@ -21173,6 +21604,27 @@ cuadros:
     - 2022
     - 2023
     - 2024
+    mapeo:
+      2020:
+      - col: B
+        ruta: Total
+        id: edu_ii_8_1_4_total
+      2021:
+      - col: B
+        ruta: Total
+        id: edu_ii_8_1_4_total
+      2022:
+      - col: B
+        ruta: Total
+        id: edu_ii_8_1_4_total
+      2023:
+      - col: B
+        ruta: Total
+        id: edu_ii_8_1_4_total
+      2024:
+      - col: B
+        ruta: Total
+        id: edu_ii_8_1_4_total
   II-8.1.5:
     titulo: ESTUDIANTES INGRESADOS, MATRICULADOS Y EGRESADOS EN CECAP POR SEXO, SEGÚN DEPARTAMENTO Y EDAD
     tipos:

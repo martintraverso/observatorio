@@ -87,6 +87,9 @@ def ola(codigo: str) -> int:
     # F4.8d3a (#268): origen de los estudiantes por institución
     if n == (7, 2, 4):
         return 1
+    # F4.8e1 (#298): educación técnica para jóvenes y adultos
+    if n[:2] == (8, 1) and n[2] <= 4:
+        return 1
     return 2
 
 

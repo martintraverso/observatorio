@@ -116,10 +116,10 @@ Ola por cuadro y tipo por año; «·» = no está ese año; «∅» = sin datos 
 | II-7.2.7 | ESTUDIANTES INGRESADOS, MATRICULADOS Y EGRESADOS EN PROGRAMAS DE POSGRADO DE INSTITUTOS UN | C | 1 | estudiantes | C | C | C | C | C |
 | II-7.2.8 | EVOLUCIÓN DE LA MATRÍCULA UNIVERSITARIA DE GRADO Y POSTGRADO POR AÑO LECTIVO, SEGÚN INSTIT | C | 2 | estudiantes | C | C | C | C | C |
 | II-7.3.1 | PERSONAL DOCENTE Y NO DOCENTE DE INSTITUCIONES UNIVERSITARIAS POR CARGA HORARIA SEMANAL Y  | C | 1 | docentes | C | C | C | C | C |
-| II-8.1.1 | ESTUDIANTES MATRICULADOS EN CURSOS DE EDUCACIÓN TÉCNICA PARA JÓVENES Y ADULTOS POR GRANDES | B | 2 | estudiantes | B | B | B | B | B |
-| II-8.1.2 | ESTUDIANTES MATRICULADOS EN CURSOS DE EDUCACIÓN TÉCNICA PARA JÓVENES Y ADULTOS POR EDAD SE | B | 2 | estudiantes | B | B | B | B | B |
-| II-8.1.3 | ESTUDIANTES MATRICULADOS EN EDUCACIÓN TÉCNICA EN NIVEL DE FORMACIÓN PROFESIONAL | A | 2 | estudiantes | A | A | A | A | A |
-| II-8.1.4 | ESTUDIANTES MATRICULADOS EN EDUCACIÓN TÉCNICA POR TIPO DE CURSO SEGÚN ÁREAS Y SECTORES DE  | B | 2 | estudiantes | B | B | B | B | B |
+| II-8.1.1 | ESTUDIANTES MATRICULADOS EN CURSOS DE EDUCACIÓN TÉCNICA PARA JÓVENES Y ADULTOS POR GRANDES | B | 1 | estudiantes | B | B | B | B | B |
+| II-8.1.2 | ESTUDIANTES MATRICULADOS EN CURSOS DE EDUCACIÓN TÉCNICA PARA JÓVENES Y ADULTOS POR EDAD SE | B | 1 | estudiantes | B | B | B | B | B |
+| II-8.1.3 | ESTUDIANTES MATRICULADOS EN EDUCACIÓN TÉCNICA EN NIVEL DE FORMACIÓN PROFESIONAL | A | 1 | estudiantes | A | A | A | A | A |
+| II-8.1.4 | ESTUDIANTES MATRICULADOS EN EDUCACIÓN TÉCNICA POR TIPO DE CURSO SEGÚN ÁREAS Y SECTORES DE  | B | 1 | estudiantes | B | B | B | B | B |
 | II-8.1.5 | ESTUDIANTES INGRESADOS, MATRICULADOS Y EGRESADOS EN CECAP POR SEXO, SEGÚN DEPARTAMENTO Y E | A/B | 2 | estudiantes | B | B | B | B | A |
 | II-8.1.6 | ESTUDIANTES CON EGRESO ANTICIPADO Y DESVINCULADOS DE CECAP POR SEXO, SEGÚN DEPARTAMENTO Y  | B | 2 | estudiantes | B | B | B | B | B |
 | II-8.1.7 | ESTUDIANTES INGRESADOS, MATRICULADOS Y EGRESADOS EN OFERTAS EDUCATIVAS NO TERCIARIAS DE IN | C | 2 | estudiantes | C | C | C | C | C |
@@ -207,6 +207,7 @@ signifique lo mismo: ver la sección siguiente.
 - **II-7.2.5**, 2023 → 2024: + `EGRESO/SEXO/M`; + `EGRESO/SEXO/V`; + `INGRESO/SEXO/M`; + `INGRESO/SEXO/V`; − `EGRESADOS (UDELAR datos preliminares)/SEXO/M`; − `EGRESADOS (UDELAR datos preliminares)/SEXO/V`; − `INGRESADOS/SEXO/M`; − `INGRESADOS/SEXO/V`
 - **II-7.2.6**, 2023 → 2024: + `EGRESO/SEXO/M`; + `EGRESO/SEXO/V`; + `INGRESO/SEXO/M`; + `INGRESO/SEXO/V`; + `MATRÍCULA/SEXO/M`; + `MATRÍCULA/SEXO/V`; − `EGRESADOS/SEXO/M`; − `EGRESADOS/SEXO/V`; − `INGRESADOS/SEXO/M`; − `INGRESADOS/SEXO/V`; − `MATRICULADOS/SEXO/M`; − `MATRICULADOS/SEXO/V`
 - **II-7.2.7**, 2023 → 2024: + `EGRESO/SEXO/M`; + `EGRESO/SEXO/V`; + `INGRESO/SEXO/M`; + `INGRESO/SEXO/V`; + `MATRÍCULA/SEXO/M`; + `MATRÍCULA/SEXO/V`; − `EGRESADOS/SEXO/M`; − `EGRESADOS/SEXO/V`; − `INGRESADOS/SEXO/M`; − `INGRESADOS/SEXO/V`; − `MATRICULADOS/SEXO/M`; − `MATRICULADOS/SEXO/V`
+- **II-8.1.2**, 2020 → 2021: + `11 años`; + `12 años`; + `13 años`; + `18 años`; + `19 años`; + `20 años`; + `21 años`; + `22 años`; + `23 años`; + `24 años`; + `30 y más años`; − `18años`; − `19años`; − `20 a 24 años`; − `30 años y más`
 
 ## Mismo encabezado, otro significado
 
@@ -1448,6 +1449,8 @@ de 2024 (`equivale_2024`); las demás conservan su id con un `motivo_d6`. Lo que
   - 4 × categoría o columna que 2024 no publica (discontinuada o reclasificada)
 - **II-7.1.2:** 0 equivalencias, 9 con motivo
   - 9 × categoría o columna que 2024 no publica (discontinuada o reclasificada)
+- **II-8.1.2:** 0 equivalencias, 4 con motivo
+  - 4 × categoría o columna que 2024 no publica (discontinuada o reclasificada)
 
 ## Encabezados completados (revisar)
 
