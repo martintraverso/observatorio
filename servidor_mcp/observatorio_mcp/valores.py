@@ -7,7 +7,7 @@ from __future__ import annotations
 import duckdb
 from mcp.server.mcpserver.exceptions import ToolError
 
-from .busqueda import ETIQUETA
+from .busqueda import ETIQUETA, MAX_BYTES, bytes_resultado
 
 MAX_TERRITORIOS = 20
 
@@ -24,9 +24,9 @@ class Valores:
     def __init__(self, con: duckdb.DuckDBPyConnection, territorios: dict[str, dict]):
         self.con = con
         self.territorios = territorios  # id -> {nivel, nombre, padre_id, …} (de Busqueda)
-        cols = ["codigo", "nombre", "unidad", "nota", "es_derivado", "formula", "niveles", "periodos"]
+        cols = ["codigo", "nombre", "unidad", "nota", "es_derivado", "formula", "niveles", "periodos", "cuadro", "corte"]
         self.indicadores = {f[0]: dict(zip(cols, f)) for f in con.execute("""
-            select i.codigo, i.nombre, i.unidad, i.nota, i.es_derivado, i.formula, w.niveles, w.periodos
+            select i.codigo, i.nombre, i.unidad, i.nota, i.es_derivado, i.formula, w.niveles, w.periodos, w.cuadro, w.corte
             from indicadores i join fuentes f on f.id = i.fuente_id and f.estado = 'activa'
             left join indicadores_web w on w.codigo = i.codigo""").fetchall()}
         self.pertenece_a: dict[str, list[str]] = {}
@@ -120,7 +120,7 @@ class Valores:
                               "nota": ind["nota"] or None},
                 "periodo": periodo, "periodo_elegido": elegido, "valores": valores, "sin_dato": sin_dato}
 
-    def _sin_dato(self, cur, ind: dict, id_: str, periodo: str) -> dict:
+    def _sin_dato(self, cur, ind: dict, id_: str, periodo: str, motivo_periodo: str | None = None) -> dict:
         """§4.4: por qué no hay y dónde sí hay (territorios que lo contienen, otros niveles), sin sus valores."""
         nivel = self.territorios[id_]["nivel"]
         niveles = list(ind["niveles"] or [])
@@ -128,7 +128,7 @@ class Valores:
         if ind["niveles"] is not None and nivel not in niveles:  # sin metadatos de niveles no se afirma que no se publica
             motivo = f"no se publica por {etiqueta if etiqueta.isupper() else etiqueta.lower()}"
         else:
-            motivo = f"sin dato para {periodo}"
+            motivo = motivo_periodo or f"sin dato para {periodo}"
         contenedores = self._contenedores(id_)
         con_dato = {t for (t,) in cur.execute(
             "select distinct territorio_id from v_publicadas where indicador = ? and periodo = ? "
@@ -140,3 +140,80 @@ class Valores:
                 "alternativas": {"territorios_que_lo_contienen": [self._ref(t) for t in contenedores if t in con_dato],
                                  "otros_niveles": [n for n in niveles if n != nivel],
                                  "periodos_con_dato_en_este_territorio": propios}}
+
+    # ------------------------------------------------------------------ obtener_serie (MCP.4b, #293)
+
+    def _otro_concepto(self, codigo: str) -> list[dict]:
+        """Decisión del mantenedor en #293 (1.a): los indicadores del mismo cuadro que tienen años que a este le faltan y
+        no comparten ninguno con él (el otro lado del corte, candidatos). Se listan; nunca se unen a la serie."""
+        ind = self.indicadores[codigo]
+        propios = set(ind["periodos"] or [])
+        return [{"codigo": c, "nombre": o["nombre"], "periodos": list(o["periodos"])}
+                for c, o in sorted(self.indicadores.items())
+                if c != codigo and o["cuadro"] and o["cuadro"] == ind["cuadro"] and o["periodos"]
+                and not propios & set(o["periodos"])][:10]
+
+    def serie(self, indicador: str, territorio: str, hasta: str | None = None, cabecera: dict | None = None) -> dict:
+        ind, id_ = self._indicador(indicador), self._territorio(territorio)
+        cur = self.con.cursor()
+        filas = cur.execute("""
+            select v.valor, v.periodo, v.periodo_inicio, v.periodo_fin, v.tipo_periodo, v.es_estimado, v.captura_id,
+                   c.archivo, c.sha256, c.fecha_proceso, f.nombre, f.organismo
+            from v_publicadas v join capturas c on c.id = v.captura_id join fuentes f on f.id = v.fuente_id
+            where v.indicador = ? and v.territorio_id = ? order by v.periodo_fin, v.periodo_inicio, v.periodo""",
+                            [indicador, id_]).fetchall()
+        hasta = hasta.strip() if hasta else None
+        if hasta:
+            etiquetas = [f[1] for f in filas]
+            if hasta not in etiquetas:
+                raise ToolError(f"La serie de «{indicador}» en este territorio no tiene el período «{hasta}».")
+            filas = filas[: etiquetas.index(hasta) + 1]
+        calculado = bool(ind["es_derivado"])
+        resultado = {**(cabecera or {}),
+                     "indicador": {"codigo": indicador, "nombre": ind["nombre"], "unidad": ind["unidad"],
+                                   "calculado": calculado, **({"formula": ind["formula"]} if calculado else {}),
+                                   "nota": ind["nota"] or None},
+                     "territorio": self._ref(id_)}
+        if not filas:
+            ultimo = cur.execute("select periodo from v_publicadas where indicador = ? order by periodo_fin desc, "
+                                 "periodo desc limit 1", [indicador]).fetchone()
+            if not ultimo:
+                raise ToolError(f"El indicador «{indicador}» no tiene valores publicados.")
+            return {**resultado, "tramos": [],
+                    "sin_dato": self._sin_dato(cur, ind, id_, ultimo[0], "sin datos en este territorio")}
+        if ind["corte"]:  # AC-MCP16 con la decisión de #293 (1.a): un solo tramo, el motivo y el aviso
+            resultado["corte"] = {
+                "motivo": ind["corte"],
+                "aviso": "El concepto de este indicador cambia entre años (AC-E13): sus valores no son comparables con "
+                         "los del otro concepto. La serie trae solo este indicador; no la unas con otros.",
+                "otros_indicadores_del_cuadro": self._otro_concepto(indicador)}
+        fuente, organismo = filas[0][10], filas[0][11]
+
+        def armar(desde: int) -> dict:
+            """La serie desde el punto `desde`. La fuente va una vez y cada archivo (captura) una vez: cada punto dice
+            su captura_id (la serie mensual del INE tiene un archivo por mes)."""
+            capturas, puntos = {}, []
+            for valor, per, inicio, fin, tipo, estimado, captura, archivo, sha, fecha, _, _ in filas[desde:]:
+                capturas.setdefault(captura, {"captura_id": captura, "archivo": archivo, "sha256": sha,
+                                              "fecha_proceso": fecha})
+                puntos.append({"periodo": per, "inicio": str(inicio), "fin": str(fin), "tipo": tipo, "valor": valor,
+                               "es_estimado": bool(estimado), "captura_id": captura})
+            ultima = capturas[puntos[-1]["captura_id"]]
+            r = {**resultado,
+                 "tramos": [{"desde": puntos[0]["periodo"], "hasta": puntos[-1]["periodo"], "puntos": puntos}],
+                 "omitidos_anteriores": desde,
+                 "cita": {"fuente": fuente, "organismo": organismo, "capturas": list(capturas.values()),
+                          "texto": texto_cita(organismo, fuente, ultima["archivo"], ultima["sha256"], ultima["fecha_proceso"],
+                                              f"{puntos[0]['periodo']} a {puntos[-1]['periodo']}")}}
+            if desde:
+                r["como_seguir"] = f"Faltan {desde} períodos anteriores: pedilos con hasta=«{filas[desde - 1][1]}»."
+            return r
+
+        # AC-MCP11: si no entra en ~25 kB, los períodos más recientes que entran (y cómo pedir los anteriores)
+        bajo, alto = 0, len(filas) - 1  # entra desde `alto`; buscamos el menor `desde` que entra
+        if bytes_resultado(armar(0)) <= MAX_BYTES:
+            return armar(0)
+        while alto - bajo > 1:
+            medio = (bajo + alto) // 2
+            bajo, alto = (bajo, medio) if bytes_resultado(armar(medio)) <= MAX_BYTES else (medio, alto)
+        return armar(alto)

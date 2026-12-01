@@ -21,7 +21,8 @@ from observatorio_mcp.datos import Base, ErrorDatos, obtener_base
 from observatorio_mcp.servidor import crear_servidor
 
 RAIZ = Path(__file__).resolve().parents[1]
-HERRAMIENTAS = {"listar_fuentes", "buscar_territorios", "buscar_indicadores", "obtener_valores"}
+HERRAMIENTAS = {"listar_fuentes", "buscar_territorios", "buscar_indicadores", "obtener_valores",
+                "obtener_serie"}
 
 
 @pytest.fixture(scope="module")
@@ -548,3 +549,114 @@ def test_mcp11_obtener_valores_no_pasa_de_25_kb_ni_de_20_territorios(servidor, b
     r = conversar(servidor, lambda c: c.call_tool("obtener_valores", {"indicador": "pob_total", "territorios": ids[:20]}))
     assert not r.is_error and len(r.content[0].text.encode()) <= busqueda.MAX_BYTES
     assert error_de(servidor, "obtener_valores", {"indicador": "pob_total", "territorios": ids})
+
+
+# ---------------------------------------------------------------- MCP.4b (#293): series, AC-MCP16 (y 11, 14, 15, 17)
+
+# Flores con períodos de más: las etiquetas ordenan distinto que las fechas, para probar el orden por fecha.
+OTRO_PERIODO = ("insert into observaciones select indicador, territorio_id, '{p}', DATE '{f}', DATE '{f}', tipo_periodo, "
+                "valor + {d}, es_estimado, captura_id from observaciones where indicador = '{i}' "
+                "and territorio_id = 'INE-2023/departamento/07' and periodo = '2023'")
+
+
+def test_mcp16_la_serie_viene_en_orden_de_fecha(base, tmp_path):
+    """AC-MCP16: los períodos en orden (por fecha, no por etiqueta), en un tramo, cada uno con su captura."""
+    s = crear_servidor(copia_de_base(base, tmp_path, OTRO_PERIODO.format(p="Z-2011", f="2011-01-01", d=1, i="pob_total"),
+                                     OTRO_PERIODO.format(p="A-2030", f="2030-01-01", d=2, i="pob_total")))
+    r = llamar(s, "obtener_serie", {"indicador": "pob_total", "territorio": "departamento/07"})
+    (tramo,) = r["tramos"]
+    assert [p["periodo"] for p in tramo["puntos"]] == ["Z-2011", "2023", "A-2030"]
+    assert (tramo["desde"], tramo["hasta"]) == ("Z-2011", "A-2030") and "corte" not in r
+    assert {p["captura_id"] for p in tramo["puntos"]} == {c["captura_id"] for c in r["cita"]["capturas"]}
+    assert r["cita"]["fuente"] and "Z-2011 a A-2030" in r["cita"]["texto"] and r["omitidos_anteriores"] == 0
+
+
+def test_mcp16_con_corte_un_solo_tramo_el_motivo_y_los_otros_indicadores_sin_unir(base, tmp_path):
+    """AC-MCP16 con la decisión de #293 (1.a): un indicador con `corte` trae solo su serie, el motivo, el aviso de que no
+    es comparable con el otro concepto y los indicadores del mismo cuadro con los años que le faltan, sin unirlos."""
+    s = crear_servidor(copia_de_base(
+        base, tmp_path,
+        "update indicadores_web set cuadro = 'II-9.9.9', corte = 'en 2023 cambia el concepto' where codigo = 'pob_mujeres'",
+        "update indicadores_web set cuadro = 'II-9.9.9', periodos = ['2019', '2020'] where codigo = 'pob_hombres'",
+        "update indicadores_web set cuadro = 'II-9.9.9' where codigo = 'pob_total'"))  # comparte 2023: no es el otro lado
+    r = llamar(s, "obtener_serie", {"indicador": "pob_mujeres", "territorio": "departamento/07"})
+    assert r["corte"]["motivo"] == "en 2023 cambia el concepto" and "no son comparables" in r["corte"]["aviso"]
+    assert r["corte"]["otros_indicadores_del_cuadro"] == [
+        {"codigo": "pob_hombres", "nombre": "Hombres", "periodos": ["2019", "2020"]}]
+    (tramo,) = r["tramos"]
+    assert [p["periodo"] for p in tramo["puntos"]] == ["2023"]
+    assert "pob_hombres" not in json.dumps(tramo)
+
+
+def test_mcp14_todo_valor_de_una_serie_esta_en_observaciones(servidor, base):
+    """AC-MCP14 (§4.1): cada punto de cada serie (todos los indicadores en todos los territorios del fixture) está tal
+    cual en `observaciones`; un territorio sin datos no trae puntos de otro."""
+    con = duckdb.connect(str(base.ruta), read_only=True)
+    publicadas = {(i, t, p): v for i, t, p, v in con.execute(
+        "select indicador, territorio_id, periodo, valor from observaciones").fetchall()}
+    indicadores = [c for (c,) in con.execute("select codigo from indicadores").fetchall()]
+    territorios = [t for (t,) in con.execute("select id from territorios order by id").fetchall()]
+    devueltos, sin = [], 0
+
+    async def todas(c):
+        nonlocal sin
+        for ind in indicadores:
+            for t in territorios:
+                r = await c.call_tool("obtener_serie", {"indicador": ind, "territorio": t})
+                assert not r.is_error, r.content[0].text
+                d = json.loads(r.content[0].text)
+                sin += bool(d.get("sin_dato"))
+                devueltos.extend((ind, d["territorio"]["id"], p["periodo"], p["valor"]) for tr in d["tramos"] for p in tr["puntos"])
+    conversar(servidor, todas)
+    assert devueltos and sin
+    assert all(publicadas.get((i, t, p)) == v for i, t, p, v in devueltos)
+    assert len(devueltos) == sum(1 for (i, t, _p) in publicadas if t in territorios and i in indicadores)
+
+
+def test_mcp15_la_serie_marca_estimados_y_calculados(base, tmp_path):
+    """AC-MCP15: en la serie, el punto estimado dice `es_estimado` y el indicador calculado, su fórmula."""
+    s = crear_servidor(copia_de_base(
+        base, tmp_path,
+        "update observaciones set es_estimado = true where indicador = 'pob_mujeres' and territorio_id = 'INE-2023/seccion/0701'",
+        "update indicadores set es_derivado = true, formula = 'pob_mujeres / pob_total × 100' where codigo = 'pob_mujeres'"))
+    r = llamar(s, "obtener_serie", {"indicador": "pob_mujeres", "territorio": "seccion/0701"})
+    assert r["indicador"]["calculado"] is True and r["indicador"]["formula"] == "pob_mujeres / pob_total × 100"
+    assert [p["es_estimado"] for p in r["tramos"][0]["puntos"]] == [True]
+
+
+def test_mcp13_serie_sin_datos_dice_por_que_y_donde_si(servidor):
+    """AC-MCP13 en la serie: el país no tiene población en el fixture: sin puntos, el motivo y los otros niveles."""
+    r = llamar(servidor, "obtener_serie", {"indicador": "pob_total", "territorio": "pais/UY"})
+    assert r["tramos"] == [] and r["sin_dato"]["motivo"] == "no se publica por país"
+    assert "departamento" in r["sin_dato"]["alternativas"]["otros_niveles"]
+
+
+@pytest.mark.parametrize("args, texto", [
+    ({"indicador": "pob_inventada", "territorio": "departamento/07"}, "buscar_indicadores"),
+    ({"indicador": "pob_total", "territorio": "departamento/99"}, "buscar_territorios"),
+    ({"indicador": "pob_total", "territorio": "departamento/07", "hasta": "1996"}, "no tiene el período"),
+])
+def test_mcp17_serie_lo_desconocido_da_un_error_que_dice_que_hacer(servidor, args, texto):
+    """AC-MCP17 en la serie: indicador o territorio desconocido nombra la herramienta de búsqueda."""
+    assert texto in error_de(servidor, "obtener_serie", args)
+
+
+def test_mcp11_una_serie_larga_trae_lo_mas_reciente_y_como_pedir_lo_anterior(base, tmp_path):
+    """AC-MCP11: una serie que no entra en ~25 kB trae los períodos más recientes que entran y dice cuántos faltan y
+    cómo pedirlos (`hasta`); las páginas juntas son la serie entera, en orden y sin repetir."""
+    serie = ("insert into observaciones select indicador, territorio_id, 'P' || lpad(i::varchar, 3, '0'), "
+             "DATE '1900-01-01' + (i * 30)::integer, DATE '1900-01-01' + (i * 30)::integer,tipo_periodo, valor + i, es_estimado, captura_id "
+             "from observaciones, range(300) r(i) where indicador = 'pob_total' and territorio_id = 'INE-2023/departamento/07'")
+    s = crear_servidor(copia_de_base(base, tmp_path, serie))
+    paginas, args = [], {"indicador": "pob_total", "territorio": "departamento/07"}
+    while True:
+        r = conversar(s, lambda c, a=dict(args): c.call_tool("obtener_serie", a))
+        assert not r.is_error and len(r.content[0].text.encode()) <= busqueda.MAX_BYTES
+        d = json.loads(r.content[0].text)
+        paginas.insert(0, [p["periodo"] for p in d["tramos"][0]["puntos"]])
+        if not d["omitidos_anteriores"]:
+            break
+        assert d["como_seguir"].startswith(f"Faltan {d['omitidos_anteriores']} períodos")
+        args["hasta"] = d["como_seguir"].split("«")[1].split("»")[0]
+    todos = [p for pag in paginas for p in pag]
+    assert len(paginas) > 1 and todos == [f"P{i:03d}" for i in range(300)] + ["2023"]
