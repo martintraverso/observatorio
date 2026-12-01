@@ -10,6 +10,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 from .busqueda import ETIQUETA, MAX_BYTES, bytes_resultado
 
 MAX_TERRITORIOS = 20
+MAX_PUNTOS = 100  # AC-MCP11: filas por respuesta
 
 
 def texto_cita(organismo: str, fuente: str, archivo: str | None, sha256: str | None, fecha, periodo: str | None = None) -> str:
@@ -144,14 +145,13 @@ class Valores:
     # ------------------------------------------------------------------ obtener_serie (MCP.4b, #293)
 
     def _otro_concepto(self, codigo: str) -> list[dict]:
-        """Decisión del mantenedor en #293 (1.a): los indicadores del mismo cuadro que tienen años que a este le faltan y
-        no comparten ninguno con él (el otro lado del corte, candidatos). Se listan; nunca se unen a la serie."""
+        """Decisión del mantenedor en #293 (1.a): los demás indicadores del mismo cuadro que tienen años que a este le
+        faltan (candidatos al otro lado del corte). Se listan todos, sin recortar; nunca se unen a la serie."""
         ind = self.indicadores[codigo]
         propios = set(ind["periodos"] or [])
         return [{"codigo": c, "nombre": o["nombre"], "periodos": list(o["periodos"])}
                 for c, o in sorted(self.indicadores.items())
-                if c != codigo and o["cuadro"] and o["cuadro"] == ind["cuadro"] and o["periodos"]
-                and not propios & set(o["periodos"])][:10]
+                if c != codigo and o["cuadro"] and o["cuadro"] == ind["cuadro"] and set(o["periodos"] or []) - propios]
 
     def serie(self, indicador: str, territorio: str, hasta: str | None = None, cabecera: dict | None = None) -> dict:
         ind, id_ = self._indicador(indicador), self._territorio(territorio)
@@ -174,6 +174,12 @@ class Valores:
                                    "calculado": calculado, **({"formula": ind["formula"]} if calculado else {}),
                                    "nota": ind["nota"] or None},
                      "territorio": self._ref(id_)}
+        if ind["corte"]:  # AC-MCP16 con la decisión de #293 (1.a): un solo tramo, el motivo y el aviso (también sin datos)
+            resultado["corte"] = {
+                "motivo": ind["corte"],
+                "aviso": "El concepto de este indicador cambia entre años (AC-E13): sus valores no son comparables con "
+                         "los del otro concepto. La serie trae solo este indicador; no la unas con otros.",
+                "otros_indicadores_del_cuadro": self._otro_concepto(indicador)}
         if not filas:
             ultimo = cur.execute("select periodo from v_publicadas where indicador = ? order by periodo_fin desc, "
                                  "periodo desc limit 1", [indicador]).fetchone()
@@ -181,12 +187,6 @@ class Valores:
                 raise ToolError(f"El indicador «{indicador}» no tiene valores publicados.")
             return {**resultado, "tramos": [],
                     "sin_dato": self._sin_dato(cur, ind, id_, ultimo[0], "sin datos en este territorio")}
-        if ind["corte"]:  # AC-MCP16 con la decisión de #293 (1.a): un solo tramo, el motivo y el aviso
-            resultado["corte"] = {
-                "motivo": ind["corte"],
-                "aviso": "El concepto de este indicador cambia entre años (AC-E13): sus valores no son comparables con "
-                         "los del otro concepto. La serie trae solo este indicador; no la unas con otros.",
-                "otros_indicadores_del_cuadro": self._otro_concepto(indicador)}
         fuente, organismo = filas[0][10], filas[0][11]
 
         def armar(desde: int) -> dict:
@@ -209,10 +209,13 @@ class Valores:
                 r["como_seguir"] = f"Faltan {desde} períodos anteriores: pedilos con hasta=«{filas[desde - 1][1]}»."
             return r
 
-        # AC-MCP11: si no entra en ~25 kB, los períodos más recientes que entran (y cómo pedir los anteriores)
-        bajo, alto = 0, len(filas) - 1  # entra desde `alto`; buscamos el menor `desde` que entra
-        if bytes_resultado(armar(0)) <= MAX_BYTES:
-            return armar(0)
+        # AC-MCP11: hasta MAX_PUNTOS y ~25 kB: los períodos más recientes que entran (y cómo pedir los anteriores)
+        minimo = max(0, len(filas) - MAX_PUNTOS)
+        if bytes_resultado(armar(minimo)) <= MAX_BYTES:
+            return armar(minimo)
+        bajo, alto = minimo, len(filas) - 1  # entra desde `alto`; buscamos el menor `desde` que entra
+        if bytes_resultado(armar(alto)) > MAX_BYTES:
+            raise ToolError(f"Un solo período de la serie pasa de {MAX_BYTES // 1000} kB.")
         while alto - bajo > 1:
             medio = (bajo + alto) // 2
             bajo, alto = (bajo, medio) if bytes_resultado(armar(medio)) <= MAX_BYTES else (medio, alto)

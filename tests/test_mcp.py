@@ -16,7 +16,7 @@ import pydantic_core
 import pytest
 from mcp import StdioServerParameters
 from mcp.client import Client
-from observatorio_mcp import busqueda, datos
+from observatorio_mcp import busqueda, datos, valores
 from observatorio_mcp.datos import Base, ErrorDatos, obtener_base
 from observatorio_mcp.servidor import crear_servidor
 
@@ -653,6 +653,7 @@ def test_mcp11_una_serie_larga_trae_lo_mas_reciente_y_como_pedir_lo_anterior(bas
         r = conversar(s, lambda c, a=dict(args): c.call_tool("obtener_serie", a))
         assert not r.is_error and len(r.content[0].text.encode()) <= busqueda.MAX_BYTES
         d = json.loads(r.content[0].text)
+        assert len(d["tramos"][0]["puntos"]) <= valores.MAX_PUNTOS
         paginas.insert(0, [p["periodo"] for p in d["tramos"][0]["puntos"]])
         if not d["omitidos_anteriores"]:
             break
@@ -660,3 +661,19 @@ def test_mcp11_una_serie_larga_trae_lo_mas_reciente_y_como_pedir_lo_anterior(bas
         args["hasta"] = d["como_seguir"].split("«")[1].split("»")[0]
     todos = [p for pag in paginas for p in pag]
     assert len(paginas) > 1 and todos == [f"P{i:03d}" for i in range(300)] + ["2023"]
+
+
+def test_mcp16_lista_todos_los_otros_indicadores_del_cuadro_sin_recortar(base, tmp_path):
+    """Revisión de #293: la lista del otro lado del corte no se recorta (antes se cortaba en 10 en orden alfabético y
+    dejaba afuera la continuación); entra todo indicador del cuadro con algún año que a este le falta. Con el
+    territorio sin datos, el aviso del corte sigue."""
+    con = duckdb.connect(str(base.ruta), read_only=True)
+    otros = sorted(c for (c,) in con.execute("select codigo from indicadores_web where codigo <> 'pob_mujeres'").fetchall())
+    s = crear_servidor(copia_de_base(
+        base, tmp_path,
+        "update indicadores_web set cuadro = 'II-9.9.9', periodos = ['2023', '2024'] where codigo <> 'pob_mujeres'",
+        "update indicadores_web set cuadro = 'II-9.9.9', corte = 'en 2024 cambia el concepto' where codigo = 'pob_mujeres'"))
+    for territorio in ("departamento/07", "pais/UY"):
+        r = llamar(s, "obtener_serie", {"indicador": "pob_mujeres", "territorio": territorio})
+        assert [o["codigo"] for o in r["corte"]["otros_indicadores_del_cuadro"]] == otros
+    assert r["tramos"] == [] and r["sin_dato"]
