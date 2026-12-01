@@ -475,3 +475,55 @@ def test_ciclo_semanal_de_ingresos_captura_una_revision_y_la_deja_en_crudos(gh, 
     assert correr("scripts/crudos_carpeta.py", "bajar", "--crudo", limpio, "--carpeta", "ech_ingresos").returncode == 0
     reg = leer_registro(limpio)
     assert [c["vigente"] for c in reg] == [False, True] and reg[-1]["descargado"] == "2026-12-07"
+
+
+# F2.7 (#46, AC-L22): la corrida semanal captura los informes nuevos de mercado de trabajo y los sube a crudos
+
+def test_el_workflow_de_datos_captura_y_sube_mercado_de_trabajo():
+    pasos = yaml.safe_load((RAIZ / ".github" / "workflows" / "datos.yml").read_text(encoding="utf-8"))["jobs"]["datos"]["steps"]
+    nombres = [p.get("name", "") for p in pasos]
+    captura, subida = "Capturar mercado de trabajo (INE)", "Subir informes nuevos de mercado de trabajo a crudos"
+    i = {n: nombres.index(n) for n in ("Conseguir originales", captura, subida, "Procesar")}
+    assert i["Conseguir originales"] < i[captura] < i[subida] < i["Procesar"]
+    assert "pipeline/ech_captura.py --crudo datos/crudo" in pasos[i[captura]]["run"]
+    # si el INE no responde, la corrida sigue con lo que ya está en crudos; el fallo se ve (pipefail con tee)
+    assert pasos[i[captura]]["continue-on-error"] is True and pasos[i[captura]]["shell"] == "bash"
+    assert "crudos_carpeta.py subir --crudo datos/crudo --carpeta ech_mt" in pasos[i[subida]]["run"]
+
+
+def test_ciclo_semanal_de_mercado_de_trabajo_captura_el_informe_nuevo_y_lo_deja_en_crudos(gh, tmp_path):
+    """Lo que hace el workflow, cuatro semanas: bajar de crudos, capturar del INE, subir lo nuevo. Un informe ya
+    capturado no se vuelve a bajar; el del mes nuevo entra como captura nueva y vigente."""
+    sys.path.insert(0, str(RAIZ / "pipeline"))
+    from ech_captura import capturar, leer_registro
+    from ech_descubrimiento import Informe
+
+    from comun.periodos import trimestre_movil
+
+    w = "https://www5.ine.gub.uy/documents/ECH/"
+    sitio = {f"{w}{i}.html": (FIXTURES / "ech_mt" / f"ech_mt_{i}.html").read_bytes() for i in ("2024_09", "2026_09")}
+    publicados = [Informe(trimestre_movil(int(i[:4]), int(i[5:])), f"https://www.gub.uy/x-{i}", f"{w}{i}.html")
+                  for i in ("2024_09", "2026_09")]
+    bajados: list[str] = []
+
+    def bajar(url: str) -> bytes:
+        bajados.append(url)
+        return sitio[url]
+
+    def semana(runner, informes, hoy):
+        if any((gh / "crudos").glob("ech_mt-capturas-*.json")):
+            assert correr("scripts/crudos_carpeta.py", "bajar", "--crudo", runner, "--carpeta", "ech_mt").returncode == 0
+        capturar(informes, runner, bajar, hoy=hoy)
+        r = correr("scripts/crudos_carpeta.py", "subir", "--crudo", runner, "--carpeta", "ech_mt")
+        assert r.returncode == 0, r.stderr
+        return json.loads(r.stdout)["subidos"]
+
+    assert semana(tmp_path / "s1", publicados[:1], "2026-11-23") == 2  # el informe y el registro
+    assert semana(tmp_path / "s2", publicados[:1], "2026-11-30") == 0  # sin informe nuevo: nada se baja ni se sube
+    assert semana(tmp_path / "s3", publicados, "2026-12-07") == 2      # el informe del mes nuevo y el registro
+    assert bajados == [f"{w}2024_09.html", f"{w}2026_09.html"]       # cada informe se bajó una sola vez
+    limpio = tmp_path / "s4"
+    assert correr("scripts/crudos_carpeta.py", "bajar", "--crudo", limpio, "--carpeta", "ech_mt").returncode == 0
+    reg = leer_registro(limpio)
+    assert [(c["periodo"], c["vigente"], c["descargado"]) for c in reg] == [
+        (publicados[0].periodo.etiqueta, True, "2026-11-23"), (publicados[1].periodo.etiqueta, True, "2026-12-07")]
