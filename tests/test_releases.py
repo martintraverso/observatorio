@@ -488,6 +488,7 @@ def test_el_workflow_de_datos_captura_y_sube_mercado_de_trabajo():
     assert "pipeline/ech_captura.py --crudo datos/crudo" in pasos[i[captura]]["run"]
     # si el INE no responde, la corrida sigue con lo que ya está en crudos; el fallo se ve (pipefail con tee)
     assert pasos[i[captura]]["continue-on-error"] is True and pasos[i[captura]]["shell"] == "bash"
+    assert pasos[i[captura]]["timeout-minutes"] <= 15  # un INE lento no se come los 60 min del job
     assert "crudos_carpeta.py subir --crudo datos/crudo --carpeta ech_mt" in pasos[i[subida]]["run"]
 
 
