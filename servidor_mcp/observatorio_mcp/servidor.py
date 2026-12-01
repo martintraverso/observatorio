@@ -139,6 +139,19 @@ def crear_servidor(base: Base) -> MCPServer:
             raise ToolError(f"La respuesta pasa de {MAX_BYTES // 1000} kB: pedí menos territorios por llamada.")
         return resultado
 
+    @servidor.tool(description=(
+        "Devuelve la serie de un indicador en un territorio, con los períodos en orden: valor, período, si es estimado "
+        "o calculado (con la fórmula) y la cita de cada valor. Si el concepto del indicador cambia entre años, lo dice en "
+        "«corte» con el motivo y los indicadores del mismo cuadro que tienen los otros años: no son comparables, no los "
+        "unas. Si el territorio no tiene datos, sin_dato dice por qué y dónde sí. Una serie larga trae los períodos más "
+        "recientes y dice cómo pedir los anteriores (hasta). Los ids salen de buscar_indicadores y "
+        "buscar_territorios."))
+    def obtener_serie(indicador: Annotated[str, Field(description="Código del indicador (de buscar_indicadores).")],
+                      territorio: Annotated[str, Field(description="Id del territorio (de buscar_territorios).")],
+                      hasta: Annotated[str | None, Field(description="Solo hasta este período, para pedir la parte "
+                                                                      "anterior de una serie larga.")] = None) -> dict:
+        return valores.serie(indicador, territorio, hasta, cabecera())
+
     servidor._conexion, servidor._busqueda = con, busqueda  # para los tests (AC-MCP6: solo lectura)
     return servidor
 
