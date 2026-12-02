@@ -56,6 +56,7 @@ def test_solo_anios_completos(conteos):
 ])
 def test_regla_del_anio_completo(ultima, lm, ultimo_cargado):
     assert md.anios_completos(2013, ultima, lm)[-1] == ultimo_cargado
+    assert md.anios_completos(1900, ultima, lm)[0] == 2013  # una fecha errónea no agrega años
 
 
 # AC-C9
@@ -114,6 +115,11 @@ def test_seccionales_por_departamento_y_numero(conteos):
     esperado = ((filas.DEPTO == "MONTEVIDEO") & (filas.JURISDICCION == "SECCIONAL 10") & (filas["AÑO"] == "2025")
                 & (filas.DELITO == "RAPIÑA")).sum()
     assert valor(o, "crim_rapinas", "MI-2025/seccional_policial/0110", 2025) == esperado
+    # «SECCIONAL 1» es otra seccional en cada departamento: la clave es el par (departamento, número)
+    for depto, codigo in (("MALDONADO", "1001"), ("PAYSANDU", "1101"), ("TACUAREMBO", "1801")):
+        n = ((filas.DEPTO == depto) & (filas.JURISDICCION == "SECCIONAL 1") & (filas["AÑO"].astype(int) <= 2025)).sum()
+        assert o[(o.territorio_id == f"MI-2025/seccional_policial/{codigo}")
+                 & (o.indicador != "crim_homicidios")].valor.sum() == n > 0, depto
     secc = set(o[o.territorio_id.str.contains("seccional_policial")].territorio_id)
     assert secc == {f"MI-2025/seccional_policial/{c}" for c in SECC}
 
@@ -141,6 +147,10 @@ def test_barrios_de_montevideo(conteos):
 
 
 def test_un_barrio_o_departamento_desconocido_frena(tmp_path):
+    # Aunque el nombre aparezca solo en el año incompleto (2026)
+    cambiado = csv_de(tmp_path, OTROS.path, cambio=lambda x: x.replace(";POCITOS", ";NUEVO") if ".2026;" in x else x)
+    with pytest.raises(md.ErrorDelitos, match="NUEVO"):
+        md.contar_archivo(md.Archivo(cambiado, LM), False, SECC, md.barrios_ine())
     cambiado = csv_de(tmp_path, OTROS.path, cambio=lambda x: x.replace(";POCITOS", ";POCITOS NUEVO"))
     with pytest.raises(md.ErrorDelitos, match="POCITOS NUEVO"):
         md.contar_archivo(md.Archivo(cambiado, LM), False, SECC, md.barrios_ine())

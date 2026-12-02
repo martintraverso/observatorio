@@ -33,6 +33,7 @@ from comun.registro import RAIZ
 FUENTE_ID = "mi_delitos"
 VERSION_GEO_MI = "MI-2025"
 PAIS = "INE-2023/pais/UY"
+PRIMER_ANIO = 2013  # AC-C20: series desde 2013 (una fecha errónea anterior no agrega años de ceros)
 CARCELES = "CENTROS CARCELARIOS"
 NOTA = "Agregado por el observatorio a partir de los registros del MI."
 BARRIOS_CSV = RAIZ / "fuentes" / "mi_barrios_ine2023.csv"
@@ -106,7 +107,7 @@ def anios_completos(primero: int, ultima_fecha: dt.date, last_modified: dt.datet
     """AC-C10: hasta el último año completo."""
     ultimo = ultima_fecha.year
     completo = ultima_fecha >= dt.date(ultimo, 12, 1) and last_modified.date() > dt.date(ultimo, 12, 31)
-    return list(range(primero, ultimo + 1 if completo else ultimo))
+    return list(range(max(primero, PRIMER_ANIO), ultimo + 1 if completo else ultimo))
 
 
 def contar_archivo(archivo: Archivo, homicidios: bool, seccionales: set[str], barrios: dict[str, str]) -> Conteos:
@@ -118,11 +119,11 @@ def contar_archivo(archivo: Archivo, homicidios: bool, seccionales: set[str], ba
                                    "FROM filas").fetchall()[0]
     anios = anios_completos(primero, ultima, archivo.last_modified)
     advertencias = [f"{archivo.path.name}: {dif} filas con AÑO distinto del año de FECHA"] if dif else []
-    # Una fila por combinación (indicador, año, depto, jurisdicción, barrio): el archivo se recorre una vez
-    g = con.sql(f"""SELECT indicador, anio, depto, jurisdiccion, barrio, count(*) AS n FROM filas
-                    WHERE anio BETWEEN {anios[0]} AND {anios[-1]} GROUP BY ALL""").df() if anios else None
+    # Una fila por combinación (indicador, año, depto, jurisdicción, barrio): el archivo se recorre una vez. Todos los
+    # años, para que un nombre desconocido frene aunque aparezca solo en el año incompleto.
+    g = con.sql("SELECT indicador, anio, depto, jurisdiccion, barrio, count(*) AS n FROM filas GROUP BY ALL").df()
     con.close()
-    if g is None or g.empty:
+    if not anios:
         return Conteos(pd.DataFrame(), anios, advertencias)
     return agrupar(g, anios, homicidios, seccionales, barrios, advertencias)
 
@@ -136,21 +137,24 @@ def agrupar(g: pd.DataFrame, anios: list[int], homicidios: bool, seccionales: se
     desconocidos = sorted(g.loc[g.depto_cod == "?", "depto"].unique())
     if desconocidos:
         raise ErrorDelitos(f"Departamentos desconocidos: {desconocidos}")
+    if not homicidios:
+        mvd = g.depto_cod == "01"
+        desconocidos = sorted(set(g.loc[mvd, "barrio"].fillna("(vacío)")) - set(barrios) - {"SIN CLASIFICAR"})
+        if desconocidos:
+            raise ErrorDelitos(f"Barrios de Montevideo sin correspondencia en {BARRIOS_CSV.name}: {desconocidos}")
+    g = g[g.anio.isin(anios)].copy()
 
     num = g.jurisdiccion.str.extract(r"^SECCIONAL (\d+)$", expand=False)
     codigo = g.depto_cod.fillna("") + num.fillna("").str.zfill(2)
     con_poligono = g.depto_cod.notna() & num.notna() & codigo.isin(seccionales)
     g["seccional"] = codigo.where(con_poligono)
-    tipo = g.jurisdiccion.where(num.isna(), "seccional sin polígono (" + g.depto.astype(str) + " " + num + ")")
+    tipo = g.jurisdiccion.fillna("(vacío)").where(num.isna(), "seccional sin polígono (" + g.depto.astype(str) + " " + num + ")")
     tipo = tipo.where(g.depto_cod.notna(), CARCELES)
     sin_seccional = g[~con_poligono].assign(tipo=tipo).groupby("tipo").n.sum().astype(int).to_dict()
 
     sin_barrio = {}
     if not homicidios:
         mvd = g.depto_cod == "01"
-        desconocidos = sorted(set(g.loc[mvd, "barrio"]) - set(barrios) - {"SIN CLASIFICAR"})
-        if desconocidos:
-            raise ErrorDelitos(f"Barrios de Montevideo sin correspondencia en {BARRIOS_CSV.name}: {desconocidos}")
         g["barrio_cod"] = g.barrio.map(barrios).where(mvd)
         sin_barrio = g[mvd & g.barrio_cod.isna()].groupby("barrio").n.sum().astype(int).to_dict()
 
