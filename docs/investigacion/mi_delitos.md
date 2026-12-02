@@ -1,7 +1,7 @@
 # Delitos del Ministerio del Interior: relevamiento (F5.1, #304)
 
 Relevado el 2026-12-02 sobre la versión publicada el 2026-10-20 (datos al 30/09/2026). Registro: `fuentes/mi_delitos.yml`
-y `fuentes/ine_poblacion_rev2025.yml`. Plan: `docs/PLAN_criminalidad.md`; criterios: `docs/ACCEPTANCE_CRITERIA_criminalidad.md`.
+y las dos fuentes de población `fuentes/ine_poblacion_estimaciones_rev2025.yml` y `fuentes/ine_poblacion_proyecciones_rev2025.yml` (#308). Plan: `docs/PLAN_criminalidad.md`; criterios: `docs/ACCEPTANCE_CRITERIA_criminalidad.md`.
 
 ## Acceso
 
