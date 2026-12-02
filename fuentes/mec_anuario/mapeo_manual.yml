@@ -101,6 +101,7 @@ repetidas:
   II-7.2.5: derecha  # #256: «TOTAL» de INGRESO, MATRÍCULA y EGRESO de posgrado, cada uno del grupo a su derecha
   II-7.2.6: derecha
   II-7.2.7: derecha
+  II-8.1.1: derecha  # #298: B es una columna vacía bajo «TOTAL» (separador); C es el total, = varones + mujeres
 
 # renombres (D5): columnas cuyo encabezado en el archivo está mal; el concepto se decide comparando con los
 # años vecinos. Clave: columna del archivo de ese año.
@@ -280,6 +281,31 @@ renombres:
         K: HORAS SEMANALES/31 horas y más/SEXO/M
     2021: *sexo_m_f_ii_6_3_2
     2022: *sexo_m_f_ii_6_3_2
+  # #298 (mantenedor, opción c): en 2024 las columnas de sexo de II-8.1.1 están rotuladas al revés. Se cargan invertidas,
+  # con la nota del cuadro (`notas_cuadro`).
+  II-8.1.1:
+    2024:
+      motivo: >-
+        el archivo rotula «Mujer | Varón» (y «M | V»), pero los valores de 2024 son al revés que en 2021–2023 con el
+        mismo rótulo: Ascensos M. Mercante 90 mujeres de 95 (0 de 20, 25 y 55 en 2021–2023); Form. profes. en artes y
+        artesanías 27 % de mujeres (70–73 %); Curso básico especialización 0 de 17 (84–86 %). Se cargan invertidas
+        (mantenedor, #298).
+      columnas:
+        D: TOTAL/SEXO/Varón
+        E: TOTAL/SEXO/Mujer
+        G: GRANDES ÁREAS/MONTEVIDEO/SEXO/V
+        H: GRANDES ÁREAS/MONTEVIDEO/SEXO/M
+        J: GRANDES ÁREAS/RESTO DEL PAÍS/SEXO/V
+        K: GRANDES ÁREAS/RESTO DEL PAÍS/SEXO/M
+  # #298: en 2020, «18años», «19años» y «30 años y más» son las mismas edades que 2021–2024 rotula «18 años», «19 años»
+  # y «30 y más años». «20 a 24 años» (2020) es otro tramo: desde 2021 se publica edad por edad.
+  II-8.1.2:
+    2020:
+      motivo: "el mismo tramo de edad que 2021–2024, escrito distinto («18años», «19años», «30 años y más»)"
+      columnas:
+        G: 18 años
+        H: 19 años
+        K: 30 y más años
 
 # conceptos (D5): rutas que la regla de encabezados (`completar_grupos`) deja mal, en todos los años en que
 # aparecen. `suma`: rutas (o prefijos terminados en «/», o finales que empiezan con «*/») cuyas columnas tienen
@@ -698,6 +724,7 @@ unidad_del_cuadro:
 
 # notas_cuadro (#173, mantenedor): una nota que se agrega a la de cada indicador del cuadro.
 notas_cuadro:
+  II-8.1.1: "En 2024 el anuario rotula las columnas de sexo al revés (los valores de «Mujer» son los de los varones, según los años anteriores: p. ej. Ascensos M. Mercante 90 «mujeres» de 95, frente a ninguna en 2021–2023). El observatorio las carga invertidas (mantenedor, #298)."
   II-6.3.3: "Los valores por departamento de origen coinciden con los del departamento donde se estudia (cuadro II-6.2.1) en 2020, 2022, 2023 y 2024; en 2021 difieren solo los ingresados de Canelones y Maldonado (76 cambiados de lugar). Se cargan tal como los publica el anuario (mantenedor, #173)."
 
 # huecos (F4.5a, AC-E21): territorios que faltan en un cuadro A sin que el anuario los publique sin dato.

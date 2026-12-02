@@ -386,7 +386,9 @@ def parsear_cuadro(xlsx: bytes, codigo: str, anio: int, mapeo: list[dict], tipo:
         if vacia and territorio is None:
             # fila sin nada en las columnas mapeadas y que no es un territorio: continuación de una nota («2- Dentro
             # de …», «Los datos refieren …») o restos fuera del cuadro (II-2.3.1: números sueltos en la columna A)
-            if len(rotulo) >= 20 and numero(rotulo) is None:
+            # #298: un rótulo todo en mayúsculas es el título de un grupo de filas («PERIODISMO Y COMUNICACIÓN» en
+            # II-8.1.4), no una nota
+            if len(rotulo) >= 20 and numero(rotulo) is None and rotulo != rotulo.upper():
                 pie.append(rotulo)
             else:
                 ignoradas += 1

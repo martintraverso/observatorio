@@ -1243,6 +1243,31 @@ etiquetados con su comprobación con sumas (D5), y columnas con datos de otro a�
   - H `TOTAL` → `EGRESO/TOTAL` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
   - I `EGRESO/SEXO/V` → `EGRESO/SEXO/V` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
   - J `EGRESO/SEXO/M` → `EGRESO/SEXO/M` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+- **II-8.1.1 2020:**
+  - B `TOTAL/Total` omitir: columna vacía: separador del encabezado, sin datos
+  - C `TOTAL/Total` → `TOTAL/SEXO/TOTAL` (C = D + E)
+- **II-8.1.1 2021:**
+  - B `TOTAL/Total` omitir: columna vacía: separador del encabezado, sin datos
+  - C `TOTAL/Total` → `TOTAL/SEXO/TOTAL` (C = D + E)
+- **II-8.1.1 2022:**
+  - B `TOTAL/Total` omitir: columna vacía: separador del encabezado, sin datos
+  - C `TOTAL/Total` → `TOTAL/SEXO/TOTAL` (C = D + E)
+- **II-8.1.1 2023:**
+  - B `TOTAL/Total` omitir: columna vacía: separador del encabezado, sin datos
+  - C `TOTAL/Total` → `TOTAL/SEXO/TOTAL` (C = D + E)
+- **II-8.1.1 2024:**
+  - B `TOTAL/Total` omitir: columna vacía: separador del encabezado, sin datos
+  - C `TOTAL/Total` → `TOTAL/SEXO/TOTAL` (C = D + E)
+  - D `TOTAL/SEXO/Mujer` → `TOTAL/SEXO/Varón` (renombre a mano: el archivo rotula «Mujer | Varón» (y «M | V»), pero los valores de 2024 son al revés que en 2021–2023 con el mismo rótulo: Ascensos M. Mercante 90 mujeres de 95 (0 de 20, 25 y 55 en 2021–2023); Form. profes. en artes y artesanías 27 % de mujeres (70–73 %); Curso básico especialización 0 de 17 (84–86 %). Se cargan invertidas (mantenedor, #298).)
+  - E `TOTAL/SEXO/Varón` → `TOTAL/SEXO/Mujer` (renombre a mano: el archivo rotula «Mujer | Varón» (y «M | V»), pero los valores de 2024 son al revés que en 2021–2023 con el mismo rótulo: Ascensos M. Mercante 90 mujeres de 95 (0 de 20, 25 y 55 en 2021–2023); Form. profes. en artes y artesanías 27 % de mujeres (70–73 %); Curso básico especialización 0 de 17 (84–86 %). Se cargan invertidas (mantenedor, #298).)
+  - G `GRANDES ÁREAS/MONTEVIDEO/SEXO/M` → `GRANDES ÁREAS/MONTEVIDEO/SEXO/V` (renombre a mano: el archivo rotula «Mujer | Varón» (y «M | V»), pero los valores de 2024 son al revés que en 2021–2023 con el mismo rótulo: Ascensos M. Mercante 90 mujeres de 95 (0 de 20, 25 y 55 en 2021–2023); Form. profes. en artes y artesanías 27 % de mujeres (70–73 %); Curso básico especialización 0 de 17 (84–86 %). Se cargan invertidas (mantenedor, #298).)
+  - H `GRANDES ÁREAS/MONTEVIDEO/SEXO/V` → `GRANDES ÁREAS/MONTEVIDEO/SEXO/M` (renombre a mano: el archivo rotula «Mujer | Varón» (y «M | V»), pero los valores de 2024 son al revés que en 2021–2023 con el mismo rótulo: Ascensos M. Mercante 90 mujeres de 95 (0 de 20, 25 y 55 en 2021–2023); Form. profes. en artes y artesanías 27 % de mujeres (70–73 %); Curso básico especialización 0 de 17 (84–86 %). Se cargan invertidas (mantenedor, #298).)
+  - J `GRANDES ÁREAS/RESTO DEL PAÍS/SEXO/M` → `GRANDES ÁREAS/RESTO DEL PAÍS/SEXO/V` (renombre a mano: el archivo rotula «Mujer | Varón» (y «M | V»), pero los valores de 2024 son al revés que en 2021–2023 con el mismo rótulo: Ascensos M. Mercante 90 mujeres de 95 (0 de 20, 25 y 55 en 2021–2023); Form. profes. en artes y artesanías 27 % de mujeres (70–73 %); Curso básico especialización 0 de 17 (84–86 %). Se cargan invertidas (mantenedor, #298).)
+  - K `GRANDES ÁREAS/RESTO DEL PAÍS/SEXO/V` → `GRANDES ÁREAS/RESTO DEL PAÍS/SEXO/M` (renombre a mano: el archivo rotula «Mujer | Varón» (y «M | V»), pero los valores de 2024 son al revés que en 2021–2023 con el mismo rótulo: Ascensos M. Mercante 90 mujeres de 95 (0 de 20, 25 y 55 en 2021–2023); Form. profes. en artes y artesanías 27 % de mujeres (70–73 %); Curso básico especialización 0 de 17 (84–86 %). Se cargan invertidas (mantenedor, #298).)
+- **II-8.1.2 2020:**
+  - G `18años` → `18 años` (renombre a mano: el mismo tramo de edad que 2021–2024, escrito distinto («18años», «19años», «30 años y más»))
+  - H `19años` → `19 años` (renombre a mano: el mismo tramo de edad que 2021–2024, escrito distinto («18años», «19años», «30 años y más»))
+  - K `30 años y más` → `30 y más años` (renombre a mano: el mismo tramo de edad que 2021–2024, escrito distinto («18años», «19años», «30 años y más»))
 
 ## Conceptos según el anuario 2024 (D6, F4.3b-2)
 
@@ -1449,8 +1474,8 @@ de 2024 (`equivale_2024`); las demás conservan su id con un `motivo_d6`. Lo que
   - 4 × categoría o columna que 2024 no publica (discontinuada o reclasificada)
 - **II-7.1.2:** 0 equivalencias, 9 con motivo
   - 9 × categoría o columna que 2024 no publica (discontinuada o reclasificada)
-- **II-8.1.2:** 0 equivalencias, 4 con motivo
-  - 4 × categoría o columna que 2024 no publica (discontinuada o reclasificada)
+- **II-8.1.2:** 0 equivalencias, 1 con motivo
+  - 1 × categoría o columna que 2024 no publica (discontinuada o reclasificada)
 
 ## Encabezados completados (revisar)
 

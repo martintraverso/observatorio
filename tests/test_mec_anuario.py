@@ -652,3 +652,64 @@ def test_283_el_total_de_2024_de_ii_2_2_17_no_sigue_la_serie_del_total():
     assert valor(c, "edu_ii_2_2_17_solo_publica_total", "pais/UY") == 39727 == valor(c, "edu_ii_2_2_17_publica_total", "pais/UY")
     assert "edu_ii_2_2_17_total" not in set(c.datos.indicador)
     assert valor(cuadro("II-2.2.17", 2023), "edu_ii_2_2_17_total", "pais/UY") == 47053
+
+
+# ---------------------------------------------------------------- #298: educación técnica para jóvenes y adultos (II-8.1.1–4)
+
+def test_298_ii_8_1_1_el_sexo_de_2024_se_carga_invertido():
+    """#298 (mantenedor, opción c): en 2024 el archivo rotula «Mujer | Varón» al revés. Ascensos M. Mercante: 95, de
+    los que el archivo rotula 90 «Mujer»; en 2023 los 55 son varones con los rótulos bien puestos."""
+    c24, c23 = cuadro("II-8.1.1", 2024), cuadro("II-8.1.1", 2023)
+    i = "edu_ii_8_1_1_total_sexo_{}__ascensos_m_mercante"
+    assert (valor(c24, i.format("varon"), "pais/UY"), valor(c24, i.format("mujer"), "pais/UY")) == (90, 5)
+    assert (valor(c23, i.format("varon"), "pais/UY"), valor(c23, i.format("mujer"), "pais/UY")) == (55, 0)
+    m = "edu_ii_8_1_1_grandes_areas_montevideo_sexo_{}__total"
+    assert (valor(c24, m.format("v"), "pais/UY"), valor(c24, m.format("m"), "pais/UY")) == (1062, 954)
+    reg = {x["col"]: x for x in REG["cuadros"]["II-8.1.1"]["mapeo"][2024]}
+    assert all(reg[col]["comprobado"].startswith("renombre a mano") for col in "DEGHJK")
+
+
+def test_298_ii_8_1_1_la_columna_vacia_bajo_total_no_es_dato():
+    """#298: B es un separador vacío bajo «TOTAL»; el total es C (= varones + mujeres) y no hay celdas «sin dato»."""
+    for anio in (2023, 2024):
+        c = cuadro("II-8.1.1", anio)
+        assert c.sin_dato == 0 and not c.datos.indicador.str.startswith("edu_ii_8_1_1_total_total").any()
+        d = c.datos.set_index("indicador").valor
+        for cat in ("total", "capacitacion_profesional_inicial", "proyectos"):
+            assert d[f"edu_ii_8_1_1_total_sexo_total__{cat}"] == d[f"edu_ii_8_1_1_total_sexo_varon__{cat}"] + d[f"edu_ii_8_1_1_total_sexo_mujer__{cat}"]
+    assert valor(cuadro("II-8.1.1", 2024), "edu_ii_8_1_1_total_sexo_total__total", "pais/UY") == 3291
+
+
+def test_298_ii_8_1_2_las_edades_de_2020_escritas_distinto_van_al_mismo_id():
+    """#298 (AC-E13): «18años», «19años» y «30 años y más» de 2020 son las mismas edades que 2021–2024; «20 a 24 años»
+    es otro tramo y queda aparte."""
+    m = REG["cuadros"]["II-8.1.2"]["mapeo"]
+    ids = {a: {x["id"] for x in m[a]} for a in (2020, 2021, 2024)}
+    for edad in ("18_anos", "19_anos", "30_y_mas_anos"):
+        assert all(f"edu_ii_8_1_2_{edad}" in ids[a] for a in ids)
+    assert "edu_ii_8_1_2_20_a_24_anos" in ids[2020] and "edu_ii_8_1_2_20_a_24_anos" not in ids[2021] | ids[2024]
+    assert "edu_ii_8_1_2_30_anos_y_mas" not in ids[2020] | ids[2021] | ids[2024]
+
+
+def test_298_ii_8_1_3_por_departamento():
+    """#298 (AC-E8, AC-E11): tipo A, país, Montevideo, Interior y departamentos. Treinta y Tres 2024 está vacío: no se
+    carga y cuenta como sin dato."""
+    c = cuadro("II-8.1.3", 2024)
+    assert c.sin_dato == 1 and len(c.datos) == 20
+    assert valor(c, "edu_ii_8_1_3_total", "pais/UY") == 3291 and valor(c, "edu_ii_8_1_3_total", "region/interior") == 1275
+    assert valor(c, "edu_ii_8_1_3_total", "departamento/01") == 2016
+    assert not (c.datos.territorio_id == mec.tid("departamento", "19")).any()
+    d = c.datos[c.datos.territorio_id.str.contains("/departamento/") & (c.datos.territorio_id != mec.tid("departamento", "01"))]
+    assert d.valor.sum() == 1275  # los departamentos del Interior suman el Interior
+
+
+def test_298_ii_8_1_4_los_titulos_de_grupo_no_son_datos_ni_notas():
+    """#298 (AC-E12, AC-E19): las filas de grupo («INDUSTRIA», «PERIODISMO Y COMUNICACIÓN») no son categorías ni van al
+    pie; los sectores suman el TOTAL."""
+    for anio in (2023, 2024):
+        c = cuadro("II-8.1.4", anio)
+        assert not any("COMUNICACIÓN" in p and not p.startswith("Nota") for p in c.pie), c.pie
+        assert any(p.startswith("Nota: El presente cuadro") for p in c.pie)
+        d = c.datos.set_index("indicador").valor
+        assert not any(k.endswith(("__industria", "__periodismo_y_comunicacion", "__servicios")) for k in d.index)
+        assert d.drop("edu_ii_8_1_4_total__total").sum() == d["edu_ii_8_1_4_total__total"]

@@ -21130,11 +21130,12 @@ cuadros:
       - col: B
         ruta: TOTAL/Total
         id: edu_ii_8_1_1_total_total
-        repetida: true
+        omitir: 'columna vacía: separador del encabezado, sin datos'
       - col: C
         ruta: TOTAL/Total
-        id: edu_ii_8_1_1_total_total__2
-        repetida: true
+        id: edu_ii_8_1_1_total_sexo_total
+        concepto: TOTAL/SEXO/TOTAL
+        comprobado: C = D + E
       - col: D
         ruta: TOTAL/SEXO/VARÓN
         id: edu_ii_8_1_1_total_sexo_varon
@@ -21163,11 +21164,12 @@ cuadros:
       - col: B
         ruta: TOTAL/Total
         id: edu_ii_8_1_1_total_total
-        repetida: true
+        omitir: 'columna vacía: separador del encabezado, sin datos'
       - col: C
         ruta: TOTAL/Total
-        id: edu_ii_8_1_1_total_total__2
-        repetida: true
+        id: edu_ii_8_1_1_total_sexo_total
+        concepto: TOTAL/SEXO/TOTAL
+        comprobado: C = D + E
       - col: D
         ruta: TOTAL/SEXO/Mujer
         id: edu_ii_8_1_1_total_sexo_mujer
@@ -21196,11 +21198,12 @@ cuadros:
       - col: B
         ruta: TOTAL/Total
         id: edu_ii_8_1_1_total_total
-        repetida: true
+        omitir: 'columna vacía: separador del encabezado, sin datos'
       - col: C
         ruta: TOTAL/Total
-        id: edu_ii_8_1_1_total_total__2
-        repetida: true
+        id: edu_ii_8_1_1_total_sexo_total
+        concepto: TOTAL/SEXO/TOTAL
+        comprobado: C = D + E
       - col: D
         ruta: TOTAL/SEXO/Mujer
         id: edu_ii_8_1_1_total_sexo_mujer
@@ -21229,11 +21232,12 @@ cuadros:
       - col: B
         ruta: TOTAL/Total
         id: edu_ii_8_1_1_total_total
-        repetida: true
+        omitir: 'columna vacía: separador del encabezado, sin datos'
       - col: C
         ruta: TOTAL/Total
-        id: edu_ii_8_1_1_total_total__2
-        repetida: true
+        id: edu_ii_8_1_1_total_sexo_total
+        concepto: TOTAL/SEXO/TOTAL
+        comprobado: C = D + E
       - col: D
         ruta: TOTAL/SEXO/Mujer
         id: edu_ii_8_1_1_total_sexo_mujer
@@ -21262,35 +21266,60 @@ cuadros:
       - col: B
         ruta: TOTAL/Total
         id: edu_ii_8_1_1_total_total
-        repetida: true
+        omitir: 'columna vacía: separador del encabezado, sin datos'
       - col: C
         ruta: TOTAL/Total
-        id: edu_ii_8_1_1_total_total__2
-        repetida: true
+        id: edu_ii_8_1_1_total_sexo_total
+        concepto: TOTAL/SEXO/TOTAL
+        comprobado: C = D + E
       - col: D
         ruta: TOTAL/SEXO/Mujer
-        id: edu_ii_8_1_1_total_sexo_mujer
+        id: edu_ii_8_1_1_total_sexo_varon
+        concepto: TOTAL/SEXO/Varón
+        comprobado: 'renombre a mano: el archivo rotula «Mujer | Varón» (y «M | V»), pero los valores de 2024 son al revés que en 2021–2023 con el mismo rótulo: Ascensos
+          M. Mercante 90 mujeres de 95 (0 de 20, 25 y 55 en 2021–2023); Form. profes. en artes y artesanías 27 % de mujeres (70–73 %); Curso básico especialización
+          0 de 17 (84–86 %). Se cargan invertidas (mantenedor, #298).'
       - col: E
         ruta: TOTAL/SEXO/Varón
-        id: edu_ii_8_1_1_total_sexo_varon
+        id: edu_ii_8_1_1_total_sexo_mujer
+        concepto: TOTAL/SEXO/Mujer
+        comprobado: 'renombre a mano: el archivo rotula «Mujer | Varón» (y «M | V»), pero los valores de 2024 son al revés que en 2021–2023 con el mismo rótulo: Ascensos
+          M. Mercante 90 mujeres de 95 (0 de 20, 25 y 55 en 2021–2023); Form. profes. en artes y artesanías 27 % de mujeres (70–73 %); Curso básico especialización
+          0 de 17 (84–86 %). Se cargan invertidas (mantenedor, #298).'
       - col: F
         ruta: GRANDES ÁREAS/MONTEVIDEO/Total
         id: edu_ii_8_1_1_grandes_areas_montevideo_total
       - col: G
         ruta: GRANDES ÁREAS/MONTEVIDEO/SEXO/M
-        id: edu_ii_8_1_1_grandes_areas_montevideo_sexo_m
+        id: edu_ii_8_1_1_grandes_areas_montevideo_sexo_v
+        concepto: GRANDES ÁREAS/MONTEVIDEO/SEXO/V
+        comprobado: 'renombre a mano: el archivo rotula «Mujer | Varón» (y «M | V»), pero los valores de 2024 son al revés que en 2021–2023 con el mismo rótulo: Ascensos
+          M. Mercante 90 mujeres de 95 (0 de 20, 25 y 55 en 2021–2023); Form. profes. en artes y artesanías 27 % de mujeres (70–73 %); Curso básico especialización
+          0 de 17 (84–86 %). Se cargan invertidas (mantenedor, #298).'
       - col: H
         ruta: GRANDES ÁREAS/MONTEVIDEO/SEXO/V
-        id: edu_ii_8_1_1_grandes_areas_montevideo_sexo_v
+        id: edu_ii_8_1_1_grandes_areas_montevideo_sexo_m
+        concepto: GRANDES ÁREAS/MONTEVIDEO/SEXO/M
+        comprobado: 'renombre a mano: el archivo rotula «Mujer | Varón» (y «M | V»), pero los valores de 2024 son al revés que en 2021–2023 con el mismo rótulo: Ascensos
+          M. Mercante 90 mujeres de 95 (0 de 20, 25 y 55 en 2021–2023); Form. profes. en artes y artesanías 27 % de mujeres (70–73 %); Curso básico especialización
+          0 de 17 (84–86 %). Se cargan invertidas (mantenedor, #298).'
       - col: I
         ruta: GRANDES ÁREAS/RESTO DEL PAÍS/Total
         id: edu_ii_8_1_1_grandes_areas_resto_del_pais_total
       - col: J
         ruta: GRANDES ÁREAS/RESTO DEL PAÍS/SEXO/M
-        id: edu_ii_8_1_1_grandes_areas_resto_del_pais_sexo_m
+        id: edu_ii_8_1_1_grandes_areas_resto_del_pais_sexo_v
+        concepto: GRANDES ÁREAS/RESTO DEL PAÍS/SEXO/V
+        comprobado: 'renombre a mano: el archivo rotula «Mujer | Varón» (y «M | V»), pero los valores de 2024 son al revés que en 2021–2023 con el mismo rótulo: Ascensos
+          M. Mercante 90 mujeres de 95 (0 de 20, 25 y 55 en 2021–2023); Form. profes. en artes y artesanías 27 % de mujeres (70–73 %); Curso básico especialización
+          0 de 17 (84–86 %). Se cargan invertidas (mantenedor, #298).'
       - col: K
         ruta: GRANDES ÁREAS/RESTO DEL PAÍS/SEXO/V
-        id: edu_ii_8_1_1_grandes_areas_resto_del_pais_sexo_v
+        id: edu_ii_8_1_1_grandes_areas_resto_del_pais_sexo_m
+        concepto: GRANDES ÁREAS/RESTO DEL PAÍS/SEXO/M
+        comprobado: 'renombre a mano: el archivo rotula «Mujer | Varón» (y «M | V»), pero los valores de 2024 son al revés que en 2021–2023 con el mismo rótulo: Ascensos
+          M. Mercante 90 mujeres de 95 (0 de 20, 25 y 55 en 2021–2023); Form. profes. en artes y artesanías 27 % de mujeres (70–73 %); Curso básico especialización
+          0 de 17 (84–86 %). Se cargan invertidas (mantenedor, #298).'
   II-8.1.2:
     titulo: ESTUDIANTES MATRICULADOS EN CURSOS DE EDUCACIÓN TÉCNICA PARA JÓVENES Y ADULTOS POR EDAD SEGÚN TIPO DE CURSO
     tipos:
@@ -21326,12 +21355,14 @@ cuadros:
         id: edu_ii_8_1_2_17_anos
       - col: G
         ruta: 18años
-        id: edu_ii_8_1_2_18anos
-        motivo_d6: categoría o columna que 2024 no publica (discontinuada o reclasificada)
+        id: edu_ii_8_1_2_18_anos
+        concepto: 18 años
+        comprobado: 'renombre a mano: el mismo tramo de edad que 2021–2024, escrito distinto («18años», «19años», «30 años y más»)'
       - col: H
         ruta: 19años
-        id: edu_ii_8_1_2_19anos
-        motivo_d6: categoría o columna que 2024 no publica (discontinuada o reclasificada)
+        id: edu_ii_8_1_2_19_anos
+        concepto: 19 años
+        comprobado: 'renombre a mano: el mismo tramo de edad que 2021–2024, escrito distinto («18años», «19años», «30 años y más»)'
       - col: I
         ruta: 20 a 24 años
         id: edu_ii_8_1_2_20_a_24_anos
@@ -21341,8 +21372,9 @@ cuadros:
         id: edu_ii_8_1_2_25_a_29_anos
       - col: K
         ruta: 30 años y más
-        id: edu_ii_8_1_2_30_anos_y_mas
-        motivo_d6: categoría o columna que 2024 no publica (discontinuada o reclasificada)
+        id: edu_ii_8_1_2_30_y_mas_anos
+        concepto: 30 y más años
+        comprobado: 'renombre a mano: el mismo tramo de edad que 2021–2024, escrito distinto («18años», «19años», «30 años y más»)'
       2021:
       - col: B
         ruta: TOTAL
