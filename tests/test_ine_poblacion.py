@@ -25,6 +25,13 @@ def entorno(salida, tmp_path):
         return [] if Path(carpeta) != Path(salida) else [n for n in nombres if (Path(carpeta) / n).is_dir()
                                                           and n != "fuentes" or n.endswith(".pmtiles")]
     shutil.copytree(salida, copia, ignore=ignorar)
+    # Con datos completos la salida ya trae estas fuentes cargadas: cada test parte sin ellas
+    hist = copia / "capturas_historial.parquet"
+    if hist.exists():
+        h = pd.read_parquet(hist)
+        h[~h.fuente_id.isin(ip.INDICADORES)].to_parquet(hist, index=False)
+    for fid in ip.INDICADORES:
+        shutil.rmtree(copia / "fuentes" / fid, ignore_errors=True)
     (copia / "reporte_validacion.md").write_text("# Reporte\n", encoding="utf-8")
     completar_departamentos(copia)  # el fixture del Censo trae 4 departamentos; el INE publica los 19
     return copia
@@ -97,3 +104,18 @@ def test_fuera_del_mapa(entorno):
     import yaml
     r = yaml.safe_load((RAIZ / "fuentes" / "mapa" / "indicadores.yml").read_text(encoding="utf-8"))
     assert {"pob_estimada_30jun", "pob_proyectada_30jun"} <= set(r["fuera_del_mapa"])  # D9
+
+
+def test_un_control_que_falla_frena_cargar_y_queda_en_el_historial(entorno, monkeypatch):
+    monkeypatch.setattr(ip, "controles", lambda datos, codigo: (["2020: no suma"], []))
+    with pytest.raises(ip.ErrorPoblacion, match="no suma"):
+        ip.cargar(EST, entorno, cargar_fuentes(RAIZ / "fuentes"), hoy=HOY)
+    assert not (entorno / "fuentes" / "ine_poblacion_estimaciones_rev2025" / "observaciones.parquet").exists()
+    h = pd.read_parquet(entorno / "capturas_historial.parquet")
+    assert h[h.fuente_id == "ine_poblacion_estimaciones_rev2025"].resultado.tolist() == ["error"]
+
+
+def test_una_hoja_con_otra_estructura_no_se_lee():
+    # La planilla de proyecciones no dice «población estimada»: leerla como estimaciones falla por el título
+    with pytest.raises(ip.ErrorPoblacion, match="título inesperado"):
+        ip.leer_planilla(PROY.read_bytes(), "estimada")
