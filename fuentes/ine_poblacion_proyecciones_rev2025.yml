@@ -26,7 +26,7 @@ niveles_publicados: [pais, departamento]
 nivel_mas_detallado: departamento
 
 notas:
-  - "Población proyectada al 30 de junio de cada año. Se cargan los años hasta el año en curso: los futuros entran a medida que llegan (decisión del mantenedor, #308)."
+  - "Población proyectada al 30 de junio de cada año. Se cargan los años hasta el año en curso: los futuros entran a medida que llegan."
   - "El Anuario AECA del Ministerio del Interior usa todavía la revisión 2013: las tasas del observatorio pueden diferir de las del MI."
 notas_internas:
   - "Control F5.1: en 2024–2026 los 19 departamentos suman exactamente la hoja Uruguay."
