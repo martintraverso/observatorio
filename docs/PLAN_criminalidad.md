@@ -44,7 +44,7 @@ Both series come from the same revision, so the 2013–2025 rates are consistent
 - **D6:** the seccionales come from their own geography script, run after the Censo one.
 - **D7:** ids keep `MI-2025/`; the app and the MCP server read each level's `version_geo` from `niveles.json`.
 - **D8:** on the map each crime's family is its rate, and the count is the breakdown `{"Medida": "Cantidad"}`.
-- **D9:** `pob_estimada_30jun` stays off the map.
+- **D9:** the yearly population (`pob_estimada_30jun`, `pob_proyectada_30jun`, #308) stays off the map.
 - **D10:** raw files over 100 MB go to `crudos` as `.csv.gz`, with both sha256 values.
 - **D11:** `last_modified` goes in `datos/crudo/mi_delitos/capturas.json`.
 - **D12:** a seccional's parent is matched by department name; a differing `CODIGODPTO` is a warning.
@@ -198,13 +198,15 @@ Criteria: AC-C30, AC-C31, AC-N13.
 
 ### F5.4 — Yearly population by department (INE revisión 2025)
 Criteria: AC-C14 (population input).
-- New module `pipeline/ine_poblacion.py`:
-  - captures the intercensal estimates (2013–2023) and the projections (2024 onwards), keeping the raw files unchanged;
-  - loads indicator `pob_estimada_30jun` (personas, `tema = Población`, `tipo_periodo = anio`) for país and the 19 departments.
+- **Two sources, two indicators** (maintainer's answer in #308): `ine_poblacion_estimaciones_rev2025` and `ine_poblacion_proyecciones_rev2025`, each with its own `archivo_original` (fetched by `scripts/conseguir_originales.py` from `crudos` or `url_descarga`; no workflow change), `estado: en preparación` and `cargar: true`.
+- New module `pipeline/ine_poblacion.py`, used by both sources, keeping the raw files unchanged:
+  - `pob_estimada_30jun` from the intercensal estimates, every published year (1996–2023);
+  - `pob_proyectada_30jun` from the projections, only up to the current year: future years enter as they arrive;
+  - personas, `tema = Población`, `tipo_periodo = anio`, for país and the 19 departments, stored as published (with decimals).
 - **Checks:**
   - the departments add up to país ± 1 per year;
   - 2023 is close to the Censo 2023 total (3.499.451), with a warning if it differs by more than 2 %.
-- The indicator goes in `fuera_del_mapa` of `fuentes/mapa/indicadores.yml` (D9): it is seen in fichas, CSV and MCP, not on the map. Without that entry `web.py` stops.
+- Both indicators go in `fuera_del_mapa` of `fuentes/mapa/indicadores.yml` (D9): it is seen in fichas, CSV and MCP, not on the map. Without that entry `web.py` stops.
 
 ### F5.5 — Parser and yearly grouping
 Criteria: AC-C6, AC-C9, AC-C10, AC-C11, AC-C12, AC-C13.
@@ -235,7 +237,7 @@ Criteria: AC-C5, AC-C7, AC-C8, AC-C14, AC-C15, AC-C16.
 - **Revisions:** a changed file makes a new `vigente` capture that replaces all years; the report summarizes the revisions (AC-C7).
 - **Errors:** a download error is not fatal, and the last good capture stays (AC-C8).
 - **Rates:** `<indicador>_tasa` per 100.000, `es_derivado = true`, with `formula` and population source.
-  - País and departamento use F5.4 for the same year. The país homicide rate includes prisons; department rates do not.
+  - País and departamento use F5.4 for the same year: `pob_estimada_30jun` up to 2023, `pob_proyectada_30jun` from 2024. The país homicide rate includes prisons; department rates do not.
   - Barrio uses `POB_TOT_23`.
   - Seccional uses Σ(segment `POB_TOT_23` × `peso`), with `es_estimado = true`.
   - No rate under 1.000 inhabitants.
