@@ -10,7 +10,7 @@ y `fuentes/ine_poblacion_rev2025.yml`. Plan: `docs/PLAN_criminalidad.md`; criter
 | Máquina del mantenedor | 200 | 200 |
 | Runner de GitHub Actions (CI, 2026-12-02) | 200: `package_show` de los dos datasets y el CSV de homicidios | 200: las dos páginas y los dos xlsx de departamentos |
 
-Comprobado con un test temporal (`tests/test_sonda_runner_304.py`, commit 503166d) que corrió en el job «lint-tests» del CI ([corrida 46875474332](https://github.com/martintraverso/observatorio/actions/runs/46875474332)): 7 de 7 pasaron, sin saltear. Se borró antes del PR.
+Comprobado con un test temporal (`tests/test_sonda_runner_304.py`) que corrió en el job «lint-tests» del CI ([corrida 46875474332](https://github.com/martintraverso/observatorio/actions/runs/46875474332)): 7 de 7 pasaron, sin saltear. Se borró antes del PR.
 
 ## Archivos
 
@@ -23,6 +23,7 @@ Comprobado con un test temporal (`tests/test_sonda_runner_304.py`, commit 503166
 - **Homicidios:** 4.679 víctimas, FECHA del 01/01/2013 al 27/09/2026. La seccional está en `JURISDICCION` («SECCIONAL n», «SIN DATO», «NO CORRESPONDE»); no hay columna de barrio.
 - **Otros delitos:** 2.552.910 hechos, del 01/01/2013 al 30/09/2026. DELITO: HURTO 1.585.364, VIOLENCIA DOMÉSTICA 489.495, RAPIÑA 303.779, LESIONES 154.871, ABIGEATO 19.401. TENTATIVA = SI en todos los delitos (hurto 70.468, rapiña 24.308…).
 - **AÑO coincide con el año de FECHA en todas las filas** de los dos archivos (0 diferencias).
+- **Comprimido (D10):** el CSV de 383.200.773 bytes ocupa 28.328.859 con `gzip -6` y 26.014.018 con `gzip -9` (unas 14 veces menos). Una versión por trimestre son ~110 MB por año en `crudos`, contra ~1,5 GB sin comprimir.
 - **Memoria:** contar el CSV de 383 MB con duckdb (`read_csv`, `memory_limit = 900MB`) tuvo un pico de 616 MB en la máquina del mantenedor (AC-C6 pide < 1 GB en el runner; se mide en F5.5).
 
 ## Valores de control (AC-C13) contra el archivo completo
@@ -72,7 +73,7 @@ Formato: datos abiertos / AECA; «=» es igual. El AECA cerró sus datos el 23/0
 
 ## Barrios
 
-`BARRIO_MONTEVIDEO` tiene 62 barrios más «SIN CLASIFICAR» (4.900 hechos); fuera de Montevideo dice «NO CORRESPONDE». En `fuentes/mi_barrios_ine2023.csv`, 61 coinciden exactamente (sin tildes ni mayúsculas) con un `barrio_mvd` del INE 2023. **Pregunta abierta:** «VILLA GARCIA, MANGA RURAL» (MI) frente a «Villa Garcia, Manga Rur.» (INE 2023, código 1000061), el único barrio INE con población sin nombre exacto. El código 1000000 («N/a») no tiene población ni barrio del MI.
+`BARRIO_MONTEVIDEO` tiene 62 barrios más «SIN CLASIFICAR» (4.900 hechos); fuera de Montevideo dice «NO CORRESPONDE». En `fuentes/mi_barrios_ine2023.csv`, 61 coinciden exactamente (sin tildes ni mayúsculas) con un `barrio_mvd` del INE 2023. «VILLA GARCIA, MANGA RURAL» (MI) es «Villa Garcia, Manga Rur.» (INE 2023, código 1000061), el único barrio INE con población sin nombre exacto: lo confirmó el mantenedor en #304. El código 1000000 («N/a») no tiene población ni barrio del MI.
 
 ## Población (INE revisión 2025)
 

@@ -19,10 +19,11 @@ cita: "Fuente: Ministerio del Interior, Delitos denunciados en el Uruguay (datos
 frecuencia: trimestral (cada actualización reemplaza el archivo entero y revisa años anteriores)
 estado: en preparación     # activa | en preparación | a relevar
 temas: [Seguridad]
-# Los niveles se cargan en F5.5/F5.6: país y departamento (todos los delitos), seccional policial (F5.3) y barrio
-# de Montevideo (todos menos homicidios, que no traen barrio).
-niveles_publicados: [pais, departamento, seccional_policial, barrio_mvd]
-nivel_mas_detallado: seccional_policial
+# Los niveles se cargan en F5.5/F5.6: país y departamento (todos los delitos) y barrio de Montevideo (todos menos
+# homicidios, que no traen barrio). seccional_policial se agrega acá (y pasa a ser el nivel más detallado) cuando
+# F5.3 cree el nivel: antes, la app no lo conoce y /fuentes mostraría su código interno.
+niveles_publicados: [pais, departamento, barrio_mvd]
+nivel_mas_detallado: barrio_mvd
 
 ckan:
   delitos:

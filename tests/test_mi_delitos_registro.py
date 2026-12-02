@@ -37,16 +37,15 @@ def test_poblacion_ine_es_una_segunda_fuente():
     assert set(r["archivos"]) == {"estimaciones", "proyecciones"}
 
 
-def test_tabla_de_barrios_solo_coincidencias_exactas_y_una_pregunta():
+def test_tabla_de_barrios_exactas_y_la_confirmada_por_el_mantenedor():
     filas = list(csv.DictReader((RAIZ / "fuentes" / "mi_barrios_ine2023.csv").open(encoding="utf-8")))
     assert len(filas) == 62
-    exactas = [f for f in filas if f["coincidencia"] == "exacta"]
-    assert len(exactas) == 61
-    assert len({f["codigo_ine2023"] for f in exactas}) == 61
-    assert all(len(f["codigo_ine2023"]) == 7 for f in exactas)
-    # Sin decisión del mantenedor, el barrio que no coincide no tiene código
-    pendientes = [f for f in filas if f["coincidencia"] != "exacta"]
-    assert [(f["barrio_mi"], f["codigo_ine2023"]) for f in pendientes] == [("VILLA GARCIA, MANGA RURAL", "")]
+    assert len({f["codigo_ine2023"] for f in filas}) == 62
+    assert all(len(f["codigo_ine2023"]) == 7 and f["codigo_ine2023"] != "1000000" for f in filas)
+    assert sum(f["coincidencia"] == "exacta" for f in filas) == 61
+    # La única que no coincide exactamente la decidió el mantenedor en #304
+    otras = [(f["barrio_mi"], f["codigo_ine2023"]) for f in filas if f["coincidencia"] != "exacta"]
+    assert otras == [("VILLA GARCIA, MANGA RURAL", "1000061")]
 
 
 def test_fixtures_traen_los_casos_borde():

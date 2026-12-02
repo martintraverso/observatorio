@@ -4,7 +4,7 @@
         --otros <otros-delitos-2.csv> --kml <seccionalespoliciales-kml.kml> --salida tests/fixtures/mi_delitos
 
 Las filas elegidas se copian byte a byte (mismas columnas, separadores, comillas, BOM y fin de línea) y en el orden
-del original. Se recorren los archivos línea por línea, así que el CSV de 383 MB nunca se carga entero.
+del original. Los CSV se recorren línea por línea, así que el de 383 MB nunca se carga entero (el KML, de 23 MB, sí).
 
 Qué se guarda:
 - 6 seccionales del KML (una de Tacuarembó, que el MI escribe «TACUEREMBO») y, de cada delito, año y seccional
