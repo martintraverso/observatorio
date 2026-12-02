@@ -1,0 +1,40 @@
+# Registro de fuente: una entrada por dataset (AC-P9). Relevado en F5.1 (#304), 2026-12-02. Población anual para
+# las tasas de delitos (D4, AC-C14); la carga es F5.4 (pipeline/ine_poblacion.py, indicador pob_estimada_30jun).
+id: ine_poblacion_rev2025
+nombre: Estimaciones y proyecciones de población, revisión 2025
+organismo: Instituto Nacional de Estadística (INE)
+# Dos páginas de la misma revisión (base Censo 2023): estimaciones intercensales 1996–2023 y proyecciones
+# 2024–2070 (departamentos 2024–2045). Las URL de las planillas se toman de estas páginas, no se arman.
+pagina: https://www.gub.uy/instituto-nacional-estadistica/estimaciones2025
+url_descarga: https://www5.ine.gub.uy/documents/Demograf%C3%ADayEESS/SERIES%20Y%20OTROS/Estimaciones%20y%20proyecciones/Revisi%C3%B3n%202025/A.1.2%20Departamentos.xlsx
+formato: >-
+  Dos xlsx con 20 hojas cada uno («Uruguay» y una por departamento, con el nombre con tildes). En cada hoja: título
+  en la fila 1 («<territorio>: población estimada|proyectada al 30 de junio de cada año, según sexo y grupo de edad
+  quinquenal»), «Período: …» en la fila 3, los años en la fila 5 (desde la columna B) y «Ambos sexos» en la fila 6;
+  después los grupos de edad y los bloques de cada sexo. Valores con decimales (no enteros). Pie: «Fuente: Instituto
+  Nacional de Estadística – Estimaciones y proyecciones de población (Revisión 2025)». En la hoja Paysandú de las
+  estimaciones, el encabezado de 2023 es «2023*» con la nota «* Cifras revisadas al 11/09/2025.».
+licencia: "No publicada por el INE. Se cita la fuente según cada cuadro."
+cita: "Fuente: Instituto Nacional de Estadística – Estimaciones y proyecciones de población (Revisión 2025)."
+frecuencia: por revisión (la revisión 2025 reemplaza a la revisión 2013)
+estado: en preparación     # activa | en preparación | a relevar
+temas: [Población]
+niveles_publicados: [pais, departamento]
+nivel_mas_detallado: departamento
+
+archivos:
+  estimaciones:
+    pagina: https://www.gub.uy/instituto-nacional-estadistica/estimaciones2025
+    url: https://www5.ine.gub.uy/documents/Demograf%C3%ADayEESS/SERIES%20Y%20OTROS/Estimaciones%20y%20proyecciones/Revisi%C3%B3n%202025/A.1.2%20Departamentos.xlsx
+    periodo: 1996–2023
+    bytes: 596051
+  proyecciones:
+    pagina: https://www.gub.uy/instituto-nacional-estadistica/proyeccionesrev2025
+    url: https://www5.ine.gub.uy/documents/Demograf%C3%ADayEESS/SERIES%20Y%20OTROS/Estimaciones%20y%20proyecciones/Revisi%C3%B3n%202025/B.1.2%20Departamentos%20(100ymas)2024-2045.xlsx
+    periodo: 2024–2045
+    bytes: 543026
+
+notas:
+  - "Población al 30 de junio de cada año, base Censo 2023. El Anuario AECA usa todavía la revisión 2013: las tasas del observatorio pueden diferir de las del MI."
+notas_internas:
+  - "Control F5.1: en todos los años 2013–2026 los 19 departamentos suman exactamente la hoja Uruguay; 2023 = 3.496.400 (Censo 2023: 3.499.451, −0,09 %)."
