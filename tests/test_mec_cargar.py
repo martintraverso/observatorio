@@ -686,3 +686,12 @@ def test_257_sexo_de_la_udelar_y_del_total_y_filas_en_cero_no_se_cargan():
     assert sorted(zip(quedan.indicador, quedan.periodo)) == [
         (f"{base}_19_y_sexo_v__ucu", "2021"), (f"{base}_19_y_total__udelar", "2021"),
         (f"{base}_total__inst_univ_asociacion_cristiana_de_jovenes", "2021")]
+
+
+def test_298_ii_8_1_1_lleva_la_nota_del_sexo_invertido(cargado):
+    """#298 (mantenedor, opción c): los indicadores de II-8.1.1 dicen que en 2024 el sexo se cargó invertido."""
+    crudo, salida = cargado
+    i = pd.read_parquet(salida / "indicadores.parquet").set_index("codigo")
+    for codigo in ("edu_ii_8_1_1_total_sexo_varon__ascensos_m_mercante", "edu_ii_8_1_1_total_sexo_total__total"):
+        assert "las carga invertidas (mantenedor, #298)" in i.at[codigo, "nota"]
+    assert i.at["edu_ii_8_1_3_total", "unidad"] == "estudiantes"

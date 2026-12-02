@@ -116,10 +116,10 @@ Ola por cuadro y tipo por año; «·» = no está ese año; «∅» = sin datos 
 | II-7.2.7 | ESTUDIANTES INGRESADOS, MATRICULADOS Y EGRESADOS EN PROGRAMAS DE POSGRADO DE INSTITUTOS UN | C | 1 | estudiantes | C | C | C | C | C |
 | II-7.2.8 | EVOLUCIÓN DE LA MATRÍCULA UNIVERSITARIA DE GRADO Y POSTGRADO POR AÑO LECTIVO, SEGÚN INSTIT | C | 2 | estudiantes | C | C | C | C | C |
 | II-7.3.1 | PERSONAL DOCENTE Y NO DOCENTE DE INSTITUCIONES UNIVERSITARIAS POR CARGA HORARIA SEMANAL Y  | C | 1 | docentes | C | C | C | C | C |
-| II-8.1.1 | ESTUDIANTES MATRICULADOS EN CURSOS DE EDUCACIÓN TÉCNICA PARA JÓVENES Y ADULTOS POR GRANDES | B | 2 | estudiantes | B | B | B | B | B |
-| II-8.1.2 | ESTUDIANTES MATRICULADOS EN CURSOS DE EDUCACIÓN TÉCNICA PARA JÓVENES Y ADULTOS POR EDAD SE | B | 2 | estudiantes | B | B | B | B | B |
-| II-8.1.3 | ESTUDIANTES MATRICULADOS EN EDUCACIÓN TÉCNICA EN NIVEL DE FORMACIÓN PROFESIONAL | A | 2 | estudiantes | A | A | A | A | A |
-| II-8.1.4 | ESTUDIANTES MATRICULADOS EN EDUCACIÓN TÉCNICA POR TIPO DE CURSO SEGÚN ÁREAS Y SECTORES DE  | B | 2 | estudiantes | B | B | B | B | B |
+| II-8.1.1 | ESTUDIANTES MATRICULADOS EN CURSOS DE EDUCACIÓN TÉCNICA PARA JÓVENES Y ADULTOS POR GRANDES | B | 1 | estudiantes | B | B | B | B | B |
+| II-8.1.2 | ESTUDIANTES MATRICULADOS EN CURSOS DE EDUCACIÓN TÉCNICA PARA JÓVENES Y ADULTOS POR EDAD SE | B | 1 | estudiantes | B | B | B | B | B |
+| II-8.1.3 | ESTUDIANTES MATRICULADOS EN EDUCACIÓN TÉCNICA EN NIVEL DE FORMACIÓN PROFESIONAL | A | 1 | estudiantes | A | A | A | A | A |
+| II-8.1.4 | ESTUDIANTES MATRICULADOS EN EDUCACIÓN TÉCNICA POR TIPO DE CURSO SEGÚN ÁREAS Y SECTORES DE  | B | 1 | estudiantes | B | B | B | B | B |
 | II-8.1.5 | ESTUDIANTES INGRESADOS, MATRICULADOS Y EGRESADOS EN CECAP POR SEXO, SEGÚN DEPARTAMENTO Y E | A/B | 2 | estudiantes | B | B | B | B | A |
 | II-8.1.6 | ESTUDIANTES CON EGRESO ANTICIPADO Y DESVINCULADOS DE CECAP POR SEXO, SEGÚN DEPARTAMENTO Y  | B | 2 | estudiantes | B | B | B | B | B |
 | II-8.1.7 | ESTUDIANTES INGRESADOS, MATRICULADOS Y EGRESADOS EN OFERTAS EDUCATIVAS NO TERCIARIAS DE IN | C | 2 | estudiantes | C | C | C | C | C |
@@ -207,6 +207,7 @@ signifique lo mismo: ver la sección siguiente.
 - **II-7.2.5**, 2023 → 2024: + `EGRESO/SEXO/M`; + `EGRESO/SEXO/V`; + `INGRESO/SEXO/M`; + `INGRESO/SEXO/V`; − `EGRESADOS (UDELAR datos preliminares)/SEXO/M`; − `EGRESADOS (UDELAR datos preliminares)/SEXO/V`; − `INGRESADOS/SEXO/M`; − `INGRESADOS/SEXO/V`
 - **II-7.2.6**, 2023 → 2024: + `EGRESO/SEXO/M`; + `EGRESO/SEXO/V`; + `INGRESO/SEXO/M`; + `INGRESO/SEXO/V`; + `MATRÍCULA/SEXO/M`; + `MATRÍCULA/SEXO/V`; − `EGRESADOS/SEXO/M`; − `EGRESADOS/SEXO/V`; − `INGRESADOS/SEXO/M`; − `INGRESADOS/SEXO/V`; − `MATRICULADOS/SEXO/M`; − `MATRICULADOS/SEXO/V`
 - **II-7.2.7**, 2023 → 2024: + `EGRESO/SEXO/M`; + `EGRESO/SEXO/V`; + `INGRESO/SEXO/M`; + `INGRESO/SEXO/V`; + `MATRÍCULA/SEXO/M`; + `MATRÍCULA/SEXO/V`; − `EGRESADOS/SEXO/M`; − `EGRESADOS/SEXO/V`; − `INGRESADOS/SEXO/M`; − `INGRESADOS/SEXO/V`; − `MATRICULADOS/SEXO/M`; − `MATRICULADOS/SEXO/V`
+- **II-8.1.2**, 2020 → 2021: + `11 años`; + `12 años`; + `13 años`; + `18 años`; + `19 años`; + `20 años`; + `21 años`; + `22 años`; + `23 años`; + `24 años`; + `30 y más años`; − `18años`; − `19años`; − `20 a 24 años`; − `30 años y más`
 
 ## Mismo encabezado, otro significado
 
@@ -1242,6 +1243,31 @@ etiquetados con su comprobación con sumas (D5), y columnas con datos de otro a�
   - H `TOTAL` → `EGRESO/TOTAL` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
   - I `EGRESO/SEXO/V` → `EGRESO/SEXO/V` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
   - J `EGRESO/SEXO/M` → `EGRESO/SEXO/M` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+- **II-8.1.1 2020:**
+  - B `TOTAL/Total` omitir: columna vacía: separador del encabezado, sin datos
+  - C `TOTAL/Total` → `TOTAL/SEXO/TOTAL` (C = D + E)
+- **II-8.1.1 2021:**
+  - B `TOTAL/Total` omitir: columna vacía: separador del encabezado, sin datos
+  - C `TOTAL/Total` → `TOTAL/SEXO/TOTAL` (C = D + E)
+- **II-8.1.1 2022:**
+  - B `TOTAL/Total` omitir: columna vacía: separador del encabezado, sin datos
+  - C `TOTAL/Total` → `TOTAL/SEXO/TOTAL` (C = D + E)
+- **II-8.1.1 2023:**
+  - B `TOTAL/Total` omitir: columna vacía: separador del encabezado, sin datos
+  - C `TOTAL/Total` → `TOTAL/SEXO/TOTAL` (C = D + E)
+- **II-8.1.1 2024:**
+  - B `TOTAL/Total` omitir: columna vacía: separador del encabezado, sin datos
+  - C `TOTAL/Total` → `TOTAL/SEXO/TOTAL` (C = D + E)
+  - D `TOTAL/SEXO/Mujer` → `TOTAL/SEXO/Varón` (renombre a mano: el archivo rotula «Mujer | Varón» (y «M | V»), pero los valores de 2024 son al revés que en 2021–2023 con el mismo rótulo: Ascensos M. Mercante 90 mujeres de 95 (0 de 20, 25 y 55 en 2021–2023); Form. profes. en artes y artesanías 27 % de mujeres (70–73 %); Curso básico especialización 0 de 17 (84–86 %). Se cargan invertidas (mantenedor, #298).)
+  - E `TOTAL/SEXO/Varón` → `TOTAL/SEXO/Mujer` (renombre a mano: el archivo rotula «Mujer | Varón» (y «M | V»), pero los valores de 2024 son al revés que en 2021–2023 con el mismo rótulo: Ascensos M. Mercante 90 mujeres de 95 (0 de 20, 25 y 55 en 2021–2023); Form. profes. en artes y artesanías 27 % de mujeres (70–73 %); Curso básico especialización 0 de 17 (84–86 %). Se cargan invertidas (mantenedor, #298).)
+  - G `GRANDES ÁREAS/MONTEVIDEO/SEXO/M` → `GRANDES ÁREAS/MONTEVIDEO/SEXO/V` (renombre a mano: el archivo rotula «Mujer | Varón» (y «M | V»), pero los valores de 2024 son al revés que en 2021–2023 con el mismo rótulo: Ascensos M. Mercante 90 mujeres de 95 (0 de 20, 25 y 55 en 2021–2023); Form. profes. en artes y artesanías 27 % de mujeres (70–73 %); Curso básico especialización 0 de 17 (84–86 %). Se cargan invertidas (mantenedor, #298).)
+  - H `GRANDES ÁREAS/MONTEVIDEO/SEXO/V` → `GRANDES ÁREAS/MONTEVIDEO/SEXO/M` (renombre a mano: el archivo rotula «Mujer | Varón» (y «M | V»), pero los valores de 2024 son al revés que en 2021–2023 con el mismo rótulo: Ascensos M. Mercante 90 mujeres de 95 (0 de 20, 25 y 55 en 2021–2023); Form. profes. en artes y artesanías 27 % de mujeres (70–73 %); Curso básico especialización 0 de 17 (84–86 %). Se cargan invertidas (mantenedor, #298).)
+  - J `GRANDES ÁREAS/RESTO DEL PAÍS/SEXO/M` → `GRANDES ÁREAS/RESTO DEL PAÍS/SEXO/V` (renombre a mano: el archivo rotula «Mujer | Varón» (y «M | V»), pero los valores de 2024 son al revés que en 2021–2023 con el mismo rótulo: Ascensos M. Mercante 90 mujeres de 95 (0 de 20, 25 y 55 en 2021–2023); Form. profes. en artes y artesanías 27 % de mujeres (70–73 %); Curso básico especialización 0 de 17 (84–86 %). Se cargan invertidas (mantenedor, #298).)
+  - K `GRANDES ÁREAS/RESTO DEL PAÍS/SEXO/V` → `GRANDES ÁREAS/RESTO DEL PAÍS/SEXO/M` (renombre a mano: el archivo rotula «Mujer | Varón» (y «M | V»), pero los valores de 2024 son al revés que en 2021–2023 con el mismo rótulo: Ascensos M. Mercante 90 mujeres de 95 (0 de 20, 25 y 55 en 2021–2023); Form. profes. en artes y artesanías 27 % de mujeres (70–73 %); Curso básico especialización 0 de 17 (84–86 %). Se cargan invertidas (mantenedor, #298).)
+- **II-8.1.2 2020:**
+  - G `18años` → `18 años` (renombre a mano: el mismo tramo de edad que 2021–2024, escrito distinto («18años», «19años», «30 años y más»))
+  - H `19años` → `19 años` (renombre a mano: el mismo tramo de edad que 2021–2024, escrito distinto («18años», «19años», «30 años y más»))
+  - K `30 años y más` → `30 y más años` (renombre a mano: el mismo tramo de edad que 2021–2024, escrito distinto («18años», «19años», «30 años y más»))
 
 ## Conceptos según el anuario 2024 (D6, F4.3b-2)
 
@@ -1448,6 +1474,8 @@ de 2024 (`equivale_2024`); las demás conservan su id con un `motivo_d6`. Lo que
   - 4 × categoría o columna que 2024 no publica (discontinuada o reclasificada)
 - **II-7.1.2:** 0 equivalencias, 9 con motivo
   - 9 × categoría o columna que 2024 no publica (discontinuada o reclasificada)
+- **II-8.1.2:** 0 equivalencias, 1 con motivo
+  - 1 × categoría o columna que 2024 no publica (discontinuada o reclasificada)
 
 ## Encabezados completados (revisar)
 
