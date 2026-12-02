@@ -31,10 +31,12 @@ def test_c5_registro_con_los_ids_ckan_de_los_dos_datasets():
     assert oficiales["valores"]["crim_homicidios"][2024] == 383
 
 
-def test_poblacion_ine_es_una_segunda_fuente():
-    r = _registro("ine_poblacion_rev2025.yml")
-    assert r["estado"] == "en preparación" and r["niveles_publicados"] == ["pais", "departamento"]
-    assert set(r["archivos"]) == {"estimaciones", "proyecciones"}
+def test_poblacion_ine_son_dos_fuentes_una_por_planilla():
+    # #308: estimaciones y proyecciones, cada una con su archivo_original (respuesta del mantenedor)
+    for nombre in ("ine_poblacion_estimaciones_rev2025.yml", "ine_poblacion_proyecciones_rev2025.yml"):
+        r = _registro(nombre)
+        assert r["estado"] == "en preparación" and r["cargar"] is True
+        assert r["niveles_publicados"] == ["pais", "departamento"] and r["archivo_original"].endswith(".xlsx")
 
 
 def test_tabla_de_barrios_exactas_y_la_confirmada_por_el_mantenedor():
