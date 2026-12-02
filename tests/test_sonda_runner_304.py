@@ -11,6 +11,10 @@ URLS = [
     "https://catalogodatos.gub.uy/dataset/999f2edc-5ef5-4d41-bed7-824a5635ea8d/resource/5ed98add-f127-4377-b529-aa8ad35b77e3/download/homicidios_dolosos_consumados.csv",
     "https://www.gub.uy/instituto-nacional-estadistica/estimaciones2025",
     "https://www.gub.uy/instituto-nacional-estadistica/proyeccionesrev2025",
+    "https://www5.ine.gub.uy/documents/Demograf%C3%ADayEESS/SERIES%20Y%20OTROS/Estimaciones%20y%20proyecciones/"
+    "Revisi%C3%B3n%202025/A.1.2%20Departamentos.xlsx",
+    "https://www5.ine.gub.uy/documents/Demograf%C3%ADayEESS/SERIES%20Y%20OTROS/Estimaciones%20y%20proyecciones/"
+    "Revisi%C3%B3n%202025/B.1.2%20Departamentos%20(100ymas)2024-2045.xlsx",
 ]
 
 
