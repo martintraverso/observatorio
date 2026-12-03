@@ -21,7 +21,9 @@ export type Nivel =
 	| 'municipio_mvd'
 	| 'ccz_mvd'
 	| 'area_especial'
-	| 'region';
+	| 'region'
+	// F5.3a (#320): seccionales policiales del MI (MI-2025). Por ahora solo la etiqueta; el resto es #307 (AC-C30)
+	| 'seccional_policial';
 
 export interface EntradaIndice {
 	id: string;
@@ -205,6 +207,7 @@ export const NOMBRE_NIVEL: Record<Nivel, string> = {
 	// F3.2 (#126): regiones de la ECH de ingresos (Interior y sus partes), sin geometría
 	region: 'Región',
 	departamento: 'Departamento',
+	seccional_policial: 'Seccional policial',
 	seccion: 'Sección censal',
 	segmento: 'Segmento censal',
 	localidad: 'Localidad censal',
