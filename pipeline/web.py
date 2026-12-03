@@ -78,7 +78,8 @@ PMTILES_MAXZOOM = 13  # la app hace overzoom; 14 duplicaba el tamaño (~26 MB)
 
 # M11.1 (AC-N1): catálogo de niveles, de grueso a fino (orden de D2, #200). `en_mapa` es la decisión D1: qué niveles
 # ofrece el selector del mapa (localidad no cubre el país; CCZ casi repite al municipio). La seccional policial
-# (F5) se agrega acá, entre municipio y sección, con su capa en PMTILES_MINZOOM; la app no cambia (AC-N13).
+# (F5) va entre municipio y sección; con su capa en PMTILES_MINZOOM (F5.3) el selector no cambia (AC-N13), pero el
+# resto de la app necesita F5.3b (ids con la version_geo del nivel, D7).
 # D2 ordena solo los niveles del mapa: los que no van (localidad, CCZ, área especial) quedan al final. Si D1 suma uno,
 # hay que moverlo a su lugar de grueso a fino.
 # `dentro_de`: los niveles que contienen enteros a cada territorio de este nivel. Al cambiar de indicador, el mapa va al
@@ -89,6 +90,9 @@ NIVELES_CATALOGO = [
     {"id": "region", "etiqueta": "Región", "en_mapa": False, "ambito": "pais", "dentro_de": ["pais"]},
     {"id": "departamento", "etiqueta": "Departamento", "en_mapa": True, "ambito": "pais", "dentro_de": ["pais"]},
     {"id": "municipio_mvd", "etiqueta": "Municipio", "ayuda": "Solo Montevideo", "en_mapa": True, "ambito": "montevideo",
+     "dentro_de": ["pais", "departamento"]},
+    # F5.2 (#305): geometría del Ministerio del Interior (MI-2025). Sin capa hasta F5.3, que pasa en_mapa a True.
+    {"id": "seccional_policial", "etiqueta": "Seccional policial", "en_mapa": False, "ambito": "pais",
      "dentro_de": ["pais", "departamento"]},
     {"id": "seccion", "etiqueta": "Sección", "en_mapa": True, "ambito": "pais", "dentro_de": ["pais", "departamento"]},
     {"id": "barrio_mvd", "etiqueta": "Barrio", "ayuda": "Solo Montevideo", "en_mapa": True, "ambito": "montevideo",
