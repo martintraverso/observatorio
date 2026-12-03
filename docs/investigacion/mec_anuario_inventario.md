@@ -120,10 +120,10 @@ Ola por cuadro y tipo por año; «·» = no está ese año; «∅» = sin datos 
 | II-8.1.2 | ESTUDIANTES MATRICULADOS EN CURSOS DE EDUCACIÓN TÉCNICA PARA JÓVENES Y ADULTOS POR EDAD SE | B | 1 | estudiantes | B | B | B | B | B |
 | II-8.1.3 | ESTUDIANTES MATRICULADOS EN EDUCACIÓN TÉCNICA EN NIVEL DE FORMACIÓN PROFESIONAL | A | 1 | estudiantes | A | A | A | A | A |
 | II-8.1.4 | ESTUDIANTES MATRICULADOS EN EDUCACIÓN TÉCNICA POR TIPO DE CURSO SEGÚN ÁREAS Y SECTORES DE  | B | 1 | estudiantes | B | B | B | B | B |
-| II-8.1.5 | ESTUDIANTES INGRESADOS, MATRICULADOS Y EGRESADOS EN CECAP POR SEXO, SEGÚN DEPARTAMENTO Y E | A/B | 2 | estudiantes | B | B | B | B | A |
-| II-8.1.6 | ESTUDIANTES CON EGRESO ANTICIPADO Y DESVINCULADOS DE CECAP POR SEXO, SEGÚN DEPARTAMENTO Y  | B | 2 | estudiantes | B | B | B | B | B |
+| II-8.1.5 | ESTUDIANTES INGRESADOS, MATRICULADOS Y EGRESADOS EN CECAP POR SEXO, SEGÚN DEPARTAMENTO Y E | A | 1 | estudiantes | A | A | A | A | A |
+| II-8.1.6 | ESTUDIANTES CON EGRESO ANTICIPADO Y DESVINCULADOS DE CECAP POR SEXO, SEGÚN DEPARTAMENTO Y  | A | 1 | estudiantes | A | A | A | A | A |
 | II-8.1.7 | ESTUDIANTES INGRESADOS, MATRICULADOS Y EGRESADOS EN OFERTAS EDUCATIVAS NO TERCIARIAS DE IN | C | 2 | estudiantes | C | C | C | C | C |
-| II-8.2.1 | PERSONAL DOCENTE DE CECAP, POR SEXO, REGIÓN Y DEPARTAMENTO SEGÚN CARGA HORARIA SEMANAL | B | 2 | docentes | B | B | B | B | B |
+| II-8.2.1 | PERSONAL DOCENTE DE CECAP, POR SEXO, REGIÓN Y DEPARTAMENTO SEGÚN CARGA HORARIA SEMANAL | A | 1 | docentes | A | A | A | A | A |
 | II-8.3.1 | CANTIDAD DE CURSOS, ESTUDIANTES MATRICULADOS Y DOCENTES SEGÚN ÁREA DE CONOCIMIENTO - COCAP | B | 2 | docentes | B | B | B | B | B |
 | II-8.4.1 | MATRÍCULA DE LOS CURSOS DE FORMACIÓN BRINDADOS POR EL MINISTERIO DE DEFENSA NACIONAL POR Á | B/C | 2 | estudiantes | C | C | B | B | B |
 | II-8.4.2 | INGRESO, MATRÍCULA Y EGRESO DE LOS CURSOS DICTADOS POR EL CENTRO DE ALTOS ESTUDIOS NACIONA | B | 2 | estudiantes | B | B | B | B | B |
@@ -208,6 +208,7 @@ signifique lo mismo: ver la sección siguiente.
 - **II-7.2.6**, 2023 → 2024: + `EGRESO/SEXO/M`; + `EGRESO/SEXO/V`; + `INGRESO/SEXO/M`; + `INGRESO/SEXO/V`; + `MATRÍCULA/SEXO/M`; + `MATRÍCULA/SEXO/V`; − `EGRESADOS/SEXO/M`; − `EGRESADOS/SEXO/V`; − `INGRESADOS/SEXO/M`; − `INGRESADOS/SEXO/V`; − `MATRICULADOS/SEXO/M`; − `MATRICULADOS/SEXO/V`
 - **II-7.2.7**, 2023 → 2024: + `EGRESO/SEXO/M`; + `EGRESO/SEXO/V`; + `INGRESO/SEXO/M`; + `INGRESO/SEXO/V`; + `MATRÍCULA/SEXO/M`; + `MATRÍCULA/SEXO/V`; − `EGRESADOS/SEXO/M`; − `EGRESADOS/SEXO/V`; − `INGRESADOS/SEXO/M`; − `INGRESADOS/SEXO/V`; − `MATRICULADOS/SEXO/M`; − `MATRICULADOS/SEXO/V`
 - **II-8.1.2**, 2020 → 2021: + `11 años`; + `12 años`; + `13 años`; + `18 años`; + `19 años`; + `20 años`; + `21 años`; + `22 años`; + `23 años`; + `24 años`; + `30 y más años`; − `18años`; − `19años`; − `20 a 24 años`; − `30 años y más`
+- **II-8.2.1**, 2022 → 2023: − `DOCENTES/SEXO/M`; − `DOCENTES/SEXO/V`
 
 ## Mismo encabezado, otro significado
 
@@ -1268,6 +1269,41 @@ etiquetados con su comprobación con sumas (D5), y columnas con datos de otro a�
   - G `18años` → `18 años` (renombre a mano: el mismo tramo de edad que 2021–2024, escrito distinto («18años», «19años», «30 años y más»))
   - H `19años` → `19 años` (renombre a mano: el mismo tramo de edad que 2021–2024, escrito distinto («18años», «19años», «30 años y más»))
   - K `30 años y más` → `30 y más años` (renombre a mano: el mismo tramo de edad que 2021–2024, escrito distinto («18años», «19años», «30 años y más»))
+- **II-8.1.5 2020:**
+  - B `TOTAL` → `INGRESADOS/TOTAL` (B = C + D)
+  - E `TOTAL` → `MATRICULADOS/TOTAL` (E = F + G)
+  - H `TOTAL` → `EGRESADOS/TOTAL` (H = I + J)
+- **II-8.1.5 2021:**
+  - B `TOTAL` → `INGRESADOS/TOTAL` (B = C + D)
+  - E `TOTAL` → `MATRICULADOS/TOTAL` (E = F + G)
+  - H `TOTAL` → `EGRESADOS/TOTAL` (H = I + J)
+- **II-8.1.5 2022:**
+  - B `TOTAL` → `INGRESADOS/TOTAL` (B = C + D)
+  - E `TOTAL` → `MATRICULADOS/TOTAL` (E = F + G)
+  - H `TOTAL` → `EGRESADOS/TOTAL` (H = I + J)
+- **II-8.1.5 2023:**
+  - B `TOTAL` → `INGRESADOS/TOTAL` (B = C + D)
+  - E `TOTAL` → `MATRICULADOS/TOTAL` (E = F + G)
+  - H `TOTAL` → `EGRESADOS/TOTAL` (H = I + J)
+- **II-8.1.5 2024:**
+  - B `TOTAL` → `INGRESADOS/TOTAL` (B = C + D)
+  - E `TOTAL` → `MATRICULADOS/TOTAL` (E = F + G)
+  - H `TOTAL` → `EGRESADOS/TOTAL` (H = I + J)
+- **II-8.1.6 2020:**
+  - B `TOTAL` → `EGRESO ANTICIPADO/TOTAL` (B = C + D)
+  - E `TOTAL` → `DESVINCULADOS/TOTAL` (E = F + G)
+- **II-8.1.6 2021:**
+  - B `TOTAL` → `EGRESO ANTICIPADO/TOTAL` (B = C + D)
+  - E `TOTAL` → `DESVINCULADOS/TOTAL` (E = F + G)
+- **II-8.1.6 2022:**
+  - B `TOTAL` → `EGRESO ANTICIPADO/TOTAL` (B = C + D)
+  - E `TOTAL` → `DESVINCULADOS/TOTAL` (E = F + G)
+- **II-8.1.6 2023:**
+  - B `TOTAL` → `EGRESO ANTICIPADO/TOTAL` (B = C + D)
+  - E `TOTAL` → `DESVINCULADOS/TOTAL` (E = F + G)
+- **II-8.1.6 2024:**
+  - B `TOTAL` → `EGRESO ANTICIPADO/TOTAL` (B = C + D)
+  - E `TOTAL` → `DESVINCULADOS/TOTAL` (E = F + G)
 
 ## Conceptos según el anuario 2024 (D6, F4.3b-2)
 
@@ -1476,6 +1512,8 @@ de 2024 (`equivale_2024`); las demás conservan su id con un `motivo_d6`. Lo que
   - 9 × categoría o columna que 2024 no publica (discontinuada o reclasificada)
 - **II-8.1.2:** 0 equivalencias, 1 con motivo
   - 1 × categoría o columna que 2024 no publica (discontinuada o reclasificada)
+- **II-8.2.1:** 0 equivalencias, 6 con motivo
+  - 6 × categoría o columna que 2024 no publica (discontinuada o reclasificada)
 
 ## Encabezados completados (revisar)
 
@@ -10412,7 +10450,7 @@ Título, tipo, filas, rutas de encabezado (celdas combinadas aplanadas) y pie co
 
 <details><summary><b>II-8.1.5</b></summary>
 
-**2020** · hoja «II-8.1.5» · tipo B · 88 filas · ESTUDIANTES INGRESADOS, MATRICULADOS Y EGRESADOS EN CECAP POR SEXO, SEGÚN DEPARTAMENTO Y EDAD (Todo el país, 2020)
+**2020** · hoja «II-8.1.5» · tipo A · 88 filas · ESTUDIANTES INGRESADOS, MATRICULADOS Y EGRESADOS EN CECAP POR SEXO, SEGÚN DEPARTAMENTO Y EDAD (Todo el país, 2020)
 
 - `TOTAL`
 - `INGRESADOS/SEXO/V`
@@ -10429,7 +10467,7 @@ Título, tipo, filas, rutas de encabezado (celdas combinadas aplanadas) y pie co
 - *Matriculados: Todos los individuos que durante el año 2020 cursaron la propuesta educativa. (1er. 2do. 3er. 4to. Y 5to. semestre)*
 - *Egresos: Todos los individuos que culminaron durante el 2020 los cuatro semestres que prevee la propuesta educativa (Estudiantes con Estado Egresado que culminaron 4to y 5to semestre durante el 2020)*
 
-**2021** · hoja «II-8.1.5» · tipo B · 88 filas · ESTUDIANTES INGRESADOS, MATRICULADOS Y EGRESADOS EN CECAP POR SEXO, SEGÚN DEPARTAMENTO Y EDAD (Todo el país, 2021)
+**2021** · hoja «II-8.1.5» · tipo A · 88 filas · ESTUDIANTES INGRESADOS, MATRICULADOS Y EGRESADOS EN CECAP POR SEXO, SEGÚN DEPARTAMENTO Y EDAD (Todo el país, 2021)
 
 - `TOTAL`
 - `INGRESADOS/SEXO/V`
@@ -10446,7 +10484,7 @@ Título, tipo, filas, rutas de encabezado (celdas combinadas aplanadas) y pie co
 - *Matriculados: Todos los individuos que durante el año 2021 cursaron la propuesta educativa. (1er. 2do. 3er. 4to. Y 5to. semestre)*
 - *Egresos: Todos los individuos que culminaron durante el 2021 los cuatro semestres que prevee la propuesta educativa (Estudiantes con Estado Egresado que culminaron 4to y 5to semestre durante el 2021)*
 
-**2022** · hoja «II-8.1.5» · tipo B · 100 filas · ESTUDIANTES INGRESADOS, MATRICULADOS Y EGRESADOS EN CECAP POR SEXO, SEGÚN DEPARTAMENTO Y EDAD (Todo el país, 2022)
+**2022** · hoja «II-8.1.5» · tipo A · 100 filas · ESTUDIANTES INGRESADOS, MATRICULADOS Y EGRESADOS EN CECAP POR SEXO, SEGÚN DEPARTAMENTO Y EDAD (Todo el país, 2022)
 
 - `TOTAL`
 - `INGRESADOS/SEXO/V`
@@ -10463,7 +10501,7 @@ Título, tipo, filas, rutas de encabezado (celdas combinadas aplanadas) y pie co
 - *Matriculados: Todos los individuos que durante el año 2022 cursaron la propuesta educativa. (1er. 2do. 3er. 4to. Y 5to. semestre)*
 - *Egresos: Todos los individuos que culminaron durante el 2022 los cuatro semestres que prevee la propuesta educativa (Estudiantes con Estado Egresado que culminaron 4to y 5to semestre durante el 2022)*
 
-**2023** · hoja «II-8.1.5» · tipo B · 87 filas · ESTUDIANTES INGRESADOS, MATRICULADOS Y EGRESADOS EN CECAP POR SEXO, SEGÚN DEPARTAMENTO Y EDAD (Todo el país, 2023)
+**2023** · hoja «II-8.1.5» · tipo A · 87 filas · ESTUDIANTES INGRESADOS, MATRICULADOS Y EGRESADOS EN CECAP POR SEXO, SEGÚN DEPARTAMENTO Y EDAD (Todo el país, 2023)
 
 - `TOTAL`
 - `INGRESADOS/SEXO/V`
@@ -10501,7 +10539,7 @@ Título, tipo, filas, rutas de encabezado (celdas combinadas aplanadas) y pie co
 
 <details><summary><b>II-8.1.6</b></summary>
 
-**2020** · hoja «II-8.1.6» · tipo B · 77 filas · ESTUDIANTES CON EGRESO ANTICIPADO Y DESVINCULADOS DE CECAP POR SEXO, SEGÚN DEPARTAMENTO Y EDAD (Todo el país, 2020)
+**2020** · hoja «II-8.1.6» · tipo A · 77 filas · ESTUDIANTES CON EGRESO ANTICIPADO Y DESVINCULADOS DE CECAP POR SEXO, SEGÚN DEPARTAMENTO Y EDAD (Todo el país, 2020)
 
 - `TOTAL`
 - `EGRESO ANTICIPADO/SEXO/V`
@@ -10514,7 +10552,7 @@ Título, tipo, filas, rutas de encabezado (celdas combinadas aplanadas) y pie co
 - *Egreso Anticipado: Todos los individuos que durante el 2020 egresaron de CECAP para incorporarse a otra propuesta educativa o al mundo del trabajo, habiendo cursado un período menor a cuatro semestres.*
 - *Desvinculados: Todos los individuos que durante el 2020 dejaron de asistir a la propuesta.*
 
-**2021** · hoja «II-8.1.6» · tipo B · 81 filas · ESTUDIANTES CON EGRESO ANTICIPADO Y DESVINCULADOS DE CECAP POR SEXO, SEGÚN DEPARTAMENTO Y EDAD (Todo el país, 2021)
+**2021** · hoja «II-8.1.6» · tipo A · 81 filas · ESTUDIANTES CON EGRESO ANTICIPADO Y DESVINCULADOS DE CECAP POR SEXO, SEGÚN DEPARTAMENTO Y EDAD (Todo el país, 2021)
 
 - `TOTAL`
 - `EGRESO ANTICIPADO/SEXO/V`
@@ -10527,7 +10565,7 @@ Título, tipo, filas, rutas de encabezado (celdas combinadas aplanadas) y pie co
 - *Egreso Anticipado: Todos los individuos que durante el 2021 egresaron de CECAP para incorporarse a otra propuesta educativa o al mundo del trabajo, habiendo cursado un período menor a cuatro semestres.*
 - *Desvinculados: Todos los individuos que durante el 2021 dejaron de asistir a la propuesta.*
 
-**2022** · hoja «II-8.1.6» · tipo B · 92 filas · ESTUDIANTES CON EGRESO ANTICIPADO Y DESVINCULADOS DE CECAP POR SEXO, SEGÚN DEPARTAMENTO Y EDAD (Todo el país, 2022)
+**2022** · hoja «II-8.1.6» · tipo A · 92 filas · ESTUDIANTES CON EGRESO ANTICIPADO Y DESVINCULADOS DE CECAP POR SEXO, SEGÚN DEPARTAMENTO Y EDAD (Todo el país, 2022)
 
 - `TOTAL`
 - `EGRESO ANTICIPADO/SEXO/V`
@@ -10540,7 +10578,7 @@ Título, tipo, filas, rutas de encabezado (celdas combinadas aplanadas) y pie co
 - *Egreso Anticipado: Todos los individuos que durante el 2022 egresaron de CECAP para incorporarse a otra propuesta educativa o al mundo del trabajo, habiendo cursado un período menor a cuatro semestres.*
 - *Desvinculados: Todos los individuos que durante el 2022 dejaron de asistir a la propuesta.*
 
-**2023** · hoja «II-8.1.6» · tipo B · 91 filas · ESTUDIANTES CON EGRESO ANTICIPADO Y DESVINCULADOS DE CECAP POR SEXO, SEGÚN DEPARTAMENTO Y EDAD (Todo el país, 2023)
+**2023** · hoja «II-8.1.6» · tipo A · 91 filas · ESTUDIANTES CON EGRESO ANTICIPADO Y DESVINCULADOS DE CECAP POR SEXO, SEGÚN DEPARTAMENTO Y EDAD (Todo el país, 2023)
 
 - `TOTAL`
 - `EGRESO ANTICIPADO/SEXO/V`
@@ -10553,7 +10591,7 @@ Título, tipo, filas, rutas de encabezado (celdas combinadas aplanadas) y pie co
 - *Egreso Anticipado: Todos los individuos que durante el 2023 egresaron de CECAP para incorporarse a otra propuesta educativa o al mundo del trabajo, habiendo cursado un período menor a cuatro semestres.*
 - *Desvinculados: Todos los individuos que durante el 2023 dejaron de asistir a la propuesta.*
 
-**2024** · hoja «II-8.1.6» · tipo B · 98 filas · ESTUDIANTES CON EGRESO ANTICIPADO Y DESVINCULADOS DE CECAP POR SEXO, SEGÚN DEPARTAMENTO Y EDAD (Todo el país, 2024)
+**2024** · hoja «II-8.1.6» · tipo A · 98 filas · ESTUDIANTES CON EGRESO ANTICIPADO Y DESVINCULADOS DE CECAP POR SEXO, SEGÚN DEPARTAMENTO Y EDAD (Todo el país, 2024)
 
 - `TOTAL`
 - `EGRESO ANTICIPADO/SEXO/V`
@@ -10645,7 +10683,7 @@ Título, tipo, filas, rutas de encabezado (celdas combinadas aplanadas) y pie co
 
 <details><summary><b>II-8.2.1</b></summary>
 
-**2020** · hoja «II-8.2.1» · tipo B · 91 filas · PERSONAL DOCENTE DE CECAP, POR SEXO, REGIÓN Y DEPARTAMENTO SEGÚN CARGA HORARIA SEMANAL (Todo el país, 2020)
+**2020** · hoja «II-8.2.1» · tipo A · 91 filas · PERSONAL DOCENTE DE CECAP, POR SEXO, REGIÓN Y DEPARTAMENTO SEGÚN CARGA HORARIA SEMANAL (Todo el país, 2020)
 
 - `TOTAL DOCENTES`
 - `DOCENTES/SEXO/V`
@@ -10653,7 +10691,7 @@ Título, tipo, filas, rutas de encabezado (celdas combinadas aplanadas) y pie co
 - *Fuente: Procesamiento propio en base a datos proporcionados por el Área de Educación No Formal, Dirección de Educación, MEC.*
 - *Nota: Debido a cambios en el sistema de relevamiento de CECAP para el 2020 no se cuenta con la desagregación de docentes titulados y no titulados ni personal no docente.*
 
-**2021** · hoja «II-8.2.1» · tipo B · 78 filas · PERSONAL DOCENTE DE CECAP, POR SEXO, REGIÓN Y DEPARTAMENTO SEGÚN CARGA HORARIA SEMANAL (Todo el país, 2021)
+**2021** · hoja «II-8.2.1» · tipo A · 78 filas · PERSONAL DOCENTE DE CECAP, POR SEXO, REGIÓN Y DEPARTAMENTO SEGÚN CARGA HORARIA SEMANAL (Todo el país, 2021)
 
 - `TOTAL DOCENTES`
 - `DOCENTES/SEXO/V`
@@ -10661,7 +10699,7 @@ Título, tipo, filas, rutas de encabezado (celdas combinadas aplanadas) y pie co
 - *Fuente: Procesamiento propio en base a datos proporcionados por el Área de Innovación Educativa, Dirección Nacional de Educación, MEC.*
 - *Nota: Debido a cambios en el sistema de relevamiento de CECAP para el 2021 no se cuenta con la desagregación de docentes titulados y no titulados ni personal no docente.*
 
-**2022** · hoja «II-8.2.1» · tipo B · 80 filas · PERSONAL DOCENTE DE CECAP, POR SEXO, REGIÓN Y DEPARTAMENTO SEGÚN CARGA HORARIA SEMANAL (Todo el país, 2022)
+**2022** · hoja «II-8.2.1» · tipo A · 80 filas · PERSONAL DOCENTE DE CECAP, POR SEXO, REGIÓN Y DEPARTAMENTO SEGÚN CARGA HORARIA SEMANAL (Todo el país, 2022)
 
 - `TOTAL DOCENTES`
 - `DOCENTES/SEXO/V`
@@ -10669,13 +10707,13 @@ Título, tipo, filas, rutas de encabezado (celdas combinadas aplanadas) y pie co
 - *Fuente: Procesamiento propio en base a datos proporcionados por el Área de Innovación Educativa, Dirección Nacional de Educación, MEC.*
 - *Nota: Debido a cambios en el sistema de relevamiento de CECAP para el 2021 no se cuenta con la desagregación de docentes titulados y no titulados ni personal no docente.*
 
-**2023** · hoja «II-8.2.1» · tipo B · 78 filas · PERSONAL DOCENTE DE CECAP, POR SEXO, REGIÓN Y DEPARTAMENTO SEGÚN CARGA HORARIA SEMANAL (Todo el país, 2023)
+**2023** · hoja «II-8.2.1» · tipo A · 78 filas · PERSONAL DOCENTE DE CECAP, POR SEXO, REGIÓN Y DEPARTAMENTO SEGÚN CARGA HORARIA SEMANAL (Todo el país, 2023)
 
 - `TOTAL DOCENTES`
 - *Fuente: Procesamiento propio en base a datos proporcionados por el Área de Innovación Educativa, Dirección Nacional de Educación, MEC.*
 - *Nota: Debido a cambios en el sistema de relevamiento de CECAP para el 2021 no se cuenta con la desagregación de docentes titulados y no titulados ni personal no docente.*
 
-**2024** · hoja «II-8.2.1» · tipo B · 80 filas · PERSONAL DOCENTE DE CECAP, POR SEXO, REGIÓN Y DEPARTAMENTO SEGÚN CARGA HORARIA SEMANAL (Todo el país, 2024)
+**2024** · hoja «II-8.2.1» · tipo A · 80 filas · PERSONAL DOCENTE DE CECAP, POR SEXO, REGIÓN Y DEPARTAMENTO SEGÚN CARGA HORARIA SEMANAL (Todo el país, 2024)
 
 - `TOTAL DOCENTES`
 - *Fuente: Procesamiento propio en base a datos proporcionados por la Oficina de Desarrollo Humano de la Dirección Nacional de Educación, MEC.*
