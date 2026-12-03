@@ -1,0 +1,40 @@
+# Registro de fuente: una entrada por dataset (AC-P9, AC-C5). F5.3a (#320): la capa de seccionales policiales es su
+# propia fuente (respuesta del mantenedor en #320), separada de los delitos (fuentes/mi_delitos.yml). Relevada en F5.1
+# (#304). Las URL de descarga se leen de la API CKAN (package_show); nunca se arman a mano (AC-C5).
+id: mi_seccionales
+nombre: Seccionales policiales
+organismo: Ministerio del Interior (MI)
+pagina: https://catalogodatos.gub.uy/dataset/tic-ministerio-del-interior-seccionales-policiales
+url_descarga: https://catalogodatos.gub.uy/api/3/action/package_show?id=tic-ministerio-del-interior-seccionales-policiales
+formato: >-
+  KML (EPSG:4326, MultiPolygon con Z), 280 polígonos, con los atributos en una tabla HTML dentro de cada
+  <description>: FID, NOMBRE, DEPARTAMEN, SECCION, NPUERTA, NOMBRE_1, CODIGODPTO, CODIGOSECC.
+archivo_original: seccionalespoliciales-kml.kml
+script: pipeline/mi_seccionales.py
+licencia: Licencia de Datos Abiertos del Gobierno de Uruguay (Licencia DAG)
+cita: "Fuente: Ministerio del Interior, Seccionales policiales (datos abiertos, catalogodatos.gub.uy)."
+frecuencia: sin periodicidad (la capa se actualiza cuando cambian las seccionales)
+# Sin `cargar: true` por ahora (respuesta del mantenedor en #320): se prende cuando el KML se capture desde CKAN
+# (F5.6, #310) y la app conozca el nivel (#319, #307, #321).
+estado: en preparación     # activa | en preparación | a relevar
+temas: [Seguridad]
+# Geografía, sin valores: la fuente agrega el nivel seccional_policial y sus correspondencias (D6).
+niveles_publicados: [seccional_policial]
+nivel_mas_detallado: seccional_policial
+version_geo: MI-2025
+
+ckan:
+  seccionales:
+    dataset: tic-ministerio-del-interior-seccionales-policiales
+    dataset_id: 0d3f05e1-f5b9-45aa-9a3c-5dde755e9fee
+    metadata_modified: "2025-01-17T16:57:56"
+    recursos:
+      - {id: 4b7423bf-a1c2-49a5-9c36-7e5944d0e7f6, nombre: Seccionales Policiales, formato: KML, bytes: 23306208, last_modified: "2025-01-17T16:54:29"}
+      - {id: 971e94f5-579c-45e5-9fae-a714d0cc92f3, nombre: Metadatos, formato: ODS, bytes: 12063, last_modified: "2025-01-17T16:57:56"}
+    # La misma capa en SHP dentro de un .rar (no se usa): 942d7cee-0840-4016-932c-f8123a6dee61.
+
+notas:
+  - "Las seccionales no coinciden con las unidades del INE: se relacionan por superposición de áreas (interseca), nunca como pertenencia."
+  - "La capa no tiene dos seccionales suprimidas que todavía aparecen en los delitos: Paysandú 13 y Treinta y Tres 11."
+notas_internas:
+  - "Relevamiento de la capa (área, códigos, errata TACUEREMBO): docs/investigacion/mi_delitos.md (F5.1, #304)."
