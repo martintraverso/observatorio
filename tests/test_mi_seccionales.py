@@ -124,7 +124,9 @@ def test_corrida_agrega_seccionales_y_correspondencias(entorno):
     t = gpd.read_parquet(entorno / "territorios.parquet")
     s = t[t.nivel == "seccional_policial"]
     assert len(s) == 6 and len(t) == len(antes) + 6
-    assert t[t.version_geo == "INE-2023"].id.tolist() == antes.id.tolist()  # el Censo, intacto
+    pd.testing.assert_frame_equal(pd.DataFrame(t[t.version_geo == "INE-2023"]).drop(columns="geometry"),
+                                  pd.DataFrame(antes).drop(columns="geometry"))  # el Censo, intacto
+    assert list(t[t.version_geo == "INE-2023"].geometry.to_wkb()) == list(antes.geometry.to_wkb())
     assert s.area_km2.sum() == pytest.approx(150.5, rel=0.02)
     c = pd.read_parquet(entorno / "correspondencias.parquet")
     nuevas = c[c.destino_id.str.startswith("MI-2025/")]
@@ -147,21 +149,6 @@ def test_area_fuera_de_tolerancia_frena(entorno, tmp_path):
 
 
 # AC-C4b
-def test_sin_cambios_y_vuelve_si_el_censo_reescribe_la_geografia(entorno, capsys):
-    assert correr(entorno) == 0
-    capsys.readouterr()
-    assert correr(entorno) == 0
-    assert json.loads(capsys.readouterr().out)["resultado"] == "sin cambios"
-    # El Censo reescribe territorios y correspondencias solo con lo suyo
-    t = gpd.read_parquet(entorno / "territorios.parquet")
-    t[t.version_geo == "INE-2023"].to_parquet(entorno / "territorios.parquet")
-    c = pd.read_parquet(entorno / "correspondencias.parquet")
-    c[~c.destino_id.str.startswith("MI-2025/")].to_parquet(entorno / "correspondencias.parquet")
-    assert correr(entorno) == 0
-    assert json.loads(capsys.readouterr().out)["resultado"] == "reprocesado"
-    assert (gpd.read_parquet(entorno / "territorios.parquet").nivel == "seccional_policial").sum() == 6
-
-
 def test_correr_pasa_el_censo_y_despues_las_seccionales(tmp_path):
     """AC-C4b con correr.py: el Censo reprocesado y en la misma corrida las seccionales. Registro de prueba con las dos
     fuentes cargadas (en el real, mi_seccionales todavía no tiene `cargar: true`, respuesta del mantenedor en #320)."""

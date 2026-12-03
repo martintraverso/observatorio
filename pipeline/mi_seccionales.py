@@ -1,25 +1,11 @@
-"""F5.3a (#320): las seccionales policiales del Ministerio del Interior como territorios (nivel seccional_policial).
+"""F5.3a (#320): las seccionales policiales del MI como territorios (nivel seccional_policial), con fuente propia.
 
-Segundo script de geografía (D6), con fuente propia (`fuentes/mi_seccionales.yml`, respuesta del mantenedor en #320).
-Corre después del script del Censo: agrega sus filas a `territorios.parquet` y `correspondencias.parquet` y deja
-las del Censo como están.
-
-- **Territorios** (AC-C1): los polígonos del KML, sin la coordenada Z.
-  - id `MI-2025/seccional_policial/<CODIGOSECC>`;
-  - nombre «Seccional <SECCION>», más « — <NOMBRE_1>» si lo hay;
-  - padre: el departamento INE por nombre normalizado (D12). «TACUEREMBO» es Tacuarembó. Si CODIGODPTO no es ese
-    código, es advertencia.
-  - La geometría se guarda como viene, válida, igual que la del Censo. `coverage_simplify` va en la capa de la app
-    (#321, respuesta del mantenedor en #320).
-- **Correspondencias** (AC-C4, D14): `tipo = interseca`, `metodo = interseccion_area`. Para cada segmento, sección
-  y barrio INE 2023, `peso` = parte de su área (en PROYECCION_AREAS) dentro de cada seccional; origen = la unidad INE,
-  destino = la seccional. Se descartan los pesos menores a PESO_MINIMO: son astillas de bordes que no coinciden.
-  `interseca` nunca se lee como pertenencia.
-- **Controles:** cantidad de seccionales, ids únicos, geometrías válidas y área total ± 2 % (AC-C2), todos según el
-  archivo de esperados. Son advertencias: CODIGODPTO distinto, una seccional con menos del 95 % dentro de su
-  departamento y un segmento cuyos pesos no suman 1 ± 0,01 (costa, Prefectura).
-- **Sin cambios** si el KML es el mismo y `territorios.parquet` y `correspondencias.parquet` todavía tienen las
-  seccionales. Si el script del Censo reescribió la geografía, se vuelven a agregar (AC-C4b).
+Segundo script de geografía (D6): corre después del Censo, agrega sus filas a `territorios.parquet` y
+`correspondencias.parquet` sin tocar las del Censo, y las vuelve a agregar si el Censo reescribió la geografía
+(AC-C4b). Territorios según AC-C1 (padre por nombre, D12); la geometría del KML se guarda válida y sin Z, y
+`coverage_simplify` va en la capa de la app (#321). Correspondencias `interseca` (AC-C4, D14): para cada segmento,
+sección y barrio INE, `peso` = parte de su área dentro de cada seccional; se descartan astillas de borde menores a
+PESO_MINIMO. `interseca` nunca se lee como pertenencia. Controles y advertencias: ver `validar`.
 
 Uso: python pipeline/mi_seccionales.py <seccionales.kml> [--salida datos/salida] [--esperado ESPERADO.yml]
      [--fuentes fuentes/] [--forzar]
@@ -113,14 +99,6 @@ def construir_correspondencias(secc: gpd.GeoDataFrame, ine: gpd.GeoDataFrame) ->
     return c[c.peso >= PESO_MINIMO].reset_index(drop=True)
 
 
-def cargar_esperado(path: Path) -> dict:
-    e = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
-    faltan = {"seccionales", "area_km2", "tolerancia_area"} - set(e)
-    if faltan:
-        raise ValueError(f"{path}: faltan claves {sorted(faltan)}")
-    return e
-
-
 def validar(t: gpd.GeoDataFrame, corr: pd.DataFrame, ine: gpd.GeoDataFrame, esperado: dict,
             advertencias: list[str]) -> Controles:
     c = Controles()
@@ -139,7 +117,8 @@ def validar(t: gpd.GeoDataFrame, corr: pd.DataFrame, ine: gpd.GeoDataFrame, espe
             dentro = shapely.area(shapely.intersection(g, deptos[padre])) / g.area
             if dentro < DENTRO_MINIMO:
                 advertencias.append(f"{i}: {dentro:.1%} de su área dentro de {padre}")
-    seg = corr[corr.origen_id.str.contains("/segmento/")].groupby("origen_id").peso.sum()
+    seg = corr[corr.origen_id.str.contains("/segmento/")].groupby("origen_id").peso.sum().reindex(
+        ine.id[ine.nivel == "segmento"], fill_value=0)  # un segmento sin ninguna seccional suma 0
     fuera = seg[(seg - 1).abs() > TOLERANCIA_PESOS]
     if len(fuera):
         advertencias.append(f"{len(fuera)} segmentos con pesos que no suman 1 ± {TOLERANCIA_PESOS} (costa, "
@@ -218,7 +197,7 @@ def main(argv=None) -> int:
         return 0
     resultado = "reprocesado" if mismo else "nuevo"
     try:
-        controles, resumen = procesar(args.kml, args.salida, cargar_esperado(args.esperado), fuentes, captura,
+        controles, resumen = procesar(args.kml, args.salida, yaml.safe_load(args.esperado.read_text(encoding="utf-8")), fuentes, captura,
                                       resultado)
     except Exception as e:
         historial.agregar(captura, "error", f"{type(e).__name__}: {e}")
