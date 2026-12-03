@@ -39,7 +39,7 @@ The Anuario AECA (PDF) is used only as a control.
 - **D6 — Own geography script.** `pipeline/mi_seccionales.py` runs after the Censo script and adds its territories and correspondences. Whenever the Censo geography is rewritten, the seccionales are added again.
 - **D7 — Ids keep `MI-2025/`.** The app and the MCP server stop assuming `INE-2023/`: the level catalogue (`niveles.json`) carries each level's `version_geo`, and ids are built from it. URLs stay `nivel/codigo`.
 - **D8 — Map: count as a breakdown.** In `fuentes/mapa/indicadores.yml` each crime's family is its rate; the count is the breakdown `{"Medida": "Cantidad"}`.
-- **D9 — Yearly population off the map.** `pob_estimada_30jun` goes in `fuera_del_mapa`; it is seen in fichas, CSV and MCP.
+- **D9 — Yearly population off the map.** `pob_estimada_30jun` and `pob_proyectada_30jun` (two sources, one per INE file: maintainer's answer in #308) go in `fuera_del_mapa`; they are seen in fichas, CSV and MCP.
 - **D10 — Raw CSV compressed.** Large MI files are kept in `crudos` as `.csv.gz`, with the sha256 of the original file and of the compressed one; decompressing gives the original byte for byte.
 - **D11 — `last_modified` in the folder registry.** It goes in `datos/crudo/mi_delitos/capturas.json` and in the report; the `capturas` table does not change.
 - **D12 — Seccional parent by name.** The parent department is matched by the normalized DEPARTAMEN name; a `CODIGODPTO` that differs from the INE code is a warning.

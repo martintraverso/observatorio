@@ -418,7 +418,9 @@ def test_las_fuentes_a_procesar_son_las_activas_y_las_que_se_cargan_con_la_geogr
     fuentes = cargar_fuentes(RAIZ / "fuentes")
     assert fuentes[ECH]["estado"] == "activa" and fuentes[ECH]["carpeta_original"] == "ech_mt"
     # el Censo (territorios) antes que las demás
-    assert [f["id"] for f in a_procesar(fuentes)] == [FUENTE, "ine_ech_ingresos_series", ECH, "mec_anuario_educacion"]
+    assert [f["id"] for f in a_procesar(fuentes)] == [FUENTE, "ine_ech_ingresos_series", ECH,
+                                                     "ine_poblacion_estimaciones_rev2025",
+                                                     "ine_poblacion_proyecciones_rev2025", "mec_anuario_educacion"]
 
 
 def test_una_fuente_con_carpeta_sin_originales_se_omite_y_una_activa_de_un_archivo_falla(crudo, tmp_path):
