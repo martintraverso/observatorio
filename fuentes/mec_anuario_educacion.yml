@@ -20899,6 +20899,12 @@ cuadros:
     - 2022
     - 2023
     - 2024
+    se_carga_aparte:
+      2020: 'la serie por institución se toma del anuario más reciente (2024), que también cubre este año (`serie_instituciones`, #269)'
+      2021: 'la serie por institución se toma del anuario más reciente (2024), que también cubre este año (`serie_instituciones`, #269)'
+      2022: 'la serie por institución se toma del anuario más reciente (2024), que también cubre este año (`serie_instituciones`, #269)'
+      2023: 'la serie por institución se toma del anuario más reciente (2024), que también cubre este año (`serie_instituciones`, #269)'
+      2024: 'se carga aparte: la serie por institución 2000–2024, del anuario más reciente (`serie_instituciones`, mantenedor en #243, #269)'
   II-7.3.1:
     titulo: PERSONAL DOCENTE Y NO DOCENTE DE INSTITUCIONES UNIVERSITARIAS POR CARGA HORARIA SEMANAL Y SEXO, SEGÚN INSTITUCIÓN Y ACTIVIDAD
     tipos:

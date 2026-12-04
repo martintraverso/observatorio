@@ -1133,6 +1133,16 @@ cuadros_sin_cargar:
     2021: "el MEC reparte el total por edad y sexo en proporción (la privada no tiene esos datos): publica estudiantes con decimales, que no son conteos (AC-E11) ni cierran por departamento (AC-E17); no se carga el cuadro de este año (mantenedor, #224)"
     2022: "el MEC reparte el total por edad y sexo en proporción (la privada no tiene esos datos): publica estudiantes con decimales, que no son conteos (AC-E11) ni cierran por departamento (AC-E17); no se carga el cuadro de este año (mantenedor, #224)"
 
+# se_carga_aparte (#301, AC-E33): cuadros-año que no se mapean por columna porque se cargan de otra forma, con el
+# motivo. Se actualiza con cada anuario nuevo (la serie se lee del más reciente).
+se_carga_aparte:
+  II-7.2.8:
+    2020: "la serie por institución se toma del anuario más reciente (2024), que también cubre este año (`serie_instituciones`, #269)"
+    2021: "la serie por institución se toma del anuario más reciente (2024), que también cubre este año (`serie_instituciones`, #269)"
+    2022: "la serie por institución se toma del anuario más reciente (2024), que también cubre este año (`serie_instituciones`, #269)"
+    2023: "la serie por institución se toma del anuario más reciente (2024), que también cubre este año (`serie_instituciones`, #269)"
+    2024: "se carga aparte: la serie por institución 2000–2024, del anuario más reciente (`serie_instituciones`, mantenedor en #243, #269)"
+
 # categorias_segundas (#224): dos filas con distinto rótulo y el mismo nombre normalizado son dos categorías
 # (mantenedor). La que se nombra acá lleva «__2»; la otra conserva el id de los años anteriores (AC-E13).
 categorias_segundas:
