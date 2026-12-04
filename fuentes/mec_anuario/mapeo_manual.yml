@@ -710,10 +710,10 @@ filas_de_establecimiento:
                 IFD Salto, CERP del Litoral]
 
   # #299 (mantenedor): CECAP. Se cargan solo los territorios (país, Montevideo, resto del país y departamentos, con la
-  # ciudad entre paréntesis: «Cerro Largo (Melo)»); no los centros ni las edades o cargas horarias que cuelgan de
-  # ellos. «Montevideo» (con minúsculas) es el centro, no el departamento MONTEVIDEO: va en `exactas`, que compara el
+  # ciudad entre paréntesis: «Cerro Largo (Melo)»); no los centros, el programa PNET (II-8.2.1 2022) ni las edades o
+  # cargas horarias (con o sin sangría: se comparan por nombre). «Montevideo» (con minúsculas) es el centro, no el departamento MONTEVIDEO: va en `exactas`, que compara el
   # rótulo tal cual; el rótulo vacío son las filas separadoras entre departamentos de II-8.1.6 2023–2024, sin rótulo y
-  # con 0 en las columnas de total. Río Negro aparece en II-8.2.1 solo por centro, sin total del departamento: no se
+  # con 0 en las columnas de total (una fila sin rótulo con otro número frena). Río Negro aparece en II-8.2.1 solo por centro, sin total del departamento: no se
   # carga (hueco).
   II-8.1.5: &cecap
     ciudad_en_rotulo: true

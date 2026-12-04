@@ -748,12 +748,34 @@ def test_299_ii_8_1_6_filas_separadoras_y_definiciones():
 
 
 def test_299_ii_8_2_1_solo_el_total_de_docentes_y_rio_negro_por_centro_no_se_carga():
-    """#299 (mantenedor): sin sexo publicado («s/d»: sin dato, AC-E11); Río Negro solo por centro (Fray Bentos, Young),
-    sin total del departamento: no se carga."""
+    """#299 (mantenedor): el total, y el sexo donde se publica (2020–2022; en 2023–2024 es «s/d»: la serie por sexo
+    termina en 2022). Río Negro solo por centro (Fray Bentos, Young), sin total del departamento: no se carga."""
+    m = {a: {x["id"] for x in REG["cuadros"]["II-8.2.1"]["mapeo"][a] if not x.get("omitir")} for a in (2022, 2023)}
+    assert "edu_ii_8_2_1_docentes_sexo_v" in m[2022] and "edu_ii_8_2_1_docentes_sexo_v" not in m[2023]
     for anio in (2023, 2024):
         c = cuadro("II-8.2.1", anio)
-        assert set(c.datos.indicador) == {"edu_ii_8_2_1_total_docentes"}  # el sexo es «s/d» todos los años
+        assert set(c.datos.indicador) == {"edu_ii_8_2_1_total_docentes"}  # 2023–2024: el sexo es «s/d»
         assert not (c.datos.territorio_id == mec.tid("departamento", "12")).any()
     assert valor(cuadro("II-8.2.1", 2023), "edu_ii_8_2_1_total_docentes", "pais/UY") == 344
     h = MANUAL["huecos"]["II-8.2.1"][2023]
     assert "departamento/12" in h["territorios"] and "Fray Bentos" in h["motivo"]
+
+
+def test_299_un_centro_nuevo_o_una_fila_sin_rotulo_con_datos_frenan():
+    """#299 (AC-E8): un centro que no está en el registro frena, y una fila sin rótulo se saltea solo si son ceros."""
+    e = REG["cuadros"]["II-8.1.6"]
+    est = e["filas_de_establecimiento"]
+    sin_centro = {**est, "nombres": [n for n in est["nombres"] if n != "Barros Blancos"]}
+    with pytest.raises(mec.ErrorAnuario, match="fila desconocida «Barros Blancos»"):
+        mec.parsear_cuadro(XLSX[2023], "II-8.1.6", 2023, e["mapeo"][2023], "A", (), None, (), sin_centro)
+    original = mec.celdas_de
+
+    def con_un_numero(xlsx, hoja):  # la fila separadora 29 (sin rótulo, ceros en B y E) con un 7
+        celdas, combinadas = original(xlsx, hoja)
+        return {**celdas, (29, 2): 7.0}, combinadas
+    try:
+        mec.celdas_de = con_un_numero
+        with pytest.raises(mec.ErrorAnuario, match="fila desconocida «»"):
+            cuadro("II-8.1.6", 2023)
+    finally:
+        mec.celdas_de = original
