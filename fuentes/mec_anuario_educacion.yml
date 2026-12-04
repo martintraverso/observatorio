@@ -22218,6 +22218,7 @@ cuadros:
     - Instituto Universitario CEDIIAP
     rotulos_de_fila:
       Instituto de Perfeccionamiento y Estudios Superiores "Juan E. Pivel Devoto": IPES
+      UNIVERSIDAD DE LA EMPRESA: UNIVERSIDAD DE LA EMPRESA
     datos_de_otro_anio:
       2023:
       - 'Nota: Último dato disponible del Instituto Metodista Universitario Crandon año 2022.'
@@ -22312,8 +22313,9 @@ cuadros:
         motivo_d6: categoría o columna que 2024 no publica (discontinuada o reclasificada)
       - col: D
         ruta: TOTAL
-        id: edu_ii_8_3_1_total
-        motivo_d6: categoría o columna que 2024 no publica (discontinuada o reclasificada)
+        id: edu_ii_8_3_1_estudiantes_matriculados_total
+        concepto: ESTUDIANTES MATRICULADOS/TOTAL
+        comprobado: 'renombre a mano: el primer «TOTAL» es la matrícula (= V + M), como «ESTUDIANTES MATRICULADOS/TOTAL» de 2021–2024 (#300)'
       - col: E
         ruta: ESTUDIANTES MATRICULADOS/SEXO/V
         id: edu_ii_8_3_1_estudiantes_matriculados_sexo_v
@@ -22325,7 +22327,6 @@ cuadros:
         id: edu_ii_8_3_1_recursos_humanos_docentes_total
         concepto: RECURSOS HUMANOS/DOCENTES/TOTAL
         comprobado: G = H + I
-        motivo_d6: categoría o columna que 2024 no publica (discontinuada o reclasificada)
       - col: H
         ruta: RECURSOS HUMANOS/DOCENTES/V
         id: edu_ii_8_3_1_recursos_humanos_docentes_v
@@ -22363,9 +22364,9 @@ cuadros:
         id: edu_ii_8_3_1_estudiantes_matriculados_sexo_m
       - col: F
         ruta: TOTAL
-        id: edu_ii_8_3_1_recursos_humanos_total
-        concepto: RECURSOS HUMANOS/TOTAL
-        comprobado: F = G + H + I
+        id: edu_ii_8_3_1_recursos_humanos_docentes_total
+        concepto: RECURSOS HUMANOS/DOCENTES/TOTAL
+        comprobado: 'renombre a mano: el «TOTAL» de RECURSOS HUMANOS es el de docentes (los únicos recursos humanos desde 2021), como en 2020 (#300)'
       - col: G
         ruta: RECURSOS HUMANOS/DOCENTES/V
         id: edu_ii_8_3_1_recursos_humanos_docentes_v
@@ -22393,9 +22394,9 @@ cuadros:
         id: edu_ii_8_3_1_estudiantes_matriculados_sexo_m
       - col: F
         ruta: TOTAL
-        id: edu_ii_8_3_1_recursos_humanos_total
-        concepto: RECURSOS HUMANOS/TOTAL
-        comprobado: F = G + H
+        id: edu_ii_8_3_1_recursos_humanos_docentes_total
+        concepto: RECURSOS HUMANOS/DOCENTES/TOTAL
+        comprobado: 'renombre a mano: el «TOTAL» de RECURSOS HUMANOS es el de docentes (los únicos recursos humanos desde 2021), como en 2020 (#300)'
       - col: G
         ruta: RECURSOS HUMANOS/DOCENTES/V
         id: edu_ii_8_3_1_recursos_humanos_docentes_v
@@ -22419,9 +22420,9 @@ cuadros:
         id: edu_ii_8_3_1_estudiantes_matriculados_sexo_m
       - col: F
         ruta: TOTAL
-        id: edu_ii_8_3_1_recursos_humanos_total
-        concepto: RECURSOS HUMANOS/TOTAL
-        comprobado: F = G + H
+        id: edu_ii_8_3_1_recursos_humanos_docentes_total
+        concepto: RECURSOS HUMANOS/DOCENTES/TOTAL
+        comprobado: 'renombre a mano: el «TOTAL» de RECURSOS HUMANOS es el de docentes (los únicos recursos humanos desde 2021), como en 2020 (#300)'
       - col: G
         ruta: RECURSOS HUMANOS/DOCENTES/V
         id: edu_ii_8_3_1_recursos_humanos_docentes_v
@@ -22445,9 +22446,9 @@ cuadros:
         id: edu_ii_8_3_1_estudiantes_matriculados_sexo_m
       - col: F
         ruta: TOTAL
-        id: edu_ii_8_3_1_recursos_humanos_total
-        concepto: RECURSOS HUMANOS/TOTAL
-        comprobado: F = G + H
+        id: edu_ii_8_3_1_recursos_humanos_docentes_total
+        concepto: RECURSOS HUMANOS/DOCENTES/TOTAL
+        comprobado: 'renombre a mano: el «TOTAL» de RECURSOS HUMANOS es el de docentes (los únicos recursos humanos desde 2021), como en 2020 (#300)'
       - col: G
         ruta: RECURSOS HUMANOS/DOCENTES/V
         id: edu_ii_8_3_1_recursos_humanos_docentes_v
