@@ -713,3 +713,69 @@ def test_298_ii_8_1_4_los_titulos_de_grupo_no_son_datos_ni_notas():
         d = c.datos.set_index("indicador").valor
         assert not any(k.endswith(("__industria", "__periodismo_y_comunicacion", "__servicios")) for k in d.index)
         assert d.drop("edu_ii_8_1_4_total__total").sum() == d["edu_ii_8_1_4_total__total"]
+
+
+# ---------------------------------------------------------------- #299: CECAP (II-8.1.5, II-8.1.6, II-8.2.1)
+
+def test_299_cecap_solo_los_territorios():
+    """#299 (mantenedor): país, Montevideo, Interior y departamentos (AC-E8, AC-E20); ni centros ni edades. La fila
+    «Montevideo» (centro) no es el departamento: MONTEVIDEO = 471, el centro 393. «Cerro Largo (Melo)» es Cerro Largo."""
+    c = cuadro("II-8.1.5", 2023)
+    i = "edu_ii_8_1_5_ingresados_{}"
+    assert valor(c, i.format("total"), "pais/UY") == 1552 == valor(c, i.format("sexo_v"), "pais/UY") + 652  # AC-E19
+    assert valor(c, i.format("total"), "departamento/01") == 471 and valor(c, i.format("total"), "region/interior") == 1081
+    assert valor(c, i.format("total"), "departamento/03") == 253
+    assert (c.datos.territorio_id == mec.tid("departamento", "04")).any()  # Cerro Largo (Melo)
+    assert c.datos.territorio_id.str.split("/").str[1].isin(["pais", "departamento", "region"]).all()
+    assert c.datos.groupby(["indicador", "territorio_id"]).size().max() == 1
+    d = c.datos[(c.datos.indicador == i.format("total")) & c.datos.territorio_id.str.contains("/departamento/")
+                & (c.datos.territorio_id != mec.tid("departamento", "01"))]
+    assert d.valor.sum() == 1081  # los departamentos del Interior suman el Interior (AC-E17)
+    # Las tres «TOTAL» son de INGRESADOS, MATRICULADOS y EGRESADOS (repetidas: derecha)
+    assert valor(c, "edu_ii_8_1_5_matriculados_total", "pais/UY") == 4083
+    assert valor(c, "edu_ii_8_1_5_egresados_total", "pais/UY") == 522
+
+
+def test_299_ii_8_1_6_filas_separadoras_y_definiciones():
+    """#299: las filas sin rótulo con ceros entre departamentos no son datos; las definiciones van al pie (AC-E12)."""
+    for anio in (2023, 2024):
+        c = cuadro("II-8.1.6", anio)
+        assert c.datos.groupby(["indicador", "territorio_id"]).size().max() == 1
+        assert any(p.startswith("Desvinculados: Todos los individuos") for p in c.pie)
+    c = cuadro("II-8.1.6", 2023)
+    assert valor(c, "edu_ii_8_1_6_desvinculados_total", "pais/UY") == 592
+    assert valor(c, "edu_ii_8_1_6_egreso_anticipado_total", "departamento/01") == 32
+
+
+def test_299_ii_8_2_1_solo_el_total_de_docentes_y_rio_negro_por_centro_no_se_carga():
+    """#299 (mantenedor): el total, y el sexo donde se publica (2020–2022; en 2023–2024 es «s/d»: la serie por sexo
+    termina en 2022). Río Negro solo por centro (Fray Bentos, Young), sin total del departamento: no se carga."""
+    m = {a: {x["id"] for x in REG["cuadros"]["II-8.2.1"]["mapeo"][a] if not x.get("omitir")} for a in (2022, 2023)}
+    assert "edu_ii_8_2_1_docentes_sexo_v" in m[2022] and "edu_ii_8_2_1_docentes_sexo_v" not in m[2023]
+    for anio in (2023, 2024):
+        c = cuadro("II-8.2.1", anio)
+        assert set(c.datos.indicador) == {"edu_ii_8_2_1_total_docentes"}  # 2023–2024: el sexo es «s/d»
+        assert not (c.datos.territorio_id == mec.tid("departamento", "12")).any()
+    assert valor(cuadro("II-8.2.1", 2023), "edu_ii_8_2_1_total_docentes", "pais/UY") == 344
+    h = MANUAL["huecos"]["II-8.2.1"][2023]
+    assert "departamento/12" in h["territorios"] and "Fray Bentos" in h["motivo"]
+
+
+def test_299_un_centro_nuevo_o_una_fila_sin_rotulo_con_datos_frenan():
+    """#299 (AC-E8): un centro que no está en el registro frena, y una fila sin rótulo se saltea solo si son ceros."""
+    e = REG["cuadros"]["II-8.1.6"]
+    est = e["filas_de_establecimiento"]
+    sin_centro = {**est, "nombres": [n for n in est["nombres"] if n != "Barros Blancos"]}
+    with pytest.raises(mec.ErrorAnuario, match="fila desconocida «Barros Blancos»"):
+        mec.parsear_cuadro(XLSX[2023], "II-8.1.6", 2023, e["mapeo"][2023], "A", (), None, (), sin_centro)
+    original = mec.celdas_de
+
+    def con_un_numero(xlsx, hoja):  # la fila separadora 29 (sin rótulo, ceros en B y E) con un 7
+        celdas, combinadas = original(xlsx, hoja)
+        return {**celdas, (29, 2): 7.0}, combinadas
+    try:
+        mec.celdas_de = con_un_numero
+        with pytest.raises(mec.ErrorAnuario, match="fila desconocida «»"):
+            cuadro("II-8.1.6", 2023)
+    finally:
+        mec.celdas_de = original

@@ -102,6 +102,8 @@ repetidas:
   II-7.2.6: derecha
   II-7.2.7: derecha
   II-8.1.1: derecha  # #298: B es una columna vacía bajo «TOTAL» (separador); C es el total, = varones + mujeres
+  II-8.1.5: derecha  # #299: cada «TOTAL» es el de INGRESADOS, MATRICULADOS y EGRESADOS, a su derecha
+  II-8.1.6: derecha  # #299: los «TOTAL» de EGRESO ANTICIPADO y DESVINCULADOS
 
 # renombres (D5): columnas cuyo encabezado en el archivo está mal; el concepto se decide comparando con los
 # años vecinos. Clave: columna del archivo de ese año.
@@ -707,6 +709,21 @@ filas_de_establecimiento:
                 IFD Rosario, CERP del Suroeste, IFD Florida, CERP del Centro, IFD Maldonado, IFD Rivera, CERP del Norte,
                 IFD Salto, CERP del Litoral]
 
+  # #299 (mantenedor): CECAP. Se cargan solo los territorios (país, Montevideo, resto del país y departamentos, con la
+  # ciudad entre paréntesis: «Cerro Largo (Melo)»); no los centros, el programa PNET (II-8.2.1 2022) ni las edades o
+  # cargas horarias (con o sin sangría: se comparan por nombre). «Montevideo» (con minúsculas) es el centro, no el departamento MONTEVIDEO: va en `exactas`, que compara el
+  # rótulo tal cual; el rótulo vacío son las filas separadoras entre departamentos de II-8.1.6 2023–2024, sin rótulo y
+  # con 0 en las columnas de total (una fila sin rótulo con otro número frena). Río Negro aparece en II-8.2.1 solo por centro, sin total del departamento: no se
+  # carga (hueco).
+  II-8.1.5: &cecap
+    ciudad_en_rotulo: true
+    exactas: [Montevideo, ""]
+    nombres: [Montevideo Oeste, Barros Blancos, La Paz, Las Piedras, Paso Carrasco, Toledo, Fray Bentos, Young,
+              13 años, 14 a 17 años, 18 años y más, Sin Dato, Hasta 19 hs semanales, De 20 hs a 39 hs semanales,
+              De 40 hs y más semanales, PNET, Río Negro (Fray Bentos), Río Negro (Young)]
+  II-8.1.6: *cecap
+  II-8.2.1: *cecap
+
 # tipos_a_mano (#173, mantenedor): tipo que la clasificación automática no reconoce. II-6.2.1 queda C por los IFD y
 # CERP, pero sus filas son país, Montevideo, el resto del país y los 18 departamentos (con la ciudad en el rótulo).
 tipos_a_mano:
@@ -716,6 +733,9 @@ tipos_a_mano:
   II-7.2.1: C  # #255: filas de institución, servicio y carrera (en 2024 el detector lo toma por A)
   II-7.2.2: C  # #255: filas de institución, facultad y carrera (el detector lo toma por A)
   II-7.2.3: C
+  II-8.1.5: A  # #299: departamentos en las filas (el detector toma 2020–2023 por B por los centros y las edades)
+  II-8.1.6: A
+  II-8.2.1: A
 
 # unidad_del_cuadro (#173): la unidad cuando la del título no es la de los valores. II-6.2.1 dice «ESTABLECIMIENTO»
 # en el título pero cuenta estudiantes.
@@ -749,6 +769,26 @@ huecos:
     2022: {territorios: [departamento/02, departamento/03, departamento/04, departamento/05, departamento/06, departamento/07, departamento/08, departamento/09, departamento/11, departamento/12, departamento/15, departamento/16, departamento/17, departamento/18, departamento/19], motivo: "el anuario no publica el departamento: sin oferta universitaria de posgrado ese año (#241)"}
     2023: {territorios: [departamento/02, departamento/03, departamento/04, departamento/05, departamento/07, departamento/08, departamento/09, departamento/11, departamento/12, departamento/16, departamento/17, departamento/18, departamento/19], motivo: "el anuario no publica el departamento: sin oferta universitaria de posgrado ese año (#241)"}
     2024: {territorios: [departamento/02, departamento/03, departamento/04, departamento/05, departamento/07, departamento/08, departamento/09, departamento/12, departamento/15, departamento/16, departamento/17, departamento/18, departamento/19], motivo: "el anuario no publica el departamento: sin oferta universitaria de posgrado ese año (#241)"}
+
+  # #299: CECAP publica solo los departamentos con centro. En II-8.2.1, Río Negro va por centro, sin su total.
+  II-8.1.5:
+    2020: {territorios: [departamento/07, departamento/14, departamento/16, departamento/18], motivo: "el anuario no publica el departamento: sin centro CECAP ese año (#299)"}
+    2021: {territorios: [departamento/14, departamento/16, departamento/18], motivo: "el anuario no publica el departamento: sin centro CECAP ese año (#299)"}
+    2022: {territorios: [departamento/14, departamento/16, departamento/18], motivo: "el anuario no publica el departamento: sin centro CECAP ese año (#299)"}
+    2023: {territorios: [departamento/14, departamento/16, departamento/18], motivo: "el anuario no publica el departamento: sin centro CECAP ese año (#299)"}
+    2024: {territorios: [departamento/14, departamento/16], motivo: "el anuario no publica el departamento: sin centro CECAP ese año (#299)"}
+  II-8.1.6:
+    2020: {territorios: [departamento/07, departamento/14, departamento/16, departamento/18], motivo: "el anuario no publica el departamento: sin centro CECAP ese año (#299)"}
+    2021: {territorios: [departamento/07, departamento/14, departamento/16, departamento/18], motivo: "el anuario no publica el departamento: sin centro CECAP ese año (#299)"}
+    2022: {territorios: [departamento/14, departamento/16, departamento/18], motivo: "el anuario no publica el departamento: sin centro CECAP ese año (#299)"}
+    2023: {territorios: [departamento/14, departamento/16, departamento/18], motivo: "el anuario no publica el departamento: sin centro CECAP ese año (#299)"}
+    2024: {territorios: [departamento/14, departamento/16, departamento/19], motivo: "el anuario no publica el departamento: sin centro CECAP ese año (#299)"}
+  II-8.2.1:
+    2020: {territorios: [departamento/07, departamento/12, departamento/14, departamento/16, departamento/18], motivo: "sin centro CECAP ese año, salvo Río Negro (departamento/12), que se publica solo por centro (Fray Bentos, Young), sin total del departamento; los centros no se cargan (#299)"}
+    2021: {territorios: [departamento/12, departamento/14, departamento/16, departamento/18], motivo: "sin centro CECAP ese año, salvo Río Negro (departamento/12), que se publica solo por centro (Fray Bentos, Young), sin total del departamento; los centros no se cargan (#299)"}
+    2022: {territorios: [departamento/12, departamento/14, departamento/16, departamento/18], motivo: "sin centro CECAP ese año, salvo Río Negro (departamento/12), que se publica solo por centro (Fray Bentos, Young), sin total del departamento; los centros no se cargan (#299)"}
+    2023: {territorios: [departamento/12, departamento/14, departamento/16, departamento/18], motivo: "sin centro CECAP ese año, salvo Río Negro (departamento/12), que se publica solo por centro (Fray Bentos, Young), sin total del departamento; los centros no se cargan (#299)"}
+    2024: {territorios: [departamento/12, departamento/14, departamento/16, departamento/19], motivo: "sin centro CECAP ese año, salvo Río Negro (departamento/12), que se publica solo por centro (Fray Bentos, Young), sin total del departamento; los centros no se cargan (#299)"}
 
 # controles_excepciones (F4.5a): lo publicado no cierra y se guarda tal cual. Cada excepción está acotada a sus
 # indicadores (y territorios, si los dice) y su motivo dice lo que muestra el archivo; el control la reporta como
