@@ -22879,7 +22879,46 @@ cuadros:
     titulo: INGRESO, MATRÍCULA Y EGRESO DE LAS OFERTAS EDUCATIVAS DE LA ESCUELA MULTIDISCIPLINARIA DE ARTE DRAMÁTICO MARGARITA XIRGU, SEGÚN SEXO
     tipos:
       2024: B
-    ola: 2
+    ola: 1
     unidad: estudiantes
     anios:
     - 2024
+    mapeo:
+      2024:
+      - col: B
+        ruta: TOTAL
+        id: edu_ii_8_4_4_ingreso_total
+        concepto: INGRESO/TOTAL
+        comprobado: B = C + D
+      - col: C
+        ruta: INGRESO/SEXO/V
+        id: edu_ii_8_4_4_ingreso_sexo_v
+      - col: D
+        ruta: INGRESO/SEXO/M
+        id: edu_ii_8_4_4_ingreso_sexo_m
+      - col: E
+        ruta: TOTAL
+        id: edu_ii_8_4_4_matricula_total
+        concepto: MATRÍCULA/TOTAL
+        comprobado: E = F + G
+      - col: F
+        ruta: MATRÍCULA/SEXO/V
+        id: edu_ii_8_4_4_matricula_sexo_v
+      - col: G
+        ruta: MATRÍCULA/SEXO/M
+        id: edu_ii_8_4_4_matricula_sexo_m
+      - col: H
+        ruta: TOTAL
+        id: edu_ii_8_4_4_egreso_total
+        concepto: EGRESO/TOTAL
+        comprobado: H = I + J
+      - col: I
+        ruta: EGRESO/SEXO/V
+        id: edu_ii_8_4_4_egreso_sexo_v
+      - col: J
+        ruta: EGRESO/SEXO/M
+        id: edu_ii_8_4_4_egreso_sexo_m
+    solo_filas: *id003
+    filas_sin_rotulo:
+      2024:
+        9: TOTAL

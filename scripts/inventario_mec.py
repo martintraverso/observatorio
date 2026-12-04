@@ -95,7 +95,7 @@ def ola(codigo: str) -> int:
         return 1
     # F4.8e3 (#300): otras instituciones de formación para jóvenes y adultos (II-8.4.4, con la fila del total sin
     # rótulo, queda para su propio issue)
-    if n == (8, 1, 7) or n[:2] == (8, 3) or n[:2] == (8, 4) and n[2] <= 3:
+    if n == (8, 1, 7) or n[:2] in ((8, 3), (8, 4)):  # #327: también II-8.4.4
         return 1
     return 2
 
@@ -137,11 +137,11 @@ def archivo_del_anio(anio: int) -> dict:
     return {"pagina": pag, "url": urls[0], "publicado": pub.group(1) if pub else None, "actualizado": act.group(1) if act else None}
 
 
-def cuadro(xlsx: bytes, hoja: str) -> dict | None:
+def cuadro(xlsx: bytes, hoja: str, sin_rotulo: dict | None = None) -> dict | None:
     """Lo que el inventario y el registro necesitan de un cuadro. La estructura (código, título, rutas de encabezado,
     filas y pie) sale de `pipeline/mec_anuario.py`, la misma que usa el parser: las rutas del registro y las que
     lee la carga coinciden por construcción."""
-    celdas, combinadas = mec.celdas_de(xlsx, hoja)
+    celdas, combinadas = mec.celdas_de(xlsx, hoja, sin_rotulo)
     e = mec.estructura(celdas, combinadas, hoja)
     if e is None:
         return None
@@ -181,6 +181,8 @@ def cuadro(xlsx: bytes, hoja: str) -> dict | None:
 
 def extraer(d: Path) -> dict:
     res = {}
+    manual = yaml.safe_load(MANUAL.read_text(encoding="utf-8")) if MANUAL.exists() else {}
+    sin_rotulo = manual.get("filas_sin_rotulo") or {}  # #327
     for a in ANIOS:
         xlsx = (d / f"{a}.xlsx").read_bytes()
         hojas = nombres_de_hojas(xlsx)
@@ -188,7 +190,7 @@ def extraer(d: Path) -> dict:
         for h in hojas:
             if not CODIGO_HOJA.match(h):
                 continue  # presentación, separadores de nivel (índices), CONTROL, Hoja1
-            x = cuadro(xlsx, h)
+            x = cuadro(xlsx, h, (sin_rotulo.get(re.sub(r"\s+", "", h)) or {}).get(a))
             if x:
                 cuadros.append(x)
         res[a] = {"hojas": hojas, "cuadros": {c["codigo"]: c for c in cuadros}}
@@ -699,6 +701,8 @@ def escribir_registro(ex: dict, archivos: dict) -> None:
                     e["grupos_por_fila"] = grp  # #268
                 if cod in (manual.get("solo_enteros") or []):
                     e["solo_enteros"] = True  # #268
+                if (sr := manual.get("filas_sin_rotulo", {}).get(cod)):
+                    e["filas_sin_rotulo"] = sr  # #327
                 if (rot := manual.get("rotulos_de_fila", {}).get(cod)):
                     e["rotulos_de_fila"] = rot  # #255
                 if (est := manual.get("filas_de_establecimiento", {}).get(cod)):

@@ -26,7 +26,7 @@ def cuadro(cod, anio=2024, xlsx=None, mapeo=None):
                               e["tipos"][anio], (e.get("categorias_segundas") or {}).get(anio, ()),
                               e.get("secciones_por_institucion"), e.get("solo_filas") or (),
                               e.get("filas_de_establecimiento"), e.get("rotulos_de_fila"), e.get("grupos_por_fila") or (),
-                              bool(e.get("solo_enteros")))  # como la carga (#172, #173, #255, #268)
+                              bool(e.get("solo_enteros")), (e.get("filas_sin_rotulo") or {}).get(anio))  # como la carga
 
 
 def valor(c, indicador, territorio):
@@ -770,8 +770,8 @@ def test_299_un_centro_nuevo_o_una_fila_sin_rotulo_con_datos_frenan():
         mec.parsear_cuadro(XLSX[2023], "II-8.1.6", 2023, e["mapeo"][2023], "A", (), None, (), sin_centro)
     original = mec.celdas_de
 
-    def con_un_numero(xlsx, hoja):  # la fila separadora 29 (sin rótulo, ceros en B y E) con un 7
-        celdas, combinadas = original(xlsx, hoja)
+    def con_un_numero(xlsx, hoja, sin_rotulo=None):  # la fila separadora 29 (sin rótulo, ceros en B y E) con un 7
+        celdas, combinadas = original(xlsx, hoja, sin_rotulo)
         return {**celdas, (29, 2): 7.0}, combinadas
     try:
         mec.celdas_de = con_un_numero
@@ -823,3 +823,27 @@ def test_300_el_relevamiento_2020_2022_es_otro_concepto():
     m20 = {x["col"]: x["id"] for x in REG["cuadros"]["II-8.4.1"]["mapeo"][2020]}
     assert m20["C"].endswith("matricula_sexo_v") and m20["D"].endswith("matricula_sexo_m")
     assert MANUAL["rotulos_de_fila"]["II-8.4.2"]["MONTEVIDEO"] == "TOTAL MONTEVIDEO"
+
+
+# ---------------------------------------------------------------- #327: II-8.4.4, la fila del total sin rótulo
+
+def test_327_la_fila_del_total_sin_rotulo_es_dato_y_no_encabezado():
+    """#327 (`filas_sin_rotulo`): en II-8.4.4 2024 la fila 9 (el total) no tiene rótulo; sin la regla se lee como parte
+    del encabezado («INGRESO/SEXO/V/23»). Con la regla, rutas limpias y solo el total (mantenedor, #300)."""
+    e = REG["cuadros"]["II-8.4.4"]
+    assert e["filas_sin_rotulo"] == {2024: {9: "TOTAL"}}
+    assert {x["ruta"] for x in e["mapeo"][2024]} >= {"INGRESO/SEXO/V", "MATRÍCULA/SEXO/M", "EGRESO/SEXO/M"}
+    c = cuadro("II-8.4.4", 2024)
+    d = c.datos.set_index("indicador").valor
+    assert set(d.index.str.split("__").str[1]) == {"total"}
+    assert (d["edu_ii_8_4_4_ingreso_total__total"], d["edu_ii_8_4_4_matricula_total__total"],
+            d["edu_ii_8_4_4_egreso_total__total"]) == (78, 210, 20)
+    assert d["edu_ii_8_4_4_matricula_sexo_v__total"] + d["edu_ii_8_4_4_matricula_sexo_m__total"] == 210  # AC-E19
+    # sin la regla, el encabezado arrastra los números del total
+    sin = mec.estructura(*mec.celdas_de(XLSX[2024], mec.hoja_del_cuadro(XLSX[2024], "II-8.4.4")), "II-8.4.4")
+    assert any(r.endswith("/23") for r in sin.rutas.values())
+
+
+def test_327_una_fila_sin_rotulo_que_ya_tiene_rotulo_frena():
+    with pytest.raises(mec.ErrorAnuario, match="ya tiene rótulo"):
+        mec.celdas_de(XLSX[2024], mec.hoja_del_cuadro(XLSX[2024], "II-8.4.4"), {10: "TOTAL"})
