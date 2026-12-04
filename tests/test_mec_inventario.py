@@ -156,7 +156,8 @@ def test_d5_las_sumas_cierran_en_los_fixtures():
             m = re.fullmatch(r"([A-Z]+) = ([A-Z]+(?: \+ [A-Z]+)*)", prueba)
             if a != anio or not m or cod not in hojas:
                 continue
-            celdas, combinadas = mec.celdas_de(xlsx, hojas[cod])
+            # la misma estructura que la carga (#327: filas_sin_rotulo)
+            celdas, combinadas = mec.celdas_de(xlsx, hojas[cod], (REG["cuadros"][cod].get("filas_sin_rotulo") or {}).get(anio))
             e = mec.estructura(celdas, combinadas, cod)
             total, partes = mec._col(m.group(1)), [mec._col(p) for p in m.group(2).split(" + ")]
             for fila, _ in e.filas:

@@ -244,9 +244,18 @@ def estructura(celdas: dict[tuple[int, int], object], combinadas, hoja: str) -> 
     return e
 
 
-def celdas_de(xlsx: bytes, hoja: str):
+def celdas_de(xlsx: bytes, hoja: str, sin_rotulo: dict | None = None):
+    """Celdas de la hoja. `sin_rotulo` (#327, registro `filas_sin_rotulo`): {fila: rótulo} para una fila de datos que el
+    archivo publica sin rótulo (II-8.4.4 2024: el total); sin él, la fila se leería como parte del encabezado."""
     filas, combinadas = leer_hoja(xlsx, hoja)
-    return {(r, c): _valor(v) for r, cols in filas.items() for c, v in cols.items()}, combinadas
+    celdas = {(r, c): _valor(v) for r, cols in filas.items() for c, v in cols.items()}
+    for r, rotulo in (sin_rotulo or {}).items():
+        if celdas.get((int(r), 1)) is not None:
+            raise ErrorAnuario(f"{hoja.strip()}: la fila {r} de `filas_sin_rotulo` ya tiene rótulo")
+        if not any(numero(v) is not None for (f, _), v in celdas.items() if f == int(r)):
+            raise ErrorAnuario(f"{hoja.strip()}: la fila {r} de `filas_sin_rotulo` no tiene datos")
+        celdas[(int(r), 1)] = rotulo
+    return celdas, combinadas
 
 
 def hoja_del_cuadro(xlsx: bytes, codigo: str) -> str:
@@ -278,7 +287,8 @@ COLUMNAS = ["indicador", "territorio_id", "periodo", "periodo_inicio", "periodo_
 def parsear_cuadro(xlsx: bytes, codigo: str, anio: int, mapeo: list[dict], tipo: str,
                    segundas: list[str] | tuple = (), secciones: dict | None = None,
                    solo_filas: list[str] | tuple = (), establecimientos: dict | None = None,
-                   rotulos: dict | None = None, grupos: list[str] | tuple = (), solo_enteros: bool = False) -> Cuadro:
+                   rotulos: dict | None = None, grupos: list[str] | tuple = (), solo_enteros: bool = False,
+                   sin_rotulo: dict | None = None) -> Cuadro:
     """Valores del cuadro `codigo` del anuario `anio`, con el mapeo por columna del registro.
 
     Tipo A: cada fila es un territorio (AC-E8). Tipo B y C: cada fila es una categoría que pasa a ser parte del
@@ -290,7 +300,7 @@ def parsear_cuadro(xlsx: bytes, codigo: str, anio: int, mapeo: list[dict], tipo:
     cargan, por nombre: las de `sangradas` si el rótulo está sangrado, y las de `nombres` en cualquier caso.
     `categorias` (#241): filas que son una categoría del territorio de arriba (PÚBLICO/PRIVADO → `__publico`). Con `ciudad_en_rotulo`, una fila
     «departamento ciudad» va al departamento. Cualquier otra fila desconocida sigue frenando (AC-E8)."""
-    celdas, combinadas = celdas_de(xlsx, hoja_del_cuadro(xlsx, codigo))
+    celdas, combinadas = celdas_de(xlsx, hoja_del_cuadro(xlsx, codigo), sin_rotulo)
     e = estructura(celdas, combinadas, codigo)
     if e is None or e.sin_datos:
         raise ErrorAnuario(f"{codigo} {anio}: el cuadro no tiene datos")

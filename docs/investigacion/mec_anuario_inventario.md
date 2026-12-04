@@ -128,7 +128,7 @@ Ola por cuadro y tipo por año; «·» = no está ese año; «∅» = sin datos 
 | II-8.4.1 | MATRÍCULA DE LOS CURSOS DE FORMACIÓN BRINDADOS POR EL MINISTERIO DE DEFENSA NACIONAL POR Á | B/C | 1 | estudiantes | C | C | B | B | B |
 | II-8.4.2 | INGRESO, MATRÍCULA Y EGRESO DE LOS CURSOS DICTADOS POR EL CENTRO DE ALTOS ESTUDIOS NACIONA | B | 1 | estudiantes | B | B | B | B | B |
 | II-8.4.3 | MATRÍCULA DE LOS CURSOS DE FORMACIÓN BRINDADOS POR EL CENTRO DE FORMACIÓN PENITENCIARIA DE | C | 1 | estudiantes | · | · | · | C | C |
-| II-8.4.4 | INGRESO, MATRÍCULA Y EGRESO DE LAS OFERTAS EDUCATIVAS DE LA ESCUELA MULTIDISCIPLINARIA DE  | B | 2 | estudiantes | · | · | · | · | B |
+| II-8.4.4 | INGRESO, MATRÍCULA Y EGRESO DE LAS OFERTAS EDUCATIVAS DE LA ESCUELA MULTIDISCIPLINARIA DE  | B | 1 | estudiantes | · | · | · | · | B |
 
 ## Cambios de encabezado entre años (ola 1)
 
@@ -1388,6 +1388,10 @@ etiquetados con su comprobación con sumas (D5), y columnas con datos de otro a�
   - C `MATRÍCULA/SEXO/V` → `RELEVAMIENTO NO FORMAL/MATRÍCULA/SEXO/V` (renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas); desde 2023, los cursos del Centro de Altos Estudios Nacionales (mantenedor, #300))
   - D `MATRÍCULA/SEXO/M` → `RELEVAMIENTO NO FORMAL/MATRÍCULA/SEXO/M` (renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas); desde 2023, los cursos del Centro de Altos Estudios Nacionales (mantenedor, #300))
   - E `MATRÍCULA/SEXO/SD` → `RELEVAMIENTO NO FORMAL/MATRÍCULA/SEXO/SD` (renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas); desde 2023, los cursos del Centro de Altos Estudios Nacionales (mantenedor, #300))
+- **II-8.4.4 2024:**
+  - B `TOTAL` → `INGRESO/TOTAL` (B = C + D)
+  - E `TOTAL` → `MATRÍCULA/TOTAL` (E = F + G)
+  - H `TOTAL` → `EGRESO/TOTAL` (H = I + J)
 
 ## Conceptos según el anuario 2024 (D6, F4.3b-2)
 
@@ -11020,17 +11024,17 @@ Título, tipo, filas, rutas de encabezado (celdas combinadas aplanadas) y pie co
 
 <details><summary><b>II-8.4.4</b></summary>
 
-**2024** · hoja «II-8.4.4» · tipo B · 3 filas · INGRESO, MATRÍCULA Y EGRESO DE LAS OFERTAS EDUCATIVAS DE LA ESCUELA MULTIDISCIPLINARIA DE ARTE DRAMÁTICO MARGARITA XIRGU, SEGÚN SEXO (Todo el país, 2024)
+**2024** · hoja «II-8.4.4» · tipo B · 4 filas · INGRESO, MATRÍCULA Y EGRESO DE LAS OFERTAS EDUCATIVAS DE LA ESCUELA MULTIDISCIPLINARIA DE ARTE DRAMÁTICO MARGARITA XIRGU, SEGÚN SEXO (Todo el país, 2024)
 
 - `TOTAL`
-- `INGRESO/SEXO/V/23`
+- `INGRESO/SEXO/V`
 - `INGRESO/SEXO/M`
 - `TOTAL`
 - `MATRÍCULA/SEXO/V`
 - `MATRÍCULA/SEXO/M`
-- `TOTAL/20`
-- `EGRESO/SEXO/V/5`
-- `EGRESO/SEXO/M/15`
+- `TOTAL`
+- `EGRESO/SEXO/V`
+- `EGRESO/SEXO/M`
 - *Fuente: Escuela Multidisciplinaria de Arte Dramático Margarita Xirgu*
 
 </details>

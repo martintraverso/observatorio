@@ -107,6 +107,7 @@ repetidas:
   II-8.1.7: derecha  # #300: los «TOTAL» de INGRESADOS, MATRICULADOS y EGRESADOS
   II-8.3.1: derecha  # #300: «TOTAL» de estudiantes, docentes y (2020) funcionarios
   II-8.4.1: derecha  # #300: «TOTAL» de MATRÍCULA y DOCENTES
+  II-8.4.4: derecha  # #327: los «TOTAL» de INGRESO, MATRÍCULA y EGRESO
 
 # renombres (D5): columnas cuyo encabezado en el archivo está mal; el concepto se decide comparando con los
 # años vecinos. Clave: columna del archivo de ese año.
@@ -700,6 +701,7 @@ solo_filas:
   II-8.4.1: ["PÚBLICO TOTAL$", "PRIVADO TOTAL$"]  # 2020–2022: el total, la pública y la privada
   II-8.4.2: *solo_el_total
   II-8.4.3: *solo_el_total
+  II-8.4.4: *solo_el_total  # #327: el total, no las carreras
 
 # columnas_fuera_del_cuadro (#255): columnas sin encabezado, a la derecha del cuadro, con números sueltos que no son
 # del cuadro (cuentas de trabajo). Se marcan `omitir`: no se cargan y el archivo no frena por ellas (AC-E9).
@@ -835,6 +837,12 @@ filas_de_establecimiento:
               De 40 hs y más semanales, PNET, Río Negro (Fray Bentos), Río Negro (Young)]
   II-8.1.6: *cecap
   II-8.2.1: *cecap
+
+# filas_sin_rotulo (#327): filas de datos que el archivo publica sin rótulo; sin él, se leerían como parte del
+# encabezado. Por cuadro y año: {fila: rótulo}. II-8.4.4 2024: la fila 9 es el total (= la suma de las carreras).
+filas_sin_rotulo:
+  II-8.4.4:
+    2024: {9: TOTAL}
 
 # tipos_a_mano (#173, mantenedor): tipo que la clasificación automática no reconoce. II-6.2.1 queda C por los IFD y
 # CERP, pero sus filas son país, Montevideo, el resto del país y los 18 departamentos (con la ciudad en el rótulo).
