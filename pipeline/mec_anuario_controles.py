@@ -37,7 +37,8 @@ NIVELES = {"pais", "region", "departamento"}
 CAMBIO = 0.20
 PATRONES = ({"v", "m"}, {"publica", "privada"}, {"urbana", "rural"}, {"urbano", "rural"})
 AGRUPADORES = {"sexo", "forma de administracion", "area demografica", "area", "tipo de educacion", "categoria"}
-SEXO = {"varon": "v", "varones": "v", "v": "v", "mujer": "m", "mujeres": "m", "m": "m"}
+SEXO = {"varon": "v", "varones": "v", "v": "v", "mujer": "m", "mujeres": "m", "m": "m",
+        "sd": "sin dato"}  # #300: «SD» (sin dato de sexo) es parte del desglose, como «sin dato»
 
 
 def _norm(ruta: str) -> tuple[str, ...]:

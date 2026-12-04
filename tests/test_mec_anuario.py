@@ -779,3 +779,47 @@ def test_299_un_centro_nuevo_o_una_fila_sin_rotulo_con_datos_frenan():
             cuadro("II-8.1.6", 2023)
     finally:
         mec.celdas_de = original
+
+
+# ---------------------------------------------------------------- #300: otras instituciones (II-8.1.7, II-8.3.1, II-8.4.1–3)
+
+def test_300_ii_8_1_7_el_total_y_las_instituciones_suman():
+    """#300 (mantenedor): el TOTAL y las instituciones, sin los cursos; las instituciones suman el TOTAL (AC-E19). El IPES
+    de 2024, con su nombre completo, conserva el id (AC-E13)."""
+    c = cuadro("II-8.1.7", 2024)
+    d = c.datos.set_index("indicador").valor
+    inst = d[d.index.str.startswith("edu_ii_8_1_7_ingresados_total__") & ~d.index.str.endswith("__total")]
+    assert d["edu_ii_8_1_7_ingresados_total__total"] == 6488 == inst.sum()
+    assert "edu_ii_8_1_7_ingresados_total__ipes" in d.index and "edu_ii_8_1_7_ingresados_total__ucu" in d.index
+    assert not any("diploma" in i or "taller" in i for i in d.index)  # los cursos no se cargan
+    # 2023: el TOTAL incluye instituciones que no publican el sexo (excepción de AC-E19 con su motivo)
+    assert valor(cuadro("II-8.1.7", 2023), "edu_ii_8_1_7_ingresados_total__total", "pais/UY") == 10423
+    assert "no publican el sexo" in MANUAL["controles_excepciones"]["AC-E19"]["II-8.1.7"][2023]["motivo"]
+
+
+def test_300_solo_el_total_de_cada_cuadro():
+    """#300 (mantenedor): de II-8.3.1, II-8.4.1–3 solo el total (no las áreas de conocimiento)."""
+    for cod, anio, ind, esperado in [("II-8.3.1", 2024, "edu_ii_8_3_1_cursos_cantidad__total", 87),
+                                     ("II-8.4.1", 2024, "edu_ii_8_4_1_total__total", 10046),
+                                     ("II-8.4.2", 2023, "edu_ii_8_4_2_ingreso_total__total", 353),
+                                     ("II-8.4.3", 2024, "edu_ii_8_4_3_total__total", 2762)]:
+        c = cuadro(cod, anio)
+        assert valor(c, ind, "pais/UY") == esperado
+        assert set(c.datos.indicador.str.split("__").str[1]) == {"total"}, cod
+    # «SD» (sin dato de sexo) entra en el desglose: V + M + SD = total (AC-E19)
+    d = cuadro("II-8.4.3", 2024).datos.set_index("indicador").valor
+    assert d["edu_ii_8_4_3_matricula_sexo_v__total"] + d["edu_ii_8_4_3_matricula_sexo_m__total"] \
+        + d["edu_ii_8_4_3_matricula_sexo_sd__total"] == d["edu_ii_8_4_3_total__total"]
+
+
+def test_300_el_relevamiento_2020_2022_es_otro_concepto():
+    """#300 (AC-E13): II-8.4.1 y II-8.4.2 de 2020–2022 (relevamiento de educación no formal) van con ids propios, distintos
+    de los cursos de 2023–2024; en 2020 «M | F» es varón y mujer."""
+    for cod in ("II-8.4.1", "II-8.4.2"):
+        m = REG["cuadros"][cod]["mapeo"]
+        viejos = {x["id"] for a in (2020, 2021, 2022) for x in m[a]}
+        nuevos = {x["id"] for a in (2023, 2024) for x in m[a]}
+        assert not viejos & nuevos and all("relevamiento_no_formal" in i for i in viejos)
+    m20 = {x["col"]: x["id"] for x in REG["cuadros"]["II-8.4.1"]["mapeo"][2020]}
+    assert m20["C"].endswith("matricula_sexo_v") and m20["D"].endswith("matricula_sexo_m")
+    assert MANUAL["rotulos_de_fila"]["II-8.4.2"]["MONTEVIDEO"] == "TOTAL MONTEVIDEO"
