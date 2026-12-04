@@ -93,6 +93,9 @@ def ola(codigo: str) -> int:
     # F4.8e2 (#299): CECAP y su personal docente
     if n in ((8, 1, 5), (8, 1, 6), (8, 2, 1)):
         return 1
+    # F4.8e3 (#300): otras instituciones de formación para jóvenes y adultos
+    if n == (8, 1, 7) or n[:2] in ((8, 3), (8, 4)):
+        return 1
     return 2
 
 
