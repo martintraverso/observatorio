@@ -350,3 +350,31 @@ def test_283_ii_2_2_17_el_total_de_2024_solo_publica_va_a_otro_id():
     assert ids[2024]["B"] == "edu_ii_2_2_17_solo_publica_total"
     assert all(ids[a]["B"] == "edu_ii_2_2_17_total" for a in (2020, 2021, 2022, 2023))
     assert all(ids[a]["C"] == "edu_ii_2_2_17_publica_total" for a in ids)
+
+
+# ---------------------------------------------------------------- #301: completitud (AC-E33)
+
+def sin_tratar(reg: dict) -> list[str]:
+    """Cuadros-año del registro que no están mapeados ni listados con un motivo (`sin_cargar`)."""
+    return [f"{cod} {a}" for cod, e in reg["cuadros"].items() for a in e["anios"]
+            if not (e.get("mapeo") or {}).get(a) and not (e.get("sin_cargar") or {}).get(a)]
+
+
+def test_ac_e33_cada_cuadro_de_cada_anio_esta_mapeado_o_tiene_motivo():
+    """#301 (AC-E33): todo código de cuadro de 2020–2024 (el registro sale de los anuarios completos) está mapeado o
+    listado con su motivo; ninguno queda en la ola 2 sin motivo. Un cuadro sin ninguna de las dos cosas hace fallar."""
+    assert sin_tratar(REG) == []
+    assert [c for c, e in REG["cuadros"].items() if e["ola"] == 2 and not e.get("sin_cargar")] == []
+    assert set(REG["cuadros"]["II-7.2.8"]["sin_cargar"]) == {2020, 2021, 2022, 2023, 2024}
+    import copy
+
+    import mec_anuario as mec
+    # cada hoja de cuadro de los fixtures (2023 y 2024, todas las hojas) está en el registro con ese año
+    for anio in (2023, 2024):
+        hojas = {h.strip() for h in mec.nombres_de_hojas((FIXTURES / f"{anio}.xlsx").read_bytes())
+                 if re.fullmatch(r"\s*II-\d+\.\d+\.\d+\s*", h)}  # como CODIGO_HOJA del inventario
+        assert hojas and {c for c in hojas if anio not in REG["cuadros"].get(c, {}).get("anios", [])} == set()
+    # sin el motivo, el control lo encuentra
+    copia = copy.deepcopy(REG)
+    del copia["cuadros"]["II-7.2.8"]["sin_cargar"][2022]
+    assert sin_tratar(copia) == ["II-7.2.8 2022"]

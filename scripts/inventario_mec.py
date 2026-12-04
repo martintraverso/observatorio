@@ -683,6 +683,9 @@ def escribir_registro(ex: dict, archivos: dict) -> None:
         tipos = {a: ex[a]["cuadros"][cod]["tipo"] for a in presentes}  # AC-E2: tipo por año (None = sin datos)
         e = {"titulo": re.sub(r"\s*\(Todo el país.*", "", ult["titulo"]), "tipos": tipos,
              "ola": ola(cod), "unidad": ult["unidad"], "anios": presentes}
+        if ola(cod) != 1:  # #301 (AC-E33): un cuadro que no se mapea figura con su motivo por año
+            if (mot := manual.get("cuadros_sin_cargar", {}).get(cod)):
+                e["sin_cargar"] = {a: mot[a] for a in presentes if a in mot}
         if ola(cod) == 1:
             e["mapeo"] = {}
             for a in presentes:

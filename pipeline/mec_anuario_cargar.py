@@ -513,7 +513,9 @@ def cuadros_reporte(fuente: dict, faltan: list[str]) -> list[str]:
     cuadros = fuente["cuadros"]
     mapeados = sorted(c for c, e in cuadros.items() if e.get("ola") == 1 and any((e.get("mapeo") or {}).values()))
     sin_carga = {c: e for c, e in cuadros.items() if c not in mapeados}
-    motivos = collections.Counter("ola 2 (F4.8)" if e.get("ola") == 2 else "sin mapeo" for e in sin_carga.values())
+    # #301: un cuadro sin mapeo con su motivo (p. ej. II-7.2.8, que se carga aparte) no es «ola 2»
+    motivos = collections.Counter("con motivo" if e.get("sin_cargar") else "ola 2 (F4.8)" if e.get("ola") == 2
+                                  else "sin mapeo" for e in sin_carga.values())
     salteados = [f"{c} {a}: {m}" for c, e in cuadros.items() for a, m in (e.get("sin_cargar") or {}).items()]
     return ["### Cuadros (AC-E24)", "", f"Mapeados y cargados (ola 1): {len(mapeados)}. Listados sin carga: "
             f"{len(sin_carga)} ({', '.join(f'{n} {k}' for k, n in motivos.items())}). Faltantes: {len(faltan)}.",
