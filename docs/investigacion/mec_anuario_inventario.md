@@ -122,12 +122,12 @@ Ola por cuadro y tipo por año; «·» = no está ese año; «∅» = sin datos 
 | II-8.1.4 | ESTUDIANTES MATRICULADOS EN EDUCACIÓN TÉCNICA POR TIPO DE CURSO SEGÚN ÁREAS Y SECTORES DE  | B | 1 | estudiantes | B | B | B | B | B |
 | II-8.1.5 | ESTUDIANTES INGRESADOS, MATRICULADOS Y EGRESADOS EN CECAP POR SEXO, SEGÚN DEPARTAMENTO Y E | A | 1 | estudiantes | A | A | A | A | A |
 | II-8.1.6 | ESTUDIANTES CON EGRESO ANTICIPADO Y DESVINCULADOS DE CECAP POR SEXO, SEGÚN DEPARTAMENTO Y  | A | 1 | estudiantes | A | A | A | A | A |
-| II-8.1.7 | ESTUDIANTES INGRESADOS, MATRICULADOS Y EGRESADOS EN OFERTAS EDUCATIVAS NO TERCIARIAS DE IN | C | 2 | estudiantes | C | C | C | C | C |
+| II-8.1.7 | ESTUDIANTES INGRESADOS, MATRICULADOS Y EGRESADOS EN OFERTAS EDUCATIVAS NO TERCIARIAS DE IN | C | 1 | estudiantes | C | C | C | C | C |
 | II-8.2.1 | PERSONAL DOCENTE DE CECAP, POR SEXO, REGIÓN Y DEPARTAMENTO SEGÚN CARGA HORARIA SEMANAL | A | 1 | docentes | A | A | A | A | A |
-| II-8.3.1 | CANTIDAD DE CURSOS, ESTUDIANTES MATRICULADOS Y DOCENTES SEGÚN ÁREA DE CONOCIMIENTO - COCAP | B | 2 | docentes | B | B | B | B | B |
-| II-8.4.1 | MATRÍCULA DE LOS CURSOS DE FORMACIÓN BRINDADOS POR EL MINISTERIO DE DEFENSA NACIONAL POR Á | B/C | 2 | estudiantes | C | C | B | B | B |
-| II-8.4.2 | INGRESO, MATRÍCULA Y EGRESO DE LOS CURSOS DICTADOS POR EL CENTRO DE ALTOS ESTUDIOS NACIONA | B | 2 | estudiantes | B | B | B | B | B |
-| II-8.4.3 | MATRÍCULA DE LOS CURSOS DE FORMACIÓN BRINDADOS POR EL CENTRO DE FORMACIÓN PENITENCIARIA DE | C | 2 | estudiantes | · | · | · | C | C |
+| II-8.3.1 | CANTIDAD DE CURSOS, ESTUDIANTES MATRICULADOS Y DOCENTES SEGÚN ÁREA DE CONOCIMIENTO - COCAP | B | 1 | docentes | B | B | B | B | B |
+| II-8.4.1 | MATRÍCULA DE LOS CURSOS DE FORMACIÓN BRINDADOS POR EL MINISTERIO DE DEFENSA NACIONAL POR Á | B/C | 1 | estudiantes | C | C | B | B | B |
+| II-8.4.2 | INGRESO, MATRÍCULA Y EGRESO DE LOS CURSOS DICTADOS POR EL CENTRO DE ALTOS ESTUDIOS NACIONA | B | 1 | estudiantes | B | B | B | B | B |
+| II-8.4.3 | MATRÍCULA DE LOS CURSOS DE FORMACIÓN BRINDADOS POR EL CENTRO DE FORMACIÓN PENITENCIARIA DE | C | 1 | estudiantes | · | · | · | C | C |
 | II-8.4.4 | INGRESO, MATRÍCULA Y EGRESO DE LAS OFERTAS EDUCATIVAS DE LA ESCUELA MULTIDISCIPLINARIA DE  | B | 2 | estudiantes | · | · | · | · | B |
 
 ## Cambios de encabezado entre años (ola 1)
@@ -209,6 +209,12 @@ signifique lo mismo: ver la sección siguiente.
 - **II-7.2.7**, 2023 → 2024: + `EGRESO/SEXO/M`; + `EGRESO/SEXO/V`; + `INGRESO/SEXO/M`; + `INGRESO/SEXO/V`; + `MATRÍCULA/SEXO/M`; + `MATRÍCULA/SEXO/V`; − `EGRESADOS/SEXO/M`; − `EGRESADOS/SEXO/V`; − `INGRESADOS/SEXO/M`; − `INGRESADOS/SEXO/V`; − `MATRICULADOS/SEXO/M`; − `MATRICULADOS/SEXO/V`
 - **II-8.1.2**, 2020 → 2021: + `11 años`; + `12 años`; + `13 años`; + `18 años`; + `19 años`; + `20 años`; + `21 años`; + `22 años`; + `23 años`; + `24 años`; + `30 y más años`; − `18años`; − `19años`; − `20 a 24 años`; − `30 años y más`
 - **II-8.2.1**, 2022 → 2023: − `DOCENTES/SEXO/M`; − `DOCENTES/SEXO/V`
+- **II-8.3.1**, 2020 → 2021: + `RECURSOS HUMANOS/DOCENTES/SD`; − `CURSOS/HORAS`; − `RECURSOS HUMANOS/FUNCIONARIOS/M`; − `RECURSOS HUMANOS/FUNCIONARIOS/V`; − `RECURSOS HUMANOS/TOTAL`
+- **II-8.3.1**, 2021 → 2022: − `RECURSOS HUMANOS/DOCENTES/SD`
+- **II-8.4.1**, 2020 → 2021: + `DOCENTES/SEXO/V`; + `MATRÍCULA/SEXO/V`; − `DOCENTES/SEXO/F`; − `MATRÍCULA/SEXO/F`
+- **II-8.4.1**, 2022 → 2023: − `DOCENTES/SEXO/M`; − `DOCENTES/SEXO/SD`; − `DOCENTES/SEXO/V`; − `MATRÍCULA/SEXO/SD`
+- **II-8.4.2**, 2020 → 2021: + `MATRÍCULA/SEXO/V`; − `MATRÍCULA/SEXO/F`
+- **II-8.4.2**, 2022 → 2023: + `EGRESO/Mujer`; + `EGRESO/Total`; + `EGRESO/Varón`; + `INGRESO/Mujer`; + `INGRESO/Total`; + `INGRESO/Varón`; + `MATRÍCULA/Mujer`; + `MATRÍCULA/Varón`; − `MATRÍCULA/SEXO/M`; − `MATRÍCULA/SEXO/SD`; − `MATRÍCULA/SEXO/V`
 
 ## Mismo encabezado, otro significado
 
@@ -1304,6 +1310,84 @@ etiquetados con su comprobación con sumas (D5), y columnas con datos de otro a�
 - **II-8.1.6 2024:**
   - B `TOTAL` → `EGRESO ANTICIPADO/TOTAL` (B = C + D)
   - E `TOTAL` → `DESVINCULADOS/TOTAL` (E = F + G)
+- **II-8.1.7 2020:**
+  - B `TOTAL` → `INGRESADOS/TOTAL` (renombre a mano: cada «TOTAL» es el de INGRESADOS, MATRICULADOS y EGRESADOS (como en 2024), pero incluye instituciones que no publican el sexo: no es V + M (#300))
+  - E `TOTAL` → `MATRICULADOS/TOTAL` (renombre a mano: cada «TOTAL» es el de INGRESADOS, MATRICULADOS y EGRESADOS (como en 2024), pero incluye instituciones que no publican el sexo: no es V + M (#300))
+  - H `TOTAL` → `EGRESADOS/TOTAL` (renombre a mano: cada «TOTAL» es el de INGRESADOS, MATRICULADOS y EGRESADOS (como en 2024), pero incluye instituciones que no publican el sexo: no es V + M (#300))
+- **II-8.1.7 2021:**
+  - B `TOTAL` → `INGRESADOS/TOTAL` (renombre a mano: cada «TOTAL» es el de INGRESADOS, MATRICULADOS y EGRESADOS (como en 2024), pero incluye instituciones que no publican el sexo: no es V + M (#300))
+  - E `TOTAL` → `MATRICULADOS/TOTAL` (renombre a mano: cada «TOTAL» es el de INGRESADOS, MATRICULADOS y EGRESADOS (como en 2024), pero incluye instituciones que no publican el sexo: no es V + M (#300))
+  - H `TOTAL` → `EGRESADOS/TOTAL` (renombre a mano: cada «TOTAL» es el de INGRESADOS, MATRICULADOS y EGRESADOS (como en 2024), pero incluye instituciones que no publican el sexo: no es V + M (#300))
+- **II-8.1.7 2022:**
+  - B `TOTAL` → `INGRESADOS/TOTAL` (renombre a mano: cada «TOTAL» es el de INGRESADOS, MATRICULADOS y EGRESADOS (como en 2024), pero incluye instituciones que no publican el sexo: no es V + M (#300))
+  - E `TOTAL` → `MATRICULADOS/TOTAL` (renombre a mano: cada «TOTAL» es el de INGRESADOS, MATRICULADOS y EGRESADOS (como en 2024), pero incluye instituciones que no publican el sexo: no es V + M (#300))
+  - H `TOTAL` → `EGRESADOS/TOTAL` (renombre a mano: cada «TOTAL» es el de INGRESADOS, MATRICULADOS y EGRESADOS (como en 2024), pero incluye instituciones que no publican el sexo: no es V + M (#300))
+- **II-8.1.7 2023:**
+  - B `TOTAL` → `INGRESADOS/TOTAL` (renombre a mano: cada «TOTAL» es el de INGRESADOS, MATRICULADOS y EGRESADOS (como en 2024), pero incluye instituciones que no publican el sexo: no es V + M (#300))
+  - E `TOTAL` → `MATRICULADOS/TOTAL` (renombre a mano: cada «TOTAL» es el de INGRESADOS, MATRICULADOS y EGRESADOS (como en 2024), pero incluye instituciones que no publican el sexo: no es V + M (#300))
+  - H `TOTAL` → `EGRESADOS/TOTAL` (renombre a mano: cada «TOTAL» es el de INGRESADOS, MATRICULADOS y EGRESADOS (como en 2024), pero incluye instituciones que no publican el sexo: no es V + M (#300))
+- **II-8.1.7 2024:**
+  - B `TOTAL` → `INGRESADOS/TOTAL` (B = C + D)
+  - E `TOTAL` → `MATRICULADOS/TOTAL` (E = F + G)
+  - H `TOTAL` → `EGRESADOS/TOTAL` (H = I + J)
+- **II-8.3.1 2020:**
+  - D `TOTAL` → `ESTUDIANTES MATRICULADOS/TOTAL` (renombre a mano: el primer «TOTAL» es la matrícula (= V + M), como «ESTUDIANTES MATRICULADOS/TOTAL» de 2021–2024 (#300))
+  - G `RECURSOS HUMANOS/TOTAL` → `RECURSOS HUMANOS/DOCENTES/TOTAL` (G = H + I)
+  - J `RECURSOS HUMANOS/TOTAL` → `RECURSOS HUMANOS/FUNCIONARIOS/TOTAL` (J = K + L)
+- **II-8.3.1 2021:**
+  - C `TOTAL` → `ESTUDIANTES MATRICULADOS/TOTAL` (C = D + E)
+  - F `TOTAL` → `RECURSOS HUMANOS/DOCENTES/TOTAL` (renombre a mano: el «TOTAL» de RECURSOS HUMANOS es el de docentes (los únicos recursos humanos desde 2021), como en 2020 (#300))
+- **II-8.3.1 2022:**
+  - C `TOTAL` → `ESTUDIANTES MATRICULADOS/TOTAL` (C = D + E)
+  - F `TOTAL` → `RECURSOS HUMANOS/DOCENTES/TOTAL` (renombre a mano: el «TOTAL» de RECURSOS HUMANOS es el de docentes (los únicos recursos humanos desde 2021), como en 2020 (#300))
+- **II-8.3.1 2023:**
+  - C `TOTAL` → `ESTUDIANTES MATRICULADOS/TOTAL` (C = D + E)
+  - F `TOTAL` → `RECURSOS HUMANOS/DOCENTES/TOTAL` (renombre a mano: el «TOTAL» de RECURSOS HUMANOS es el de docentes (los únicos recursos humanos desde 2021), como en 2020 (#300))
+- **II-8.3.1 2024:**
+  - C `TOTAL` → `ESTUDIANTES MATRICULADOS/TOTAL` (C = D + E)
+  - F `TOTAL` → `RECURSOS HUMANOS/DOCENTES/TOTAL` (renombre a mano: el «TOTAL» de RECURSOS HUMANOS es el de docentes (los únicos recursos humanos desde 2021), como en 2020 (#300))
+- **II-8.4.1 2020:**
+  - B `TOTAL` → `RELEVAMIENTO NO FORMAL/MATRÍCULA/TOTAL` (renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas); desde 2023, los cursos del Ministerio de Defensa Nacional (mantenedor, #300). En 2020 el sexo dice «M | F» (masculino y femenino): M es varón y F mujer)
+  - C `MATRÍCULA/SEXO/M` → `RELEVAMIENTO NO FORMAL/MATRÍCULA/SEXO/V` (renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas); desde 2023, los cursos del Ministerio de Defensa Nacional (mantenedor, #300). En 2020 el sexo dice «M | F» (masculino y femenino): M es varón y F mujer)
+  - D `MATRÍCULA/SEXO/F` → `RELEVAMIENTO NO FORMAL/MATRÍCULA/SEXO/M` (renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas); desde 2023, los cursos del Ministerio de Defensa Nacional (mantenedor, #300). En 2020 el sexo dice «M | F» (masculino y femenino): M es varón y F mujer)
+  - E `MATRÍCULA/SEXO/SD` → `RELEVAMIENTO NO FORMAL/MATRÍCULA/SEXO/SD` (renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas); desde 2023, los cursos del Ministerio de Defensa Nacional (mantenedor, #300). En 2020 el sexo dice «M | F» (masculino y femenino): M es varón y F mujer)
+  - F `TOTAL` → `RELEVAMIENTO NO FORMAL/DOCENTES/TOTAL` (renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas); desde 2023, los cursos del Ministerio de Defensa Nacional (mantenedor, #300). En 2020 el sexo dice «M | F» (masculino y femenino): M es varón y F mujer)
+  - G `DOCENTES/SEXO/M` → `RELEVAMIENTO NO FORMAL/DOCENTES/SEXO/V` (renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas); desde 2023, los cursos del Ministerio de Defensa Nacional (mantenedor, #300). En 2020 el sexo dice «M | F» (masculino y femenino): M es varón y F mujer)
+  - H `DOCENTES/SEXO/F` → `RELEVAMIENTO NO FORMAL/DOCENTES/SEXO/M` (renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas); desde 2023, los cursos del Ministerio de Defensa Nacional (mantenedor, #300). En 2020 el sexo dice «M | F» (masculino y femenino): M es varón y F mujer)
+  - I `DOCENTES/SEXO/SD` → `RELEVAMIENTO NO FORMAL/DOCENTES/SEXO/SD` (renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas); desde 2023, los cursos del Ministerio de Defensa Nacional (mantenedor, #300). En 2020 el sexo dice «M | F» (masculino y femenino): M es varón y F mujer)
+- **II-8.4.1 2021:**
+  - B `TOTAL` → `RELEVAMIENTO NO FORMAL/MATRÍCULA/TOTAL` (renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas); desde 2023, los cursos del Ministerio de Defensa Nacional (mantenedor, #300))
+  - C `MATRÍCULA/SEXO/V` → `RELEVAMIENTO NO FORMAL/MATRÍCULA/SEXO/V` (renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas); desde 2023, los cursos del Ministerio de Defensa Nacional (mantenedor, #300))
+  - D `MATRÍCULA/SEXO/M` → `RELEVAMIENTO NO FORMAL/MATRÍCULA/SEXO/M` (renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas); desde 2023, los cursos del Ministerio de Defensa Nacional (mantenedor, #300))
+  - E `MATRÍCULA/SEXO/SD` → `RELEVAMIENTO NO FORMAL/MATRÍCULA/SEXO/SD` (renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas); desde 2023, los cursos del Ministerio de Defensa Nacional (mantenedor, #300))
+  - F `TOTAL` → `RELEVAMIENTO NO FORMAL/DOCENTES/TOTAL` (renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas); desde 2023, los cursos del Ministerio de Defensa Nacional (mantenedor, #300))
+  - G `DOCENTES/SEXO/V` → `RELEVAMIENTO NO FORMAL/DOCENTES/SEXO/V` (renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas); desde 2023, los cursos del Ministerio de Defensa Nacional (mantenedor, #300))
+  - H `DOCENTES/SEXO/M` → `RELEVAMIENTO NO FORMAL/DOCENTES/SEXO/M` (renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas); desde 2023, los cursos del Ministerio de Defensa Nacional (mantenedor, #300))
+  - I `DOCENTES/SEXO/SD` → `RELEVAMIENTO NO FORMAL/DOCENTES/SEXO/SD` (renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas); desde 2023, los cursos del Ministerio de Defensa Nacional (mantenedor, #300))
+- **II-8.4.1 2022:**
+  - B `TOTAL` → `RELEVAMIENTO NO FORMAL/MATRÍCULA/TOTAL` (renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas); desde 2023, los cursos del Ministerio de Defensa Nacional (mantenedor, #300))
+  - C `MATRÍCULA/SEXO/V` → `RELEVAMIENTO NO FORMAL/MATRÍCULA/SEXO/V` (renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas); desde 2023, los cursos del Ministerio de Defensa Nacional (mantenedor, #300))
+  - D `MATRÍCULA/SEXO/M` → `RELEVAMIENTO NO FORMAL/MATRÍCULA/SEXO/M` (renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas); desde 2023, los cursos del Ministerio de Defensa Nacional (mantenedor, #300))
+  - E `MATRÍCULA/SEXO/SD` → `RELEVAMIENTO NO FORMAL/MATRÍCULA/SEXO/SD` (renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas); desde 2023, los cursos del Ministerio de Defensa Nacional (mantenedor, #300))
+  - F `TOTAL` → `RELEVAMIENTO NO FORMAL/DOCENTES/TOTAL` (renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas); desde 2023, los cursos del Ministerio de Defensa Nacional (mantenedor, #300))
+  - G `DOCENTES/SEXO/V` → `RELEVAMIENTO NO FORMAL/DOCENTES/SEXO/V` (renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas); desde 2023, los cursos del Ministerio de Defensa Nacional (mantenedor, #300))
+  - H `DOCENTES/SEXO/M` → `RELEVAMIENTO NO FORMAL/DOCENTES/SEXO/M` (renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas); desde 2023, los cursos del Ministerio de Defensa Nacional (mantenedor, #300))
+  - I `DOCENTES/SEXO/SD` → `RELEVAMIENTO NO FORMAL/DOCENTES/SEXO/SD` (renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas); desde 2023, los cursos del Ministerio de Defensa Nacional (mantenedor, #300))
+- **II-8.4.2 2020:**
+  - B `MATRÍCULA/TOTAL` → `RELEVAMIENTO NO FORMAL/MATRÍCULA/TOTAL` (renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas); desde 2023, los cursos del Centro de Altos Estudios Nacionales (mantenedor, #300). En 2020 el sexo dice «M | F» (masculino y femenino): M es varón y F mujer)
+  - C `MATRÍCULA/SEXO/M` → `RELEVAMIENTO NO FORMAL/MATRÍCULA/SEXO/V` (renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas); desde 2023, los cursos del Centro de Altos Estudios Nacionales (mantenedor, #300). En 2020 el sexo dice «M | F» (masculino y femenino): M es varón y F mujer)
+  - D `MATRÍCULA/SEXO/F` → `RELEVAMIENTO NO FORMAL/MATRÍCULA/SEXO/M` (renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas); desde 2023, los cursos del Centro de Altos Estudios Nacionales (mantenedor, #300). En 2020 el sexo dice «M | F» (masculino y femenino): M es varón y F mujer)
+  - E `MATRÍCULA/SEXO/SD` → `RELEVAMIENTO NO FORMAL/MATRÍCULA/SEXO/SD` (renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas); desde 2023, los cursos del Centro de Altos Estudios Nacionales (mantenedor, #300). En 2020 el sexo dice «M | F» (masculino y femenino): M es varón y F mujer)
+- **II-8.4.2 2021:**
+  - B `MATRÍCULA/TOTAL` → `RELEVAMIENTO NO FORMAL/MATRÍCULA/TOTAL` (renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas); desde 2023, los cursos del Centro de Altos Estudios Nacionales (mantenedor, #300))
+  - C `MATRÍCULA/SEXO/V` → `RELEVAMIENTO NO FORMAL/MATRÍCULA/SEXO/V` (renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas); desde 2023, los cursos del Centro de Altos Estudios Nacionales (mantenedor, #300))
+  - D `MATRÍCULA/SEXO/M` → `RELEVAMIENTO NO FORMAL/MATRÍCULA/SEXO/M` (renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas); desde 2023, los cursos del Centro de Altos Estudios Nacionales (mantenedor, #300))
+  - E `MATRÍCULA/SEXO/SD` → `RELEVAMIENTO NO FORMAL/MATRÍCULA/SEXO/SD` (renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas); desde 2023, los cursos del Centro de Altos Estudios Nacionales (mantenedor, #300))
+- **II-8.4.2 2022:**
+  - B `MATRÍCULA/TOTAL` → `RELEVAMIENTO NO FORMAL/MATRÍCULA/TOTAL` (renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas); desde 2023, los cursos del Centro de Altos Estudios Nacionales (mantenedor, #300))
+  - C `MATRÍCULA/SEXO/V` → `RELEVAMIENTO NO FORMAL/MATRÍCULA/SEXO/V` (renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas); desde 2023, los cursos del Centro de Altos Estudios Nacionales (mantenedor, #300))
+  - D `MATRÍCULA/SEXO/M` → `RELEVAMIENTO NO FORMAL/MATRÍCULA/SEXO/M` (renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas); desde 2023, los cursos del Centro de Altos Estudios Nacionales (mantenedor, #300))
+  - E `MATRÍCULA/SEXO/SD` → `RELEVAMIENTO NO FORMAL/MATRÍCULA/SEXO/SD` (renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas); desde 2023, los cursos del Centro de Altos Estudios Nacionales (mantenedor, #300))
 
 ## Conceptos según el anuario 2024 (D6, F4.3b-2)
 
@@ -1514,6 +1598,12 @@ de 2024 (`equivale_2024`); las demás conservan su id con un `motivo_d6`. Lo que
   - 1 × categoría o columna que 2024 no publica (discontinuada o reclasificada)
 - **II-8.2.1:** 0 equivalencias, 6 con motivo
   - 6 × categoría o columna que 2024 no publica (discontinuada o reclasificada)
+- **II-8.3.1:** 0 equivalencias, 5 con motivo
+  - 5 × categoría o columna que 2024 no publica (discontinuada o reclasificada)
+- **II-8.4.1:** 0 equivalencias, 24 con motivo
+  - 24 × categoría o columna que 2024 no publica (discontinuada o reclasificada)
+- **II-8.4.2:** 0 equivalencias, 12 con motivo
+  - 12 × categoría o columna que 2024 no publica (discontinuada o reclasificada)
 
 ## Encabezados completados (revisar)
 

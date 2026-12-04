@@ -104,6 +104,9 @@ repetidas:
   II-8.1.1: derecha  # #298: B es una columna vacía bajo «TOTAL» (separador); C es el total, = varones + mujeres
   II-8.1.5: derecha  # #299: cada «TOTAL» es el de INGRESADOS, MATRICULADOS y EGRESADOS, a su derecha
   II-8.1.6: derecha  # #299: los «TOTAL» de EGRESO ANTICIPADO y DESVINCULADOS
+  II-8.1.7: derecha  # #300: los «TOTAL» de INGRESADOS, MATRICULADOS y EGRESADOS
+  II-8.3.1: derecha  # #300: «TOTAL» de estudiantes, docentes y (2020) funcionarios
+  II-8.4.1: derecha  # #300: «TOTAL» de MATRÍCULA y DOCENTES
 
 # renombres (D5): columnas cuyo encabezado en el archivo está mal; el concepto se decide comparando con los
 # años vecinos. Clave: columna del archivo de ese año.
@@ -308,6 +311,83 @@ renombres:
         G: 18 años
         H: 19 años
         K: 30 y más años
+  # #300: en II-8.1.7 2020–2023 algunas instituciones no publican el sexo, así que cada «TOTAL» no es V + M y la regla de
+  # `repetidas` no lo encuentra. Es el total de su grupo, como en 2024 (donde sí suma): mismo id.
+  II-8.1.7:
+    2020: &ii_8_1_7_totales
+      motivo: >-
+        cada «TOTAL» es el de INGRESADOS, MATRICULADOS y EGRESADOS (como en 2024), pero incluye instituciones que no
+        publican el sexo: no es V + M (#300)
+      columnas:
+        B: INGRESADOS/TOTAL
+        E: MATRICULADOS/TOTAL
+        H: EGRESADOS/TOTAL
+    2021: *ii_8_1_7_totales
+    2022: *ii_8_1_7_totales
+    2023: *ii_8_1_7_totales
+  # #300 (revisión): en II-8.3.1 cada total va al concepto de su grupo en todos los años (AC-E13: un id por concepto)
+  II-8.3.1:
+    2020:
+      motivo: "el primer «TOTAL» es la matrícula (= V + M), como «ESTUDIANTES MATRICULADOS/TOTAL» de 2021–2024 (#300)"
+      columnas:
+        D: ESTUDIANTES MATRICULADOS/TOTAL
+    2021: &ii_8_3_1_docentes
+      motivo: "el «TOTAL» de RECURSOS HUMANOS es el de docentes (los únicos recursos humanos desde 2021), como en 2020 (#300)"
+      columnas:
+        F: RECURSOS HUMANOS/DOCENTES/TOTAL
+    2022: *ii_8_3_1_docentes
+    2023: *ii_8_3_1_docentes
+    2024: *ii_8_3_1_docentes
+  # #300 (mantenedor): II-8.4.1 y II-8.4.2 cambian de concepto en 2023. Los años 2020–2022 (relevamiento de educación
+  # no formal) van con ids propios; el sexo de 2020 («M | F») se lee como varón y mujer.
+  II-8.4.1:
+    2020:
+      motivo: >-
+        concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal
+        (públicas y privadas); desde 2023, los cursos del Ministerio de Defensa Nacional (mantenedor, #300). En 2020 el sexo dice «M | F» (masculino y femenino): M es varón y F mujer
+      columnas:
+        B: RELEVAMIENTO NO FORMAL/MATRÍCULA/TOTAL
+        C: RELEVAMIENTO NO FORMAL/MATRÍCULA/SEXO/V
+        D: RELEVAMIENTO NO FORMAL/MATRÍCULA/SEXO/M
+        E: RELEVAMIENTO NO FORMAL/MATRÍCULA/SEXO/SD
+        F: RELEVAMIENTO NO FORMAL/DOCENTES/TOTAL
+        G: RELEVAMIENTO NO FORMAL/DOCENTES/SEXO/V
+        H: RELEVAMIENTO NO FORMAL/DOCENTES/SEXO/M
+        I: RELEVAMIENTO NO FORMAL/DOCENTES/SEXO/SD
+    2021: &ii_8_4_1_relevamiento
+      motivo: >-
+        concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal
+        (públicas y privadas); desde 2023, los cursos del Ministerio de Defensa Nacional (mantenedor, #300)
+      columnas:
+        B: RELEVAMIENTO NO FORMAL/MATRÍCULA/TOTAL
+        C: RELEVAMIENTO NO FORMAL/MATRÍCULA/SEXO/V
+        D: RELEVAMIENTO NO FORMAL/MATRÍCULA/SEXO/M
+        E: RELEVAMIENTO NO FORMAL/MATRÍCULA/SEXO/SD
+        F: RELEVAMIENTO NO FORMAL/DOCENTES/TOTAL
+        G: RELEVAMIENTO NO FORMAL/DOCENTES/SEXO/V
+        H: RELEVAMIENTO NO FORMAL/DOCENTES/SEXO/M
+        I: RELEVAMIENTO NO FORMAL/DOCENTES/SEXO/SD
+    2022: *ii_8_4_1_relevamiento
+  II-8.4.2:
+    2020:
+      motivo: >-
+        concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal
+        (públicas y privadas); desde 2023, los cursos del Centro de Altos Estudios Nacionales (mantenedor, #300). En 2020 el sexo dice «M | F» (masculino y femenino): M es varón y F mujer
+      columnas:
+        B: RELEVAMIENTO NO FORMAL/MATRÍCULA/TOTAL
+        C: RELEVAMIENTO NO FORMAL/MATRÍCULA/SEXO/V
+        D: RELEVAMIENTO NO FORMAL/MATRÍCULA/SEXO/M
+        E: RELEVAMIENTO NO FORMAL/MATRÍCULA/SEXO/SD
+    2021: &ii_8_4_2_relevamiento
+      motivo: >-
+        concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal
+        (públicas y privadas); desde 2023, los cursos del Centro de Altos Estudios Nacionales (mantenedor, #300)
+      columnas:
+        B: RELEVAMIENTO NO FORMAL/MATRÍCULA/TOTAL
+        C: RELEVAMIENTO NO FORMAL/MATRÍCULA/SEXO/V
+        D: RELEVAMIENTO NO FORMAL/MATRÍCULA/SEXO/M
+        E: RELEVAMIENTO NO FORMAL/MATRÍCULA/SEXO/SD
+    2022: *ii_8_4_2_relevamiento
 
 # conceptos (D5): rutas que la regla de encabezados (`completar_grupos`) deja mal, en todos los años en que
 # aparecen. `suma`: rutas (o prefijos terminados en «/», o finales que empiezan con «*/») cuyas columnas tienen
@@ -419,10 +499,21 @@ unidades:
   II-5.1.1: [{patron: matricula, unidad: estudiantes}]  # #172: matrícula y docentes en el mismo cuadro
   II-6.1.1: [{patron: total, unidad: estudiantes}]  # #173: «TOTAL» es la matrícula; «DOCENTES», docentes
   II-6.3.1: [{patron: horas, unidad: horas docentes}]
+  II-8.3.1: [{patron: cursos_cantidad, unidad: cursos}, {patron: cursos_horas, unidad: horas}, {patron: estudiantes, unidad: estudiantes},
+             {patron: funcionarios, unidad: funcionarios}]  # #300: cursos, horas, estudiantes, docentes y funcionarios
 
 # observaciones_sin_cargar (#233, mantenedor): valores publicados que no se cargan, por cuadro: los años, la columna
 # (`patron`, parte del id) y las categorías que sí se cargan (`salvo`). El motivo va a la nota del indicador.
 observaciones_sin_cargar:
+  II-8.1.7:  # D4 por fila (#300), como II-7.2.2 y II-7.2.3: el pie dice que la institución repite su último dato
+    - anios: [2024]
+      patron: ""
+      categorias: [universidad_de_la_empresa]
+      motivo: "La Universidad de la Empresa en 2024 no se carga: el anuario repite su dato de 2023 (pie: «El último dato disponible para la Universidad de la Empresa es del año 2023»), que ya se cargó con su año (D4, #300)."
+    - anios: [2023]
+      patron: ""
+      categorias: [instituto_metodista_universitario_crandon]
+      motivo: "El Instituto Metodista Universitario Crandon en 2023 no se carga: el anuario repite su dato de 2022 (pie), que ya se cargó con su año (D4, #300)."
   II-3.3.1:
     anios: [2020, 2021]
     patron: horas
@@ -599,6 +690,16 @@ solo_filas:
              "Fundación Politécnico de Punta del Este", "Centro de Altos Estudios Nacionales", "Escuela de Guerra Naval (ESGUE)",
              "IPES", "Instituto Universitario Elbio Fernández", "AUDEPP", "IUCEDDU", "INSTITUTO MILITAR DE ESTUDIOS SUPERIORES",
              "ESCUELA NACIONAL DE POLICÍA", "FLACSO"]
+  # #300 (mantenedor): II-8.1.7, el TOTAL y las instituciones (no los cursos); II-8.3.1 y II-8.4.x, solo el total de
+  # cada cuadro (no las áreas). Los nombres cortos terminan en «$» para no alcanzar a un curso que empiece igual.
+  II-8.1.7: ["UNIVERSIDAD ORT URUGUAY", "UNIVERSIDAD DE LA EMPRESA", "UCU$", "UNIVERSIDAD DE LA REPÚBLICA", "UNIVERSIDAD DE MONTEVIDEO",
+             "IPES$", "IMES$", "Instituto Metodista Universitario Crandon", "Instituto Universitario Asociación Cristiana de Jóvenes",
+             "CENTRO DE ALTOS ESTUDIOS NACIONALES (CALEN)", "ESCUELA DE GUERRA NAVAL", "CENTRO DE NAVEGACIÓN - CENNAVE",
+             "Instituto Universitario de Postgrado en Psicoanálisis", "Escuela de Desarrollo Humano Casagrande", "Instituto Universitario CEDIIAP"]
+  II-8.3.1: &solo_el_total ["TOTAL$"]
+  II-8.4.1: ["PÚBLICO TOTAL$", "PRIVADO TOTAL$"]  # 2020–2022: el total, la pública y la privada
+  II-8.4.2: *solo_el_total
+  II-8.4.3: *solo_el_total
 
 # columnas_fuera_del_cuadro (#255): columnas sin encabezado, a la derecha del cuadro, con números sueltos que no son
 # del cuadro (cuentas de trabajo). Se marcan `omitir`: no se cargan y el archivo no frena por ellas (AC-E9).
@@ -668,6 +769,17 @@ rotulos_de_fila:
     "Escuela de Guerra Naval (ESGUE)": "ESCUELA DE GUERRA NAVAL"            # 2020
     "FRANCISCO DE ASIS": "INST UNIV FRANCISCO DE ASÍS"                      # 2020–2021
     "IUACJ": "INST UNIV ASOCIACIÓN CRISTIANA DE JÓVENES"                     # 2021
+  II-8.1.7:  # #300: el IPES de 2024 con su nombre completo es el mismo instituto (un id por institución, AC-E13)
+    'Instituto de Perfeccionamiento y Estudios Superiores "Juan E. Pivel Devoto"': "IPES"
+    "UNIVERSIDAD DE LA EMPRESA": "UNIVERSIDAD DE LA EMPRESA"  # 2024 «…**» (llamada): el nombre no depende del año
+  # #300: la fila del total de cada cuadro, con otro nombre
+  II-8.4.1:
+    "TOTAL PÚBLICO Y PRIVADA": "TOTAL"           # 2020–2022, relevamiento de educación no formal
+    "MINISTERIO DE DEFENSA NACIONAL": "TOTAL"    # 2023–2024
+  II-8.4.2:
+    "MONTEVIDEO": "TOTAL MONTEVIDEO"             # 2020–2022: el total de Montevideo (las regiones del MEC no se cargan)
+  II-8.4.3:
+    "CENTRO DE FORMACIÓN PENITENCIARIA": "TOTAL"
 
 # filas_de_establecimiento (#173, mantenedor): cuadros A con filas de establecimiento entre los territorios; no se
 # cargan, por nombre (sin tildes ni mayúsculas). `sangradas`: las que se saltean solo si el rótulo empieza con espacios
@@ -827,6 +939,22 @@ controles_excepciones:
         <<: *docentes_cfe_2020
         indicadores: [edu_ii_6_3_1_cantidad_de_docentes]
   AC-E19:  # desgloses
+    II-8.1.7:  # #300: algunas instituciones no publican el sexo; el TOTAL las incluye
+      2020:
+        motivo: "el TOTAL incluye instituciones que no publican el sexo: ingresados 5.765 (V + M = 2.986), matriculados 7.153 (4.374), egresados 3.081 (1.209); se carga tal cual"
+        indicadores: [edu_ii_8_1_7_ingresados_total__total, edu_ii_8_1_7_matriculados_total__total, edu_ii_8_1_7_egresados_total__total]
+      2021:
+        motivo: "el TOTAL incluye instituciones que no publican el sexo: ingresados 6.489 (V + M = 4.483), matriculados 8.420 (6.414), egresados 4.374 (3.252); se carga tal cual"
+        indicadores: [edu_ii_8_1_7_ingresados_total__total, edu_ii_8_1_7_matriculados_total__total, edu_ii_8_1_7_egresados_total__total]
+      2022:
+        motivo: "el TOTAL incluye instituciones que no publican el sexo: ingresados 18.968 (V + M = 4.959), matriculados 19.727 (5.718), egresados 8.606 (3.534); se carga tal cual"
+        indicadores: [edu_ii_8_1_7_ingresados_total__total, edu_ii_8_1_7_matriculados_total__total, edu_ii_8_1_7_egresados_total__total]
+      2023:
+        motivo: "el TOTAL incluye instituciones que no publican el sexo: ingresados 10.423 (V + M = 5.049), matriculados 11.787 (6.619), egresados 6.409 (3.640); además incluye al Instituto Metodista Universitario Crandon, que repite su dato de 2022 y no se carga (D4): las instituciones cargadas suman menos que el TOTAL. Se carga tal cual"
+        indicadores: [edu_ii_8_1_7_ingresados_total__total, edu_ii_8_1_7_matriculados_total__total, edu_ii_8_1_7_egresados_total__total, edu_ii_8_1_7_ingresados_total, edu_ii_8_1_7_ingresados_sexo_v, edu_ii_8_1_7_ingresados_sexo_m, edu_ii_8_1_7_matriculados_total, edu_ii_8_1_7_matriculados_sexo_v, edu_ii_8_1_7_matriculados_sexo_m, edu_ii_8_1_7_egresados_total, edu_ii_8_1_7_egresados_sexo_v, edu_ii_8_1_7_egresados_sexo_m]
+      2024:
+        motivo: "el TOTAL incluye a la Universidad de la Empresa, que repite su dato de 2023 y no se carga (D4): las instituciones cargadas suman menos que el TOTAL. Se carga tal cual"
+        indicadores: [edu_ii_8_1_7_ingresados_total, edu_ii_8_1_7_ingresados_sexo_v, edu_ii_8_1_7_ingresados_sexo_m, edu_ii_8_1_7_matriculados_total, edu_ii_8_1_7_matriculados_sexo_v, edu_ii_8_1_7_matriculados_sexo_m, edu_ii_8_1_7_egresados_total, edu_ii_8_1_7_egresados_sexo_v, edu_ii_8_1_7_egresados_sexo_m]
     II-7.2.8:  # #269: la serie por institución (control_serie_instituciones)
       2000:
         motivo: "el anuario publica para las universidades privadas 8.263 y sus universidades suman 8.077 (diferencia del archivo; se carga tal cual)"
