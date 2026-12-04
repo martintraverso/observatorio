@@ -1124,8 +1124,7 @@ control_ine:
     General: {2023: edu_ii_4_2_14_rendimiento_tasa_promocion, 2024: edu_ii_4_2_14_forma_de_administracion_publica_tasa_promocion_total}
     Vocacional: {2023: edu_ii_4_2_13_rendimiento_tasa_promocion, 2024: edu_ii_4_2_13_rendimiento_tasa_promocion_total}
 
-# cuadros_sin_cargar (#196): cuadros-año que el archivo publica mal y no se cargan (decisión del mantenedor), y (#301,
-# AC-E33) cuadros que no se mapean por columna porque se leen de otra forma, con su motivo.
+# cuadros_sin_cargar (#196): cuadros-año que el archivo publica mal y no se cargan (decisión del mantenedor).
 cuadros_sin_cargar:
   II-3.2.10:
     2024: "en el archivo, el TOTAL y «Articulación» son iguales en las 21 filas y «EBI» los repite en el Interior y los 18 departamentos (Articulación pasa de 2.549 promovidos en 2023 a 18.529); no se carga el cuadro de 2024 (mantenedor, #196)"
@@ -1134,7 +1133,9 @@ cuadros_sin_cargar:
     2021: "el MEC reparte el total por edad y sexo en proporción (la privada no tiene esos datos): publica estudiantes con decimales, que no son conteos (AC-E11) ni cierran por departamento (AC-E17); no se carga el cuadro de este año (mantenedor, #224)"
     2022: "el MEC reparte el total por edad y sexo en proporción (la privada no tiene esos datos): publica estudiantes con decimales, que no son conteos (AC-E11) ni cierran por departamento (AC-E17); no se carga el cuadro de este año (mantenedor, #224)"
 
-  # #301 (AC-E33): II-7.2.8 no se mapea por columna: es la serie por institución, que se lee aparte
+# se_carga_aparte (#301, AC-E33): cuadros-año que no se mapean por columna porque se cargan de otra forma, con el
+# motivo. Se actualiza con cada anuario nuevo (la serie se lee del más reciente).
+se_carga_aparte:
   II-7.2.8:
     2020: "la serie por institución se toma del anuario más reciente (2024), que también cubre este año (`serie_instituciones`, #269)"
     2021: "la serie por institución se toma del anuario más reciente (2024), que también cubre este año (`serie_instituciones`, #269)"

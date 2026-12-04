@@ -1,9 +1,11 @@
 """F4.1 (#164): registro del anuario del MEC y fixtures (AC-E1, AC-E2)."""
 
+import copy
 import re
 import zipfile
 from pathlib import Path
 
+import pytest
 import yaml
 
 from comun.registro import validar_fuente
@@ -354,27 +356,38 @@ def test_283_ii_2_2_17_el_total_de_2024_solo_publica_va_a_otro_id():
 
 # ---------------------------------------------------------------- #301: completitud (AC-E33)
 
+CRUDO_MEC = RAIZ / "datos" / "crudo" / "mec_anuario"
+HOJA_CUADRO = re.compile(r"^\s*II-\d+\.\d+\.\d+\s*$")  # como CODIGO_HOJA de scripts/inventario_mec.py
+
+
 def sin_tratar(reg: dict) -> list[str]:
-    """Cuadros-año del registro que no están mapeados ni listados con un motivo (`sin_cargar`)."""
+    """Cuadros-año del registro que no están mapeados, ni listados sin carga con su motivo, ni cargados aparte."""
     return [f"{cod} {a}" for cod, e in reg["cuadros"].items() for a in e["anios"]
-            if not (e.get("mapeo") or {}).get(a) and not (e.get("sin_cargar") or {}).get(a)]
+            if not any((e.get(k) or {}).get(a) for k in ("mapeo", "sin_cargar", "se_carga_aparte"))]
+
+
+def codigos_de(xlsx: bytes) -> set[str]:
+    import mec_anuario as mec
+    return {h.strip() for h in mec.nombres_de_hojas(xlsx) if HOJA_CUADRO.match(h)}
 
 
 def test_ac_e33_cada_cuadro_de_cada_anio_esta_mapeado_o_tiene_motivo():
-    """#301 (AC-E33): todo código de cuadro de 2020–2024 (el registro sale de los anuarios completos) está mapeado o
-    listado con su motivo; ninguno queda en la ola 2 sin motivo. Un cuadro sin ninguna de las dos cosas hace fallar."""
+    """#301 (AC-E33): todo cuadro-año del registro está mapeado, listado sin carga con su motivo o cargado aparte (II-7.2.8,
+    la serie por institución); ninguno queda en la ola 2 sin motivo. Un cuadro sin nada de eso hace fallar."""
     assert sin_tratar(REG) == []
-    assert [c for c, e in REG["cuadros"].items() if e["ola"] == 2 and not e.get("sin_cargar")] == []
-    assert set(REG["cuadros"]["II-7.2.8"]["sin_cargar"]) == {2020, 2021, 2022, 2023, 2024}
-    import copy
-
-    import mec_anuario as mec
-    # cada hoja de cuadro de los fixtures (2023 y 2024, todas las hojas) está en el registro con ese año
-    for anio in (2023, 2024):
-        hojas = {h.strip() for h in mec.nombres_de_hojas((FIXTURES / f"{anio}.xlsx").read_bytes())
-                 if re.fullmatch(r"\s*II-\d+\.\d+\.\d+\s*", h)}  # como CODIGO_HOJA del inventario
-        assert hojas and {c for c in hojas if anio not in REG["cuadros"].get(c, {}).get("anios", [])} == set()
-    # sin el motivo, el control lo encuentra
-    copia = copy.deepcopy(REG)
-    del copia["cuadros"]["II-7.2.8"]["sin_cargar"][2022]
+    assert [c for c, e in REG["cuadros"].items() if e["ola"] == 2 and not e.get("se_carga_aparte")] == []
+    assert set(REG["cuadros"]["II-7.2.8"]["se_carga_aparte"]) == {2020, 2021, 2022, 2023, 2024}
+    for anio in (2023, 2024):  # los fixtures tienen todas las hojas de esos años
+        assert {c for c in codigos_de((FIXTURES / f"{anio}.xlsx").read_bytes())
+                if anio not in REG["cuadros"].get(c, {}).get("anios", [])} == set()
+    copia = copy.deepcopy(REG)  # sin el motivo, el control lo encuentra
+    del copia["cuadros"]["II-7.2.8"]["se_carga_aparte"][2022]
     assert sin_tratar(copia) == ["II-7.2.8 2022"]
+
+
+@pytest.mark.skipif(not (CRUDO_MEC / "2020.xlsx").exists(), reason="sin los anuarios completos en datos/crudo/mec_anuario")
+def test_ac_e33_los_cinco_anuarios_completos_estan_en_el_registro():
+    """#301 (revisión): cada código de cuadro de cada anuario 2020–2024 completo está en el registro con ese año."""
+    for anio in range(2020, 2025):
+        codigos = codigos_de((CRUDO_MEC / f"{anio}.xlsx").read_bytes())
+        assert codigos and {c for c in codigos if anio not in REG["cuadros"].get(c, {}).get("anios", [])} == set(), anio

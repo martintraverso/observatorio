@@ -257,6 +257,9 @@ def test_ac_e24_la_seccion_tiene_controles_cuadros_y_ultimos_valores(cargado):
         assert texto in reporte, texto
     # una excepción de la fuente va como advertencia, con su motivo
     assert "II-4.2.13 2023" in reporte and "no es la suma de los departamentos" in reporte
+    # #301 (AC-E24/E33): II-7.2.8 se carga aparte (serie por institución), no figura como «sin carga»
+    assert "+ 1 aparte (II-7.2.8)" in reporte and "Listados sin carga: 0." in reporte
+    assert "II-7.2.8 2024" not in reporte
 
 
 def test_ac_e17_un_departamento_que_no_cierra_frena_la_carga(entorno):
