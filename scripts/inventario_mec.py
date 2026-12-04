@@ -93,9 +93,8 @@ def ola(codigo: str) -> int:
     # F4.8e2 (#299): CECAP y su personal docente
     if n in ((8, 1, 5), (8, 1, 6), (8, 2, 1)):
         return 1
-    # F4.8e3 (#300): otras instituciones de formación para jóvenes y adultos (II-8.4.4, con la fila del total sin
-    # rótulo, queda para su propio issue)
-    if n == (8, 1, 7) or n[:2] in ((8, 3), (8, 4)):  # #327: también II-8.4.4
+    # F4.8e3 (#300, #327): otras instituciones de formación para jóvenes y adultos
+    if n == (8, 1, 7) or n[:2] in ((8, 3), (8, 4)):
         return 1
     return 2
 
@@ -190,7 +189,7 @@ def extraer(d: Path) -> dict:
         for h in hojas:
             if not CODIGO_HOJA.match(h):
                 continue  # presentación, separadores de nivel (índices), CONTROL, Hoja1
-            x = cuadro(xlsx, h, (sin_rotulo.get(re.sub(r"\s+", "", h)) or {}).get(a))
+            x = cuadro(xlsx, h, (sin_rotulo.get(h.strip()) or {}).get(a))
             if x:
                 cuadros.append(x)
         res[a] = {"hojas": hojas, "cuadros": {c["codigo"]: c for c in cuadros}}
@@ -701,7 +700,7 @@ def escribir_registro(ex: dict, archivos: dict) -> None:
                     e["grupos_por_fila"] = grp  # #268
                 if cod in (manual.get("solo_enteros") or []):
                     e["solo_enteros"] = True  # #268
-                if (sr := manual.get("filas_sin_rotulo", {}).get(cod)):
+                if (sr := (manual.get("filas_sin_rotulo") or {}).get(cod)):
                     e["filas_sin_rotulo"] = sr  # #327
                 if (rot := manual.get("rotulos_de_fila", {}).get(cod)):
                     e["rotulos_de_fila"] = rot  # #255

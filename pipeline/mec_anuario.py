@@ -252,6 +252,8 @@ def celdas_de(xlsx: bytes, hoja: str, sin_rotulo: dict | None = None):
     for r, rotulo in (sin_rotulo or {}).items():
         if celdas.get((int(r), 1)) is not None:
             raise ErrorAnuario(f"{hoja.strip()}: la fila {r} de `filas_sin_rotulo` ya tiene rótulo")
+        if not any(numero(v) is not None for (f, _), v in celdas.items() if f == int(r)):
+            raise ErrorAnuario(f"{hoja.strip()}: la fila {r} de `filas_sin_rotulo` no tiene datos")
         celdas[(int(r), 1)] = rotulo
     return celdas, combinadas
 

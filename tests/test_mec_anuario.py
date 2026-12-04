@@ -838,7 +838,8 @@ def test_327_la_fila_del_total_sin_rotulo_es_dato_y_no_encabezado():
     assert set(d.index.str.split("__").str[1]) == {"total"}
     assert (d["edu_ii_8_4_4_ingreso_total__total"], d["edu_ii_8_4_4_matricula_total__total"],
             d["edu_ii_8_4_4_egreso_total__total"]) == (78, 210, 20)
-    assert d["edu_ii_8_4_4_matricula_sexo_v__total"] + d["edu_ii_8_4_4_matricula_sexo_m__total"] == 210  # AC-E19
+    for g, total in (("ingreso", 78), ("matricula", 210), ("egreso", 20)):  # AC-E19
+        assert d[f"edu_ii_8_4_4_{g}_sexo_v__total"] + d[f"edu_ii_8_4_4_{g}_sexo_m__total"] == total
     # sin la regla, el encabezado arrastra los números del total
     sin = mec.estructura(*mec.celdas_de(XLSX[2024], mec.hoja_del_cuadro(XLSX[2024], "II-8.4.4")), "II-8.4.4")
     assert any(r.endswith("/23") for r in sin.rutas.values())
@@ -847,3 +848,5 @@ def test_327_la_fila_del_total_sin_rotulo_es_dato_y_no_encabezado():
 def test_327_una_fila_sin_rotulo_que_ya_tiene_rotulo_frena():
     with pytest.raises(mec.ErrorAnuario, match="ya tiene rótulo"):
         mec.celdas_de(XLSX[2024], mec.hoja_del_cuadro(XLSX[2024], "II-8.4.4"), {10: "TOTAL"})
+    with pytest.raises(mec.ErrorAnuario, match="no tiene datos"):
+        mec.celdas_de(XLSX[2024], mec.hoja_del_cuadro(XLSX[2024], "II-8.4.4"), {3: "TOTAL"})
