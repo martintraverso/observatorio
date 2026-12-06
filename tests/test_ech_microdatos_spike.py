@@ -75,6 +75,12 @@ def test_ac_i28_solo_controla_pais_y_montevideo():
     assert spike.aprobado(spike.comparar(spike.hogares(personas()), valores))
 
 
+def test_ac_i28_montevideo_fuera_alcanza_para_no_cargar():
+    valores = publicados(1.0)
+    valores[("montevideo", "pc")] *= 1.02
+    assert not spike.aprobado(spike.comparar(spike.hogares(personas()), valores))
+
+
 def test_ac_i30_rechaza_anios_anteriores_al_yda():
     with pytest.raises(spike.ConceptoDistinto, match="anterior a 2025"):
         spike.verificar_concepto(spike.COLUMNAS + ["YDA"], 2024)

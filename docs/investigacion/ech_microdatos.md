@@ -15,7 +15,7 @@ no se guardan en el repositorio ni en los releases (AC-I31, condiciones de uso d
 | Qué | Variable | Nota |
 |---|---|---|
 | Hogar, persona | `ID`, `nper` | La fila `nper = 1` trae las variables del hogar. |
-| Ingreso del hogar sin valor locativo | `YDA_SVL` | Ingreso disponible ajustado (YDA), el concepto del INE desde 2025. `YDA − YDA_SVL = HT13` (valor locativo) en todos los hogares. |
+| Ingreso del hogar sin valor locativo | `YDA_SVL` | Ingreso disponible ajustado (YDA), el concepto del INE desde 2025. `YDA − YDA_SVL = HT13` (valor locativo) en todos los hogares, salvo redondeo (≤ 0,1). |
 | Aguinaldo | `g126_5`, `g134_5` | Aguinaldo de la ocupación principal y de la secundaria; se suman en el hogar y se restan para la variante «sin aguinaldo». |
 | Personas del hogar | `HT19` | Denominador del per cápita. |
 | Peso anual | `W_ANO` | El de los 19 departamentos como dominios de estimación. |
