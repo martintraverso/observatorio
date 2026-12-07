@@ -545,6 +545,17 @@ describe('F3.9c2b (AC-I32): ingresos calculados con microdatos en la ficha', () 
 		expect(datosEnRegion(f, ['Trabajo', 'Ingresos'])?.temas).toEqual(['Ingresos']);
 	});
 
+	it('en una sección de Flores, el departamento con solo calculados no reemplaza al Interior', () => {
+		const f = {
+			...ficha([]),
+			padres: [{ id: 'INE-2023/departamento/07', nivel: 'departamento', codigo: '07', nombre: 'Flores', valores: { ing_hogar_medio_sagu_svl_calc: { '2025': 77975 } } }],
+			region: { id: 'INE-2023/region/interior', nivel: 'region', codigo: 'interior', nombre: 'Interior del país', temas: ['Ingresos'] }
+		} as unknown as Ficha;
+		f.indicadores.ing_hogar_medio_sagu_svl_calc.tema = 'Ingresos';
+		expect(datosEnPadre(f, ['Trabajo', 'Ingresos'])).toBeNull();
+		expect(datosEnRegion(f, ['Trabajo', 'Ingresos'])?.temas).toEqual(['Ingresos']);
+	});
+
 	it('sin indicadores calculados, nada', () => {
 		expect(ingresosCalculados(ficha([obs('ing_hogar_medio_sagu_svl', '2025', 1)]))).toEqual([]);
 	});

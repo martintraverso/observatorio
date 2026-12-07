@@ -150,7 +150,10 @@ export function datosEnPadre(f: Pick<Ficha, 'padres' | 'indicadores'>, temas: re
 	for (const padre of [...f.padres].reverse()) {
 		// #227: los valores de educación van aparte; el padre avisa que los tiene (`educacion`)
 		const conDatos = temas.filter(
-			(t) => (t === 'Educación' && padre.educacion) || Object.keys(padre.valores).some((k) => f.indicadores[k]?.tema === t)
+			// F3.9c2b (#344): un valor calculado por el observatorio no es «se publica» ni tapa la región del INE (AC-I32)
+			(t) =>
+				(t === 'Educación' && padre.educacion) ||
+				Object.keys(padre.valores).some((k) => !f.indicadores[k]?.es_calculado && f.indicadores[k]?.tema === t)
 		);
 		if (conDatos.length) return { padre, temas: conDatos };
 	}

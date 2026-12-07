@@ -1,5 +1,5 @@
 {
- "_nota": "#343 (F3.9c2a): los ingresos calculados con microdatos como los exporta web.py (#339) —catálogo del mapa, valores y márgenes por departamento, y las observaciones de Montevideo, con la cifra del INE de referencia, y de Flores—, de fuentes/calculados y los datos completos. El fixture del CI no los trae: la fuente está «en preparación».",
+ "_nota": "#343 (F3.9c2a): los ingresos calculados con microdatos como los exporta web.py (#339) —catálogo del mapa, valores y márgenes por departamento, y las observaciones de Montevideo, con la cifra del INE de referencia, y de Flores—, de fuentes/calculados y los datos completos. El fixture del CI no los trae: la fuente sale omitida (tiene 4 departamentos).",
  "indicadores": [
   {
    "codigo": "ing_hogar_medio_sagu_svl_calc",

@@ -10,17 +10,21 @@
 	let { valores, territorio }: { valores: IngresoCalculado[]; territorio: string } = $props();
 
 	let primero = $derived(valores[0]);
+	let periodo = $derived(valores.map((v) => v.observacion.periodo).sort().at(-1) ?? '');
 	const mayuscula = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 	let metodo = $derived(hrefMetodo(primero?.indicador));
 </script>
 
 {#if primero}
 	<div class="calculados">
-		<h3>Ingreso medio de {territorio}, calculado · {etiquetaPeriodo(primero.observacion.periodo)}</h3>
+		<!-- el año, del más reciente; si una medida tiene otro (p. ej. su CV pasó de 15 % ese año), va en su tarjeta -->
+		<h3>Ingreso medio de {territorio}, calculado · {etiquetaPeriodo(periodo)}</h3>
 		<div class="tarjetas">
 			{#each valores as v (v.observacion.indicador)}
 				<div class="tarjeta-cifra">
-					<p class="medida">{v.medida}</p>
+					<p class="medida">
+						{v.medida}{#if v.observacion.periodo !== periodo}{' '}· {etiquetaPeriodo(v.observacion.periodo)}{/if}
+					</p>
 					<!-- con un margen de miles de pesos, los decimales del cálculo no dicen nada: en enteros -->
 					<p class="cifra">{numero(v.observacion.valor)}</p>
 					<p class="unidad">{v.indicador.unidad}</p>
@@ -36,7 +40,7 @@
 			{/each}
 		</div>
 		<p class="suave pie">
-			{mayuscula(primero.indicador.etiqueta_calculo ?? '')}. Sin aguinaldo ni valor locativo.{#if metodo}{' '}<a href={metodo}
+			{#if primero.indicador.etiqueta_calculo}{mayuscula(primero.indicador.etiqueta_calculo)}.{' '}{/if}Sin aguinaldo ni valor locativo.{#if metodo}{' '}<a href={metodo}
 					>Cómo se calcula</a
 				>{/if}
 		</p>
