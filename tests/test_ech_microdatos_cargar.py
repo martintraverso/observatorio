@@ -168,3 +168,47 @@ def test_csv_de_observaciones_con_metodo_y_margen_ac_i33(cargado):
     assert calc.metodo.str.contains("Kish").all() and (calc.margen_error_95 > 0).all()
     otros = csv[~csv.indicador.isin(em.INDICADORES)]
     assert (otros.es_calculado == "false").all() and (otros.metodo == "").all() and otros.margen_error_95.isna().all()
+
+
+def _web(cargado, incluir_en_preparacion):
+    """Lo que web.py escribe en indicadores.json, valores/departamento.json y las fichas, sin geometrías (las de los
+    departamentos que completa el fixture no se pueden simplificar)."""
+    import web
+    t, obs, ind, cap, fue, corr, _, _ = web.preparar_tablas(cargado, incluir_en_preparacion)
+    catalogo = {f["codigo"]: f for f in web.con_nombres_del_mapa(web.disponibilidad(ind, t, obs))}
+    fichas = web.construir_fichas(t, obs, ind, cap, fue, corr)
+    return catalogo, web.valores_por_nivel(t, obs).get("departamento", {}), fichas
+
+
+def test_exportacion_para_la_app_ac_i32(cargado):
+    """F3.9c1 (#339): indicadores.json marca los calculados (etiqueta y método) y cada valor calculado lleva su
+    margen de error en las fichas y en los valores del mapa. Vista previa: la fuente sigue «en preparación»."""
+    cat, valores, fichas = _web(cargado, True)
+    for codigo in em.INDICADORES:
+        f = cat[codigo]
+        assert f["es_calculado"] is True and f["mapa"] is True
+        assert f["etiqueta_calculo"] == "calculado por el observatorio a partir de los microdatos de la ECH (INE)"
+        assert f["metodo_url"] == "/fuentes/ine_ech_microdatos"
+        assert f["nombre_corto"].endswith("por departamento (calculado)") and f["familia"] == codigo
+    otro = cat["pob_total"]
+    assert otro["es_calculado"] is False and "etiqueta_calculo" not in otro and "metodo_url" not in otro
+
+    calc = pd.read_parquet(cargado / "calculos.parquet")
+    for r in calc.itertuples():
+        codigo = r.territorio_id.rsplit("/", 1)[1]
+        assert valores["margenes"][r.indicador][r.periodo][codigo] == pytest.approx(r.margen_error_95)
+        assert valores["indicadores"][r.indicador][r.periodo][codigo] is not None
+    assert set(valores["margenes"]) == set(em.INDICADORES)  # solo los calculados
+
+    mvd = fichas["INE-2023/departamento/01"]
+    obs = [o for o in mvd["observaciones"] if o["indicador"] in em.INDICADORES]
+    assert len(obs) == 2 and all(o["margen_error_95"] > 0 and "Kish" in o["metodo"] for o in obs)
+    assert all("margen_error_95" not in o for o in mvd["observaciones"] if o["indicador"] not in em.INDICADORES)
+    assert mvd["indicadores"]["ing_hogar_medio_sagu_svl_calc"]["metodo_url"] == "/fuentes/ine_ech_microdatos"
+
+
+def test_en_preparacion_no_llega_a_la_app(cargado):
+    """Sin la vista previa, nada de lo calculado llega a la app hasta F3.9c2 (#340)."""
+    cat, valores, fichas = _web(cargado, False)
+    assert not set(em.INDICADORES) & set(cat) and "margenes" not in valores
+    assert not any(o["indicador"] in em.INDICADORES for f in fichas.values() for o in f["observaciones"])
