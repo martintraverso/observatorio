@@ -32,8 +32,10 @@ Solo se muestran las fuentes activas: las que están «en preparación» quedan 
 
 ## Glosario
 - **Captura**: un archivo de la fuente, con su sha256 y su fecha de proceso.
-- **Indicador calculado** (`calculado`): lo calcula el observatorio a partir de valores publicados (una tasa, un
-  porcentaje), con su fórmula.
+- **Indicador calculado** (`calculado`): lo calcula el observatorio. A partir de valores publicados (una tasa, un
+  porcentaje), con su fórmula; o a partir de los microdatos de la ECH (ingresos por departamento), con la etiqueta
+  `etiqueta_calculo`, y cada valor con su margen de error al 95 % (`margen_error_95`) y su método. Al citarlo, decí
+  que lo calculó el observatorio y da el margen; para País, Montevideo y el Interior, la referencia es la cifra del INE.
 - **Período**: el año, el trimestre o el trimestre móvil al que se refiere el valor; en el Censo, 2023.
 - **Nivel**: país, región, departamento, municipio, sección, barrio, segmento, localidad…
 """

@@ -15,6 +15,25 @@ LIMITE = 20  # filas por defecto en una lista (AC-MCP11)
 LIMITE_MAX = 100
 MAX_BYTES = 25_000  # ~25 kB de texto por resultado (AC-MCP11)
 
+# F3.9 (regla 7 de §4, #348): los valores que el observatorio calcula con microdatos llevan esta etiqueta, su
+# margen de error y su método dondequiera que se muestren.
+ETIQUETA_CALCULO = "calculado por el observatorio a partir de los microdatos de la ECH (INE)"
+
+
+def tiene(con: duckdb.DuckDBPyConnection, tabla: str, columna: str | None = None) -> bool:
+    """Si la base tiene la tabla (o su columna): las de releases anteriores a F3.9b (#335) no traen `calculos` ni
+    `indicadores.es_calculado`."""
+    if columna is None:
+        return bool(con.execute("select count(*) from information_schema.tables where table_name = ?",
+                                [tabla]).fetchone()[0])
+    return bool(con.execute("select count(*) from information_schema.columns where table_name = ? and column_name = ?",
+                            [tabla, columna]).fetchone()[0])
+
+
+def es_calculado_sql(con: duckdb.DuckDBPyConnection) -> str:
+    return "coalesce(i.es_calculado, false)" if tiene(con, "indicadores", "es_calculado") else "false"
+
+
 ETIQUETA = {"pais": "País", "departamento": "Departamento", "seccion": "Sección censal", "segmento": "Segmento censal",
             "localidad": "Localidad", "barrio_mvd": "Barrio", "municipio_mvd": "Municipio", "ccz_mvd": "CCZ",
             "area_especial": "Área especial", "region": "Región"}
@@ -68,9 +87,11 @@ class Busqueda:
         self.niveles = sorted({t["nivel"] for t in self.territorios}, key=lambda n: (orden.get(n, len(orden)), n))
         self.deptos = {t["depto"]: t for t in self.territorios if t["nivel"] == "departamento"}
 
-        cols = ["codigo", "nombre", "unidad", "tema", "fuente", "es_derivado", "formula", "niveles", "periodos"]
-        self.indicadores = [dict(zip(cols, f)) for f in con.execute("""
-            select i.codigo, i.nombre, i.unidad, i.tema, f.nombre, i.es_derivado, i.formula, w.niveles, w.periodos
+        cols = ["codigo", "nombre", "unidad", "tema", "fuente", "es_derivado", "formula", "niveles", "periodos",
+                "es_calculado"]
+        self.indicadores = [dict(zip(cols, f)) for f in con.execute(f"""
+            select i.codigo, i.nombre, i.unidad, i.tema, f.nombre, i.es_derivado, i.formula, w.niveles, w.periodos,
+                   {es_calculado_sql(con)}
             from indicadores i join fuentes f on f.id = i.fuente_id and f.estado = 'activa'
             left join indicadores_web w on w.codigo = i.codigo
             order by i.codigo""").fetchall()]
@@ -207,8 +228,10 @@ class Busqueda:
                     "fuente": i["fuente"], "niveles": list(i["niveles"] or []),
                     "periodos": {"cantidad": len(periodos), "primero": periodos[0] if periodos else None,
                                  "ultimo": periodos[-1] if periodos else None, "ultimos": periodos[-5:]},
-                    "calculado": bool(i["es_derivado"])}
-            if fila["calculado"] and i["formula"]:
+                    "calculado": bool(i["es_derivado"] or i["es_calculado"])}
+            if i["es_derivado"] and i["formula"]:
                 fila["formula"] = i["formula"]
+            if i["es_calculado"]:  # #348: regla 7 de §4
+                fila["etiqueta_calculo"] = ETIQUETA_CALCULO
             filas.append(fila)
         return paginar(filas, limite, "indicadores", cabecera)

@@ -624,6 +624,39 @@ def test_mcp15_la_serie_marca_estimados_y_calculados(base, tmp_path):
     assert [p["es_estimado"] for p in r["tramos"][0]["puntos"]] == [True]
 
 
+# #348 (regla 7 de §4): los valores calculados con microdatos llevan la etiqueta, el margen de error y el método
+
+CALC = ("update indicadores set es_calculado = true where codigo = 'pob_mujeres'",
+        "insert into calculos (indicador, territorio_id, periodo, metodo, margen_error_95, cv, n_hogares, efecto_diseno, "
+        "microdatos_sha256) values ('pob_mujeres', 'INE-2023/seccion/0701', '2023', 'Media ponderada, Kish', 123.4, "
+        "0.02, 500, 1.3, 'abc')")
+
+
+def test_mcp_calculados_con_microdatos_llevan_etiqueta_margen_y_metodo(base, tmp_path):
+    """#348: en una copia del fixture, `pob_mujeres` como calculado con microdatos y con su fila en `calculos`."""
+    from observatorio_mcp.busqueda import ETIQUETA_CALCULO
+    s = crear_servidor(copia_de_base(base, tmp_path, *CALC))
+    r = llamar(s, "obtener_valores", {"indicador": "pob_mujeres", "territorios": ["seccion/0701", "seccion/0702"]})
+    assert r["indicador"]["calculado"] is True and r["indicador"]["etiqueta_calculo"] == ETIQUETA_CALCULO
+    assert "formula" not in r["indicador"]
+    v = {x["territorio"]["id"]: x for x in r["valores"]}
+    assert (v["INE-2023/seccion/0701"]["margen_error_95"], v["INE-2023/seccion/0701"]["metodo"]) == (123.4, "Media ponderada, Kish")
+    assert "margen_error_95" not in v["INE-2023/seccion/0702"]  # sin fila en calculos: sin margen inventado
+    serie = llamar(s, "obtener_serie", {"indicador": "pob_mujeres", "territorio": "seccion/0701"})
+    assert serie["indicador"]["etiqueta_calculo"] == ETIQUETA_CALCULO
+    assert serie["tramos"][0]["puntos"][0]["margen_error_95"] == 123.4
+    fila = next(i for i in llamar(s, "buscar_indicadores", {"texto": "mujeres"})["indicadores"] if i["codigo"] == "pob_mujeres")
+    assert fila["calculado"] is True and fila["etiqueta_calculo"] == ETIQUETA_CALCULO
+
+
+def test_mcp_una_base_sin_calculos_sigue_andando(base, tmp_path):
+    """Un release anterior a F3.9b (#335): sin la tabla `calculos` ni `indicadores.es_calculado`."""
+    s = crear_servidor(copia_de_base(base, tmp_path, "drop table if exists calculos",
+                                     "alter table indicadores drop column es_calculado"))
+    r = llamar(s, "obtener_valores", {"indicador": "pob_mujeres", "territorios": ["seccion/0701"]})
+    assert r["indicador"]["calculado"] is False and "margen_error_95" not in r["valores"][0]
+
+
 def test_mcp13_serie_sin_datos_dice_por_que_y_donde_si(servidor):
     """AC-MCP13 en la serie: el país no tiene población en el fixture: sin puntos, el motivo y los otros niveles."""
     r = llamar(servidor, "obtener_serie", {"indicador": "pob_total", "territorio": "pais/UY"})

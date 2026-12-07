@@ -7,7 +7,7 @@ from __future__ import annotations
 import duckdb
 from mcp.server.mcpserver.exceptions import ToolError
 
-from .busqueda import ETIQUETA, MAX_BYTES, bytes_resultado
+from .busqueda import ETIQUETA, ETIQUETA_CALCULO, MAX_BYTES, bytes_resultado, es_calculado_sql, tiene
 
 MAX_TERRITORIOS = 20
 MAX_PUNTOS = 100  # AC-MCP11: filas por respuesta
@@ -25,11 +25,18 @@ class Valores:
     def __init__(self, con: duckdb.DuckDBPyConnection, territorios: dict[str, dict]):
         self.con = con
         self.territorios = territorios  # id -> {nivel, nombre, padre_id, …} (de Busqueda)
-        cols = ["codigo", "nombre", "unidad", "nota", "es_derivado", "formula", "niveles", "periodos", "cuadro", "corte"]
-        self.indicadores = {f[0]: dict(zip(cols, f)) for f in con.execute("""
-            select i.codigo, i.nombre, i.unidad, i.nota, i.es_derivado, i.formula, w.niveles, w.periodos, w.cuadro, w.corte
+        cols = ["codigo", "nombre", "unidad", "nota", "es_derivado", "formula", "niveles", "periodos", "cuadro", "corte",
+                "es_calculado"]
+        self.indicadores = {f[0]: dict(zip(cols, f)) for f in con.execute(f"""
+            select i.codigo, i.nombre, i.unidad, i.nota, i.es_derivado, i.formula, w.niveles, w.periodos, w.cuadro, w.corte,
+                   {es_calculado_sql(con)}
             from indicadores i join fuentes f on f.id = i.fuente_id and f.estado = 'activa'
             left join indicadores_web w on w.codigo = i.codigo""").fetchall()}
+        # #348 (regla 7 de §4): margen y método de cada valor calculado con microdatos, de la tabla `calculos`
+        self._calculos = (
+            "left join calculos k on k.indicador = v.indicador and k.territorio_id = v.territorio_id "
+            "and k.periodo = v.periodo" if tiene(con, "calculos") else "")
+        self._margen = "k.margen_error_95, k.metodo" if self._calculos else "null, null"
         self.pertenece_a: dict[str, list[str]] = {}
         for origen, destino in con.execute("select origen_id, destino_id from correspondencias "
                                            "where tipo = 'pertenece_a' order by destino_id").fetchall():
@@ -91,35 +98,47 @@ class Valores:
         else:
             elegido = "el pedido"
 
-        filas = cur.execute("""
+        filas = cur.execute(f"""
             select v.territorio_id, v.valor, v.periodo, v.periodo_inicio, v.periodo_fin, v.tipo_periodo, v.es_estimado,
-                   v.captura_id, c.archivo, c.sha256, c.fecha_proceso, f.nombre, f.organismo
+                   v.captura_id, c.archivo, c.sha256, c.fecha_proceso, f.nombre, f.organismo, {self._margen}
             from v_publicadas v join capturas c on c.id = v.captura_id join fuentes f on f.id = v.fuente_id
+            {self._calculos}
             where v.indicador = ? and v.periodo = ? and v.territorio_id in (select unnest(?))""",
                             [indicador, periodo, ids]).fetchall()
         por_territorio = {f[0]: f for f in filas}
-        calculado = bool(ind["es_derivado"])
+        calculado = bool(ind["es_derivado"] or ind["es_calculado"])
         valores, sin_dato = [], []
         for id_ in ids:
             if id_ not in por_territorio:
                 sin_dato.append(self._sin_dato(cur, ind, id_, periodo))
                 continue
-            (_, valor, per, inicio, fin, tipo, estimado, captura, archivo, sha, fecha, fuente, organismo) = por_territorio[id_]
+            (_, valor, per, inicio, fin, tipo, estimado, captura, archivo, sha, fecha, fuente, organismo, margen,
+             metodo) = por_territorio[id_]
             v = {"territorio": self._ref(id_), "valor": valor, "unidad": ind["unidad"],
                  "periodo": {"etiqueta": per, "inicio": str(inicio), "fin": str(fin), "tipo": tipo},
                  "es_estimado": bool(estimado), "calculado": calculado}
-            if calculado:
+            if ind["es_derivado"]:
                 v["formula"] = ind["formula"]
+            if margen is not None:
+                v["margen_error_95"], v["metodo"] = margen, metodo
             v["cita"] = {"fuente": fuente, "organismo": organismo, "archivo": archivo, "sha256": sha,
                          "fecha_proceso": fecha, "captura_id": captura,
                          "texto": texto_cita(organismo, fuente, archivo, sha, fecha, per)}
             valores.append(v)
         # la nota es del indicador y vale para todos sus valores: va una vez (llega a 1 800 caracteres; repetida en 20
         # valores pasaría los 25 kB de AC-MCP11)
-        return {"indicador": {"codigo": indicador, "nombre": ind["nombre"], "unidad": ind["unidad"],
-                              "calculado": calculado, **({"formula": ind["formula"]} if calculado else {}),
-                              "nota": ind["nota"] or None},
+        return {"indicador": self._cabecera_indicador(indicador, ind),
                 "periodo": periodo, "periodo_elegido": elegido, "valores": valores, "sin_dato": sin_dato}
+
+    @staticmethod
+    def _cabecera_indicador(codigo: str, ind: dict) -> dict:
+        """El indicador, una vez: `calculado` si lo calculó el observatorio (fórmula sobre valores publicados, F4.2, o
+        microdatos con su etiqueta, F3.9 y #348). La nota vale para todos sus valores."""
+        return {"codigo": codigo, "nombre": ind["nombre"], "unidad": ind["unidad"],
+                "calculado": bool(ind["es_derivado"] or ind["es_calculado"]),
+                **({"formula": ind["formula"]} if ind["es_derivado"] else {}),
+                **({"etiqueta_calculo": ETIQUETA_CALCULO} if ind["es_calculado"] else {}),
+                "nota": ind["nota"] or None}
 
     def _sin_dato(self, cur, ind: dict, id_: str, periodo: str, motivo_periodo: str | None = None) -> dict:
         """§4.4: por qué no hay y dónde sí hay (territorios que lo contienen, otros niveles), sin sus valores."""
@@ -156,10 +175,11 @@ class Valores:
     def serie(self, indicador: str, territorio: str, hasta: str | None = None, cabecera: dict | None = None) -> dict:
         ind, id_ = self._indicador(indicador), self._territorio(territorio)
         cur = self.con.cursor()
-        filas = cur.execute("""
+        filas = cur.execute(f"""
             select v.valor, v.periodo, v.periodo_inicio, v.periodo_fin, v.tipo_periodo, v.es_estimado, v.captura_id,
-                   c.archivo, c.sha256, c.fecha_proceso, f.nombre, f.organismo
+                   c.archivo, c.sha256, c.fecha_proceso, f.nombre, f.organismo, {self._margen}
             from v_publicadas v join capturas c on c.id = v.captura_id join fuentes f on f.id = v.fuente_id
+            {self._calculos}
             where v.indicador = ? and v.territorio_id = ? order by v.periodo_fin, v.periodo_inicio, v.periodo""",
                             [indicador, id_]).fetchall()
         hasta = hasta.strip() if hasta else None
@@ -168,11 +188,8 @@ class Valores:
             if hasta not in etiquetas:
                 raise ToolError(f"La serie de «{indicador}» en este territorio no tiene el período «{hasta}».")
             filas = filas[: etiquetas.index(hasta) + 1]
-        calculado = bool(ind["es_derivado"])
         resultado = {**(cabecera or {}),
-                     "indicador": {"codigo": indicador, "nombre": ind["nombre"], "unidad": ind["unidad"],
-                                   "calculado": calculado, **({"formula": ind["formula"]} if calculado else {}),
-                                   "nota": ind["nota"] or None},
+                     "indicador": self._cabecera_indicador(indicador, ind),
                      "territorio": self._ref(id_)}
         if ind["corte"]:  # AC-MCP16 con la decisión de #293 (1.a): un solo tramo, el motivo y el aviso (también sin datos)
             resultado["corte"] = {
@@ -193,11 +210,12 @@ class Valores:
             """La serie desde el punto `desde`. La fuente va una vez y cada archivo (captura) una vez: cada punto dice
             su captura_id (la serie mensual del INE tiene un archivo por mes)."""
             capturas, puntos = {}, []
-            for valor, per, inicio, fin, tipo, estimado, captura, archivo, sha, fecha, _, _ in filas[desde:]:
+            for valor, per, inicio, fin, tipo, estimado, captura, archivo, sha, fecha, _, _, margen, metodo in filas[desde:]:
                 capturas.setdefault(captura, {"captura_id": captura, "archivo": archivo, "sha256": sha,
                                               "fecha_proceso": fecha})
                 puntos.append({"periodo": per, "inicio": str(inicio), "fin": str(fin), "tipo": tipo, "valor": valor,
-                               "es_estimado": bool(estimado), "captura_id": captura})
+                               "es_estimado": bool(estimado), "captura_id": captura,
+                               **({"margen_error_95": margen, "metodo": metodo} if margen is not None else {})})
             ultima = capturas[puntos[-1]["captura_id"]]
             r = {**resultado,
                  "tramos": [{"desde": puntos[0]["periodo"], "hasta": puntos[-1]["periodo"], "puntos": puntos}],
