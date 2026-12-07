@@ -3,7 +3,7 @@
 	import { onMount, tick, untrack } from 'svelte';
 	import { replaceState } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { cargarEducacion, cargarFicha, esNivel, hrefFicha, leerJson, unirEducacion, type Ficha } from '#lib/datos.ts';
+	import { cargarEducacion, cargarFicha, esNivel, hrefFicha, hrefMetodo, leerJson, unirEducacion, type Ficha } from '#lib/datos.ts';
 	import { NOMBRE_SITIO } from '#lib/sitio.ts';
 	import Mapa from '#lib/mapa/Mapa.svelte';
 	import Leyenda from '#lib/mapa/Leyenda.svelte';
@@ -347,6 +347,8 @@
 			periodo={etiquetaPeriodo(estado.periodo)}
 			{hayEstimados}
 			calculado={indicador.es_derivado ? siglas(data.fuentes.find((f) => f.id === indicador?.fuente_id)?.organismo ?? '') : null}
+			etiquetaCalculo={indicador.es_calculado ? (indicador.etiqueta_calculo ?? null) : null}
+			hrefMetodo={hrefMetodo(indicador)}
 		/>
 	{/if}
 {/snippet}

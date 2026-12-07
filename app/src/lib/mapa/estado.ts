@@ -445,6 +445,20 @@ export function tituloPanel(ind: IndicadorMapa | undefined, indicadores: Indicad
 
 const cifra = new Intl.NumberFormat('es-UY', { maximumFractionDigits: 1 });
 
+/** F3.9c2a (AC-I32): el margen de error al 95 % de un valor calculado, «± 2.197» (con un decimal si es menor que 100). */
+export function textoMargen(margen: number | null | undefined): string | null {
+	if (margen === null || margen === undefined || Number.isNaN(margen)) return null;
+	return `± ${numero(margen, Math.abs(margen) < 100 ? 1 : 0)}`;
+}
+
+/**
+ * F3.9c2a (AC-I32): el indicador del INE del que un calculado es la misma variante («ing_hogar_medio_sagu_svl_calc» →
+ * «ing_hogar_medio_sagu_svl»). Donde el INE lo publica (Montevideo), su cifra va como referencia; null si no es calculado.
+ */
+export function codigoReferenciaIne(ind: Pick<IndicadorMapa, 'codigo' | 'es_calculado'> | undefined): string | null {
+	return ind?.es_calculado && ind.codigo.endsWith('_calc') ? ind.codigo.slice(0, -'_calc'.length) : null;
+}
+
 /**
  * AC-V44: el cambio contra el período anterior, escrito. En porcentajes, en puntos («+0,2 puntos respecto a 2023»); en
  * conteos, «13 menos que en 2023». null si no hay valor anterior.
