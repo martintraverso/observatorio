@@ -86,7 +86,10 @@ def completar_indicadores(indicadores):
         raise ErrorCombinar(f"es_derivado tiene que ser bool, no {sorted(map(repr, raros))[:3]}")
     ind["es_derivado"] = ind["es_derivado"].astype(bool)
     ind["es_calculado"] = (ind["es_calculado"] if "es_calculado" in ind.columns else False)
-    ind["es_calculado"] = ind["es_calculado"].fillna(False).astype(bool)
+    ind["es_calculado"] = ind["es_calculado"].fillna(False)
+    if not all(isinstance(v, (bool, np.bool_)) for v in ind["es_calculado"]):
+        raise ErrorCombinar("es_calculado tiene que ser bool")
+    ind["es_calculado"] = ind["es_calculado"].astype(bool)
     ind["formula"] = ind["formula"].fillna("").astype(str)
     incoherentes = ind.codigo[ind.es_derivado != (ind.formula.str.strip() != "")].tolist()
     if incoherentes:
@@ -137,7 +140,18 @@ def reconstruir_carpetas(salida: Path) -> list[str]:
     cap = pd.read_parquet(salida / "capturas.parquet")
     obs = pd.read_parquet(salida / "observaciones.parquet")
     ind = pd.read_parquet(salida / "indicadores.parquet")
-    calc = pd.read_parquet(salida / "calculos.parquet") if (salida / "calculos.parquet").exists() else None
+    calc = None
+    if (salida / "calculos.parquet").exists():
+        calc = pd.read_parquet(salida / "calculos.parquet")
+    elif (salida / "observatorio.duckdb").exists():  # en Actions se baja el DuckDB, no calculos.parquet (#335)
+        import duckdb
+
+        con = duckdb.connect(str(salida / "observatorio.duckdb"), read_only=True)
+        try:
+            if con.sql("SELECT count(*) FROM information_schema.tables WHERE table_name = 'calculos'").fetchall()[0][0]:
+                calc = con.sql("SELECT * FROM calculos").df()
+        finally:
+            con.close()
     hechas = []
     for fuente_id, caps in cap.groupby("fuente_id"):
         if carpeta_fuente(salida, fuente_id).exists():

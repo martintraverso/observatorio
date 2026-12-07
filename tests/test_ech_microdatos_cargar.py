@@ -92,6 +92,8 @@ def test_un_valor_calculado_sin_su_fila_en_calculos_no_combina(cargado):
     (lambda a: a.assign(territorio_id=a.territorio_id.where(a.index > 0, "INE-2023/pais/UY")), "departamentos"),
     (lambda a: a.assign(periodo="2024"), "el período"),
     (lambda a: a.assign(microdatos_sha256=None), "procedencia"),
+    (lambda a: a.assign(margen_error_95=a.margen_error_95.where(a.index > 0)), "vacíos"),
+    (lambda a: a.assign(microdatos_bajada=a.microdatos_bajada.where(a.index > 0, "2027-01-01")), "una sola"),
 ])
 def test_archivo_agregado_invalido_no_se_carga(tmp_path, cambio, error):
     a = pd.read_csv(CARPETA / "ech_ingresos_departamentos_2025.csv", dtype={"periodo": str})
@@ -117,3 +119,34 @@ def test_registro_con_originales_en_el_repo():
     assert f["carpeta_en_repo"] == "fuentes/calculados" and validar_fuente(f, "ine_ech_microdatos.yml") == []
     assert "no existe la carpeta" in " ".join(validar_fuente({**f, "carpeta_en_repo": "fuentes/nada"},
                                                              "ine_ech_microdatos.yml"))
+
+
+def test_como_en_actions_se_rearma_desde_duckdb_y_queda_sin_cambios(cargado):
+    # publicar.py baja las tablas y el DuckDB, pero no calculos.parquet ni las carpetas de las fuentes.
+    shutil.rmtree(cargado / "fuentes")
+    (cargado / "calculos.parquet").unlink()
+    combinar(cargado, FUENTES)
+    assert len(pd.read_parquet(cargado / "calculos.parquet")) == 38
+    assert em.cargar(CARPETA, cargado, FUENTES)["resultado"] == "sin cambios"
+
+
+def test_calculos_se_publica_en_el_release(tmp_path):
+    import importlib.util
+    import sys
+
+    sys.path.insert(0, str(RAIZ / "scripts"))  # publicar.py importa gh_cli
+    spec = importlib.util.spec_from_file_location("publicar", RAIZ / "scripts" / "publicar.py")
+    publicar = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(publicar)
+    salida = tmp_path / "salida"
+    (salida / "web").mkdir(parents=True)
+    (salida / "web" / "manifest.json").write_text("{}")
+    (salida / "descargas").mkdir()
+    (salida / "descargas" / "observaciones.csv").write_text("x")
+    for nombre in [*publicar.TABLAS, "observatorio.duckdb", "reporte_validacion.md"]:
+        (salida / nombre).write_text("x")
+    with pytest.raises(FileNotFoundError, match="calculos.parquet"):
+        publicar.archivos_a_publicar(salida, tmp_path)
+    (salida / "calculos.parquet").write_text("x")
+    assert salida / "calculos.parquet" in publicar.archivos_a_publicar(salida, tmp_path)
+    assert "calculos.parquet" not in publicar.PATRONES_BAJAR  # los releases anteriores no lo tienen

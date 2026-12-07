@@ -60,10 +60,13 @@ def leer_archivo(path: Path) -> pd.DataFrame:
         errores.append(f"el período tiene que ser {anio}, el año del archivo")
     if a.duplicated(["indicador", "territorio_id"]).any():
         errores.append("valores repetidos")
-    if (a.cv > CV_MAXIMO).any() or a[["valor", "margen_error_95", "cv"]].le(0).any().any():
-        errores.append("CV mayor a 15 % o valores, márgenes o CV no positivos (AC-I27, AC-I29)")
-    if a[["metodo", "microdatos_url", "microdatos_sha256", "microdatos_bajada"]].isna().any().any():
-        errores.append("falta el método o la procedencia de los microdatos (AC-I27, AC-I31)")
+    numeros = a[["valor", "margen_error_95", "cv", "n_hogares", "efecto_diseno"]]
+    if numeros.isna().any().any() or numeros.le(0).any().any() or (a.cv > CV_MAXIMO).any():
+        errores.append("CV mayor a 15 %, o valores, márgenes, CV, hogares o efectos de diseño vacíos o no positivos "
+                       "(AC-I27, AC-I29)")
+    procedencia = ["microdatos_url", "microdatos_sha256", "microdatos_bajada"]
+    if a[["metodo", *procedencia]].isna().any().any() or (a[procedencia].nunique() != 1).any():
+        errores.append("falta el método, o la procedencia de los microdatos no es una sola (AC-I27, AC-I31)")
     if errores:
         raise ErrorCalculados(f"{path.name}: " + "; ".join(errores))
     return a
