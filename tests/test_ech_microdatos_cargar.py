@@ -1,0 +1,119 @@
+"""F3.9b2 (#335): ingresos por departamento calculados, como fuente del pipeline (AC-I26, AC-I27, AC-I31)."""
+
+import shutil
+from pathlib import Path
+
+import duckdb
+import ech_microdatos as em
+import pandas as pd
+import pytest
+from test_ech_cargar import completar_departamentos
+
+from comun.registro import RAIZ, cargar_fuentes, validar_fuente
+from comun.salida import ErrorCombinar, carpeta_fuente, combinar
+
+CARPETA = RAIZ / "fuentes" / "calculados"
+FUENTES = cargar_fuentes(RAIZ / "fuentes")
+
+
+def copiar_salida(salida: Path, destino: Path) -> Path:
+    def ignorar(carpeta, nombres):  # solo tablas y carpetas de fuentes
+        return [] if Path(carpeta) != Path(salida) else [n for n in nombres if (Path(carpeta) / n).is_dir()
+                                                          and n != "fuentes" or n.endswith(".pmtiles")]
+    shutil.copytree(salida, destino, ignore=ignorar)
+    hist = destino / "capturas_historial.parquet"
+    if hist.exists():  # con datos completos la fuente puede venir cargada: cada test parte sin ella
+        h = pd.read_parquet(hist)
+        h[h.fuente_id != em.FUENTE_ID].to_parquet(hist, index=False)
+    shutil.rmtree(destino / "fuentes" / em.FUENTE_ID, ignore_errors=True)
+    return destino
+
+
+@pytest.fixture
+def entorno(salida, tmp_path):
+    copia = copiar_salida(salida, tmp_path / "salida")
+    completar_departamentos(copia)  # el fixture del Censo trae 4 departamentos
+    return copia
+
+
+@pytest.fixture
+def cargado(entorno):
+    assert em.cargar(CARPETA, entorno, FUENTES)["resultado"] == "nuevo"
+    return entorno
+
+
+def test_indicadores_propios_por_departamento_ac_i26(cargado):
+    obs = pd.read_parquet(cargado / "observaciones.parquet")
+    ind = pd.read_parquet(cargado / "indicadores.parquet").set_index("codigo")
+    calc = obs[obs.indicador.isin(em.INDICADORES)]
+    assert len(calc) == 38 and calc.territorio_id.str.startswith("INE-2023/departamento/").all()
+    assert set(calc.periodo) == {"2025"} and (calc.tipo_periodo == "anio").all()
+    assert ind.loc[list(em.INDICADORES), "es_calculado"].all()
+    assert (ind.loc[list(em.INDICADORES), "fuente_id"] == em.FUENTE_ID).all()
+    # Los publicados por el INE no son calculados ni vienen de esta fuente.
+    assert not ind.drop(index=list(em.INDICADORES)).es_calculado.any()
+
+
+def test_metodo_margen_y_muestra_por_valor_ac_i27(cargado):
+    con = duckdb.connect(str(cargado / "observatorio.duckdb"), read_only=True)
+    filas = con.sql("""
+        SELECT o.valor, k.metodo, k.margen_error_95, k.cv, k.n_hogares, k.microdatos_sha256, c.url, c.descargado
+        FROM observaciones o JOIN calculos k USING (indicador, territorio_id, periodo)
+        JOIN capturas c ON c.id = o.captura_id WHERE o.indicador LIKE '%_calc'""").df()
+    assert len(filas) == 38
+    assert filas.metodo.str.contains("Kish").all() and filas.metodo.str.contains("W_ANO").all()
+    assert (filas.margen_error_95 > 0).all() and (filas.cv <= 0.15).all() and (filas.n_hogares >= 298).all()
+    # AC-I31: la captura guarda la URL y la fecha de bajada de los microdatos; su sha256 queda en calculos.
+    assert filas.url.str.startswith("https://www4.ine.gub.uy/anda/").all() and (filas.descargado == "2026-12-06").all()
+    assert filas.microdatos_sha256.str.fullmatch(r"[0-9a-f]{64}").all()
+
+
+def test_no_se_publica_en_la_app_mientras_esta_en_preparacion(cargado):
+    con = duckdb.connect(str(cargado / "observatorio.duckdb"), read_only=True)
+    assert con.sql("SELECT count(*) FROM v_publicadas WHERE indicador LIKE '%_calc'").fetchall() == [(0,)]
+
+
+def test_sin_cambios_y_carpeta_reconstruida_con_sus_calculos(cargado):
+    assert em.cargar(CARPETA, cargado, FUENTES)["resultado"] == "sin cambios"
+    shutil.rmtree(carpeta_fuente(cargado, em.FUENTE_ID))  # como en Actions, que baja solo las tablas compartidas
+    combinar(cargado, FUENTES)
+    assert len(pd.read_parquet(carpeta_fuente(cargado, em.FUENTE_ID) / "calculos.parquet")) == 38
+
+
+def test_un_valor_calculado_sin_su_fila_en_calculos_no_combina(cargado):
+    d = carpeta_fuente(cargado, em.FUENTE_ID)
+    pd.read_parquet(d / "calculos.parquet").iloc[1:].to_parquet(d / "calculos.parquet", index=False)
+    with pytest.raises(ErrorCombinar, match="sin método ni margen"):
+        combinar(cargado, FUENTES)
+
+
+@pytest.mark.parametrize("cambio, error", [
+    (lambda a: a.assign(cv=a.cv.where(a.index > 0, 0.2)), "CV mayor a 15"),
+    (lambda a: a.assign(territorio_id=a.territorio_id.where(a.index > 0, "INE-2023/pais/UY")), "departamentos"),
+    (lambda a: a.assign(periodo="2024"), "el período"),
+    (lambda a: a.assign(microdatos_sha256=None), "procedencia"),
+])
+def test_archivo_agregado_invalido_no_se_carga(tmp_path, cambio, error):
+    a = pd.read_csv(CARPETA / "ech_ingresos_departamentos_2025.csv", dtype={"periodo": str})
+    path = tmp_path / "ech_ingresos_departamentos_2025.csv"
+    cambio(a).to_csv(path, index=False)
+    with pytest.raises(em.ErrorCalculados, match=error):
+        em.leer_archivo(path)
+
+
+def test_sin_los_19_departamentos_se_omite_si_no_esta_activa(salida, tmp_path):
+    copia = copiar_salida(salida, tmp_path / "salida")  # fixture del Censo: 4 departamentos
+    deptos = pd.read_parquet(copia / "territorios.parquet", columns=["nivel"]).nivel.eq("departamento").sum()
+    if deptos == 19:
+        pytest.skip("con datos completos están los 19 departamentos")
+    assert em.cargar(CARPETA, copia, FUENTES)["resultado"] == "omitida"
+    activa = {**FUENTES, em.FUENTE_ID: {**FUENTES[em.FUENTE_ID], "estado": "activa"}}
+    with pytest.raises(em.ErrorCalculados, match="departamentos"):
+        em.cargar(CARPETA, copia, activa)
+
+
+def test_registro_con_originales_en_el_repo():
+    f = FUENTES[em.FUENTE_ID]
+    assert f["carpeta_en_repo"] == "fuentes/calculados" and validar_fuente(f, "ine_ech_microdatos.yml") == []
+    assert "no existe la carpeta" in " ".join(validar_fuente({**f, "carpeta_en_repo": "fuentes/nada"},
+                                                             "ine_ech_microdatos.yml"))
