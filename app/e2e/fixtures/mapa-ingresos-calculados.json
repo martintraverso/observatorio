@@ -1,5 +1,5 @@
 {
- "_nota": "#343 (F3.9c2a): los ingresos calculados con microdatos como los exporta web.py (#339) —catálogo del mapa, valores y márgenes por departamento, y las observaciones de Montevideo con la cifra del INE de referencia—, de fuentes/calculados y los datos completos. El fixture del CI no los trae: la fuente está «en preparación».",
+ "_nota": "#343 (F3.9c2a): los ingresos calculados con microdatos como los exporta web.py (#339) —catálogo del mapa, valores y márgenes por departamento, y las observaciones de Montevideo, con la cifra del INE de referencia, y de Flores—, de fuentes/calculados y los datos completos. El fixture del CI no los trae: la fuente está «en preparación».",
  "indicadores": [
   {
    "codigo": "ing_hogar_medio_sagu_svl_calc",
@@ -150,6 +150,34 @@
    }
   }
  },
+ "flores": {
+  "observaciones": [
+   {
+    "indicador": "ing_hogar_medio_sagu_svl_calc",
+    "periodo": "2025",
+    "periodo_inicio": "2025-01-01",
+    "periodo_fin": "2025-12-31",
+    "tipo_periodo": "anio",
+    "valor": 77974.932179,
+    "es_estimado": false,
+    "captura_id": "ine_ech_microdatos:395ba92e8276",
+    "margen_error_95": 7830.559578,
+    "metodo": "Calculado por el observatorio con los microdatos de la ECH 2025 (INE, base anual): media ponderada con el peso anual W_ANO del ingreso del hogar sin valor locativo (YDA_SVL) menos el aguinaldo de sus integrantes (g126_5 + g134_5). Margen de error al 95 %: 1,96 × raíz de (varianza de muestreo simple × efecto de diseño de Kish del departamento, n·Σw²/(Σw)², calculado con los pesos W_ANO de la base anual de la ECH). Es una aproximación y una cota inferior: la base pública no trae la unidad primaria de muestreo."
+   },
+   {
+    "indicador": "ing_pc_medio_sagu_svl_calc",
+    "periodo": "2025",
+    "periodo_inicio": "2025-01-01",
+    "periodo_fin": "2025-12-31",
+    "tipo_periodo": "anio",
+    "valor": 28056.995956,
+    "es_estimado": false,
+    "captura_id": "ine_ech_microdatos:395ba92e8276",
+    "margen_error_95": 2784.194334,
+    "metodo": "Calculado por el observatorio con los microdatos de la ECH 2025 (INE, base anual): media ponderada con el peso anual W_ANO del ingreso del hogar sin valor locativo (YDA_SVL) menos el aguinaldo de sus integrantes (g126_5 + g134_5); per cápita: suma ponderada de esos ingresos dividida por la suma ponderada de los integrantes de los hogares (HT19), Σw·y / Σw·HT19, como el INE. Margen de error al 95 %: 1,96 × raíz de (varianza de muestreo simple × efecto de diseño de Kish del departamento, n·Σw²/(Σw)², calculado con los pesos W_ANO de la base anual de la ECH). Es una aproximación y una cota inferior: la base pública no trae la unidad primaria de muestreo."
+   }
+  ]
+ },
  "montevideo": {
   "observaciones": [
    {
@@ -257,7 +285,7 @@
     "fuente_id": "ine_ech_microdatos",
     "archivo": "ech_ingresos_departamentos_2025.csv",
     "sha256": "395ba92e827680ccbc6475461855b0ffa4f69285381464224cbc960210ecafc2",
-    "fecha_proceso": "2026-12-07T13:50:57+00:00",
+    "fecha_proceso": "2026-12-07T14:26:25+00:00",
     "url": "https://www4.ine.gub.uy/anda/index.php/catalog/779",
     "descargado": "2026-12-06",
     "vigente": true

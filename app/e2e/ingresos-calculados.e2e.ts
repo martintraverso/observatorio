@@ -1,5 +1,5 @@
-// F3.9c2a (#343, AC-I32): los ingresos por departamento calculados con microdatos, en el mapa. La fuente está «en
-// preparación» (se activa en #344): ni el fixture del CI ni los datos completos los traen a la app, así que se suman
+// F3.9c2 (#343, #344, AC-I32): los ingresos por departamento calculados con microdatos, en el mapa y en las fichas.
+// El fixture del CI no los trae (la fuente sale omitida: tiene 4 departamentos y el archivo, 19), así que se suman
 // los que exporta web.py (#339), tomados de los datos reales (`mapa-ingresos-calculados.json`).
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
@@ -37,6 +37,16 @@ async function conCalculados(page: Page) {
 			fuentes: { ...(f.fuentes as object), ...mvd.fuentes }
 		};
 	});
+	// Flores: los calculados, sin cifra del INE (no publica la variante por departamento) y con la región del Interior,
+	// cuyas series del INE siguen siendo la referencia
+	await sumar('fichas/departamento/07.json', (f) => ({
+		...f,
+		observaciones: [...(f.observaciones as Obs[]), ...CALC.flores.observaciones],
+		indicadores: { ...mvd.indicadores, ...(f.indicadores as object) },
+		capturas: { ...(f.capturas as object), ...mvd.capturas },
+		fuentes: { ...(f.fuentes as object), ...mvd.fuentes },
+		region: f.region ?? { id: 'INE-2023/region/interior', nivel: 'region', codigo: 'interior', nombre: 'Interior del país', temas: ['Ingresos'] }
+	}));
 	// La lista del mapa viene en los datos de la página (`+page.server.ts`): se suma al pedir `__data.json`.
 	await page.route(/\/__data\.json/, async (route) => {
 		const r = await route.fetch();
@@ -79,7 +89,7 @@ test('AC-I32 (mapa): etiqueta y método en la leyenda; margen y referencia del I
 	await expect(panel.getByRole('heading', { name: 'Montevideo', exact: true })).toBeVisible();
 
 	// Panel: el valor calculado, su margen (2.197,18 → «± 2.197»), la etiqueta, el método y la cifra del INE
-	await expect(panel.locator('.valor')).toContainText('109.985,61');
+	await expect(panel.locator('.valor')).toContainText('109.986');
 	await expect(panel.getByText('± 2.197 de margen de error (95 %)')).toBeVisible();
 	await expect(panel.getByText(`Valor ${ETIQUETA}. Cómo se calcula`)).toBeVisible();
 	const metodo = panel.getByRole('link', { name: 'Cómo se calcula' });
@@ -107,4 +117,50 @@ test('AC-I32 (mapa): un indicador del INE no lleva margen, etiqueta de cálculo 
 	await expect(panel.getByText('de margen de error')).toHaveCount(0);
 	await expect(panel.getByText(ETIQUETA)).toHaveCount(0);
 	await expect(panel.getByText(/^Referencia: el INE publica/)).toHaveCount(0);
+});
+
+/** La ficha prerenderizada no pide su JSON: se llega desde /fichas con un enlace de la app (como en Educación). */
+async function fichaCon(page: Page, codigo: string, nombre: string) {
+	await expect(async () => {
+		await page.goto('fichas');
+		await page.evaluate((destino) => {
+			const a = document.createElement('a');
+			a.href = destino;
+			document.body.append(a);
+			a.click();
+		}, new URL(`territorio/departamento/${codigo}`, page.url()).href);
+		await expect(page.getByRole('heading', { name: `Ingreso medio de ${nombre}, calculado · 2025` })).toBeVisible({ timeout: 5_000 });
+	}).toPass({ timeout: 45_000 });
+	return page.locator('section#trabajo');
+}
+
+test('AC-I32 (fichas): Montevideo, con margen, etiqueta, método y la cifra del INE de referencia', async ({ page }) => {
+	await conCalculados(page);
+	const s = await fichaCon(page, '01', 'Montevideo');
+	const bloque = s.locator('.calculados');
+	await expect(bloque.locator('.tarjeta-cifra')).toHaveCount(2);
+	const hogar = bloque.locator('.tarjeta-cifra').first();
+	await expect(hogar).toContainText('Por hogar');
+	await expect(hogar.locator('.cifra')).toHaveText('109.986');
+	await expect(hogar).toContainText('± 2.197 de margen de error (95 %)');
+	await expect(hogar).toContainText('Referencia: el INE publica 110.868,5 para Montevideo en 2025.');
+	await expect(bloque.locator('.tarjeta-cifra').nth(1)).toContainText('Per cápita');
+	await expect(bloque.locator('.pie')).toContainText('Calculado por el observatorio a partir de los microdatos de la ECH (INE). Sin aguinaldo ni valor locativo. Cómo se calcula');
+	await expect(bloque.getByRole('link', { name: 'Cómo se calcula' })).toHaveAttribute('href', /\/fuentes\/ine_ech_microdatos$/);
+
+	const { violations } = await new AxeBuilder({ page }).include('section#trabajo').analyze();
+	const graves = violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
+	expect(graves.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' ')}`)).toEqual([]);
+	expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+});
+
+test('AC-I32 (fichas): Flores, sin referencia propia; el Interior sigue como referencia del INE', async ({ page }) => {
+	await conCalculados(page);
+	const s = await fichaCon(page, '07', 'Flores');
+	const bloque = s.locator('.calculados');
+	await expect(bloque.locator('.tarjeta-cifra').first()).toContainText('± 7.831 de margen de error (95 %)');
+	await expect(bloque.getByText(/^Referencia:/)).toHaveCount(0);
+	await expect(s.getByText(/Ingresos: se publican para el Interior del país/)).toBeVisible();
+	// sin series del INE propias, no hay selector vacío
+	await expect(s.getByRole('group', { name: 'Elegir la serie' })).toHaveCount(0);
 });
