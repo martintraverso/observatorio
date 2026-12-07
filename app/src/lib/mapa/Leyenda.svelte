@@ -10,7 +10,9 @@
 		fuente,
 		periodo,
 		hayEstimados = false,
-		calculado = null
+		calculado = null,
+		etiquetaCalculo = null,
+		hrefMetodo = null
 	}: {
 		titulo: string;
 		unidad: string;
@@ -20,6 +22,9 @@
 		hayEstimados?: boolean;
 		/** AC-E26: si el valor lo calcula el observatorio, a partir de qué fuente («MEC»). */
 		calculado?: string | null;
+		/** F3.9c2a (AC-I32): calculado con microdatos: la etiqueta («calculado por el observatorio a partir de…») y el método. */
+		etiquetaCalculo?: string | null;
+		hrefMetodo?: string | null;
 	} = $props();
 
 	let etiquetas = $derived(clases ? etiquetasLeyenda(clases) : []);
@@ -37,6 +42,11 @@
 	<p class="fuente">Fuente: {fuenteYPeriodo(fuente, periodo)}</p>
 	{#if hayEstimados}<p class="fuente">Incluye valores estimados.</p>{/if}
 	{#if calculado}<p class="fuente">Valor calculado por el observatorio a partir de {calculado}.</p>{/if}
+	{#if etiquetaCalculo}
+		<p class="fuente">
+			Valor {etiquetaCalculo}, con margen de error.{#if hrefMetodo}{' '}<a href={hrefMetodo}>Cómo se calcula</a>{/if}
+		</p>
+	{/if}
 </section>
 
 <style>

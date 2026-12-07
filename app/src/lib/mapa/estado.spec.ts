@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+	codigoReferenciaIne,
+	textoMargen,
 	avisoSinMapa,
 	filasComparacion,
 	clase,
@@ -477,5 +479,21 @@ describe('panel del territorio (M12.3, #251)', () => {
 		expect(masDelTema([TOT, { ...PRIV, tema: 'Trabajo', grupo: '' } as IndicadorMapa], TOT, todos)).toEqual([]); // otro tema: no
 		expect(masDelTema([TOT, { ...PRIV, mapa: false }], TOT, todos)).toEqual([]); // fuera del mapa: no
 		expect(masDelTema(TODOS, TOT, todos).some((i) => i.codigo === 'priv_m')).toBe(false); // apertura de otra familia: no
+	});
+});
+
+describe('F3.9c2a (AC-I32): ingresos calculados con microdatos', () => {
+	it('el margen de error al 95 %, en es-UY', () => {
+		expect(textoMargen(2197.18)).toBe('± 2.197');
+		expect(textoMargen(0.84)).toBe('± 0,8');
+		expect(textoMargen(null)).toBeNull();
+		expect(textoMargen(undefined)).toBeNull();
+	});
+
+	it('la referencia del INE es la misma variante sin «_calc», solo para los calculados', () => {
+		expect(codigoReferenciaIne({ codigo: 'ing_hogar_medio_sagu_svl_calc', es_calculado: true })).toBe('ing_hogar_medio_sagu_svl');
+		expect(codigoReferenciaIne({ codigo: 'ing_hogar_medio_sagu_svl', es_calculado: false })).toBeNull();
+		expect(codigoReferenciaIne({ codigo: 'x_calc' })).toBeNull();
+		expect(codigoReferenciaIne(undefined)).toBeNull();
 	});
 });

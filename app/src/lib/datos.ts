@@ -296,3 +296,9 @@ export function partesId(id: string): { nivel: string; codigo: string } {
 export function hrefFicha(t: { nivel: string; codigo: string }): string {
 	return resolve('/territorio/[nivel]/[codigo]', { nivel: t.nivel, codigo: t.codigo });
 }
+
+/** F3.9c2a (AC-I32): href del método de un indicador calculado (`metodo_url`, «/fuentes/<id>»), con el base path. */
+export function hrefMetodo(ind: Pick<Indicador, 'metodo_url'> | undefined): string | null {
+	const id = ind?.metodo_url?.match(/^\/fuentes\/([\w-]+)$/)?.[1];
+	return id ? resolve('/fuentes/[id]', { id }) : null;
+}
