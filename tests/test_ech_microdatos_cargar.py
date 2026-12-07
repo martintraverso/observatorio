@@ -125,9 +125,11 @@ def test_como_en_actions_se_rearma_desde_duckdb_y_queda_sin_cambios(cargado):
     # publicar.py baja las tablas y el DuckDB, pero no calculos.parquet ni las carpetas de las fuentes.
     shutil.rmtree(cargado / "fuentes")
     (cargado / "calculos.parquet").unlink()
+    # Corrida semanal: ninguna fuente cambió, así que nadie llamó a combinar antes.
+    assert em.cargar(CARPETA, cargado, FUENTES)["resultado"] == "sin cambios"
+    assert len(pd.read_parquet(carpeta_fuente(cargado, em.FUENTE_ID) / "calculos.parquet")) == 38
     combinar(cargado, FUENTES)
     assert len(pd.read_parquet(cargado / "calculos.parquet")) == 38
-    assert em.cargar(CARPETA, cargado, FUENTES)["resultado"] == "sin cambios"
 
 
 def test_calculos_se_publica_en_el_release(tmp_path):

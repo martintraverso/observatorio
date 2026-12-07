@@ -26,7 +26,7 @@ import pandas as pd
 from comun.capturas import Historial, ahora, nueva_captura, tabla_capturas
 from comun.huella import sha256_archivo
 from comun.registro import RAIZ, cargar_fuentes
-from comun.salida import COLUMNAS_CALCULO, carpeta_fuente, combinar, escribir_fuente
+from comun.salida import COLUMNAS_CALCULO, carpeta_fuente, combinar, escribir_fuente, reconstruir_carpetas
 
 FUENTE_ID = "ine_ech_microdatos"
 PATRON = re.compile(r"ech_ingresos_departamentos_(\d{4})\.csv")
@@ -105,6 +105,9 @@ def cargar(carpeta: Path, salida: Path, fuentes: dict, forzar: bool = False) -> 
         if fuentes[FUENTE_ID].get("estado") != "activa":  # p. ej. el pipeline de CI sobre el fixture del Censo
             return {"resultado": "omitida", "fuente": FUENTE_ID, "detalle": detalle}
         raise ErrorCalculados(detalle)
+    # En Actions se bajan solo las tablas compartidas y el DuckDB: sin esto la carpeta de la fuente no existe y
+    # cada corrida semanal daría «reprocesado» (y un release sin cambios).
+    reconstruir_carpetas(salida)
     historial = Historial(salida)
     hechas = set(historial.leer().query("fuente_id == @FUENTE_ID and resultado in ('nuevo', 'reprocesado')").sha256)
     shas = {c["sha256"] for c in capturas}
