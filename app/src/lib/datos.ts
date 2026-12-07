@@ -46,6 +46,9 @@ export interface Observacion {
 	valor: number | null;
 	es_estimado: boolean;
 	captura_id: string;
+	/** F3.9 (AC-I27, AC-I33): solo en los valores calculados con microdatos. */
+	margen_error_95?: number | null;
+	metodo?: string;
 }
 
 export interface Resumen {

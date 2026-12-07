@@ -152,3 +152,19 @@ def test_calculos_se_publica_en_el_release(tmp_path):
     (salida / "calculos.parquet").write_text("x")
     assert salida / "calculos.parquet" in publicar.archivos_a_publicar(salida, tmp_path)
     assert "calculos.parquet" not in publicar.PATRONES_BAJAR  # los releases anteriores no lo tienen
+
+
+def test_csv_de_observaciones_con_metodo_y_margen_ac_i33(cargado):
+    """F3.9b3 (#336): las filas calculadas traen es_calculado, método y margen; las publicadas, vacíos."""
+    import geopandas as gpd
+    from web import COLUMNAS_CSV, csv_observaciones
+
+    leer = lambda t: pd.read_parquet(cargado / f"{t}.parquet")  # noqa: E731
+    csv = csv_observaciones(gpd.read_parquet(cargado / "territorios.parquet"), leer("observaciones"),
+                            leer("indicadores"), leer("capturas"), leer("fuentes"), leer("calculos"))
+    assert csv.columns.tolist() == COLUMNAS_CSV and COLUMNAS_CSV[-3:] == ["es_calculado", "metodo", "margen_error_95"]
+    calc = csv[csv.indicador.isin(em.INDICADORES)]
+    assert len(calc) == 38 and (calc.es_calculado == "true").all()
+    assert calc.metodo.str.contains("Kish").all() and (calc.margen_error_95 > 0).all()
+    otros = csv[~csv.indicador.isin(em.INDICADORES)]
+    assert (otros.es_calculado == "false").all() and (otros.metodo == "").all() and otros.margen_error_95.isna().all()

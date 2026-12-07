@@ -26,17 +26,34 @@ describe('AC-F5 y AC-L27: CSV de la ficha', () => {
 		expect(lineas[0]).toBe(COLUMNAS_CSV.join(','));
 		expect(COLUMNAS_CSV).toEqual([
 			'territorio_id', 'nivel', 'codigo', 'nombre', 'indicador', 'periodo', 'periodo_inicio', 'periodo_fin',
-			'tipo_periodo', 'valor', 'unidad', 'es_estimado', 'fuente', 'archivo_origen', 'sha256', 'cuadro', 'es_derivado'
+			'tipo_periodo', 'valor', 'unidad', 'es_estimado', 'fuente', 'archivo_origen', 'sha256', 'cuadro', 'es_derivado',
+			'es_calculado', 'metodo', 'margen_error_95'
 		]);
 	});
 
 	it('una fila por valor mostrado, con su origen y escapando comillas y comas', () => {
 		expect(lineas).toHaveLength(3);
 		expect(lineas[1]).toBe(
-			'INE-2023/departamento/16,departamento,16,San José,pob_total,2023,2023-01-01,2023-01-01,censo,119715,personas,false,INE · Unidades geoestadísticas,"Unidades, ""INE"".zip",abc,,false'
+			'INE-2023/departamento/16,departamento,16,San José,pob_total,2023,2023-01-01,2023-01-01,censo,119715,personas,false,INE · Unidades geoestadísticas,"Unidades, ""INE"".zip",abc,,false,false,,'
 		);
 		expect(lineas[2]).toContain(',2026-07/2026-09,2026-07-01,2026-09-30,trimestre_movil,52000.5,viviendas,true,'); // AC-L27
 		expect(nombreArchivoCsv(FICHA)).toBe('observatorio_departamento_16.csv');
+	});
+});
+
+describe('AC-I33: los valores calculados con microdatos en el CSV de la ficha', () => {
+	it('traen es_calculado, el método y el margen de error; los demás van vacíos', () => {
+		const ficha = {
+			...FICHA,
+			observaciones: [
+				FICHA.observaciones[0],
+				{ indicador: 'ing_hogar_medio_sagu_svl_calc', periodo: '2025', periodo_inicio: '2025-01-01', periodo_fin: '2025-12-31', tipo_periodo: 'anio', valor: 85000.5, es_estimado: false, captura_id: 'c1', margen_error_95: 2197.18, metodo: 'Media ponderada con W_ANO, Kish' }
+			]
+		} as unknown as Ficha;
+		const [, publicado, calculado] = csvDeFicha(ficha).trim().split('\r\n');
+		expect(publicado.endsWith(',false,false,,')).toBe(true);
+		// el método lleva comas: va entre comillas
+		expect(calculado.endsWith(',false,true,"Media ponderada con W_ANO, Kish",2197.18')).toBe(true);
 	});
 });
 
@@ -69,7 +86,7 @@ describe('AC-E31: la educación en el CSV de la ficha', () => {
 			}
 		} as unknown as Ficha;
 		const lineas = csvDeFicha(ficha).trimEnd().split('\r\n');
-		expect(lineas[1]).toMatch(/,2024,2024-01-01,2024-12-31,anio,10094,estudiantes,false,.*,II-2\.2\.1,false$/);
-		expect(lineas[2]).toMatch(/,97\.97,%,false,.*,II-2\.2\.13,true$/);
+		expect(lineas[1]).toMatch(/,2024,2024-01-01,2024-12-31,anio,10094,estudiantes,false,.*,II-2\.2\.1,false,false,,$/);
+		expect(lineas[2]).toMatch(/,97\.97,%,false,.*,II-2\.2\.13,true,false,,$/);
 	});
 });

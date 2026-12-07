@@ -712,11 +712,13 @@ CITA = ("Observatorio Uruguay, a partir de INE, Unidades geoestadísticas Censo 
 TOLERANCIA_SEGMENTO_DESCARGA = 0.0004
 COLUMNAS_CSV = ["territorio_id", "nivel", "codigo", "nombre", "indicador", "periodo", "periodo_inicio", "periodo_fin",
                 "tipo_periodo", "valor", "unidad", "es_estimado", "fuente", "archivo_origen", "sha256",
-                "cuadro", "es_derivado"]  # F4.7a (#191, AC-E31): cuadro de origen (MEC) y si lo calculó el observatorio
+                "cuadro", "es_derivado",  # F4.7a (#191, AC-E31): cuadro de origen (MEC) y si lo calculó el observatorio
+                "es_calculado", "metodo", "margen_error_95"]  # F3.9b3 (#336, AC-I33): calculado con microdatos
 
 
-def csv_observaciones(territorios, obs, indicadores, capturas, fuentes) -> pd.DataFrame:
-    """Las mismas columnas que el CSV de cada ficha (AC-F5), para todas las observaciones."""
+def csv_observaciones(territorios, obs, indicadores, capturas, fuentes, calculos=None) -> pd.DataFrame:
+    """Las mismas columnas que el CSV de cada ficha (AC-F5), para todas las observaciones. `calculos`: método y margen
+    de error de los valores calculados con microdatos (AC-I33); vacíos en los demás."""
     t = territorios.set_index("id")[["nivel", "codigo", "nombre"]]
     ind = indicadores if "cuadro" in indicadores else con_cuadro(indicadores)
     if "es_derivado" not in ind:
@@ -727,6 +729,12 @@ def csv_observaciones(territorios, obs, indicadores, capturas, fuentes) -> pd.Da
         ["captura_id", "fuente_id", "archivo_origen", "sha256"]]
     f = fuentes.assign(fuente=fuentes.organismo + " · " + fuentes.nombre)[["id", "fuente"]].rename(columns={"id": "fuente_id"})
     o = o.merge(c, on="captura_id", how="left").merge(f, on="fuente_id", how="left")
+    clave = ["indicador", "territorio_id", "periodo"]
+    k = calculos[[*clave, "metodo", "margen_error_95"]] if calculos is not None else pd.DataFrame(
+        columns=[*clave, "metodo", "margen_error_95"])
+    o = o.merge(k, on=clave, how="left", validate="many_to_one")  # una fila de calculos por valor, a lo sumo
+    o["es_calculado"] = o.margen_error_95.notna().map({True: "true", False: "false"})
+    o["metodo"] = o.metodo.fillna("")
     o["es_estimado"] = o.es_estimado.map({True: "true", False: "false"})
     o["es_derivado"] = o.es_derivado.map(lambda v: "true" if v is True or v == True else "false")  # noqa: E712
     o["cuadro"] = o.cuadro.fillna("")
@@ -735,7 +743,8 @@ def csv_observaciones(territorios, obs, indicadores, capturas, fuentes) -> pd.Da
     return o[COLUMNAS_CSV].sort_values(["territorio_id", "indicador", "periodo"]).reset_index(drop=True)
 
 
-def escribir_descargas(s: Path, territorios, obs, indicadores, capturas, fuentes, generado: str) -> dict:
+def escribir_descargas(s: Path, territorios, obs, indicadores, capturas, fuentes, generado: str,
+                       calculos=None) -> dict:
     """Arma datos/salida/descargas/ y devuelve el contenido de web/descargas.json."""
     d = s / "descargas"
     if d.exists():
@@ -748,10 +757,12 @@ def escribir_descargas(s: Path, territorios, obs, indicadores, capturas, fuentes
                          "bytes": path.stat().st_size, "sha256": sha256_archivo(path)})
 
     registrar(s / "observaciones.parquet", "Observaciones", "Todos los valores con su indicador, territorio, período y captura.")
-    csv_observaciones(territorios, obs, indicadores, capturas, fuentes).to_csv(d / "observaciones.csv", index=False)
+    csv_observaciones(territorios, obs, indicadores, capturas, fuentes, calculos).to_csv(d / "observaciones.csv",
+                                                                                         index=False)
     registrar(d / "observaciones.csv", "Observaciones",
               "Los valores que muestra la app (fuentes activas) en CSV, con nombre del territorio, unidad, fuente, "
-              "archivo de origen, sha256, cuadro del anuario (educación) y si el valor lo calculó el observatorio.")
+              "archivo de origen, sha256, cuadro del anuario (educación), si el valor lo calculó el observatorio y, "
+              "para los calculados con microdatos, el método y el margen de error.")
 
     simples = simplificar(territorios, [*GRUPOS_COBERTURA, ["segmento"]],
                           {**GEOJSON, "segmento": TOLERANCIA_SEGMENTO_DESCARGA})
@@ -855,7 +866,9 @@ def main(argv=None):
     escribir_json(web / "capturas.json", {"vigentes": registros(capturas), "historial": registros(historial)})
     generado = ahora()
     escribir_json(web / "descargas.json",
-                  escribir_descargas(s, territorios, obs, indicadores, capturas, fuentes, generado))
+                  escribir_descargas(s, territorios, obs, indicadores, capturas, fuentes, generado,
+                                     pd.read_parquet(s / "calculos.parquet") if (s / "calculos.parquet").exists()
+                                     else None))
     n = escribir_manifest(web, generado, capturas)
 
     tamanos = {p.name: p.stat().st_size for p in sorted(web.glob("*.*"))}
