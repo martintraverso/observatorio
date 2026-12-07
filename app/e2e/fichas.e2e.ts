@@ -71,7 +71,7 @@ test('AC-F5: el CSV tiene exactamente los valores que muestra la ficha', async (
 		page.getByRole('button', { name: 'Descargar CSV' }).click()
 	]);
 	const [cabecera, ...todas] = readFileSync((await descarga.path())!, 'utf-8').replace(/^﻿/, '').trim().split('\r\n');
-	expect(cabecera).toBe('territorio_id,nivel,codigo,nombre,indicador,periodo,periodo_inicio,periodo_fin,tipo_periodo,valor,unidad,es_estimado,fuente,archivo_origen,sha256,cuadro,es_derivado');
+	expect(cabecera).toBe('territorio_id,nivel,codigo,nombre,indicador,periodo,periodo_inicio,periodo_fin,tipo_periodo,valor,unidad,es_estimado,fuente,archivo_origen,sha256,cuadro,es_derivado,es_calculado,metodo,margen_error_95');
 	// #222: la educación (MEC) no se muestra en tablas sino por cuadro del anuario: sus filas son las de educacion.json
 	const parte = 'build/datos-web/fichas/departamento/07/educacion.json';
 	const edu = existsSync(parte) ? (JSON.parse(readFileSync(parte, 'utf-8')) as { observaciones: unknown[] }).observaciones.length : 0;
