@@ -45,7 +45,8 @@ async function conCalculados(page: Page) {
 		indicadores: { ...mvd.indicadores, ...(f.indicadores as object) },
 		capturas: { ...(f.capturas as object), ...mvd.capturas },
 		fuentes: { ...(f.fuentes as object), ...mvd.fuentes },
-		region: f.region ?? { id: 'INE-2023/region/interior', nivel: 'region', codigo: 'interior', nombre: 'Interior del país', temas: ['Ingresos'] }
+		// como en los datos publicados: la región trae Ingresos (el fixture del CI no carga las series del INE)
+		region: { id: 'INE-2023/region/interior', nivel: 'region', codigo: 'interior', ...(f.region as object), nombre: 'Interior del país', temas: ['Ingresos'] }
 	}));
 	// La lista del mapa viene en los datos de la página (`+page.server.ts`): se suma al pedir `__data.json`.
 	await page.route(/\/__data\.json/, async (route) => {
