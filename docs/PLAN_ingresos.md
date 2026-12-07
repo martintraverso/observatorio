@@ -8,7 +8,7 @@ Read `docs/SYSTEM.md` (data rules §4) and `docs/ACCEPTANCE_CRITERIA_ingresos.md
 
 **Income rules:** values stored exactly as published (full precision); the price base is part of the indicator (current pesos and pesos of January 2005 are different indicators; the observatory never deflates or converts); quarterly rows are `tipo_periodo = trimestre`, yearly totals `anio`; a changed file is a new capture whose values replace earlier ones for the same period (`vigente`), with a change summary in the report.
 
-**No department income:** INE publishes no current official income or poverty figure by department (its 2025 poverty report has tables only by region; the department map is an image). MIDES publishes department series to 2023, but its income series looks mislabelled (values not consistent with current pesos) and its poverty series uses INE's 2006 method. Department income, if ever added, must be computed from ECH microdata and labelled "calculado por el observatorio" (F3.9, needs approval).
+**No department income:** INE publishes no current official income or poverty figure by department (its 2025 poverty report has tables only by region; the department map is an image). MIDES publishes department series to 2023, but its income series looks mislabelled (values not consistent with current pesos) and its poverty series uses INE's 2006 method. Department income, if ever added, must be computed from ECH microdata and labelled "calculado por el observatorio" (F3.9, rule 7, approved on 2026-12-06).
 
 ## Goal
 
@@ -53,8 +53,8 @@ Map notice + regional comparison (AC-I20); series in país, Montevideo and regio
 ### F3.8 — Optional: more tables
 Mean income of recipients by income source (ECHINGRESOS_4, _6–_9) and of the employed (total país); medians when INE fixes the link. Only if the maintainer asks.
 
-### F3.9 — Income by department, computed from ECH microdata (PROPOSAL, pending approval)
-**Decided by the maintainer on 2026-11-21:** compute department income from the ECH **annual** microdata, with survey weights and margins of error, labelled "calculado por el observatorio". Criteria AC-I26…AC-I33 and the data rule in `docs/SYSTEM.md` §4 (rule 7) are a proposal until the maintainer approves them.
+### F3.9 — Income by department, computed from ECH microdata
+**Decided by the maintainer on 2026-11-21:** compute department income from the ECH **annual** microdata, with survey weights and margins of error, labelled "calculado por el observatorio". Criteria AC-I26…AC-I33 and the data rule in `docs/SYSTEM.md` §4 (rule 7) were approved by the maintainer on 2026-12-06, after the F3.9a spike.
 
 Findings of the spike (2026-11-21, INE microdata catalogue, edition 2025, `https://www4.ine.gub.uy/anda/index.php/catalog/779`):
 - **Design supports it.** The annual sample has the 19 departments as estimation domains ("Cobertura geográfica: Anualmente … 4. Departamentos").

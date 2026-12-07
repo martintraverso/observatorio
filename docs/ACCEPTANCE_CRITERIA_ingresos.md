@@ -33,7 +33,7 @@ Source: INE, *Series históricas ECH Ingresos de las Personas y los Hogares* (xl
 - **AC-I18** [manual] `fuentes/ine_ech_ingresos_series.yml` documents: page, every file with code, title, URL and indicator mapping; periodicity; price bases; the regions; footnotes; the 2025 change to *ingreso disponible ajustado* (YDA) and whether the 2016– series are comparable across it (determined in F3.1 from INE material, not assumed); license and citation as published by INE. Maintainer decisions go in `notas_internas` (never rendered, AC-V19).
 - **AC-I19** [auto] The weekly data workflow captures new versions of the income files automatically.
 
-**Department income computed from microdata (F3.9 — PROPOSAL, pending the maintainer's approval)**
+**Department income computed from microdata (F3.9 — approved by the maintainer on 2026-12-06)**
 - **AC-I26** [auto] Department values are computed only from INE's annual ECH microdata (official catalogue), with the annual weight, for the 19 departments; they are stored as their own indicators (e.g. `ing_hogar_medio_sagu_svl_calc`), never mixed with INE's published indicators.
 - **AC-I27** [auto] Every computed value is flagged `es_calculado = true`, names its method, and carries its margin of error (95 %, approximate: simple-random-sample variance with the annual weights times a stated design effect, decision of 2026-11-21) and the unweighted number of households behind it.
 - **AC-I28** [auto] Check against INE: with the same microdata and method, the computed total país and Montevideo for that year are within ±1 % of INE's published annual values (ECHING10/14); otherwise the year is not loaded.
