@@ -66,7 +66,7 @@ Findings of the spike (2026-11-21, INE microdata catalogue, edition 2025, `https
 
 Decisions of the maintainer (2026-11-21):
 1. **Storage:** the microdata are not kept in the repository or in releases; each run downloads them and keeps only URL, sha256 and download date.
-2. **Margin of error:** an **approximation**, stated as such: simple-random-sample variance with the annual weights, inflated by a design effect that is written down with its source (e.g. derived from INE's published coefficients of variation). If INE later provides the design variables or replicate weights, the method is replaced.
+2. **Margin of error:** an **approximation**, stated as such: simple-random-sample variance with the annual weights, inflated by a design effect that is written down with its source (e.g. derived from INE's published coefficients of variation). If INE later provides the design variables or replicate weights, the method is replaced. **Design effect (maintainer, 2026-12-06, after F3.9a):** Kish's design effect from the annual weights of each department, `n·Σw² / (Σw)²` with `W_ANO` (median 1.32 in 2025), source «calculado con los pesos `W_ANO` de la base anual de la ECH». It is a lower bound (the public base has no PSU), and the method notes say so.
 3. **Download:** manual capture by the maintainer once a year (the catalogue requires a login).
 4. **Copy to INE:** the maintainer sends it once the department figures are published.
 
