@@ -257,9 +257,29 @@
     "fuente_id": "ine_ech_microdatos",
     "archivo": "ech_ingresos_departamentos_2025.csv",
     "sha256": "395ba92e827680ccbc6475461855b0ffa4f69285381464224cbc960210ecafc2",
-    "fecha_proceso": "2026-12-07T13:42:17+00:00",
+    "fecha_proceso": "2026-12-07T13:50:57+00:00",
     "url": "https://www4.ine.gub.uy/anda/index.php/catalog/779",
     "descargado": "2026-12-06",
+    "vigente": true
+   },
+   "ine_ech_ingresos_series:30a02d757ee9": {
+    "id": "ine_ech_ingresos_series:30a02d757ee9",
+    "fuente_id": "ine_ech_ingresos_series",
+    "archivo": "ech_ingresos/ECHING10.xlsx",
+    "sha256": "30a02d757ee9db01248607bdb362388208226af7eb74c0564589cd2c6f26fc6c",
+    "fecha_proceso": "2026-12-01T14:04:55+00:00",
+    "url": "https://www5.ine.gub.uy/documents/Demograf%C3%ADayEESS/SERIES%20Y%20OTROS/ECH/Series%20hist%C3%B3ricas/Ingresos%20de%20las%20personas%20y%20los%20hogares/ECHING10.xlsx",
+    "descargado": "2026-11-21",
+    "vigente": true
+   },
+   "ine_ech_ingresos_series:40ac0f2bc9f2": {
+    "id": "ine_ech_ingresos_series:40ac0f2bc9f2",
+    "fuente_id": "ine_ech_ingresos_series",
+    "archivo": "ech_ingresos/ECHING14.xlsx",
+    "sha256": "40ac0f2bc9f20e3556a39cbabffab4f007c80451cc5a9d346f6bae946cd70fb1",
+    "fecha_proceso": "2026-12-01T14:04:55+00:00",
+    "url": "https://www5.ine.gub.uy/documents/Demograf%C3%ADayEESS/SERIES%20Y%20OTROS/ECH/Series%20hist%C3%B3ricas/Ingresos%20de%20las%20personas%20y%20los%20hogares/ECHING14.xlsx",
+    "descargado": "2026-11-21",
     "vigente": true
    }
   },
@@ -270,6 +290,13 @@
     "licencia": "No publicada por el INE. Los microdatos se usan según las condiciones de uso del catálogo del INE.",
     "pagina": "https://www4.ine.gub.uy/anda/index.php/catalog/779",
     "url_descarga": "https://www4.ine.gub.uy/anda/index.php/catalog/779"
+   },
+   "ine_ech_ingresos_series": {
+    "nombre": "Series históricas de ingresos de las personas y los hogares (ECH)",
+    "organismo": "Instituto Nacional de Estadística (INE)",
+    "licencia": "No publicada por el INE. Se cita la fuente según cada cuadro.",
+    "pagina": "https://www.gub.uy/instituto-nacional-estadistica/datos-y-estadisticas/estadisticas/series-historicas-ech-ingresos-personas-hogares",
+    "url_descarga": "https://www5.ine.gub.uy/documents/Demograf%C3%ADayEESS/SERIES%20Y%20OTROS/ECH/Series%20hist%C3%B3ricas/Ingresos%20de%20las%20personas%20y%20los%20hogares/ECHING10.xlsx"
    }
   }
  }

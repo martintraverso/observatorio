@@ -91,6 +91,7 @@
 	// la misma variante (Montevideo), su cifra va como referencia.
 	let margen = $derived(textoMargen(principal?.margen_error_95));
 	let calculo = $derived(principal ? ind(principal) : undefined);
+	let metodo = $derived(hrefMetodo(calculo));
 	let referencia = $derived.by(() => {
 		const codigo = codigoReferenciaIne(calculo);
 		return codigo ? valorDe(codigo, periodo) : null;
@@ -122,7 +123,7 @@
 			{#if margen}<p class="margen">{margen} <span class="suave">de margen de error (95 %)</span></p>{/if}
 			{#if calculo?.es_calculado}
 				<p class="suave fuente">
-					Valor {calculo.etiqueta_calculo}.{#if hrefMetodo(calculo)}{' '}<a href={hrefMetodo(calculo)}>Cómo se calcula</a>{/if}
+					Valor {calculo.etiqueta_calculo}.{#if metodo}{' '}<a href={metodo}>Cómo se calcula</a>{/if}
 				</p>
 			{/if}
 			{#if referencia && referencia.valor !== null}
