@@ -114,7 +114,7 @@ def crear_servidor(base: Base) -> MCPServer:
     @servidor.tool(description=(
         "Busca indicadores (población, viviendas, trabajo, ingresos, educación…) por palabras del nombre o por "
         "código. Cada resultado trae código, nombre, unidad, tema, fuente, los niveles y los períodos con datos y si es "
-        "calculado por el observatorio (con su fórmula). Filtros opcionales: tema (" + ", ".join(busqueda.temas) + ") "
+        "calculado por el observatorio (con su fórmula, o con la etiqueta de los calculados con microdatos). Filtros opcionales: tema (" + ", ".join(busqueda.temas) + ") "
         "y nivel (solo indicadores con datos en ese nivel). Devuelve como mucho 100 y dice cuántos más hay."))
     def buscar_indicadores(texto: Annotated[str, Field(description="Palabras del nombre o el código, p. ej. «desempleo».")] = "",
                            tema: Annotated[str | None, Field(description="Solo este tema.")] = None,
@@ -126,7 +126,7 @@ def crear_servidor(base: Base) -> MCPServer:
 
     @servidor.tool(description=(
         "Devuelve el valor publicado de un indicador en uno o más territorios (hasta " + str(MAX_TERRITORIOS) + "), "
-        "con unidad, período, nivel, si es estimado o calculado (con la fórmula), la nota del indicador y la cita (fuente, archivo, "
+        "con unidad, período, nivel, si es estimado o calculado (con la fórmula, o con la etiqueta, el margen de error y el método de los calculados con microdatos), la nota del indicador y la cita (fuente, archivo, "
         "sha256, fecha de proceso, captura_id). Sin período, usa el último con datos y lo dice. Si un territorio no "
         "tiene dato, lo dice en sin_dato con el motivo y los territorios que lo contienen y los niveles que sí lo "
         "tienen: nunca sumes ni sustituyas, pedí el valor de la alternativa si hace falta. Los ids salen de "
@@ -143,7 +143,7 @@ def crear_servidor(base: Base) -> MCPServer:
 
     @servidor.tool(description=(
         "Devuelve la serie de un indicador en un territorio, con los períodos en orden: valor, período, si es estimado "
-        "o calculado (con la fórmula) y la cita de cada valor. Si el concepto del indicador cambia entre años, lo dice en "
+        "o calculado (con la fórmula, o con la etiqueta, el margen de error y el método) y la cita de cada valor. Si el concepto del indicador cambia entre años, lo dice en "
         "«corte» con el motivo y los indicadores del mismo cuadro que tienen los otros años: no son comparables, no los "
         "unas. Si el territorio no tiene datos, sin_dato dice por qué y dónde sí. Una serie larga trae los períodos más "
         "recientes y dice cómo pedir los anteriores (hasta). Los ids salen de buscar_indicadores y "

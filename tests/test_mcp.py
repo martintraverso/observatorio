@@ -626,27 +626,56 @@ def test_mcp15_la_serie_marca_estimados_y_calculados(base, tmp_path):
 
 # #348 (regla 7 de §4): los valores calculados con microdatos llevan la etiqueta, el margen de error y el método
 
+METODO = "Media ponderada, Kish. " + "x" * 680  # el método real ronda los 700 caracteres
 CALC = ("update indicadores set es_calculado = true where codigo = 'pob_mujeres'",
         "insert into calculos (indicador, territorio_id, periodo, metodo, margen_error_95, cv, n_hogares, efecto_diseno, "
-        "microdatos_sha256) values ('pob_mujeres', 'INE-2023/seccion/0701', '2023', 'Media ponderada, Kish', 123.4, "
-        "0.02, 500, 1.3, 'abc')")
+        f"microdatos_sha256) values ('pob_mujeres', 'INE-2023/seccion/0701', '2023', '{METODO}', 123.4, 0.02, 500, 1.3, 'abc')")
 
 
 def test_mcp_calculados_con_microdatos_llevan_etiqueta_margen_y_metodo(base, tmp_path):
     """#348: en una copia del fixture, `pob_mujeres` como calculado con microdatos y con su fila en `calculos`."""
-    from observatorio_mcp.busqueda import ETIQUETA_CALCULO
+    from observatorio_mcp.busqueda import ETIQUETA_CALCULO, SITIO
     s = crear_servidor(copia_de_base(base, tmp_path, *CALC))
     r = llamar(s, "obtener_valores", {"indicador": "pob_mujeres", "territorios": ["seccion/0701", "seccion/0702"]})
-    assert r["indicador"]["calculado"] is True and r["indicador"]["etiqueta_calculo"] == ETIQUETA_CALCULO
-    assert "formula" not in r["indicador"]
+    ind = r["indicador"]
+    assert ind["calculado"] is True and ind["etiqueta_calculo"] == ETIQUETA_CALCULO and "formula" not in ind
+    with duckdb.connect(str(base.ruta), read_only=True) as con:
+        fuente = con.execute("select fuente_id from indicadores where codigo = 'pob_mujeres'").fetchone()[0]
+    assert ind["metodo"] == METODO and ind["metodo_url"] == f"{SITIO}/fuentes/{fuente}"
     v = {x["territorio"]["id"]: x for x in r["valores"]}
-    assert (v["INE-2023/seccion/0701"]["margen_error_95"], v["INE-2023/seccion/0701"]["metodo"]) == (123.4, "Media ponderada, Kish")
+    assert v["INE-2023/seccion/0701"]["margen_error_95"] == 123.4 and "metodo" not in v["INE-2023/seccion/0701"]
     assert "margen_error_95" not in v["INE-2023/seccion/0702"]  # sin fila en calculos: sin margen inventado
     serie = llamar(s, "obtener_serie", {"indicador": "pob_mujeres", "territorio": "seccion/0701"})
-    assert serie["indicador"]["etiqueta_calculo"] == ETIQUETA_CALCULO
-    assert serie["tramos"][0]["puntos"][0]["margen_error_95"] == 123.4
+    assert serie["indicador"]["etiqueta_calculo"] == ETIQUETA_CALCULO and serie["indicador"]["metodo"] == METODO
+    punto = serie["tramos"][0]["puntos"][0]
+    assert punto["margen_error_95"] == 123.4 and "metodo" not in punto and "formula" not in serie["indicador"]
     fila = next(i for i in llamar(s, "buscar_indicadores", {"texto": "mujeres"})["indicadores"] if i["codigo"] == "pob_mujeres")
     assert fila["calculado"] is True and fila["etiqueta_calculo"] == ETIQUETA_CALCULO
+
+
+def test_mcp_calculados_con_metodos_distintos_lo_dicen_en_cada_valor(base, tmp_path):
+    otro = CALC[1].replace("0701", "0702").replace(METODO, "Otro método").replace("123.4", "50.0")
+    s = crear_servidor(copia_de_base(base, tmp_path, *CALC, otro))
+    r = llamar(s, "obtener_valores", {"indicador": "pob_mujeres", "territorios": ["seccion/0701", "seccion/0702"]})
+    assert "metodo" not in r["indicador"]
+    assert {x["metodo"] for x in r["valores"]} == {METODO, "Otro método"}
+
+
+def test_mcp11_diecinueve_calculados_entran_en_una_respuesta(base, tmp_path):
+    """AC-MCP11 con #348: los 19 departamentos de un ingreso calculado en una llamada. En el fixture, 19 secciones y
+    segmentos de Flores con su fila en `calculos` y un método del largo real (va una vez, no en cada valor)."""
+    from observatorio_mcp.busqueda import MAX_BYTES, bytes_resultado
+    con = duckdb.connect(str(base.ruta), read_only=True)
+    ids = [t for (t,) in con.execute("select distinct territorio_id from observaciones where indicador = 'pob_mujeres' "
+                                     "and periodo = '2023' order by territorio_id limit 19").fetchall()]
+    con.close()
+    assert len(ids) == 19
+    filas = ", ".join(f"('pob_mujeres', '{t}', '2023', '{METODO}', 12345.6, 0.02, 500, 1.3, 'abc')" for t in ids)
+    s = crear_servidor(copia_de_base(base, tmp_path, CALC[0], "insert into calculos (indicador, territorio_id, periodo, "
+                                     f"metodo, margen_error_95, cv, n_hogares, efecto_diseno, microdatos_sha256) values {filas}"))
+    r = llamar(s, "obtener_valores", {"indicador": "pob_mujeres", "territorios": ids})
+    assert len(r["valores"]) == 19 and all("margen_error_95" in v for v in r["valores"])
+    assert bytes_resultado(r) <= MAX_BYTES
 
 
 def test_mcp_una_base_sin_calculos_sigue_andando(base, tmp_path):
@@ -655,6 +684,15 @@ def test_mcp_una_base_sin_calculos_sigue_andando(base, tmp_path):
                                      "alter table indicadores drop column es_calculado"))
     r = llamar(s, "obtener_valores", {"indicador": "pob_mujeres", "territorios": ["seccion/0701"]})
     assert r["indicador"]["calculado"] is False and "margen_error_95" not in r["valores"][0]
+    serie = llamar(s, "obtener_serie", {"indicador": "pob_mujeres", "territorio": "seccion/0701"})
+    assert "margen_error_95" not in serie["tramos"][0]["puntos"][0]
+    assert all(i["calculado"] is False for i in llamar(s, "buscar_indicadores", {"limite": 100})["indicadores"])
+
+
+def test_mcp_la_etiqueta_del_calculo_es_la_de_la_app():
+    import web
+    from observatorio_mcp.busqueda import ETIQUETA_CALCULO
+    assert ETIQUETA_CALCULO == web.ETIQUETA_CALCULO
 
 
 def test_mcp13_serie_sin_datos_dice_por_que_y_donde_si(servidor):

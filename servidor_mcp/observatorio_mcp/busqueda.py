@@ -18,6 +18,8 @@ MAX_BYTES = 25_000  # ~25 kB de texto por resultado (AC-MCP11)
 # F3.9 (regla 7 de §4, #348): los valores que el observatorio calcula con microdatos llevan esta etiqueta, su
 # margen de error y su método dondequiera que se muestren.
 ETIQUETA_CALCULO = "calculado por el observatorio a partir de los microdatos de la ECH (INE)"
+# la página de la fuente explica el método (la app enlaza la misma, AC-I32)
+SITIO = "https://martintraverso.github.io/observatorio"
 
 
 def tiene(con: duckdb.DuckDBPyConnection, tabla: str, columna: str | None = None) -> bool:

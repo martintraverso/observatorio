@@ -7,7 +7,7 @@ from __future__ import annotations
 import duckdb
 from mcp.server.mcpserver.exceptions import ToolError
 
-from .busqueda import ETIQUETA, ETIQUETA_CALCULO, MAX_BYTES, bytes_resultado, es_calculado_sql, tiene
+from .busqueda import ETIQUETA, ETIQUETA_CALCULO, MAX_BYTES, SITIO, bytes_resultado, es_calculado_sql, tiene
 
 MAX_TERRITORIOS = 20
 MAX_PUNTOS = 100  # AC-MCP11: filas por respuesta
@@ -26,10 +26,10 @@ class Valores:
         self.con = con
         self.territorios = territorios  # id -> {nivel, nombre, padre_id, …} (de Busqueda)
         cols = ["codigo", "nombre", "unidad", "nota", "es_derivado", "formula", "niveles", "periodos", "cuadro", "corte",
-                "es_calculado"]
+                "es_calculado", "fuente_id"]
         self.indicadores = {f[0]: dict(zip(cols, f)) for f in con.execute(f"""
             select i.codigo, i.nombre, i.unidad, i.nota, i.es_derivado, i.formula, w.niveles, w.periodos, w.cuadro, w.corte,
-                   {es_calculado_sql(con)}
+                   {es_calculado_sql(con)}, i.fuente_id
             from indicadores i join fuentes f on f.id = i.fuente_id and f.estado = 'activa'
             left join indicadores_web w on w.codigo = i.codigo""").fetchall()}
         # #348 (regla 7 de §4): margen y método de cada valor calculado con microdatos, de la tabla `calculos`
@@ -127,18 +127,29 @@ class Valores:
             valores.append(v)
         # la nota es del indicador y vale para todos sus valores: va una vez (llega a 1 800 caracteres; repetida en 20
         # valores pasaría los 25 kB de AC-MCP11)
-        return {"indicador": self._cabecera_indicador(indicador, ind),
+        return {"indicador": self._cabecera_indicador(indicador, ind, valores),
                 "periodo": periodo, "periodo_elegido": elegido, "valores": valores, "sin_dato": sin_dato}
 
     @staticmethod
-    def _cabecera_indicador(codigo: str, ind: dict) -> dict:
+    def _cabecera_indicador(codigo: str, ind: dict, valores: list[dict] | None = None) -> dict:
         """El indicador, una vez: `calculado` si lo calculó el observatorio (fórmula sobre valores publicados, F4.2, o
-        microdatos con su etiqueta, F3.9 y #348). La nota vale para todos sus valores."""
-        return {"codigo": codigo, "nombre": ind["nombre"], "unidad": ind["unidad"],
-                "calculado": bool(ind["es_derivado"] or ind["es_calculado"]),
-                **({"formula": ind["formula"]} if ind["es_derivado"] else {}),
-                **({"etiqueta_calculo": ETIQUETA_CALCULO} if ind["es_calculado"] else {}),
-                "nota": ind["nota"] or None}
+        microdatos con su etiqueta, F3.9 y #348). La nota vale para todos sus valores.
+
+        #348: el método de los calculados con microdatos (~700 caracteres) va una vez, acá, si es el mismo para todos
+        los `valores` (se saca de cada uno); repetido en 19 departamentos pasaría los 25 kB de AC-MCP11."""
+        cab = {"codigo": codigo, "nombre": ind["nombre"], "unidad": ind["unidad"],
+               "calculado": bool(ind["es_derivado"] or ind["es_calculado"]),
+               **({"formula": ind["formula"]} if ind["es_derivado"] else {})}
+        if ind["es_calculado"]:
+            cab["etiqueta_calculo"] = ETIQUETA_CALCULO
+            cab["metodo_url"] = f"{SITIO}/fuentes/{ind['fuente_id']}"
+            metodos = {v["metodo"] for v in valores or [] if "metodo" in v}
+            if len(metodos) == 1:
+                cab["metodo"] = metodos.pop()
+                for v in valores:
+                    v.pop("metodo", None)
+        cab["nota"] = ind["nota"] or None
+        return cab
 
     def _sin_dato(self, cur, ind: dict, id_: str, periodo: str, motivo_periodo: str | None = None) -> dict:
         """§4.4: por qué no hay y dónde sí hay (territorios que lo contienen, otros niveles), sin sus valores."""
@@ -189,7 +200,7 @@ class Valores:
                 raise ToolError(f"La serie de «{indicador}» en este territorio no tiene el período «{hasta}».")
             filas = filas[: etiquetas.index(hasta) + 1]
         resultado = {**(cabecera or {}),
-                     "indicador": self._cabecera_indicador(indicador, ind),
+                     "indicador": self._cabecera_indicador(indicador, ind),  # el método se completa en armar()
                      "territorio": self._ref(id_)}
         if ind["corte"]:  # AC-MCP16 con la decisión de #293 (1.a): un solo tramo, el motivo y el aviso (también sin datos)
             resultado["corte"] = {
@@ -217,7 +228,7 @@ class Valores:
                                "es_estimado": bool(estimado), "captura_id": captura,
                                **({"margen_error_95": margen, "metodo": metodo} if margen is not None else {})})
             ultima = capturas[puntos[-1]["captura_id"]]
-            r = {**resultado,
+            r = {**resultado, "indicador": self._cabecera_indicador(indicador, ind, puntos),
                  "tramos": [{"desde": puntos[0]["periodo"], "hasta": puntos[-1]["periodo"], "puntos": puntos}],
                  "omitidos_anteriores": desde,
                  "cita": {"fuente": fuente, "organismo": organismo, "capturas": list(capturas.values()),
