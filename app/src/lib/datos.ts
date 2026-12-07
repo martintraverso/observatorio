@@ -86,6 +86,10 @@ export interface Indicador {
 	formula?: string;
 	/** Código del cuadro del anuario del MEC («II-2.2.1»); vacío en las demás fuentes (F4.7a). */
 	cuadro?: string;
+	/** F3.9c1 (AC-I32): calculado por el observatorio con microdatos; solo esos traen la etiqueta y el enlace al método. */
+	es_calculado?: boolean;
+	etiqueta_calculo?: string;
+	metodo_url?: string;
 }
 
 export interface Captura {

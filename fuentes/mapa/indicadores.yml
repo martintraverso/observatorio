@@ -54,6 +54,12 @@ familias:
   ing_pc_medio_sagu_svl_ene2005:
     nombre_corto: "Ingreso per cápita a precios de enero de 2005"
     nota: "sin aguinaldo ni valor locativo, a precios constantes"
+  ing_hogar_medio_sagu_svl_calc:
+    nombre_corto: "Ingreso por hogar por departamento (calculado)"
+    nota: "F3.9: calculado por el observatorio con los microdatos de la ECH, sin aguinaldo ni valor locativo (#339)"
+  ing_pc_medio_sagu_svl_calc:
+    nombre_corto: "Ingreso per cápita por departamento (calculado)"
+    nota: "F3.9: calculado por el observatorio con los microdatos de la ECH, sin aguinaldo ni valor locativo (#339)"
   edu_ii_2_2_13_rendimiento_escolar_tasa_promocion_total:
     nombre_corto: "Promoción en primaria pública"
     nota: "el área sale de II-2.2.13 y el sexo de II-2.2.14; los dos cuadros publican el mismo total (mantenedor, #248 P1)"

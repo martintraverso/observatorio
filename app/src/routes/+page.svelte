@@ -46,6 +46,8 @@
 		nivel: string;
 		indicadores: Record<string, Record<string, Record<string, number | null>>>;
 		estimados: Record<string, Record<string, string[]>>;
+		/** F3.9c1: margen de error (95 %) de los valores calculados con microdatos, por indicador, período y código. */
+		margenes?: Record<string, Record<string, Record<string, number>>>;
 	}
 
 	// Valor inicial para el prerender; en el navegador se lee de la URL al montar.
