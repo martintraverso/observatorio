@@ -53,12 +53,13 @@ Source: INE, *Unidades geoestadísticas Censo 2023* (zip of GeoPackages, EPSG:43
 ```
 territorios(id, nivel, codigo, nombre, depto, padre_id, version_geo, area_km2, codigo_iso, geometry)
 observaciones(indicador, territorio_id, periodo, periodo_inicio, periodo_fin, tipo_periodo, valor, es_estimado, captura_id)
-indicadores(codigo, nombre, unidad, tema, columna_origen, fuente_id, nota, es_derivado, formula)  -- es_derivado: computed by the observatory from published values (F4.2); formula: how, empty for published values
+indicadores(codigo, nombre, unidad, tema, columna_origen, fuente_id, nota, es_derivado, formula, es_calculado)  -- es_derivado: computed by the observatory from published values (F4.2); formula: how, empty for published values; es_calculado: computed by the observatory from microdata (§4 rule 7, F3.9)
 capturas(id, fuente_id, archivo, sha256, fecha_proceso, url, descargado, vigente)  -- descargado: download date, if recorded; vigente: latest version (F2.5b)
 capturas_historial(id, fuente_id, archivo, sha256, fecha_proceso, resultado, detalle)  -- append-only, one row per run
 fuentes(id, nombre, organismo, pagina, url_descarga, formato, licencia, frecuencia, estado, contacto,
         version_geo, temas[], nivel_mas_detallado, niveles_publicados[], notas[])  -- from fuentes/*.yml; notas_internas[] stays in the yml, never published (AC-V19)
 correspondencias(origen_id, destino_id, tipo, peso, metodo)
+calculos(indicador, territorio_id, periodo, metodo, margen_error_95, cv, n_hogares, efecto_diseno, microdatos_sha256)  -- F3.9b2: one row per value of an es_calculado indicator
 indicadores_web(codigo, cuadro, corte, grupo, niveles[], periodos[])  -- MCP.1 (#260): what the app reads from indicadores.json, from the same web.py functions
 VIEW v_observaciones  -- observaciones joined with territorio, indicador and captura
 VIEW v_publicadas     -- v_observaciones of active sources only (D-MCP.7; «en preparación» stays in the release, not in the app or the MCP server)
@@ -71,6 +72,8 @@ VIEW v_publicadas     -- v_observaciones of active sources only (D-MCP.7; «en p
 **Level added in F3.2:** `region` (3 territories, see §3), the only level whose `geometry` and `area_km2` are NULL. The web build skips it in GeoJSON, PMTiles and per-level downloads; in `territorios_index.json` and fichas it has `bbox = null`, and the app shows its ficha without a map.
 
 **Income rules (F3):** values stored exactly as published (full precision); the price base is part of the indicator (current pesos and pesos of January 2005 are different indicators; the observatory never deflates or converts); quarterly rows are `tipo_periodo = trimestre`, yearly totals `anio`; a changed file is a new capture whose values replace earlier ones for the same period (`vigente`), with a change summary in the report.
+
+**Values computed from microdata (F3.9, §4 rule 7; `fuentes/ine_ech_microdatos.yml`):** department income from the ECH annual microdata (`ing_hogar_medio_sagu_svl_calc`, `ing_pc_medio_sagu_svl_calc`). The microdata never reach CI or a release: the maintainer computes each year locally (`scripts/ech_microdatos_calcular.py`) and commits only the aggregated file `fuentes/calculados/ech_ingresos_departamentos_<año>.csv`. The source reads it from the repo (`carpeta_en_repo` in the registry, which `conseguir_originales.py` skips). Each file is a capture whose `url` and `descargado` are those of the microdata. `combinar` requires exactly one `calculos` row for each value of an `es_calculado` indicator, and no other rows. Values with CV > 15 % are not published.
 
 **Education rules (F4, MEC *Anuario Estadístico de Educación*; plan `docs/PLAN_educacion.md`, criteria `docs/ACCEPTANCE_CRITERIA_educacion.md`):**
 - *Territories.* Row "TOTAL" → `pais/UY`; "MONTEVIDEO" → `departamento/01`; each of the 18 department names → `departamento/<código INE>`, matched by name without accents or case (an unknown name in a by-department table fails the run); "RESTO DEL PAÍS" → `region/interior` (the F3.2 level). Nothing below departamento is published and nothing is estimated downward. "RESTO DEL PAÍS" rows are loaded only if `region/interior` exists and the row equals TOTAL − MONTEVIDEO; otherwise they are skipped and reported.
