@@ -732,7 +732,7 @@ def csv_observaciones(territorios, obs, indicadores, capturas, fuentes, calculos
     clave = ["indicador", "territorio_id", "periodo"]
     k = calculos[[*clave, "metodo", "margen_error_95"]] if calculos is not None else pd.DataFrame(
         columns=[*clave, "metodo", "margen_error_95"])
-    o = o.merge(k, on=clave, how="left")
+    o = o.merge(k, on=clave, how="left", validate="many_to_one")  # una fila de calculos por valor, a lo sumo
     o["es_calculado"] = o.margen_error_95.notna().map({True: "true", False: "false"})
     o["metodo"] = o.metodo.fillna("")
     o["es_estimado"] = o.es_estimado.map({True: "true", False: "false"})
