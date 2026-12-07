@@ -55,6 +55,15 @@ describe('AC-I33: los valores calculados con microdatos en el CSV de la ficha', 
 		// el método lleva comas: va entre comillas
 		expect(calculado.endsWith(',false,true,"Media ponderada con W_ANO, Kish",2197.18')).toBe(true);
 	});
+
+	it('un indicador con es_calculado marca la fila aunque falte el margen (F3.9c1)', () => {
+		const ficha = {
+			...FICHA,
+			observaciones: [{ ...FICHA.observaciones[0], indicador: 'ing_calc' }],
+			indicadores: { ing_calc: { codigo: 'ing_calc', unidad: 'pesos', es_calculado: true } }
+		} as unknown as Ficha;
+		expect(csvDeFicha(ficha).trimEnd().split('\r\n')[1].endsWith(',false,true,,')).toBe(true);
+	});
 });
 
 describe('AC-I25: los ingresos en el CSV de la ficha', () => {
