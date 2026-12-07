@@ -56,6 +56,8 @@ def test_filas_por_departamento_e_indicador_ac_i26():
     assert (filas["periodo"] == "2025").all()
     assert (filas["microdatos_sha256"] == META["sha256"]).all()
     assert filas["metodo"].str.contains("W_ANO").all() and filas["metodo"].str.contains("Kish").all()
+    pc = filas[filas["indicador"] == "ing_pc_medio_sagu_svl_calc"]["metodo"]
+    assert pc.str.contains("Σw·y / Σw·HT19", regex=False).all()
 
 
 def test_cv_mayor_a_15_por_ciento_no_se_escribe_ac_i29():
@@ -77,7 +79,8 @@ def test_no_escribe_si_no_reproduce_al_ine(tmp_path, monkeypatch):
     base = tmp_path / "ECH_2025_implantacion.csv"
     base.write_text("x\n1\n")
     salida = tmp_path / "calculados"
-    assert calc.main([str(base), "--salida", str(salida)]) == 1
+    args = [str(base), "--salida", str(salida), "--bajada", "2026-12-06", "--url", "https://ejemplo"]
+    assert calc.main(args) == 1
     assert not salida.exists() or not any(salida.iterdir())
 
 
@@ -99,3 +102,10 @@ def test_microdatos_fuera_del_repo_ac_i31():
     ignorado = subprocess.run(["git", "check-ignore", "-q", "datos/crudo/ech_microdatos/ECH_2025_implantacion.csv"],
                               cwd=RAIZ)
     assert ignorado.returncode == 0
+
+
+def test_no_estima_con_faltantes_ni_un_solo_hogar():
+    with pytest.raises(ValueError, match="faltantes"):
+        calc.calcular(hogares_sinteticos({1: 10}).assign(y=np.nan), 2025, META)
+    with pytest.raises(ValueError, match="menos de 2"):
+        calc.calcular(hogares_sinteticos({1: 1}), 2025, META)

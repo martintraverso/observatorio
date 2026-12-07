@@ -15,7 +15,7 @@ Método (`docs/PLAN_ingresos.md` → F3.9; decisiones del mantenedor del 2026-11
 - un valor con CV > 15 % no se escribe y se lista (AC-I29).
 
 Uso: python scripts/ech_microdatos_calcular.py datos/crudo/ech_microdatos/ECH_2025_implantacion.csv \
-     [--anio 2025] [--bajada 2026-12-06]
+     --anio 2025 --bajada 2026-12-06 --url https://www4.ine.gub.uy/anda/index.php/catalog/779
 """
 
 from __future__ import annotations
@@ -42,9 +42,15 @@ COLUMNAS = [
 METODO = (
     "Calculado por el observatorio con los microdatos de la ECH {anio} (INE, base anual): media ponderada con el peso "
     "anual W_ANO del ingreso del hogar sin valor locativo (YDA_SVL) menos el aguinaldo de sus integrantes "
-    "(g126_5 + g134_5){per_capita}. Margen de error al 95 %: 1,96 × raíz de la varianza de muestreo simple × efecto "
-    "de diseño de Kish del departamento (n·Σw²/(Σw)², calculado con los pesos W_ANO de la base anual de la ECH). "
+    "(g126_5 + g134_5){per_capita}. Margen de error al 95 %: 1,96 × raíz de (varianza de muestreo simple × efecto "
+    "de diseño de Kish del departamento, n·Σw²/(Σw)², calculado con los pesos W_ANO de la base anual de la ECH). "
     "Es una aproximación y una cota inferior: la base pública no trae la unidad primaria de muestreo."
+)
+
+
+PER_CAPITA = (
+    "; per cápita: suma ponderada de esos ingresos dividida por la suma ponderada de los integrantes de los hogares "
+    "(HT19), Σw·y / Σw·HT19, como el INE"
 )
 
 
@@ -65,7 +71,11 @@ def estimar(h: pd.DataFrame, medida: str) -> dict:
 def calcular(h: pd.DataFrame, anio: int, meta: dict) -> tuple[pd.DataFrame, pd.DataFrame]:
     """(filas a escribir, filas excluidas por CV > 15 %) para cada departamento e indicador."""
     filas = []
+    if h[["dpto", "y", "HT19", "W_ANO"]].isna().any().any():
+        raise ValueError("hay valores faltantes en dpto, y, HT19 o W_ANO")
     for dpto, g in h.groupby("dpto"):
+        if len(g) < 2:
+            raise ValueError(f"departamento {dpto}: menos de 2 hogares, no se puede estimar la varianza")
         for medida, indicador in INDICADORES.items():
             est = estimar(g, medida)
             filas.append(
@@ -78,7 +88,7 @@ def calcular(h: pd.DataFrame, anio: int, meta: dict) -> tuple[pd.DataFrame, pd.D
                     "cv": est["cv"],
                     "n_hogares": est["n_hogares"],
                     "efecto_diseno": est["kish"],
-                    "metodo": METODO.format(anio=anio, per_capita="; per cápita: dividido por HT19" * (medida == "pc")),
+                    "metodo": METODO.format(anio=anio, per_capita=PER_CAPITA * (medida == "pc")),
                     "microdatos_url": meta["url"],
                     "microdatos_sha256": meta["sha256"],
                     "microdatos_bajada": meta["bajada"],
@@ -93,8 +103,8 @@ def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("base", type=Path, help="CSV de la base anual (implantación) de la ECH")
     p.add_argument("--anio", type=int, default=2025)
-    p.add_argument("--bajada", default="2026-12-06", help="fecha en que el mantenedor bajó la base")
-    p.add_argument("--url", default=URL_CATALOGO, help="página del catálogo de microdatos del INE")
+    p.add_argument("--bajada", required=True, help="fecha en que el mantenedor bajó la base (AAAA-MM-DD)")
+    p.add_argument("--url", required=True, help=f"página del catálogo de microdatos del INE (2025: {URL_CATALOGO})")
     p.add_argument("--observaciones", type=Path, default=RAIZ / "datos" / "salida" / "observaciones.parquet")
     p.add_argument("--salida", type=Path, default=RAIZ / "fuentes" / "calculados")
     a = p.parse_args(argv)
