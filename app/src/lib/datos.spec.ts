@@ -2,10 +2,10 @@ import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('$app/paths', () => ({
 	asset: (p: string) => `/observatorio${p}`,
-	resolve: (_id: string, p: { nivel: string; codigo: string }) => `/observatorio/territorio/${p.nivel}/${p.codigo}`
+	resolve: (ruta: string, p: Record<string, string>) => `/observatorio${ruta.replace(/\[(\w+)\]/g, (_, k) => p[k])}`
 }));
 
-const { NIVELES, esNivel, hrefFicha, partesId, rutaFicha, urlDatos, leerJson, ErrorDatos } = await import('./datos');
+const { NIVELES, esNivel, hrefFicha, hrefMetodo, partesId, rutaFicha, urlDatos, leerJson, ErrorDatos } = await import('./datos');
 
 describe('datos', () => {
 	it('arma las URL de datos con el base path', () => {
@@ -24,6 +24,12 @@ describe('datos', () => {
 		expect(esNivel('region')).toBe(true);
 		expect(esNivel('pais') && esNivel('municipio_mvd')).toBe(true);
 		expect(partesId('INE-2023/municipio_mvd/CH')).toEqual({ nivel: 'municipio_mvd', codigo: 'CH' });
+	});
+
+	it('F3.9c2a (AC-I32): el enlace al método de un calculado, con el base path', () => {
+		expect(hrefMetodo({ metodo_url: '/fuentes/ine_ech_microdatos' })).toBe('/observatorio/fuentes/ine_ech_microdatos');
+		expect(hrefMetodo({})).toBeNull();
+		expect(hrefMetodo({ metodo_url: 'https://otro.sitio/x' })).toBeNull(); // solo páginas de fuentes del sitio
 	});
 
 	it('leerJson usa el fetch recibido y falla con ErrorDatos si no hay archivo', async () => {

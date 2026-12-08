@@ -244,9 +244,18 @@ def estructura(celdas: dict[tuple[int, int], object], combinadas, hoja: str) -> 
     return e
 
 
-def celdas_de(xlsx: bytes, hoja: str):
+def celdas_de(xlsx: bytes, hoja: str, sin_rotulo: dict | None = None):
+    """Celdas de la hoja. `sin_rotulo` (#327, registro `filas_sin_rotulo`): {fila: rótulo} para una fila de datos que el
+    archivo publica sin rótulo (II-8.4.4 2024: el total); sin él, la fila se leería como parte del encabezado."""
     filas, combinadas = leer_hoja(xlsx, hoja)
-    return {(r, c): _valor(v) for r, cols in filas.items() for c, v in cols.items()}, combinadas
+    celdas = {(r, c): _valor(v) for r, cols in filas.items() for c, v in cols.items()}
+    for r, rotulo in (sin_rotulo or {}).items():
+        if celdas.get((int(r), 1)) is not None:
+            raise ErrorAnuario(f"{hoja.strip()}: la fila {r} de `filas_sin_rotulo` ya tiene rótulo")
+        if not any(numero(v) is not None for (f, _), v in celdas.items() if f == int(r)):
+            raise ErrorAnuario(f"{hoja.strip()}: la fila {r} de `filas_sin_rotulo` no tiene datos")
+        celdas[(int(r), 1)] = rotulo
+    return celdas, combinadas
 
 
 def hoja_del_cuadro(xlsx: bytes, codigo: str) -> str:
@@ -278,7 +287,8 @@ COLUMNAS = ["indicador", "territorio_id", "periodo", "periodo_inicio", "periodo_
 def parsear_cuadro(xlsx: bytes, codigo: str, anio: int, mapeo: list[dict], tipo: str,
                    segundas: list[str] | tuple = (), secciones: dict | None = None,
                    solo_filas: list[str] | tuple = (), establecimientos: dict | None = None,
-                   rotulos: dict | None = None, grupos: list[str] | tuple = (), solo_enteros: bool = False) -> Cuadro:
+                   rotulos: dict | None = None, grupos: list[str] | tuple = (), solo_enteros: bool = False,
+                   sin_rotulo: dict | None = None) -> Cuadro:
     """Valores del cuadro `codigo` del anuario `anio`, con el mapeo por columna del registro.
 
     Tipo A: cada fila es un territorio (AC-E8). Tipo B y C: cada fila es una categoría que pasa a ser parte del
@@ -290,7 +300,7 @@ def parsear_cuadro(xlsx: bytes, codigo: str, anio: int, mapeo: list[dict], tipo:
     cargan, por nombre: las de `sangradas` si el rótulo está sangrado, y las de `nombres` en cualquier caso.
     `categorias` (#241): filas que son una categoría del territorio de arriba (PÚBLICO/PRIVADO → `__publico`). Con `ciudad_en_rotulo`, una fila
     «departamento ciudad» va al departamento. Cualquier otra fila desconocida sigue frenando (AC-E8)."""
-    celdas, combinadas = celdas_de(xlsx, hoja_del_cuadro(xlsx, codigo))
+    celdas, combinadas = celdas_de(xlsx, hoja_del_cuadro(xlsx, codigo), sin_rotulo)
     e = estructura(celdas, combinadas, codigo)
     if e is None or e.sin_datos:
         raise ErrorAnuario(f"{codigo} {anio}: el cuadro no tiene datos")
@@ -325,6 +335,7 @@ def parsear_cuadro(xlsx: bytes, codigo: str, anio: int, mapeo: list[dict], tipo:
     est = establecimientos if tipo == "A" else None
     nombres_est = {_sin_llamada(x) for x in (est or {}).get("nombres", [])}
     sangradas_est = {_sin_llamada(x) for x in (est or {}).get("sangradas", [])}
+    exactas_est = {x.strip() for x in (est or {}).get("exactas", [])}  # #299: tal cual («Montevideo» ≠ «MONTEVIDEO»)
     # #241 (mantenedor): filas de categoría del territorio de arriba (PÚBLICO/PRIVADO bajo TOTAL PAÍS, MONTEVIDEO y RESTO
     # DEL PAÍS, II-7.1.x); bajo una fila salteada (una carrera compartida, «MONTEVIDEO Y RESTO DEL PAÍS») no se cargan
     categorias_est = {_sin_llamada(x) for x in (est or {}).get("categorias", [])}
@@ -345,7 +356,10 @@ def parsear_cuadro(xlsx: bytes, codigo: str, anio: int, mapeo: list[dict], tipo:
         rotulo = canon.get(_sin_llamada(rotulo), rotulo)
         # #173 (revisión): por nombre; la sangría solo distingue un establecimiento que se llama como su departamento.
         # Una fila sangrada que no está en la lista sigue su camino y, si no es un territorio, frena (AC-E8).
-        if est and ((r in e.sangradas and _sin_llamada(rotulo) in sangradas_est) or _sin_llamada(rotulo) in nombres_est):
+        if est and ((r in e.sangradas and _sin_llamada(rotulo) in sangradas_est) or _sin_llamada(rotulo) in nombres_est
+                    or (rotulo.strip() in exactas_est
+                        # #299 (revisión): una fila sin rótulo se saltea solo si no trae más que ceros
+                        and (rotulo.strip() or all(celdas.get((r, c)) in (None, 0) for c in cols_mapeadas)))):
             salteadas += 1  # #173: un establecimiento (II-6.2.1: «Canelones» sangrado bajo el departamento Canelones)
             if _sin_llamada(rotulo) in con_categorias:
                 territorio_arriba = "saltear"

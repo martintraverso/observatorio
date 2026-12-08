@@ -20,7 +20,10 @@ export const COLUMNAS_CSV = [
 	'archivo_origen',
 	'sha256',
 	'cuadro', // F4.7a (AC-E31): cuadro de origen del MEC
-	'es_derivado' // calculado por el observatorio
+	'es_derivado', // calculado por el observatorio
+	'es_calculado', // F3.9b3 (AC-I33): calculado con microdatos
+	'metodo',
+	'margen_error_95'
 ] as const;
 
 function celda(v: string | number | boolean | null | undefined): string {
@@ -50,7 +53,10 @@ export function filasCsv(f: Ficha): string[][] {
 			c?.archivo ?? '',
 			c?.sha256 ?? '',
 			f.indicadores[o.indicador]?.cuadro ?? '',
-			f.indicadores[o.indicador]?.es_derivado ? 'true' : 'false'
+			f.indicadores[o.indicador]?.es_derivado ? 'true' : 'false',
+			f.indicadores[o.indicador]?.es_calculado || (o.margen_error_95 ?? null) !== null ? 'true' : 'false',
+			o.metodo ?? '',
+			o.margen_error_95 === undefined || o.margen_error_95 === null ? '' : String(o.margen_error_95)
 		];
 	});
 }

@@ -1,7 +1,8 @@
 // Lógica de las fichas (M7) sin DOM: secciones por tema, nota de suma no aditiva y cita.
 
-import { NOMBRE_NIVEL, type Captura, type Ficha, type FuenteRef, type Observacion, type Resumen } from '../datos.ts';
+import { NOMBRE_NIVEL, type Captura, type Ficha, type FuenteRef, type Indicador, type Observacion, type Resumen } from '../datos.ts';
 import { fecha, numero, porcentaje } from '../formato.ts';
+import { codigoReferenciaIne } from '../mapa/estado.ts';
 
 /** Secciones de la ficha y los temas de indicadores que agrupan (SYSTEM.md §8). */
 export const SECCIONES_FICHA = [
@@ -149,7 +150,10 @@ export function datosEnPadre(f: Pick<Ficha, 'padres' | 'indicadores'>, temas: re
 	for (const padre of [...f.padres].reverse()) {
 		// #227: los valores de educación van aparte; el padre avisa que los tiene (`educacion`)
 		const conDatos = temas.filter(
-			(t) => (t === 'Educación' && padre.educacion) || Object.keys(padre.valores).some((k) => f.indicadores[k]?.tema === t)
+			// F3.9c2b (#344): un valor calculado por el observatorio no es «se publica» ni tapa la región del INE (AC-I32)
+			(t) =>
+				(t === 'Educación' && padre.educacion) ||
+				Object.keys(padre.valores).some((k) => !f.indicadores[k]?.es_calculado && f.indicadores[k]?.tema === t)
 		);
 		if (conDatos.length) return { padre, temas: conDatos };
 	}
@@ -165,7 +169,8 @@ export function datosEnRegion(
 	temas: readonly string[]
 ): { region: NonNullable<Ficha['region']>; temas: string[] } | null {
 	if (!f.region) return null;
-	const propios = new Set(f.observaciones.map((o) => f.indicadores[o.indicador]?.tema));
+	// F3.9c2b (#344): un valor calculado por el observatorio no reemplaza a la cifra del INE de la región (AC-I32)
+	const propios = new Set(f.observaciones.filter((o) => !f.indicadores[o.indicador]?.es_calculado).map((o) => f.indicadores[o.indicador]?.tema));
 	if (f.educacion) propios.add('Educación'); // #222: la propia, todavía sin cargar (va aparte, #227)
 	const arriba = new Set(datosEnPadre(f, temas)?.temas ?? []);
 	const enRegion = temas.filter((t) => !propios.has(t) && !arriba.has(t) && f.region!.temas.includes(t));
@@ -583,4 +588,41 @@ export function ordenSerieEducacion(codigos: string[], indicadores: Record<strin
 		return i === -1 ? NIVELES_SERIE.length : i;
 	};
 	return [...codigos].sort((a, b) => rango(a) - rango(b) || ruta(a).localeCompare(ruta(b), 'es'));
+}
+
+// ---------------------------------------------------------------- ingresos calculados (F3.9c2b, #344, AC-I32)
+
+export interface IngresoCalculado {
+	observacion: Observacion;
+	indicador: Indicador;
+	/** «Por hogar» o «Per cápita». */
+	medida: string;
+	/** La misma variante y período que publica el INE para el territorio (Montevideo), como referencia; si no, null. */
+	referencia: Observacion | null;
+}
+
+/** Si un indicador lo calcula el observatorio con microdatos (regla 7 de §4): va aparte de la serie del INE. */
+export const esCalculado = (f: Ficha, codigo: string): boolean => !!f.indicadores[codigo]?.es_calculado;
+
+/** El último valor de cada indicador calculado de la ficha, por hogar primero, con la cifra del INE de referencia. */
+export function ingresosCalculados(f: Ficha): IngresoCalculado[] {
+	const ultimos = new Map<string, Observacion>();
+	for (const o of f.observaciones) {
+		if (!esCalculado(f, o.indicador) || o.valor === null) continue;
+		const prev = ultimos.get(o.indicador);
+		if (!prev || o.periodo_fin > prev.periodo_fin) ultimos.set(o.indicador, o);
+	}
+	return [...ultimos.values()]
+		.map((o) => {
+			const indicador = f.indicadores[o.indicador];
+			const ref = codigoReferenciaIne(indicador);
+			return {
+				observacion: o,
+				indicador,
+				medida: o.indicador.includes('_pc_') ? 'Per cápita' : 'Por hogar',
+				referencia:
+					(ref && f.observaciones.find((x) => x.indicador === ref && x.periodo === o.periodo && x.valor !== null)) || null
+			};
+		})
+		.sort((a, b) => a.medida.localeCompare(b.medida) * -1);
 }

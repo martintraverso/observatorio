@@ -30,7 +30,10 @@ PROCESADO = ("nuevo", "reprocesado")
 
 
 def correr_fuente(fuente: dict, crudo: Path, salida: Path, forzar: bool, extra: list[str]) -> dict:
-    original = crudo / (fuente.get("archivo_original") or fuente["carpeta_original"])
+    if fuente.get("carpeta_en_repo"):  # originales versionados en el repo (F3.9b2, #335)
+        original = RAIZ / fuente["carpeta_en_repo"]
+    else:
+        original = crudo / (fuente.get("archivo_original") or fuente["carpeta_original"])
     if not original.exists():
         if fuente.get("estado") != "activa" or fuente.get("carpeta_original"):
             # Sin sus originales, una fuente que no está activa, o una con carpeta de originales (que solo se

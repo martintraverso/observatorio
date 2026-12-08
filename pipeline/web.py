@@ -7,10 +7,12 @@ Lee las salidas del pipeline (datos/salida/*.parquet) y escribe datos/salida/web
   territorios_index.json       índice de búsqueda: id, nivel, codigo, nombre, nombre_busqueda, depto, padre_id, bbox
   fichas/<nivel>/<codigo>.json todo lo que necesita la ficha de cada territorio (AC-W4)
   fichas/<nivel>/<codigo>/educacion.json  la educación de la ficha (MEC), aparte: la app la pide al ver la sección (#227)
-  indicadores.json             catálogo de indicadores, con los niveles y períodos en que hay datos
+  indicadores.json             catálogo de indicadores, con los niveles y períodos en que hay datos; los calculados con
+                               microdatos, con `es_calculado`, `etiqueta_calculo` y `metodo_url` (F3.9c1)
   niveles.json                 catálogo de niveles: etiqueta, orden, si va al mapa, zoom mínimo y ámbito (M11)
   educacion_catalogo.json      cuadros del anuario del MEC con datos: código, título, tipo, años, si es por departamento, tasa del mapa (AC-E32)
-  valores/<nivel>.json         valores de cada indicador por territorio, para pintar el mapa
+  valores/<nivel>.json         valores de cada indicador por territorio, para pintar el mapa; `margenes`: el margen de
+                               error de los valores calculados con microdatos (F3.9c1)
   uruguay_mini.geojson         departamentos muy simplificados, para el mini-mapa de ubicación
   fuentes.json                 registro de fuentes
   capturas.json                capturas vigentes e historial de corridas
@@ -274,6 +276,10 @@ def valores_por_nivel(territorios: gpd.GeoDataFrame, obs: pd.DataFrame) -> dict[
         datos = {"nivel": nivel, "indicadores": {}, "estimados": {}}
         for (ind, periodo), h in g.sort_values("codigo").groupby(["indicador", "periodo"]):
             datos["indicadores"].setdefault(ind, {})[periodo] = {c: numero(v) for c, v in zip(h.codigo, h.valor)}
+            if "margen_error_95" in h and h.margen_error_95.notna().any():  # F3.9c1: valores calculados (AC-I32)
+                m = h[h.margen_error_95.notna()]
+                datos.setdefault("margenes", {}).setdefault(ind, {})[periodo] = {
+                    c: numero(v) for c, v in zip(m.codigo, m.margen_error_95)}
             est = h[h.es_estimado].codigo.tolist()
             if est:
                 datos["estimados"].setdefault(ind, {})[periodo] = est
@@ -389,6 +395,33 @@ def niveles_y_periodos(territorios: pd.DataFrame, obs: pd.DataFrame) -> dict[str
     return {i: (niveles[i], mapa.get(i, []), periodos[i]) for i in niveles.index}
 
 
+# F3.9c1 (#339, AC-I32): lo que la app muestra junto a un valor calculado con microdatos (regla 7 de §4).
+ETIQUETA_CALCULO = "calculado por el observatorio a partir de los microdatos de la ECH (INE)"
+
+
+def con_calculo(indicadores: pd.DataFrame) -> pd.DataFrame:
+    """`es_calculado` siempre bool (los indicadores de fuentes viejas no traen la columna)."""
+    ind = indicadores.assign(es_calculado=indicadores["es_calculado"] if "es_calculado" in indicadores else False)
+    ind["es_calculado"] = ind.es_calculado.fillna(False).astype(bool)
+    return ind
+
+
+def marcar_calculo(fila: dict) -> dict:
+    """Un indicador calculado lleva la etiqueta y el enlace al método: la página de su fuente. Los demás, nada más."""
+    if fila.get("es_calculado"):
+        fila["etiqueta_calculo"] = ETIQUETA_CALCULO
+        fila["metodo_url"] = f"/fuentes/{fila['fuente_id']}"
+    return fila
+
+
+def con_margenes(obs: pd.DataFrame, calculos: pd.DataFrame | None) -> pd.DataFrame:
+    """Las observaciones con el margen de error y el método de los valores calculados (vacíos en los demás)."""
+    clave = ["indicador", "territorio_id", "periodo"]
+    if calculos is None:
+        return obs.assign(margen_error_95=float("nan"), metodo=None)
+    return obs.merge(calculos[[*clave, "margen_error_95", "metodo"]], on=clave, how="left", validate="many_to_one")
+
+
 def metadatos_indicadores(indicadores: pd.DataFrame, territorios: pd.DataFrame, obs: pd.DataFrame) -> pd.DataFrame:
     """MCP.1 (#260, AC-MCP1): por indicador, lo que la app lee de `indicadores.json` —`cuadro`, `corte`, `grupo`,
     `niveles` y `periodos` con datos—, con las mismas funciones que web.py. Va a la tabla `indicadores_web` de la base
@@ -410,7 +443,7 @@ def disponibilidad(indicadores: pd.DataFrame, territorios: gpd.GeoDataFrame, obs
     # En el orden de los temas de la app (el primero es el que muestra el mapa al abrir), no en el de las fuentes.
     orden = {t: i for i, t in enumerate(ORDEN_TEMAS)}
     indicadores = indicadores.assign(_o=indicadores.tema.map(orden).fillna(len(orden))).sort_values("_o", kind="stable")
-    filas = registros(indicadores.drop(columns="_o"))
+    filas = [marcar_calculo(f) for f in registros(indicadores.drop(columns="_o"))]
     np_ = niveles_y_periodos(territorios, obs)
     for f in filas:
         f["niveles"], f["niveles_mapa"], f["periodos"] = np_.get(f["codigo"], ([], [], []))
@@ -560,7 +593,9 @@ def construir_fichas(territorios, obs, indicadores, capturas, fuentes, correspon
         obs_por_t[r.territorio_id].append({
             "indicador": r.indicador, "periodo": r.periodo, "periodo_inicio": fecha_iso(r.periodo_inicio),
             "periodo_fin": fecha_iso(r.periodo_fin), "tipo_periodo": r.tipo_periodo, "valor": numero(r.valor),
-            "es_estimado": bool(r.es_estimado), "captura_id": r.captura_id})
+            "es_estimado": bool(r.es_estimado), "captura_id": r.captura_id,
+            **({"margen_error_95": numero(r.margen_error_95), "metodo": r.metodo}
+               if pd.notna(getattr(r, "margen_error_95", None)) else {})})
 
     def resumen(i):
         """Identidad y valores de un territorio, para listas de padres y contenidos."""
@@ -597,7 +632,7 @@ def construir_fichas(territorios, obs, indicadores, capturas, fuentes, correspon
         return {**rel, "nivel": nivel, "codigo": codigo,
                 "nombre": t.at[rel["destino_id"], "nombre"] if existe else None, "existe": existe}
 
-    ind = {r["codigo"]: r for r in registros(indicadores)}
+    ind = {r["codigo"]: marcar_calculo(r) for r in registros(indicadores)}
     cap = {r["id"]: r for r in registros(capturas)}
     advertencias = advertencias or {}
     resumenes = resumenes or {}
@@ -712,11 +747,13 @@ CITA = ("Observatorio Uruguay, a partir de INE, Unidades geoestadísticas Censo 
 TOLERANCIA_SEGMENTO_DESCARGA = 0.0004
 COLUMNAS_CSV = ["territorio_id", "nivel", "codigo", "nombre", "indicador", "periodo", "periodo_inicio", "periodo_fin",
                 "tipo_periodo", "valor", "unidad", "es_estimado", "fuente", "archivo_origen", "sha256",
-                "cuadro", "es_derivado"]  # F4.7a (#191, AC-E31): cuadro de origen (MEC) y si lo calculó el observatorio
+                "cuadro", "es_derivado",  # F4.7a (#191, AC-E31): cuadro de origen (MEC) y si lo calculó el observatorio
+                "es_calculado", "metodo", "margen_error_95"]  # F3.9b3 (#336, AC-I33): calculado con microdatos
 
 
-def csv_observaciones(territorios, obs, indicadores, capturas, fuentes) -> pd.DataFrame:
-    """Las mismas columnas que el CSV de cada ficha (AC-F5), para todas las observaciones."""
+def csv_observaciones(territorios, obs, indicadores, capturas, fuentes, calculos=None) -> pd.DataFrame:
+    """Las mismas columnas que el CSV de cada ficha (AC-F5), para todas las observaciones. `calculos`: método y margen
+    de error de los valores calculados con microdatos (AC-I33); vacíos en los demás."""
     t = territorios.set_index("id")[["nivel", "codigo", "nombre"]]
     ind = indicadores if "cuadro" in indicadores else con_cuadro(indicadores)
     if "es_derivado" not in ind:
@@ -727,6 +764,12 @@ def csv_observaciones(territorios, obs, indicadores, capturas, fuentes) -> pd.Da
         ["captura_id", "fuente_id", "archivo_origen", "sha256"]]
     f = fuentes.assign(fuente=fuentes.organismo + " · " + fuentes.nombre)[["id", "fuente"]].rename(columns={"id": "fuente_id"})
     o = o.merge(c, on="captura_id", how="left").merge(f, on="fuente_id", how="left")
+    clave = ["indicador", "territorio_id", "periodo"]
+    k = calculos[[*clave, "metodo", "margen_error_95"]] if calculos is not None else pd.DataFrame(
+        columns=[*clave, "metodo", "margen_error_95"])
+    o = o.merge(k, on=clave, how="left", validate="many_to_one")  # una fila de calculos por valor, a lo sumo
+    o["es_calculado"] = o.margen_error_95.notna().map({True: "true", False: "false"})
+    o["metodo"] = o.metodo.fillna("")
     o["es_estimado"] = o.es_estimado.map({True: "true", False: "false"})
     o["es_derivado"] = o.es_derivado.map(lambda v: "true" if v is True or v == True else "false")  # noqa: E712
     o["cuadro"] = o.cuadro.fillna("")
@@ -735,7 +778,8 @@ def csv_observaciones(territorios, obs, indicadores, capturas, fuentes) -> pd.Da
     return o[COLUMNAS_CSV].sort_values(["territorio_id", "indicador", "periodo"]).reset_index(drop=True)
 
 
-def escribir_descargas(s: Path, territorios, obs, indicadores, capturas, fuentes, generado: str) -> dict:
+def escribir_descargas(s: Path, territorios, obs, indicadores, capturas, fuentes, generado: str,
+                       calculos=None) -> dict:
     """Arma datos/salida/descargas/ y devuelve el contenido de web/descargas.json."""
     d = s / "descargas"
     if d.exists():
@@ -748,10 +792,12 @@ def escribir_descargas(s: Path, territorios, obs, indicadores, capturas, fuentes
                          "bytes": path.stat().st_size, "sha256": sha256_archivo(path)})
 
     registrar(s / "observaciones.parquet", "Observaciones", "Todos los valores con su indicador, territorio, período y captura.")
-    csv_observaciones(territorios, obs, indicadores, capturas, fuentes).to_csv(d / "observaciones.csv", index=False)
+    csv_observaciones(territorios, obs, indicadores, capturas, fuentes, calculos).to_csv(d / "observaciones.csv",
+                                                                                         index=False)
     registrar(d / "observaciones.csv", "Observaciones",
               "Los valores que muestra la app (fuentes activas) en CSV, con nombre del territorio, unidad, fuente, "
-              "archivo de origen, sha256, cuadro del anuario (educación) y si el valor lo calculó el observatorio.")
+              "archivo de origen, sha256, cuadro del anuario (educación), si el valor lo calculó el observatorio y, "
+              "para los calculados con microdatos, el método y el margen de error.")
 
     simples = simplificar(territorios, [*GRUPOS_COBERTURA, ["segmento"]],
                           {**GEOJSON, "segmento": TOLERANCIA_SEGMENTO_DESCARGA})
@@ -791,6 +837,24 @@ def escribir_manifest(web: Path, generado: str, capturas) -> int:
 
 # ---------------------------------------------------------------- main
 
+def preparar_tablas(s: Path, incluir_en_preparacion: bool = False):
+    """Las tablas de la salida tal como las usa la app: solo fuentes activas (F2.5d), indicadores con sus columnas de
+    la web y observaciones con el margen y el método de los valores calculados (F3.9c1)."""
+    territorios = gpd.read_parquet(s / "territorios.parquet")
+    obs = pd.read_parquet(s / "observaciones.parquet")
+    indicadores = pd.read_parquet(s / "indicadores.parquet")
+    capturas = pd.read_parquet(s / "capturas.parquet")
+    fuentes = pd.read_parquet(s / "fuentes.parquet")
+    correspondencias = pd.read_parquet(s / "correspondencias.parquet")
+    historial = pd.read_parquet(s / ARCHIVO_HISTORIAL) if (s / ARCHIVO_HISTORIAL).exists() else capturas.iloc[0:0]
+    obs, indicadores, capturas, historial = solo_activas(
+        obs, indicadores, capturas, fuentes, historial, incluir_en_preparacion=incluir_en_preparacion)
+    indicadores = con_calculo(con_mapa(con_corte(con_cuadro(indicadores))))
+    calculos = pd.read_parquet(s / "calculos.parquet") if (s / "calculos.parquet").exists() else None
+    obs = con_margenes(obs, calculos)
+    return territorios, obs, indicadores, capturas, fuentes, correspondencias, historial, calculos
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--salida", type=Path, default=Path("datos/salida"))
@@ -804,16 +868,8 @@ def main(argv=None):
         print("No encuentro tippecanoe en el PATH. Instalarlo (ver README) o usar --sin-pmtiles.", file=sys.stderr)
         return 1
 
-    territorios = gpd.read_parquet(s / "territorios.parquet")
-    obs = pd.read_parquet(s / "observaciones.parquet")
-    indicadores = pd.read_parquet(s / "indicadores.parquet")
-    capturas = pd.read_parquet(s / "capturas.parquet")
-    fuentes = pd.read_parquet(s / "fuentes.parquet")
-    correspondencias = pd.read_parquet(s / "correspondencias.parquet")
-    historial = pd.read_parquet(s / ARCHIVO_HISTORIAL) if (s / ARCHIVO_HISTORIAL).exists() else capturas.iloc[0:0]
-    obs, indicadores, capturas, historial = solo_activas(  # F2.5d
-        obs, indicadores, capturas, fuentes, historial, incluir_en_preparacion=args.incluir_en_preparacion)
-    indicadores = con_mapa(con_corte(con_cuadro(indicadores)))
+    (territorios, obs, indicadores, capturas, fuentes, correspondencias, historial,
+     calculos) = preparar_tablas(s, args.incluir_en_preparacion)
     if args.incluir_en_preparacion:
         print("Vista previa: incluye fuentes «en preparación». No publicar esta salida.", file=sys.stderr)
 
@@ -855,7 +911,8 @@ def main(argv=None):
     escribir_json(web / "capturas.json", {"vigentes": registros(capturas), "historial": registros(historial)})
     generado = ahora()
     escribir_json(web / "descargas.json",
-                  escribir_descargas(s, territorios, obs, indicadores, capturas, fuentes, generado))
+                  escribir_descargas(s, territorios, obs.drop(columns=["margen_error_95", "metodo"]), indicadores,
+                                     capturas, fuentes, generado, calculos))
     n = escribir_manifest(web, generado, capturas)
 
     tamanos = {p.name: p.stat().st_size for p in sorted(web.glob("*.*"))}

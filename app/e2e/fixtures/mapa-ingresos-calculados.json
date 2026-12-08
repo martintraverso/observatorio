@@ -1,0 +1,331 @@
+{
+ "_nota": "#343 (F3.9c2a): los ingresos calculados con microdatos como los exporta web.py (#339) —catálogo del mapa, valores y márgenes por departamento, y las observaciones de Montevideo, con la cifra del INE de referencia, y de Flores—, de fuentes/calculados y los datos completos. El fixture del CI no los trae: la fuente sale omitida (tiene 4 departamentos).",
+ "indicadores": [
+  {
+   "codigo": "ing_hogar_medio_sagu_svl_calc",
+   "nombre": "Ingreso medio de los hogares (sin aguinaldo, sin valor locativo, a precios corrientes), calculado por el observatorio",
+   "unidad": "pesos corrientes por mes",
+   "tema": "Ingresos",
+   "fuente_id": "ine_ech_microdatos",
+   "es_derivado": false,
+   "es_calculado": true,
+   "mapa": true,
+   "grupo": "",
+   "etiqueta_calculo": "calculado por el observatorio a partir de los microdatos de la ECH (INE)",
+   "metodo_url": "/fuentes/ine_ech_microdatos",
+   "niveles": [
+    "departamento"
+   ],
+   "niveles_mapa": [
+    "departamento"
+   ],
+   "periodos": [
+    "2025"
+   ],
+   "nombre_corto": "Ingreso por hogar por departamento (calculado)",
+   "familia": "ing_hogar_medio_sagu_svl_calc",
+   "apertura": []
+  },
+  {
+   "codigo": "ing_pc_medio_sagu_svl_calc",
+   "nombre": "Ingreso medio per cápita de los hogares (sin aguinaldo, sin valor locativo, a precios corrientes), calculado por el observatorio",
+   "unidad": "pesos corrientes por mes",
+   "tema": "Ingresos",
+   "fuente_id": "ine_ech_microdatos",
+   "es_derivado": false,
+   "es_calculado": true,
+   "mapa": true,
+   "grupo": "",
+   "etiqueta_calculo": "calculado por el observatorio a partir de los microdatos de la ECH (INE)",
+   "metodo_url": "/fuentes/ine_ech_microdatos",
+   "niveles": [
+    "departamento"
+   ],
+   "niveles_mapa": [
+    "departamento"
+   ],
+   "periodos": [
+    "2025"
+   ],
+   "nombre_corto": "Ingreso per cápita por departamento (calculado)",
+   "familia": "ing_pc_medio_sagu_svl_calc",
+   "apertura": []
+  }
+ ],
+ "departamento": {
+  "indicadores": {
+   "ing_hogar_medio_sagu_svl_calc": {
+    "2025": {
+     "01": 109985.607759,
+     "02": 66459.39253,
+     "03": 92496.284296,
+     "04": 62934.396862,
+     "05": 76622.416239,
+     "06": 84007.084224,
+     "07": 77974.932179,
+     "08": 78202.442407,
+     "09": 71434.881119,
+     "10": 80337.299981,
+     "11": 72667.334787,
+     "12": 75437.484572,
+     "13": 60056.913168,
+     "14": 66467.209566,
+     "15": 78858.691756,
+     "16": 77284.162511,
+     "17": 80774.380665,
+     "18": 71708.694862,
+     "19": 65413.425851
+    }
+   },
+   "ing_pc_medio_sagu_svl_calc": {
+    "2025": {
+     "01": 40696.658907,
+     "02": 20970.538189,
+     "03": 31728.370709,
+     "04": 22017.844329,
+     "05": 28483.517896,
+     "06": 28261.655724,
+     "07": 28056.995956,
+     "08": 27874.27186,
+     "09": 26595.51324,
+     "10": 29258.5192,
+     "11": 23559.856523,
+     "12": 24424.744574,
+     "13": 19957.416248,
+     "14": 25841.284053,
+     "15": 24246.771637,
+     "16": 26733.194484,
+     "17": 27371.845998,
+     "18": 24637.78414,
+     "19": 23751.4501
+    }
+   }
+  },
+  "margenes": {
+   "ing_hogar_medio_sagu_svl_calc": {
+    "2025": {
+     "01": 2197.183652,
+     "02": 4644.921278,
+     "03": 3123.458896,
+     "04": 3958.52675,
+     "05": 3676.173807,
+     "06": 5605.791696,
+     "07": 7830.559578,
+     "08": 5564.233976,
+     "09": 4792.428391,
+     "10": 3097.582469,
+     "11": 3965.829603,
+     "12": 5299.471575,
+     "13": 3826.843514,
+     "14": 4375.880985,
+     "15": 4843.911305,
+     "16": 3781.128912,
+     "17": 5796.373415,
+     "18": 4940.801153,
+     "19": 5473.093505
+    }
+   },
+   "ing_pc_medio_sagu_svl_calc": {
+    "2025": {
+     "01": 847.722392,
+     "02": 1488.592814,
+     "03": 1076.435299,
+     "04": 1406.677407,
+     "05": 1380.513324,
+     "06": 1975.39542,
+     "07": 2784.194334,
+     "08": 1963.27618,
+     "09": 1742.155833,
+     "10": 1167.453781,
+     "11": 1309.846076,
+     "12": 1696.77254,
+     "13": 1269.776415,
+     "14": 1733.763612,
+     "15": 1557.916368,
+     "16": 1329.821487,
+     "17": 2071.689532,
+     "18": 1780.78202,
+     "19": 1989.304474
+    }
+   }
+  }
+ },
+ "flores": {
+  "observaciones": [
+   {
+    "indicador": "ing_hogar_medio_sagu_svl_calc",
+    "periodo": "2025",
+    "periodo_inicio": "2025-01-01",
+    "periodo_fin": "2025-12-31",
+    "tipo_periodo": "anio",
+    "valor": 77974.932179,
+    "es_estimado": false,
+    "captura_id": "ine_ech_microdatos:395ba92e8276",
+    "margen_error_95": 7830.559578,
+    "metodo": "Calculado por el observatorio con los microdatos de la ECH 2025 (INE, base anual): media ponderada con el peso anual W_ANO del ingreso del hogar sin valor locativo (YDA_SVL) menos el aguinaldo de sus integrantes (g126_5 + g134_5). Margen de error al 95 %: 1,96 × raíz de (varianza de muestreo simple × efecto de diseño de Kish del departamento, n·Σw²/(Σw)², calculado con los pesos W_ANO de la base anual de la ECH). Es una aproximación y una cota inferior: la base pública no trae la unidad primaria de muestreo."
+   },
+   {
+    "indicador": "ing_pc_medio_sagu_svl_calc",
+    "periodo": "2025",
+    "periodo_inicio": "2025-01-01",
+    "periodo_fin": "2025-12-31",
+    "tipo_periodo": "anio",
+    "valor": 28056.995956,
+    "es_estimado": false,
+    "captura_id": "ine_ech_microdatos:395ba92e8276",
+    "margen_error_95": 2784.194334,
+    "metodo": "Calculado por el observatorio con los microdatos de la ECH 2025 (INE, base anual): media ponderada con el peso anual W_ANO del ingreso del hogar sin valor locativo (YDA_SVL) menos el aguinaldo de sus integrantes (g126_5 + g134_5); per cápita: suma ponderada de esos ingresos dividida por la suma ponderada de los integrantes de los hogares (HT19), Σw·y / Σw·HT19, como el INE. Margen de error al 95 %: 1,96 × raíz de (varianza de muestreo simple × efecto de diseño de Kish del departamento, n·Σw²/(Σw)², calculado con los pesos W_ANO de la base anual de la ECH). Es una aproximación y una cota inferior: la base pública no trae la unidad primaria de muestreo."
+   }
+  ]
+ },
+ "montevideo": {
+  "observaciones": [
+   {
+    "indicador": "ing_hogar_medio_sagu_svl_calc",
+    "periodo": "2025",
+    "periodo_inicio": "2025-01-01",
+    "periodo_fin": "2025-12-31",
+    "tipo_periodo": "anio",
+    "valor": 109985.607759,
+    "es_estimado": false,
+    "captura_id": "ine_ech_microdatos:395ba92e8276",
+    "margen_error_95": 2197.183652,
+    "metodo": "Calculado por el observatorio con los microdatos de la ECH 2025 (INE, base anual): media ponderada con el peso anual W_ANO del ingreso del hogar sin valor locativo (YDA_SVL) menos el aguinaldo de sus integrantes (g126_5 + g134_5). Margen de error al 95 %: 1,96 × raíz de (varianza de muestreo simple × efecto de diseño de Kish del departamento, n·Σw²/(Σw)², calculado con los pesos W_ANO de la base anual de la ECH). Es una aproximación y una cota inferior: la base pública no trae la unidad primaria de muestreo."
+   },
+   {
+    "indicador": "ing_pc_medio_sagu_svl_calc",
+    "periodo": "2025",
+    "periodo_inicio": "2025-01-01",
+    "periodo_fin": "2025-12-31",
+    "tipo_periodo": "anio",
+    "valor": 40696.658907,
+    "es_estimado": false,
+    "captura_id": "ine_ech_microdatos:395ba92e8276",
+    "margen_error_95": 847.722392,
+    "metodo": "Calculado por el observatorio con los microdatos de la ECH 2025 (INE, base anual): media ponderada con el peso anual W_ANO del ingreso del hogar sin valor locativo (YDA_SVL) menos el aguinaldo de sus integrantes (g126_5 + g134_5); per cápita: suma ponderada de esos ingresos dividida por la suma ponderada de los integrantes de los hogares (HT19), Σw·y / Σw·HT19, como el INE. Margen de error al 95 %: 1,96 × raíz de (varianza de muestreo simple × efecto de diseño de Kish del departamento, n·Σw²/(Σw)², calculado con los pesos W_ANO de la base anual de la ECH). Es una aproximación y una cota inferior: la base pública no trae la unidad primaria de muestreo."
+   }
+  ],
+  "referencia": [
+   {
+    "indicador": "ing_hogar_medio_sagu_svl",
+    "periodo": "2025",
+    "periodo_inicio": "2025-01-01",
+    "periodo_fin": "2025-12-31",
+    "tipo_periodo": "anio",
+    "valor": 110868.50165335624,
+    "es_estimado": false,
+    "captura_id": "ine_ech_ingresos_series:30a02d757ee9"
+   },
+   {
+    "indicador": "ing_pc_medio_sagu_svl",
+    "periodo": "2025",
+    "periodo_inicio": "2025-01-01",
+    "periodo_fin": "2025-12-31",
+    "tipo_periodo": "anio",
+    "valor": 40964.07241541416,
+    "es_estimado": false,
+    "captura_id": "ine_ech_ingresos_series:40ac0f2bc9f2"
+   }
+  ],
+  "indicadores": {
+   "ing_hogar_medio_sagu_svl_calc": {
+    "codigo": "ing_hogar_medio_sagu_svl_calc",
+    "nombre": "Ingreso medio de los hogares (sin aguinaldo, sin valor locativo, a precios corrientes), calculado por el observatorio",
+    "unidad": "pesos corrientes por mes",
+    "tema": "Ingresos",
+    "columna_origen": "valor",
+    "fuente_id": "ine_ech_microdatos",
+    "nota": "Calculado por el observatorio a partir de los microdatos de la ECH (INE).",
+    "es_derivado": false,
+    "formula": "",
+    "es_calculado": true,
+    "cuadro": "",
+    "corte": "",
+    "mapa": true,
+    "grupo": "",
+    "etiqueta_calculo": "calculado por el observatorio a partir de los microdatos de la ECH (INE)",
+    "metodo_url": "/fuentes/ine_ech_microdatos"
+   },
+   "ing_pc_medio_sagu_svl_calc": {
+    "codigo": "ing_pc_medio_sagu_svl_calc",
+    "nombre": "Ingreso medio per cápita de los hogares (sin aguinaldo, sin valor locativo, a precios corrientes), calculado por el observatorio",
+    "unidad": "pesos corrientes por mes",
+    "tema": "Ingresos",
+    "columna_origen": "valor",
+    "fuente_id": "ine_ech_microdatos",
+    "nota": "Calculado por el observatorio a partir de los microdatos de la ECH (INE).",
+    "es_derivado": false,
+    "formula": "",
+    "es_calculado": true,
+    "cuadro": "",
+    "corte": "",
+    "mapa": true,
+    "grupo": "",
+    "etiqueta_calculo": "calculado por el observatorio a partir de los microdatos de la ECH (INE)",
+    "metodo_url": "/fuentes/ine_ech_microdatos"
+   },
+   "ing_hogar_medio_sagu_svl": {
+    "codigo": "ing_hogar_medio_sagu_svl",
+    "nombre": "Ingreso medio de los hogares (sin aguinaldo, sin valor locativo, a precios corrientes)",
+    "unidad": "pesos corrientes por mes",
+    "tema": "Ingresos",
+    "fuente_id": "ine_ech_ingresos_series"
+   },
+   "ing_pc_medio_sagu_svl": {
+    "codigo": "ing_pc_medio_sagu_svl",
+    "nombre": "Ingreso medio per cápita de los hogares (sin aguinaldo, sin valor locativo, a precios corrientes)",
+    "unidad": "pesos corrientes por mes",
+    "tema": "Ingresos",
+    "fuente_id": "ine_ech_ingresos_series"
+   }
+  },
+  "capturas": {
+   "ine_ech_microdatos:395ba92e8276": {
+    "id": "ine_ech_microdatos:395ba92e8276",
+    "fuente_id": "ine_ech_microdatos",
+    "archivo": "ech_ingresos_departamentos_2025.csv",
+    "sha256": "395ba92e827680ccbc6475461855b0ffa4f69285381464224cbc960210ecafc2",
+    "fecha_proceso": "2026-12-07T14:26:25+00:00",
+    "url": "https://www4.ine.gub.uy/anda/index.php/catalog/779",
+    "descargado": "2026-12-06",
+    "vigente": true
+   },
+   "ine_ech_ingresos_series:30a02d757ee9": {
+    "id": "ine_ech_ingresos_series:30a02d757ee9",
+    "fuente_id": "ine_ech_ingresos_series",
+    "archivo": "ech_ingresos/ECHING10.xlsx",
+    "sha256": "30a02d757ee9db01248607bdb362388208226af7eb74c0564589cd2c6f26fc6c",
+    "fecha_proceso": "2026-12-01T14:04:55+00:00",
+    "url": "https://www5.ine.gub.uy/documents/Demograf%C3%ADayEESS/SERIES%20Y%20OTROS/ECH/Series%20hist%C3%B3ricas/Ingresos%20de%20las%20personas%20y%20los%20hogares/ECHING10.xlsx",
+    "descargado": "2026-11-21",
+    "vigente": true
+   },
+   "ine_ech_ingresos_series:40ac0f2bc9f2": {
+    "id": "ine_ech_ingresos_series:40ac0f2bc9f2",
+    "fuente_id": "ine_ech_ingresos_series",
+    "archivo": "ech_ingresos/ECHING14.xlsx",
+    "sha256": "40ac0f2bc9f20e3556a39cbabffab4f007c80451cc5a9d346f6bae946cd70fb1",
+    "fecha_proceso": "2026-12-01T14:04:55+00:00",
+    "url": "https://www5.ine.gub.uy/documents/Demograf%C3%ADayEESS/SERIES%20Y%20OTROS/ECH/Series%20hist%C3%B3ricas/Ingresos%20de%20las%20personas%20y%20los%20hogares/ECHING14.xlsx",
+    "descargado": "2026-11-21",
+    "vigente": true
+   }
+  },
+  "fuentes": {
+   "ine_ech_microdatos": {
+    "nombre": "Ingresos por departamento calculados con los microdatos de la ECH",
+    "organismo": "Instituto Nacional de Estadística (INE)",
+    "licencia": "No publicada por el INE. Los microdatos se usan según las condiciones de uso del catálogo del INE.",
+    "pagina": "https://www4.ine.gub.uy/anda/index.php/catalog/779",
+    "url_descarga": "https://www4.ine.gub.uy/anda/index.php/catalog/779"
+   },
+   "ine_ech_ingresos_series": {
+    "nombre": "Series históricas de ingresos de las personas y los hogares (ECH)",
+    "organismo": "Instituto Nacional de Estadística (INE)",
+    "licencia": "No publicada por el INE. Se cita la fuente según cada cuadro.",
+    "pagina": "https://www.gub.uy/instituto-nacional-estadistica/datos-y-estadisticas/estadisticas/series-historicas-ech-ingresos-personas-hogares",
+    "url_descarga": "https://www5.ine.gub.uy/documents/Demograf%C3%ADayEESS/SERIES%20Y%20OTROS/ECH/Series%20hist%C3%B3ricas/Ingresos%20de%20las%20personas%20y%20los%20hogares/ECHING10.xlsx"
+   }
+  }
+ }
+}

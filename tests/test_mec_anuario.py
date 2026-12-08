@@ -26,7 +26,7 @@ def cuadro(cod, anio=2024, xlsx=None, mapeo=None):
                               e["tipos"][anio], (e.get("categorias_segundas") or {}).get(anio, ()),
                               e.get("secciones_por_institucion"), e.get("solo_filas") or (),
                               e.get("filas_de_establecimiento"), e.get("rotulos_de_fila"), e.get("grupos_por_fila") or (),
-                              bool(e.get("solo_enteros")))  # como la carga (#172, #173, #255, #268)
+                              bool(e.get("solo_enteros")), (e.get("filas_sin_rotulo") or {}).get(anio))  # como la carga
 
 
 def valor(c, indicador, territorio):
@@ -713,3 +713,140 @@ def test_298_ii_8_1_4_los_titulos_de_grupo_no_son_datos_ni_notas():
         d = c.datos.set_index("indicador").valor
         assert not any(k.endswith(("__industria", "__periodismo_y_comunicacion", "__servicios")) for k in d.index)
         assert d.drop("edu_ii_8_1_4_total__total").sum() == d["edu_ii_8_1_4_total__total"]
+
+
+# ---------------------------------------------------------------- #299: CECAP (II-8.1.5, II-8.1.6, II-8.2.1)
+
+def test_299_cecap_solo_los_territorios():
+    """#299 (mantenedor): país, Montevideo, Interior y departamentos (AC-E8, AC-E20); ni centros ni edades. La fila
+    «Montevideo» (centro) no es el departamento: MONTEVIDEO = 471, el centro 393. «Cerro Largo (Melo)» es Cerro Largo."""
+    c = cuadro("II-8.1.5", 2023)
+    i = "edu_ii_8_1_5_ingresados_{}"
+    assert valor(c, i.format("total"), "pais/UY") == 1552 == valor(c, i.format("sexo_v"), "pais/UY") + 652  # AC-E19
+    assert valor(c, i.format("total"), "departamento/01") == 471 and valor(c, i.format("total"), "region/interior") == 1081
+    assert valor(c, i.format("total"), "departamento/03") == 253
+    assert (c.datos.territorio_id == mec.tid("departamento", "04")).any()  # Cerro Largo (Melo)
+    assert c.datos.territorio_id.str.split("/").str[1].isin(["pais", "departamento", "region"]).all()
+    assert c.datos.groupby(["indicador", "territorio_id"]).size().max() == 1
+    d = c.datos[(c.datos.indicador == i.format("total")) & c.datos.territorio_id.str.contains("/departamento/")
+                & (c.datos.territorio_id != mec.tid("departamento", "01"))]
+    assert d.valor.sum() == 1081  # los departamentos del Interior suman el Interior (AC-E17)
+    # Las tres «TOTAL» son de INGRESADOS, MATRICULADOS y EGRESADOS (repetidas: derecha)
+    assert valor(c, "edu_ii_8_1_5_matriculados_total", "pais/UY") == 4083
+    assert valor(c, "edu_ii_8_1_5_egresados_total", "pais/UY") == 522
+
+
+def test_299_ii_8_1_6_filas_separadoras_y_definiciones():
+    """#299: las filas sin rótulo con ceros entre departamentos no son datos; las definiciones van al pie (AC-E12)."""
+    for anio in (2023, 2024):
+        c = cuadro("II-8.1.6", anio)
+        assert c.datos.groupby(["indicador", "territorio_id"]).size().max() == 1
+        assert any(p.startswith("Desvinculados: Todos los individuos") for p in c.pie)
+    c = cuadro("II-8.1.6", 2023)
+    assert valor(c, "edu_ii_8_1_6_desvinculados_total", "pais/UY") == 592
+    assert valor(c, "edu_ii_8_1_6_egreso_anticipado_total", "departamento/01") == 32
+
+
+def test_299_ii_8_2_1_solo_el_total_de_docentes_y_rio_negro_por_centro_no_se_carga():
+    """#299 (mantenedor): el total, y el sexo donde se publica (2020–2022; en 2023–2024 es «s/d»: la serie por sexo
+    termina en 2022). Río Negro solo por centro (Fray Bentos, Young), sin total del departamento: no se carga."""
+    m = {a: {x["id"] for x in REG["cuadros"]["II-8.2.1"]["mapeo"][a] if not x.get("omitir")} for a in (2022, 2023)}
+    assert "edu_ii_8_2_1_docentes_sexo_v" in m[2022] and "edu_ii_8_2_1_docentes_sexo_v" not in m[2023]
+    for anio in (2023, 2024):
+        c = cuadro("II-8.2.1", anio)
+        assert set(c.datos.indicador) == {"edu_ii_8_2_1_total_docentes"}  # 2023–2024: el sexo es «s/d»
+        assert not (c.datos.territorio_id == mec.tid("departamento", "12")).any()
+    assert valor(cuadro("II-8.2.1", 2023), "edu_ii_8_2_1_total_docentes", "pais/UY") == 344
+    h = MANUAL["huecos"]["II-8.2.1"][2023]
+    assert "departamento/12" in h["territorios"] and "Fray Bentos" in h["motivo"]
+
+
+def test_299_un_centro_nuevo_o_una_fila_sin_rotulo_con_datos_frenan():
+    """#299 (AC-E8): un centro que no está en el registro frena, y una fila sin rótulo se saltea solo si son ceros."""
+    e = REG["cuadros"]["II-8.1.6"]
+    est = e["filas_de_establecimiento"]
+    sin_centro = {**est, "nombres": [n for n in est["nombres"] if n != "Barros Blancos"]}
+    with pytest.raises(mec.ErrorAnuario, match="fila desconocida «Barros Blancos»"):
+        mec.parsear_cuadro(XLSX[2023], "II-8.1.6", 2023, e["mapeo"][2023], "A", (), None, (), sin_centro)
+    original = mec.celdas_de
+
+    def con_un_numero(xlsx, hoja, sin_rotulo=None):  # la fila separadora 29 (sin rótulo, ceros en B y E) con un 7
+        celdas, combinadas = original(xlsx, hoja, sin_rotulo)
+        return {**celdas, (29, 2): 7.0}, combinadas
+    try:
+        mec.celdas_de = con_un_numero
+        with pytest.raises(mec.ErrorAnuario, match="fila desconocida «»"):
+            cuadro("II-8.1.6", 2023)
+    finally:
+        mec.celdas_de = original
+
+
+# ---------------------------------------------------------------- #300: otras instituciones (II-8.1.7, II-8.3.1, II-8.4.1–3)
+
+def test_300_ii_8_1_7_el_total_y_las_instituciones_suman():
+    """#300 (mantenedor): el TOTAL y las instituciones, sin los cursos; las instituciones suman el TOTAL (AC-E19). El IPES
+    de 2024, con su nombre completo, conserva el id (AC-E13)."""
+    c = cuadro("II-8.1.7", 2024)
+    d = c.datos.set_index("indicador").valor
+    inst = d[d.index.str.startswith("edu_ii_8_1_7_ingresados_total__") & ~d.index.str.endswith("__total")]
+    assert d["edu_ii_8_1_7_ingresados_total__total"] == 6488 == inst.sum()
+    assert "edu_ii_8_1_7_ingresados_total__ipes" in d.index and "edu_ii_8_1_7_ingresados_total__ucu" in d.index
+    assert not any("diploma" in i or "taller" in i for i in d.index)  # los cursos no se cargan
+    # 2023: el TOTAL incluye instituciones que no publican el sexo (excepción de AC-E19 con su motivo)
+    assert valor(cuadro("II-8.1.7", 2023), "edu_ii_8_1_7_ingresados_total__total", "pais/UY") == 10423
+    assert "no publican el sexo" in MANUAL["controles_excepciones"]["AC-E19"]["II-8.1.7"][2023]["motivo"]
+
+
+def test_300_solo_el_total_de_cada_cuadro():
+    """#300 (mantenedor): de II-8.3.1, II-8.4.1–3 solo el total (no las áreas de conocimiento)."""
+    for cod, anio, ind, esperado in [("II-8.3.1", 2024, "edu_ii_8_3_1_cursos_cantidad__total", 87),
+                                     ("II-8.4.1", 2024, "edu_ii_8_4_1_total__total", 10046),
+                                     ("II-8.4.2", 2023, "edu_ii_8_4_2_ingreso_total__total", 353),
+                                     ("II-8.4.3", 2024, "edu_ii_8_4_3_total__total", 2762)]:
+        c = cuadro(cod, anio)
+        assert valor(c, ind, "pais/UY") == esperado
+        assert set(c.datos.indicador.str.split("__").str[1]) == {"total"}, cod
+    # «SD» (sin dato de sexo) entra en el desglose: V + M + SD = total (AC-E19)
+    d = cuadro("II-8.4.3", 2024).datos.set_index("indicador").valor
+    assert d["edu_ii_8_4_3_matricula_sexo_v__total"] + d["edu_ii_8_4_3_matricula_sexo_m__total"] \
+        + d["edu_ii_8_4_3_matricula_sexo_sd__total"] == d["edu_ii_8_4_3_total__total"]
+
+
+def test_300_el_relevamiento_2020_2022_es_otro_concepto():
+    """#300 (AC-E13): II-8.4.1 y II-8.4.2 de 2020–2022 (relevamiento de educación no formal) van con ids propios, distintos
+    de los cursos de 2023–2024; en 2020 «M | F» es varón y mujer."""
+    for cod in ("II-8.4.1", "II-8.4.2"):
+        m = REG["cuadros"][cod]["mapeo"]
+        viejos = {x["id"] for a in (2020, 2021, 2022) for x in m[a]}
+        nuevos = {x["id"] for a in (2023, 2024) for x in m[a]}
+        assert not viejos & nuevos and all("relevamiento_no_formal" in i for i in viejos)
+    m20 = {x["col"]: x["id"] for x in REG["cuadros"]["II-8.4.1"]["mapeo"][2020]}
+    assert m20["C"].endswith("matricula_sexo_v") and m20["D"].endswith("matricula_sexo_m")
+    assert MANUAL["rotulos_de_fila"]["II-8.4.2"]["MONTEVIDEO"] == "TOTAL MONTEVIDEO"
+
+
+# ---------------------------------------------------------------- #327: II-8.4.4, la fila del total sin rótulo
+
+def test_327_la_fila_del_total_sin_rotulo_es_dato_y_no_encabezado():
+    """#327 (`filas_sin_rotulo`): en II-8.4.4 2024 la fila 9 (el total) no tiene rótulo; sin la regla se lee como parte
+    del encabezado («INGRESO/SEXO/V/23»). Con la regla, rutas limpias y solo el total (mantenedor, #300)."""
+    e = REG["cuadros"]["II-8.4.4"]
+    assert e["filas_sin_rotulo"] == {2024: {9: "TOTAL"}}
+    assert {x["ruta"] for x in e["mapeo"][2024]} >= {"INGRESO/SEXO/V", "MATRÍCULA/SEXO/M", "EGRESO/SEXO/M"}
+    c = cuadro("II-8.4.4", 2024)
+    d = c.datos.set_index("indicador").valor
+    assert set(d.index.str.split("__").str[1]) == {"total"}
+    assert (d["edu_ii_8_4_4_ingreso_total__total"], d["edu_ii_8_4_4_matricula_total__total"],
+            d["edu_ii_8_4_4_egreso_total__total"]) == (78, 210, 20)
+    for g, total in (("ingreso", 78), ("matricula", 210), ("egreso", 20)):  # AC-E19
+        assert d[f"edu_ii_8_4_4_{g}_sexo_v__total"] + d[f"edu_ii_8_4_4_{g}_sexo_m__total"] == total
+    # sin la regla, el encabezado arrastra los números del total
+    sin = mec.estructura(*mec.celdas_de(XLSX[2024], mec.hoja_del_cuadro(XLSX[2024], "II-8.4.4")), "II-8.4.4")
+    assert any(r.endswith("/23") for r in sin.rutas.values())
+
+
+def test_327_una_fila_sin_rotulo_que_ya_tiene_rotulo_frena():
+    with pytest.raises(mec.ErrorAnuario, match="ya tiene rótulo"):
+        mec.celdas_de(XLSX[2024], mec.hoja_del_cuadro(XLSX[2024], "II-8.4.4"), {10: "TOTAL"})
+    with pytest.raises(mec.ErrorAnuario, match="no tiene datos"):
+        mec.celdas_de(XLSX[2024], mec.hoja_del_cuadro(XLSX[2024], "II-8.4.4"), {3: "TOTAL"})

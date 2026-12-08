@@ -144,7 +144,7 @@ test('descargar CSV del territorio (columnas de AC-F5)', async ({ page }) => {
 	expect(descarga.suggestedFilename()).toBe('observatorio_departamento_07.csv');
 	const texto = readFileSync((await descarga.path())!, 'utf-8').replace(/^﻿/, '');
 	const [cabecera, ...filas] = texto.trim().split('\r\n');
-	expect(cabecera).toBe('territorio_id,nivel,codigo,nombre,indicador,periodo,periodo_inicio,periodo_fin,tipo_periodo,valor,unidad,es_estimado,fuente,archivo_origen,sha256,cuadro,es_derivado');
+	expect(cabecera).toBe('territorio_id,nivel,codigo,nombre,indicador,periodo,periodo_inicio,periodo_fin,tipo_periodo,valor,unidad,es_estimado,fuente,archivo_origen,sha256,cuadro,es_derivado,es_calculado,metodo,margen_error_95');
 	const ficha = JSON.parse(readFileSync('build/datos-web/fichas/departamento/07.json', 'utf-8')) as { observaciones: unknown[] };
 	// #227: la educación va aparte y el CSV la incluye
 	const parte = 'build/datos-web/fichas/departamento/07/educacion.json';

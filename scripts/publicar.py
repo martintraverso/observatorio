@@ -78,7 +78,10 @@ def archivos_a_publicar(salida: Path, tmp: Path) -> list[Path]:
         raise FileNotFoundError(f"Falta {web}/manifest.json: correr pipeline/web.py")
     shutil.make_archive(str(tmp / "web"), "zip", root_dir=web)
     shutil.copy(web / "manifest.json", tmp / "manifest.json")
-    archivos = [salida / t for t in TABLAS] + [salida / "observatorio.duckdb", salida / "reporte_validacion.md"]
+    # calculos.parquet (F3.9b2, #335) se publica pero no se baja: los releases anteriores no lo tienen, y la próxima
+    # corrida lo saca de observatorio.duckdb (comun.salida.reconstruir_carpetas).
+    archivos = [salida / t for t in (*TABLAS, "calculos.parquet")] + [salida / "observatorio.duckdb",
+                                                                       salida / "reporte_validacion.md"]
     descargas = sorted((salida / "descargas").glob("*"))  # CSV y territorios por nivel (pipeline/web.py)
     if not descargas:
         raise FileNotFoundError(f"Falta {salida}/descargas/: correr pipeline/web.py")

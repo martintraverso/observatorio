@@ -29,7 +29,11 @@ def validar_fuente(f: dict, archivo: str) -> list[str]:
         errores.append(f"{archivo}: fuente geográfica sin version_geo")
     if f.get("estado") == "activa" or f.get("cargar"):
         errores += [f"{archivo}: una fuente activa necesita '{c}'" for c in CAMPOS_ACTIVA
-                    if not f.get(c) and not (c == "archivo_original" and f.get("carpeta_original"))]
+                    if not f.get(c) and not (c == "archivo_original"
+                                             and (f.get("carpeta_original") or f.get("carpeta_en_repo")))]
+        # F3.9b2 (#335): originales versionados en el repo (p. ej. fuentes/calculados/), no en el release crudos
+        if f.get("carpeta_en_repo") and not (RAIZ / f["carpeta_en_repo"]).is_dir():
+            errores.append(f"{archivo}: no existe la carpeta {f['carpeta_en_repo']}")
         if f.get("script") and not (RAIZ / f["script"]).is_file():
             errores.append(f"{archivo}: no existe el script {f['script']}")
         if f.get("archivo_original") and Path(f["archivo_original"]).name != f["archivo_original"]:

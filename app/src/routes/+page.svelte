@@ -3,7 +3,7 @@
 	import { onMount, tick, untrack } from 'svelte';
 	import { replaceState } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { cargarEducacion, cargarFicha, esNivel, hrefFicha, leerJson, unirEducacion, type Ficha } from '#lib/datos.ts';
+	import { cargarEducacion, cargarFicha, esNivel, hrefFicha, hrefMetodo, leerJson, unirEducacion, type Ficha } from '#lib/datos.ts';
 	import { NOMBRE_SITIO } from '#lib/sitio.ts';
 	import Mapa from '#lib/mapa/Mapa.svelte';
 	import Leyenda from '#lib/mapa/Leyenda.svelte';
@@ -46,6 +46,8 @@
 		nivel: string;
 		indicadores: Record<string, Record<string, Record<string, number | null>>>;
 		estimados: Record<string, Record<string, string[]>>;
+		/** F3.9c1: margen de error (95 %) de los valores calculados con microdatos, por indicador, período y código. */
+		margenes?: Record<string, Record<string, Record<string, number>>>;
 	}
 
 	// Valor inicial para el prerender; en el navegador se lee de la URL al montar.
@@ -345,6 +347,8 @@
 			periodo={etiquetaPeriodo(estado.periodo)}
 			{hayEstimados}
 			calculado={indicador.es_derivado ? siglas(data.fuentes.find((f) => f.id === indicador?.fuente_id)?.organismo ?? '') : null}
+			etiquetaCalculo={indicador.es_calculado ? (indicador.etiqueta_calculo ?? null) : null}
+			hrefMetodo={hrefMetodo(indicador)}
 		/>
 	{/if}
 {/snippet}

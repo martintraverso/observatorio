@@ -6,6 +6,7 @@
 	import MiniMapa from '#lib/mapa/MiniMapa.svelte';
 	import LocalizadorCerca from '#lib/mapa/LocalizadorCerca.svelte';
 	import SerieIngresos from '#lib/ficha/SerieIngresos.svelte';
+	import IngresosCalculados from '#lib/ficha/IngresosCalculados.svelte';
 	import EducacionFicha from '#lib/ficha/EducacionFicha.svelte';
 	import { descargarCsv } from '#lib/csv.ts';
 	import {
@@ -29,6 +30,8 @@
 		datosEnRegion,
 		DESCRIPCION_REGION,
 		densidad,
+		esCalculado,
+		ingresosCalculados,
 		fuentesDeFicha,
 		notaNoAditiva,
 		cuadrosEducacion,
@@ -278,10 +281,12 @@
 	{@const lista = observacionesDeSeccion(f, s.temas)}
 	{@const { puntuales, series: todas } = separarSeries(lista)}
 	<!-- F3.7b: los ingresos tienen su propio selector (variante, base de precios, frecuencia) -->
-	{@const ingresos = new Map([...todas].filter(([c]) => c.startsWith('ing_')))}
+	<!-- F3.9c2b (#344): los calculados por el observatorio van aparte, con su margen (no en el selector del INE) -->
+	{@const ingresos = new Map([...todas].filter(([c]) => c.startsWith('ing_') && !esCalculado(f, c)))}
+	{@const calculados = s.id === 'trabajo' ? ingresosCalculados(f) : []}
 	<!-- F4.7b1 (#210): la educación va por cuadro del anuario, no como serie de un selector -->
 	{@const educacion = s.id === 'educacion' ? cuadrosEducacion(f) : []}
-	{@const series = new Map([...todas].filter(([c]) => !c.startsWith('ing_') && !(educacion.length && f.indicadores[c]?.cuadro)))}
+	{@const series = new Map([...todas].filter(([c]) => !c.startsWith('ing_') && !esCalculado(f, c) && !(educacion.length && f.indicadores[c]?.cuadro)))}
 	{@const enRegion = datosEnRegion(f, s.temas)}
 	<section id={s.id} class="tarjeta seccion" aria-labelledby="titulo-{s.id}" use:alVer={s.id === 'educacion' ? data.ficha.id : ''}>
 		<h2 id="titulo-{s.id}" tabindex="-1">{s.titulo}</h2>
@@ -333,6 +338,9 @@
 			<EducacionFicha niveles={educacion} />
 			<!-- AC-E32: el catálogo de los cuadros del anuario -->
 			<p class="suave"><a href={resolve('/educacion')}>Catálogo de educación: todos los cuadros del anuario</a></p>
+		{/if}
+		{#if calculados.length}
+			<IngresosCalculados valores={calculados} territorio={f.nombre} />
 		{/if}
 		{#if ingresos.size}
 			<SerieIngresos ficha={f} series={ingresos} pais={data.pais} fuenteDe={fuenteDe} titulo="Ingresos" />

@@ -41,7 +41,7 @@ anuarios:
     bytes: 1577158
     publicado: 20/12/2021
     actualizado: 29 de setiembre 2022
-    revisado: '2026-12-01'
+    revisado: '2026-12-04'
   2021:
     pagina: https://www.gub.uy/ministerio-educacion-cultura/datos-y-estadisticas/datos/anuario-estadistico-educacion-2021
     url: https://www.gub.uy/ministerio-educacion-cultura/sites/ministerio-educacion-cultura/files/2023-01/Anuario%20Estad%C3%ADstico%20de%20Educaci%C3%B3n%202021.xlsx
@@ -50,7 +50,7 @@ anuarios:
     bytes: 2353845
     publicado: 18/01/2023
     actualizado: null
-    revisado: '2026-12-01'
+    revisado: '2026-12-04'
   2022:
     pagina: https://www.gub.uy/ministerio-educacion-cultura/datos-y-estadisticas/datos/anuario-estadistico-educacion-2022
     url: https://www.gub.uy/ministerio-educacion-cultura/sites/ministerio-educacion-cultura/files/2023-12/Anuario%20Estad%C3%ADstico%20de%20Educaci%C3%B3n%202022_0.xlsx
@@ -59,7 +59,7 @@ anuarios:
     bytes: 2311783
     publicado: 18/12/2023
     actualizado: null
-    revisado: '2026-12-01'
+    revisado: '2026-12-04'
   2023:
     pagina: https://www.gub.uy/ministerio-educacion-cultura/datos-y-estadisticas/datos/anuario-estadistico-educacion-2023
     url: https://www.gub.uy/ministerio-educacion-cultura/sites/ministerio-educacion-cultura/files/2025-04/Anuario%20Estad%C3%ADstico%20de%20Educaci%C3%B3n%202023.xlsx
@@ -68,7 +68,7 @@ anuarios:
     bytes: 2353734
     publicado: 15/11/2024
     actualizado: 02/04/2025
-    revisado: '2026-12-01'
+    revisado: '2026-12-04'
   2024:
     pagina: https://www.gub.uy/ministerio-educacion-cultura/datos-y-estadisticas/datos/anuario-estadistico-educacion-2024
     url: https://www.gub.uy/ministerio-educacion-cultura/sites/ministerio-educacion-cultura/files/2026-02/Anuario%20Estad%C3%ADstico%20de%20Educaci%C3%B3n%202024.xlsx
@@ -77,7 +77,7 @@ anuarios:
     bytes: 1706786
     publicado: 02/01/2026
     actualizado: 13/02/2026
-    revisado: '2026-12-01'
+    revisado: '2026-12-04'
 serie_nacional:
   hoja: MATRÍCULA DEL SISTEMA 2002-<año>
   tipo: B
@@ -20899,6 +20899,12 @@ cuadros:
     - 2022
     - 2023
     - 2024
+    se_carga_aparte:
+      2020: 'la serie por institución se toma del anuario más reciente (2024), que también cubre este año (`serie_instituciones`, #269)'
+      2021: 'la serie por institución se toma del anuario más reciente (2024), que también cubre este año (`serie_instituciones`, #269)'
+      2022: 'la serie por institución se toma del anuario más reciente (2024), que también cubre este año (`serie_instituciones`, #269)'
+      2023: 'la serie por institución se toma del anuario más reciente (2024), que también cubre este año (`serie_instituciones`, #269)'
+      2024: 'se carga aparte: la serie por institución 2000–2024, del anuario más reciente (`serie_instituciones`, mantenedor en #243, #269)'
   II-7.3.1:
     titulo: PERSONAL DOCENTE Y NO DOCENTE DE INSTITUCIONES UNIVERSITARIAS POR CARGA HORARIA SEMANAL Y SEXO, SEGÚN INSTITUCIÓN Y ACTIVIDAD
     tipos:
@@ -21660,12 +21666,12 @@ cuadros:
   II-8.1.5:
     titulo: ESTUDIANTES INGRESADOS, MATRICULADOS Y EGRESADOS EN CECAP POR SEXO, SEGÚN DEPARTAMENTO Y EDAD
     tipos:
-      2020: B
-      2021: B
-      2022: B
-      2023: B
+      2020: A
+      2021: A
+      2022: A
+      2023: A
       2024: A
-    ola: 2
+    ola: 1
     unidad: estudiantes
     anios:
     - 2020
@@ -21673,15 +21679,210 @@ cuadros:
     - 2022
     - 2023
     - 2024
+    mapeo:
+      2020:
+      - col: B
+        ruta: TOTAL
+        id: edu_ii_8_1_5_ingresados_total
+        concepto: INGRESADOS/TOTAL
+        comprobado: B = C + D
+      - col: C
+        ruta: INGRESADOS/SEXO/V
+        id: edu_ii_8_1_5_ingresados_sexo_v
+      - col: D
+        ruta: INGRESADOS/SEXO/M
+        id: edu_ii_8_1_5_ingresados_sexo_m
+      - col: E
+        ruta: TOTAL
+        id: edu_ii_8_1_5_matriculados_total
+        concepto: MATRICULADOS/TOTAL
+        comprobado: E = F + G
+      - col: F
+        ruta: MATRICULADOS/SEXO/V
+        id: edu_ii_8_1_5_matriculados_sexo_v
+      - col: G
+        ruta: MATRICULADOS/SEXO/M
+        id: edu_ii_8_1_5_matriculados_sexo_m
+      - col: H
+        ruta: TOTAL
+        id: edu_ii_8_1_5_egresados_total
+        concepto: EGRESADOS/TOTAL
+        comprobado: H = I + J
+      - col: I
+        ruta: EGRESADOS/SEXO/V
+        id: edu_ii_8_1_5_egresados_sexo_v
+      - col: J
+        ruta: EGRESADOS/SEXO/M
+        id: edu_ii_8_1_5_egresados_sexo_m
+      2021:
+      - col: B
+        ruta: TOTAL
+        id: edu_ii_8_1_5_ingresados_total
+        concepto: INGRESADOS/TOTAL
+        comprobado: B = C + D
+      - col: C
+        ruta: INGRESADOS/SEXO/V
+        id: edu_ii_8_1_5_ingresados_sexo_v
+      - col: D
+        ruta: INGRESADOS/SEXO/M
+        id: edu_ii_8_1_5_ingresados_sexo_m
+      - col: E
+        ruta: TOTAL
+        id: edu_ii_8_1_5_matriculados_total
+        concepto: MATRICULADOS/TOTAL
+        comprobado: E = F + G
+      - col: F
+        ruta: MATRICULADOS/SEXO/V
+        id: edu_ii_8_1_5_matriculados_sexo_v
+      - col: G
+        ruta: MATRICULADOS/SEXO/M
+        id: edu_ii_8_1_5_matriculados_sexo_m
+      - col: H
+        ruta: TOTAL
+        id: edu_ii_8_1_5_egresados_total
+        concepto: EGRESADOS/TOTAL
+        comprobado: H = I + J
+      - col: I
+        ruta: EGRESADOS/SEXO/V
+        id: edu_ii_8_1_5_egresados_sexo_v
+      - col: J
+        ruta: EGRESADOS/SEXO/M
+        id: edu_ii_8_1_5_egresados_sexo_m
+      2022:
+      - col: B
+        ruta: TOTAL
+        id: edu_ii_8_1_5_ingresados_total
+        concepto: INGRESADOS/TOTAL
+        comprobado: B = C + D
+      - col: C
+        ruta: INGRESADOS/SEXO/V
+        id: edu_ii_8_1_5_ingresados_sexo_v
+      - col: D
+        ruta: INGRESADOS/SEXO/M
+        id: edu_ii_8_1_5_ingresados_sexo_m
+      - col: E
+        ruta: TOTAL
+        id: edu_ii_8_1_5_matriculados_total
+        concepto: MATRICULADOS/TOTAL
+        comprobado: E = F + G
+      - col: F
+        ruta: MATRICULADOS/SEXO/V
+        id: edu_ii_8_1_5_matriculados_sexo_v
+      - col: G
+        ruta: MATRICULADOS/SEXO/M
+        id: edu_ii_8_1_5_matriculados_sexo_m
+      - col: H
+        ruta: TOTAL
+        id: edu_ii_8_1_5_egresados_total
+        concepto: EGRESADOS/TOTAL
+        comprobado: H = I + J
+      - col: I
+        ruta: EGRESADOS/SEXO/V
+        id: edu_ii_8_1_5_egresados_sexo_v
+      - col: J
+        ruta: EGRESADOS/SEXO/M
+        id: edu_ii_8_1_5_egresados_sexo_m
+      2023:
+      - col: B
+        ruta: TOTAL
+        id: edu_ii_8_1_5_ingresados_total
+        concepto: INGRESADOS/TOTAL
+        comprobado: B = C + D
+      - col: C
+        ruta: INGRESADOS/SEXO/V
+        id: edu_ii_8_1_5_ingresados_sexo_v
+      - col: D
+        ruta: INGRESADOS/SEXO/M
+        id: edu_ii_8_1_5_ingresados_sexo_m
+      - col: E
+        ruta: TOTAL
+        id: edu_ii_8_1_5_matriculados_total
+        concepto: MATRICULADOS/TOTAL
+        comprobado: E = F + G
+      - col: F
+        ruta: MATRICULADOS/SEXO/V
+        id: edu_ii_8_1_5_matriculados_sexo_v
+      - col: G
+        ruta: MATRICULADOS/SEXO/M
+        id: edu_ii_8_1_5_matriculados_sexo_m
+      - col: H
+        ruta: TOTAL
+        id: edu_ii_8_1_5_egresados_total
+        concepto: EGRESADOS/TOTAL
+        comprobado: H = I + J
+      - col: I
+        ruta: EGRESADOS/SEXO/V
+        id: edu_ii_8_1_5_egresados_sexo_v
+      - col: J
+        ruta: EGRESADOS/SEXO/M
+        id: edu_ii_8_1_5_egresados_sexo_m
+      2024:
+      - col: B
+        ruta: TOTAL
+        id: edu_ii_8_1_5_ingresados_total
+        concepto: INGRESADOS/TOTAL
+        comprobado: B = C + D
+      - col: C
+        ruta: INGRESADOS/SEXO/V
+        id: edu_ii_8_1_5_ingresados_sexo_v
+      - col: D
+        ruta: INGRESADOS/SEXO/M
+        id: edu_ii_8_1_5_ingresados_sexo_m
+      - col: E
+        ruta: TOTAL
+        id: edu_ii_8_1_5_matriculados_total
+        concepto: MATRICULADOS/TOTAL
+        comprobado: E = F + G
+      - col: F
+        ruta: MATRICULADOS/SEXO/V
+        id: edu_ii_8_1_5_matriculados_sexo_v
+      - col: G
+        ruta: MATRICULADOS/SEXO/M
+        id: edu_ii_8_1_5_matriculados_sexo_m
+      - col: H
+        ruta: TOTAL
+        id: edu_ii_8_1_5_egresados_total
+        concepto: EGRESADOS/TOTAL
+        comprobado: H = I + J
+      - col: I
+        ruta: EGRESADOS/SEXO/V
+        id: edu_ii_8_1_5_egresados_sexo_v
+      - col: J
+        ruta: EGRESADOS/SEXO/M
+        id: edu_ii_8_1_5_egresados_sexo_m
+    filas_de_establecimiento: &id002
+      ciudad_en_rotulo: true
+      exactas:
+      - Montevideo
+      - ''
+      nombres:
+      - Montevideo Oeste
+      - Barros Blancos
+      - La Paz
+      - Las Piedras
+      - Paso Carrasco
+      - Toledo
+      - Fray Bentos
+      - Young
+      - 13 años
+      - 14 a 17 años
+      - 18 años y más
+      - Sin Dato
+      - Hasta 19 hs semanales
+      - De 20 hs a 39 hs semanales
+      - De 40 hs y más semanales
+      - PNET
+      - Río Negro (Fray Bentos)
+      - Río Negro (Young)
   II-8.1.6:
     titulo: ESTUDIANTES CON EGRESO ANTICIPADO Y DESVINCULADOS DE CECAP POR SEXO, SEGÚN DEPARTAMENTO Y EDAD
     tipos:
-      2020: B
-      2021: B
-      2022: B
-      2023: B
-      2024: B
-    ola: 2
+      2020: A
+      2021: A
+      2022: A
+      2023: A
+      2024: A
+    ola: 1
     unidad: estudiantes
     anios:
     - 2020
@@ -21689,6 +21890,123 @@ cuadros:
     - 2022
     - 2023
     - 2024
+    mapeo:
+      2020:
+      - col: B
+        ruta: TOTAL
+        id: edu_ii_8_1_6_egreso_anticipado_total
+        concepto: EGRESO ANTICIPADO/TOTAL
+        comprobado: B = C + D
+      - col: C
+        ruta: EGRESO ANTICIPADO/SEXO/V
+        id: edu_ii_8_1_6_egreso_anticipado_sexo_v
+      - col: D
+        ruta: EGRESO ANTICIPADO/SEXO/M
+        id: edu_ii_8_1_6_egreso_anticipado_sexo_m
+      - col: E
+        ruta: TOTAL
+        id: edu_ii_8_1_6_desvinculados_total
+        concepto: DESVINCULADOS/TOTAL
+        comprobado: E = F + G
+      - col: F
+        ruta: DESVINCULADOS/SEXO/V
+        id: edu_ii_8_1_6_desvinculados_sexo_v
+      - col: G
+        ruta: DESVINCULADOS/SEXO/M
+        id: edu_ii_8_1_6_desvinculados_sexo_m
+      2021:
+      - col: B
+        ruta: TOTAL
+        id: edu_ii_8_1_6_egreso_anticipado_total
+        concepto: EGRESO ANTICIPADO/TOTAL
+        comprobado: B = C + D
+      - col: C
+        ruta: EGRESO ANTICIPADO/SEXO/V
+        id: edu_ii_8_1_6_egreso_anticipado_sexo_v
+      - col: D
+        ruta: EGRESO ANTICIPADO/SEXO/M
+        id: edu_ii_8_1_6_egreso_anticipado_sexo_m
+      - col: E
+        ruta: TOTAL
+        id: edu_ii_8_1_6_desvinculados_total
+        concepto: DESVINCULADOS/TOTAL
+        comprobado: E = F + G
+      - col: F
+        ruta: DESVINCULADOS/SEXO/V
+        id: edu_ii_8_1_6_desvinculados_sexo_v
+      - col: G
+        ruta: DESVINCULADOS/SEXO/M
+        id: edu_ii_8_1_6_desvinculados_sexo_m
+      2022:
+      - col: B
+        ruta: TOTAL
+        id: edu_ii_8_1_6_egreso_anticipado_total
+        concepto: EGRESO ANTICIPADO/TOTAL
+        comprobado: B = C + D
+      - col: C
+        ruta: EGRESO ANTICIPADO/SEXO/V
+        id: edu_ii_8_1_6_egreso_anticipado_sexo_v
+      - col: D
+        ruta: EGRESO ANTICIPADO/SEXO/M
+        id: edu_ii_8_1_6_egreso_anticipado_sexo_m
+      - col: E
+        ruta: TOTAL
+        id: edu_ii_8_1_6_desvinculados_total
+        concepto: DESVINCULADOS/TOTAL
+        comprobado: E = F + G
+      - col: F
+        ruta: DESVINCULADOS/SEXO/V
+        id: edu_ii_8_1_6_desvinculados_sexo_v
+      - col: G
+        ruta: DESVINCULADOS/SEXO/M
+        id: edu_ii_8_1_6_desvinculados_sexo_m
+      2023:
+      - col: B
+        ruta: TOTAL
+        id: edu_ii_8_1_6_egreso_anticipado_total
+        concepto: EGRESO ANTICIPADO/TOTAL
+        comprobado: B = C + D
+      - col: C
+        ruta: EGRESO ANTICIPADO/SEXO/V
+        id: edu_ii_8_1_6_egreso_anticipado_sexo_v
+      - col: D
+        ruta: EGRESO ANTICIPADO/SEXO/M
+        id: edu_ii_8_1_6_egreso_anticipado_sexo_m
+      - col: E
+        ruta: TOTAL
+        id: edu_ii_8_1_6_desvinculados_total
+        concepto: DESVINCULADOS/TOTAL
+        comprobado: E = F + G
+      - col: F
+        ruta: DESVINCULADOS/SEXO/V
+        id: edu_ii_8_1_6_desvinculados_sexo_v
+      - col: G
+        ruta: DESVINCULADOS/SEXO/M
+        id: edu_ii_8_1_6_desvinculados_sexo_m
+      2024:
+      - col: B
+        ruta: TOTAL
+        id: edu_ii_8_1_6_egreso_anticipado_total
+        concepto: EGRESO ANTICIPADO/TOTAL
+        comprobado: B = C + D
+      - col: C
+        ruta: EGRESO ANTICIPADO/SEXO/V
+        id: edu_ii_8_1_6_egreso_anticipado_sexo_v
+      - col: D
+        ruta: EGRESO ANTICIPADO/SEXO/M
+        id: edu_ii_8_1_6_egreso_anticipado_sexo_m
+      - col: E
+        ruta: TOTAL
+        id: edu_ii_8_1_6_desvinculados_total
+        concepto: DESVINCULADOS/TOTAL
+        comprobado: E = F + G
+      - col: F
+        ruta: DESVINCULADOS/SEXO/V
+        id: edu_ii_8_1_6_desvinculados_sexo_v
+      - col: G
+        ruta: DESVINCULADOS/SEXO/M
+        id: edu_ii_8_1_6_desvinculados_sexo_m
+    filas_de_establecimiento: *id002
   II-8.1.7:
     titulo: ESTUDIANTES INGRESADOS, MATRICULADOS Y EGRESADOS EN OFERTAS EDUCATIVAS NO TERCIARIAS DE INSTITUCIONES TERCIARIAS POR SEXO
     tipos:
@@ -21697,7 +22015,7 @@ cuadros:
       2022: C
       2023: C
       2024: C
-    ola: 2
+    ola: 1
     unidad: estudiantes
     anios:
     - 2020
@@ -21705,15 +22023,222 @@ cuadros:
     - 2022
     - 2023
     - 2024
+    mapeo:
+      2020:
+      - col: B
+        ruta: TOTAL
+        id: edu_ii_8_1_7_ingresados_total
+        concepto: INGRESADOS/TOTAL
+        comprobado: 'renombre a mano: cada «TOTAL» es el de INGRESADOS, MATRICULADOS y EGRESADOS (como en 2024), pero incluye instituciones que no publican el sexo:
+          no es V + M (#300)'
+      - col: C
+        ruta: INGRESADOS/SEXO/V
+        id: edu_ii_8_1_7_ingresados_sexo_v
+      - col: D
+        ruta: INGRESADOS/SEXO/M
+        id: edu_ii_8_1_7_ingresados_sexo_m
+      - col: E
+        ruta: TOTAL
+        id: edu_ii_8_1_7_matriculados_total
+        concepto: MATRICULADOS/TOTAL
+        comprobado: 'renombre a mano: cada «TOTAL» es el de INGRESADOS, MATRICULADOS y EGRESADOS (como en 2024), pero incluye instituciones que no publican el sexo:
+          no es V + M (#300)'
+      - col: F
+        ruta: MATRICULADOS/SEXO/V
+        id: edu_ii_8_1_7_matriculados_sexo_v
+      - col: G
+        ruta: MATRICULADOS/SEXO/M
+        id: edu_ii_8_1_7_matriculados_sexo_m
+      - col: H
+        ruta: TOTAL
+        id: edu_ii_8_1_7_egresados_total
+        concepto: EGRESADOS/TOTAL
+        comprobado: 'renombre a mano: cada «TOTAL» es el de INGRESADOS, MATRICULADOS y EGRESADOS (como en 2024), pero incluye instituciones que no publican el sexo:
+          no es V + M (#300)'
+      - col: I
+        ruta: EGRESADOS/SEXO/V
+        id: edu_ii_8_1_7_egresados_sexo_v
+      - col: J
+        ruta: EGRESADOS/SEXO/M
+        id: edu_ii_8_1_7_egresados_sexo_m
+      2021:
+      - col: B
+        ruta: TOTAL
+        id: edu_ii_8_1_7_ingresados_total
+        concepto: INGRESADOS/TOTAL
+        comprobado: 'renombre a mano: cada «TOTAL» es el de INGRESADOS, MATRICULADOS y EGRESADOS (como en 2024), pero incluye instituciones que no publican el sexo:
+          no es V + M (#300)'
+      - col: C
+        ruta: INGRESADOS/SEXO/V
+        id: edu_ii_8_1_7_ingresados_sexo_v
+      - col: D
+        ruta: INGRESADOS/SEXO/M
+        id: edu_ii_8_1_7_ingresados_sexo_m
+      - col: E
+        ruta: TOTAL
+        id: edu_ii_8_1_7_matriculados_total
+        concepto: MATRICULADOS/TOTAL
+        comprobado: 'renombre a mano: cada «TOTAL» es el de INGRESADOS, MATRICULADOS y EGRESADOS (como en 2024), pero incluye instituciones que no publican el sexo:
+          no es V + M (#300)'
+      - col: F
+        ruta: MATRICULADOS/SEXO/V
+        id: edu_ii_8_1_7_matriculados_sexo_v
+      - col: G
+        ruta: MATRICULADOS/SEXO/M
+        id: edu_ii_8_1_7_matriculados_sexo_m
+      - col: H
+        ruta: TOTAL
+        id: edu_ii_8_1_7_egresados_total
+        concepto: EGRESADOS/TOTAL
+        comprobado: 'renombre a mano: cada «TOTAL» es el de INGRESADOS, MATRICULADOS y EGRESADOS (como en 2024), pero incluye instituciones que no publican el sexo:
+          no es V + M (#300)'
+      - col: I
+        ruta: EGRESADOS/SEXO/V
+        id: edu_ii_8_1_7_egresados_sexo_v
+      - col: J
+        ruta: EGRESADOS/SEXO/M
+        id: edu_ii_8_1_7_egresados_sexo_m
+      2022:
+      - col: B
+        ruta: TOTAL
+        id: edu_ii_8_1_7_ingresados_total
+        concepto: INGRESADOS/TOTAL
+        comprobado: 'renombre a mano: cada «TOTAL» es el de INGRESADOS, MATRICULADOS y EGRESADOS (como en 2024), pero incluye instituciones que no publican el sexo:
+          no es V + M (#300)'
+      - col: C
+        ruta: INGRESADOS/SEXO/V
+        id: edu_ii_8_1_7_ingresados_sexo_v
+      - col: D
+        ruta: INGRESADOS/SEXO/M
+        id: edu_ii_8_1_7_ingresados_sexo_m
+      - col: E
+        ruta: TOTAL
+        id: edu_ii_8_1_7_matriculados_total
+        concepto: MATRICULADOS/TOTAL
+        comprobado: 'renombre a mano: cada «TOTAL» es el de INGRESADOS, MATRICULADOS y EGRESADOS (como en 2024), pero incluye instituciones que no publican el sexo:
+          no es V + M (#300)'
+      - col: F
+        ruta: MATRICULADOS/SEXO/V
+        id: edu_ii_8_1_7_matriculados_sexo_v
+      - col: G
+        ruta: MATRICULADOS/SEXO/M
+        id: edu_ii_8_1_7_matriculados_sexo_m
+      - col: H
+        ruta: TOTAL
+        id: edu_ii_8_1_7_egresados_total
+        concepto: EGRESADOS/TOTAL
+        comprobado: 'renombre a mano: cada «TOTAL» es el de INGRESADOS, MATRICULADOS y EGRESADOS (como en 2024), pero incluye instituciones que no publican el sexo:
+          no es V + M (#300)'
+      - col: I
+        ruta: EGRESADOS/SEXO/V
+        id: edu_ii_8_1_7_egresados_sexo_v
+      - col: J
+        ruta: EGRESADOS/SEXO/M
+        id: edu_ii_8_1_7_egresados_sexo_m
+      2023:
+      - col: B
+        ruta: TOTAL
+        id: edu_ii_8_1_7_ingresados_total
+        concepto: INGRESADOS/TOTAL
+        comprobado: 'renombre a mano: cada «TOTAL» es el de INGRESADOS, MATRICULADOS y EGRESADOS (como en 2024), pero incluye instituciones que no publican el sexo:
+          no es V + M (#300)'
+      - col: C
+        ruta: INGRESADOS/SEXO/V
+        id: edu_ii_8_1_7_ingresados_sexo_v
+      - col: D
+        ruta: INGRESADOS/SEXO/M
+        id: edu_ii_8_1_7_ingresados_sexo_m
+      - col: E
+        ruta: TOTAL
+        id: edu_ii_8_1_7_matriculados_total
+        concepto: MATRICULADOS/TOTAL
+        comprobado: 'renombre a mano: cada «TOTAL» es el de INGRESADOS, MATRICULADOS y EGRESADOS (como en 2024), pero incluye instituciones que no publican el sexo:
+          no es V + M (#300)'
+      - col: F
+        ruta: MATRICULADOS/SEXO/V
+        id: edu_ii_8_1_7_matriculados_sexo_v
+      - col: G
+        ruta: MATRICULADOS/SEXO/M
+        id: edu_ii_8_1_7_matriculados_sexo_m
+      - col: H
+        ruta: TOTAL
+        id: edu_ii_8_1_7_egresados_total
+        concepto: EGRESADOS/TOTAL
+        comprobado: 'renombre a mano: cada «TOTAL» es el de INGRESADOS, MATRICULADOS y EGRESADOS (como en 2024), pero incluye instituciones que no publican el sexo:
+          no es V + M (#300)'
+      - col: I
+        ruta: EGRESADOS/SEXO/V
+        id: edu_ii_8_1_7_egresados_sexo_v
+      - col: J
+        ruta: EGRESADOS/SEXO/M
+        id: edu_ii_8_1_7_egresados_sexo_m
+      2024:
+      - col: B
+        ruta: TOTAL
+        id: edu_ii_8_1_7_ingresados_total
+        concepto: INGRESADOS/TOTAL
+        comprobado: B = C + D
+      - col: C
+        ruta: INGRESADOS/SEXO/V
+        id: edu_ii_8_1_7_ingresados_sexo_v
+      - col: D
+        ruta: INGRESADOS/SEXO/M
+        id: edu_ii_8_1_7_ingresados_sexo_m
+      - col: E
+        ruta: TOTAL
+        id: edu_ii_8_1_7_matriculados_total
+        concepto: MATRICULADOS/TOTAL
+        comprobado: E = F + G
+      - col: F
+        ruta: MATRICULADOS/SEXO/V
+        id: edu_ii_8_1_7_matriculados_sexo_v
+      - col: G
+        ruta: MATRICULADOS/SEXO/M
+        id: edu_ii_8_1_7_matriculados_sexo_m
+      - col: H
+        ruta: TOTAL
+        id: edu_ii_8_1_7_egresados_total
+        concepto: EGRESADOS/TOTAL
+        comprobado: H = I + J
+      - col: I
+        ruta: EGRESADOS/SEXO/V
+        id: edu_ii_8_1_7_egresados_sexo_v
+      - col: J
+        ruta: EGRESADOS/SEXO/M
+        id: edu_ii_8_1_7_egresados_sexo_m
+    solo_filas:
+    - UNIVERSIDAD ORT URUGUAY
+    - UNIVERSIDAD DE LA EMPRESA
+    - UCU$
+    - UNIVERSIDAD DE LA REPÚBLICA
+    - UNIVERSIDAD DE MONTEVIDEO
+    - IPES$
+    - IMES$
+    - Instituto Metodista Universitario Crandon
+    - Instituto Universitario Asociación Cristiana de Jóvenes
+    - CENTRO DE ALTOS ESTUDIOS NACIONALES (CALEN)
+    - ESCUELA DE GUERRA NAVAL
+    - CENTRO DE NAVEGACIÓN - CENNAVE
+    - Instituto Universitario de Postgrado en Psicoanálisis
+    - Escuela de Desarrollo Humano Casagrande
+    - Instituto Universitario CEDIIAP
+    rotulos_de_fila:
+      Instituto de Perfeccionamiento y Estudios Superiores "Juan E. Pivel Devoto": IPES
+      UNIVERSIDAD DE LA EMPRESA: UNIVERSIDAD DE LA EMPRESA
+    datos_de_otro_anio:
+      2023:
+      - 'Nota: Último dato disponible del Instituto Metodista Universitario Crandon año 2022.'
+      2024:
+      - '** El último dato disponible para la Universidad de la Empresa es del año 2023.'
   II-8.2.1:
     titulo: PERSONAL DOCENTE DE CECAP, POR SEXO, REGIÓN Y DEPARTAMENTO SEGÚN CARGA HORARIA SEMANAL
     tipos:
-      2020: B
-      2021: B
-      2022: B
-      2023: B
-      2024: B
-    ola: 2
+      2020: A
+      2021: A
+      2022: A
+      2023: A
+      2024: A
+    ola: 1
     unidad: docentes
     anios:
     - 2020
@@ -21721,6 +22246,52 @@ cuadros:
     - 2022
     - 2023
     - 2024
+    mapeo:
+      2020:
+      - col: B
+        ruta: TOTAL DOCENTES
+        id: edu_ii_8_2_1_total_docentes
+      - col: C
+        ruta: DOCENTES/SEXO/V
+        id: edu_ii_8_2_1_docentes_sexo_v
+        motivo_d6: categoría o columna que 2024 no publica (discontinuada o reclasificada)
+      - col: D
+        ruta: DOCENTES/SEXO/M
+        id: edu_ii_8_2_1_docentes_sexo_m
+        motivo_d6: categoría o columna que 2024 no publica (discontinuada o reclasificada)
+      2021:
+      - col: B
+        ruta: TOTAL DOCENTES
+        id: edu_ii_8_2_1_total_docentes
+      - col: C
+        ruta: DOCENTES/SEXO/V
+        id: edu_ii_8_2_1_docentes_sexo_v
+        motivo_d6: categoría o columna que 2024 no publica (discontinuada o reclasificada)
+      - col: D
+        ruta: DOCENTES/SEXO/M
+        id: edu_ii_8_2_1_docentes_sexo_m
+        motivo_d6: categoría o columna que 2024 no publica (discontinuada o reclasificada)
+      2022:
+      - col: B
+        ruta: TOTAL DOCENTES
+        id: edu_ii_8_2_1_total_docentes
+      - col: C
+        ruta: DOCENTES/SEXO/V
+        id: edu_ii_8_2_1_docentes_sexo_v
+        motivo_d6: categoría o columna que 2024 no publica (discontinuada o reclasificada)
+      - col: D
+        ruta: DOCENTES/SEXO/M
+        id: edu_ii_8_2_1_docentes_sexo_m
+        motivo_d6: categoría o columna que 2024 no publica (discontinuada o reclasificada)
+      2023:
+      - col: B
+        ruta: TOTAL DOCENTES
+        id: edu_ii_8_2_1_total_docentes
+      2024:
+      - col: B
+        ruta: TOTAL DOCENTES
+        id: edu_ii_8_2_1_total_docentes
+    filas_de_establecimiento: *id002
   II-8.3.1:
     titulo: CANTIDAD DE CURSOS, ESTUDIANTES MATRICULADOS Y DOCENTES SEGÚN ÁREA DE CONOCIMIENTO - COCAP
     tipos:
@@ -21729,7 +22300,7 @@ cuadros:
       2022: B
       2023: B
       2024: B
-    ola: 2
+    ola: 1
     unidad: docentes
     anios:
     - 2020
@@ -21737,6 +22308,161 @@ cuadros:
     - 2022
     - 2023
     - 2024
+    mapeo:
+      2020:
+      - col: B
+        ruta: CURSOS/CANTIDAD
+        id: edu_ii_8_3_1_cursos_cantidad
+      - col: C
+        ruta: CURSOS/HORAS
+        id: edu_ii_8_3_1_cursos_horas
+        motivo_d6: categoría o columna que 2024 no publica (discontinuada o reclasificada)
+      - col: D
+        ruta: TOTAL
+        id: edu_ii_8_3_1_estudiantes_matriculados_total
+        concepto: ESTUDIANTES MATRICULADOS/TOTAL
+        comprobado: 'renombre a mano: el primer «TOTAL» es la matrícula (= V + M), como «ESTUDIANTES MATRICULADOS/TOTAL» de 2021–2024 (#300)'
+      - col: E
+        ruta: ESTUDIANTES MATRICULADOS/SEXO/V
+        id: edu_ii_8_3_1_estudiantes_matriculados_sexo_v
+      - col: F
+        ruta: ESTUDIANTES MATRICULADOS/SEXO/M
+        id: edu_ii_8_3_1_estudiantes_matriculados_sexo_m
+      - col: G
+        ruta: RECURSOS HUMANOS/TOTAL
+        id: edu_ii_8_3_1_recursos_humanos_docentes_total
+        concepto: RECURSOS HUMANOS/DOCENTES/TOTAL
+        comprobado: G = H + I
+      - col: H
+        ruta: RECURSOS HUMANOS/DOCENTES/V
+        id: edu_ii_8_3_1_recursos_humanos_docentes_v
+      - col: I
+        ruta: RECURSOS HUMANOS/DOCENTES/M
+        id: edu_ii_8_3_1_recursos_humanos_docentes_m
+      - col: J
+        ruta: RECURSOS HUMANOS/TOTAL
+        id: edu_ii_8_3_1_recursos_humanos_funcionarios_total
+        concepto: RECURSOS HUMANOS/FUNCIONARIOS/TOTAL
+        comprobado: J = K + L
+        motivo_d6: categoría o columna que 2024 no publica (discontinuada o reclasificada)
+      - col: K
+        ruta: RECURSOS HUMANOS/FUNCIONARIOS/V
+        id: edu_ii_8_3_1_recursos_humanos_funcionarios_v
+        motivo_d6: categoría o columna que 2024 no publica (discontinuada o reclasificada)
+      - col: L
+        ruta: RECURSOS HUMANOS/FUNCIONARIOS/M
+        id: edu_ii_8_3_1_recursos_humanos_funcionarios_m
+        motivo_d6: categoría o columna que 2024 no publica (discontinuada o reclasificada)
+      2021:
+      - col: B
+        ruta: CURSOS/CANTIDAD
+        id: edu_ii_8_3_1_cursos_cantidad
+      - col: C
+        ruta: TOTAL
+        id: edu_ii_8_3_1_estudiantes_matriculados_total
+        concepto: ESTUDIANTES MATRICULADOS/TOTAL
+        comprobado: C = D + E
+      - col: D
+        ruta: ESTUDIANTES MATRICULADOS/SEXO/V
+        id: edu_ii_8_3_1_estudiantes_matriculados_sexo_v
+      - col: E
+        ruta: ESTUDIANTES MATRICULADOS/SEXO/M
+        id: edu_ii_8_3_1_estudiantes_matriculados_sexo_m
+      - col: F
+        ruta: TOTAL
+        id: edu_ii_8_3_1_recursos_humanos_docentes_total
+        concepto: RECURSOS HUMANOS/DOCENTES/TOTAL
+        comprobado: 'renombre a mano: el «TOTAL» de RECURSOS HUMANOS es el de docentes (los únicos recursos humanos desde 2021), como en 2020 (#300)'
+      - col: G
+        ruta: RECURSOS HUMANOS/DOCENTES/V
+        id: edu_ii_8_3_1_recursos_humanos_docentes_v
+      - col: H
+        ruta: RECURSOS HUMANOS/DOCENTES/M
+        id: edu_ii_8_3_1_recursos_humanos_docentes_m
+      - col: I
+        ruta: RECURSOS HUMANOS/DOCENTES/SD
+        id: edu_ii_8_3_1_recursos_humanos_docentes_sd
+        motivo_d6: categoría o columna que 2024 no publica (discontinuada o reclasificada)
+      2022:
+      - col: B
+        ruta: CURSOS/CANTIDAD
+        id: edu_ii_8_3_1_cursos_cantidad
+      - col: C
+        ruta: TOTAL
+        id: edu_ii_8_3_1_estudiantes_matriculados_total
+        concepto: ESTUDIANTES MATRICULADOS/TOTAL
+        comprobado: C = D + E
+      - col: D
+        ruta: ESTUDIANTES MATRICULADOS/SEXO/V
+        id: edu_ii_8_3_1_estudiantes_matriculados_sexo_v
+      - col: E
+        ruta: ESTUDIANTES MATRICULADOS/SEXO/M
+        id: edu_ii_8_3_1_estudiantes_matriculados_sexo_m
+      - col: F
+        ruta: TOTAL
+        id: edu_ii_8_3_1_recursos_humanos_docentes_total
+        concepto: RECURSOS HUMANOS/DOCENTES/TOTAL
+        comprobado: 'renombre a mano: el «TOTAL» de RECURSOS HUMANOS es el de docentes (los únicos recursos humanos desde 2021), como en 2020 (#300)'
+      - col: G
+        ruta: RECURSOS HUMANOS/DOCENTES/V
+        id: edu_ii_8_3_1_recursos_humanos_docentes_v
+      - col: H
+        ruta: RECURSOS HUMANOS/DOCENTES/M
+        id: edu_ii_8_3_1_recursos_humanos_docentes_m
+      2023:
+      - col: B
+        ruta: CURSOS/CANTIDAD
+        id: edu_ii_8_3_1_cursos_cantidad
+      - col: C
+        ruta: TOTAL
+        id: edu_ii_8_3_1_estudiantes_matriculados_total
+        concepto: ESTUDIANTES MATRICULADOS/TOTAL
+        comprobado: C = D + E
+      - col: D
+        ruta: ESTUDIANTES MATRICULADOS/SEXO/V
+        id: edu_ii_8_3_1_estudiantes_matriculados_sexo_v
+      - col: E
+        ruta: ESTUDIANTES MATRICULADOS/SEXO/M
+        id: edu_ii_8_3_1_estudiantes_matriculados_sexo_m
+      - col: F
+        ruta: TOTAL
+        id: edu_ii_8_3_1_recursos_humanos_docentes_total
+        concepto: RECURSOS HUMANOS/DOCENTES/TOTAL
+        comprobado: 'renombre a mano: el «TOTAL» de RECURSOS HUMANOS es el de docentes (los únicos recursos humanos desde 2021), como en 2020 (#300)'
+      - col: G
+        ruta: RECURSOS HUMANOS/DOCENTES/V
+        id: edu_ii_8_3_1_recursos_humanos_docentes_v
+      - col: H
+        ruta: RECURSOS HUMANOS/DOCENTES/M
+        id: edu_ii_8_3_1_recursos_humanos_docentes_m
+      2024:
+      - col: B
+        ruta: CURSOS/CANTIDAD
+        id: edu_ii_8_3_1_cursos_cantidad
+      - col: C
+        ruta: TOTAL
+        id: edu_ii_8_3_1_estudiantes_matriculados_total
+        concepto: ESTUDIANTES MATRICULADOS/TOTAL
+        comprobado: C = D + E
+      - col: D
+        ruta: ESTUDIANTES MATRICULADOS/SEXO/V
+        id: edu_ii_8_3_1_estudiantes_matriculados_sexo_v
+      - col: E
+        ruta: ESTUDIANTES MATRICULADOS/SEXO/M
+        id: edu_ii_8_3_1_estudiantes_matriculados_sexo_m
+      - col: F
+        ruta: TOTAL
+        id: edu_ii_8_3_1_recursos_humanos_docentes_total
+        concepto: RECURSOS HUMANOS/DOCENTES/TOTAL
+        comprobado: 'renombre a mano: el «TOTAL» de RECURSOS HUMANOS es el de docentes (los únicos recursos humanos desde 2021), como en 2020 (#300)'
+      - col: G
+        ruta: RECURSOS HUMANOS/DOCENTES/V
+        id: edu_ii_8_3_1_recursos_humanos_docentes_v
+      - col: H
+        ruta: RECURSOS HUMANOS/DOCENTES/M
+        id: edu_ii_8_3_1_recursos_humanos_docentes_m
+    solo_filas: &id003
+    - TOTAL$
   II-8.4.1:
     titulo: MATRÍCULA DE LOS CURSOS DE FORMACIÓN BRINDADOS POR EL MINISTERIO DE DEFENSA NACIONAL POR ÁREA DE CONOCIMIENTO, SEGÚN SEXO
     tipos:
@@ -21745,7 +22471,7 @@ cuadros:
       2022: B
       2023: B
       2024: B
-    ola: 2
+    ola: 1
     unidad: estudiantes
     anios:
     - 2020
@@ -21753,6 +22479,204 @@ cuadros:
     - 2022
     - 2023
     - 2024
+    mapeo:
+      2020:
+      - col: B
+        ruta: TOTAL
+        id: edu_ii_8_4_1_relevamiento_no_formal_matricula_total
+        concepto: RELEVAMIENTO NO FORMAL/MATRÍCULA/TOTAL
+        comprobado: 'renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas);
+          desde 2023, los cursos del Ministerio de Defensa Nacional (mantenedor, #300). En 2020 el sexo dice «M | F» (masculino y femenino): M es varón y F mujer'
+        motivo_d6: categoría o columna que 2024 no publica (discontinuada o reclasificada)
+      - col: C
+        ruta: MATRÍCULA/SEXO/M
+        id: edu_ii_8_4_1_relevamiento_no_formal_matricula_sexo_v
+        concepto: RELEVAMIENTO NO FORMAL/MATRÍCULA/SEXO/V
+        comprobado: 'renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas);
+          desde 2023, los cursos del Ministerio de Defensa Nacional (mantenedor, #300). En 2020 el sexo dice «M | F» (masculino y femenino): M es varón y F mujer'
+        motivo_d6: categoría o columna que 2024 no publica (discontinuada o reclasificada)
+      - col: D
+        ruta: MATRÍCULA/SEXO/F
+        id: edu_ii_8_4_1_relevamiento_no_formal_matricula_sexo_m
+        concepto: RELEVAMIENTO NO FORMAL/MATRÍCULA/SEXO/M
+        comprobado: 'renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas);
+          desde 2023, los cursos del Ministerio de Defensa Nacional (mantenedor, #300). En 2020 el sexo dice «M | F» (masculino y femenino): M es varón y F mujer'
+        motivo_d6: categoría o columna que 2024 no publica (discontinuada o reclasificada)
+      - col: E
+        ruta: MATRÍCULA/SEXO/SD
+        id: edu_ii_8_4_1_relevamiento_no_formal_matricula_sexo_sd
+        concepto: RELEVAMIENTO NO FORMAL/MATRÍCULA/SEXO/SD
+        comprobado: 'renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas);
+          desde 2023, los cursos del Ministerio de Defensa Nacional (mantenedor, #300). En 2020 el sexo dice «M | F» (masculino y femenino): M es varón y F mujer'
+        motivo_d6: categoría o columna que 2024 no publica (discontinuada o reclasificada)
+      - col: F
+        ruta: TOTAL
+        id: edu_ii_8_4_1_relevamiento_no_formal_docentes_total
+        concepto: RELEVAMIENTO NO FORMAL/DOCENTES/TOTAL
+        comprobado: 'renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas);
+          desde 2023, los cursos del Ministerio de Defensa Nacional (mantenedor, #300). En 2020 el sexo dice «M | F» (masculino y femenino): M es varón y F mujer'
+        motivo_d6: categoría o columna que 2024 no publica (discontinuada o reclasificada)
+      - col: G
+        ruta: DOCENTES/SEXO/M
+        id: edu_ii_8_4_1_relevamiento_no_formal_docentes_sexo_v
+        concepto: RELEVAMIENTO NO FORMAL/DOCENTES/SEXO/V
+        comprobado: 'renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas);
+          desde 2023, los cursos del Ministerio de Defensa Nacional (mantenedor, #300). En 2020 el sexo dice «M | F» (masculino y femenino): M es varón y F mujer'
+        motivo_d6: categoría o columna que 2024 no publica (discontinuada o reclasificada)
+      - col: H
+        ruta: DOCENTES/SEXO/F
+        id: edu_ii_8_4_1_relevamiento_no_formal_docentes_sexo_m
+        concepto: RELEVAMIENTO NO FORMAL/DOCENTES/SEXO/M
+        comprobado: 'renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas);
+          desde 2023, los cursos del Ministerio de Defensa Nacional (mantenedor, #300). En 2020 el sexo dice «M | F» (masculino y femenino): M es varón y F mujer'
+        motivo_d6: categoría o columna que 2024 no publica (discontinuada o reclasificada)
+      - col: I
+        ruta: DOCENTES/SEXO/SD
+        id: edu_ii_8_4_1_relevamiento_no_formal_docentes_sexo_sd
+        concepto: RELEVAMIENTO NO FORMAL/DOCENTES/SEXO/SD
+        comprobado: 'renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas);
+          desde 2023, los cursos del Ministerio de Defensa Nacional (mantenedor, #300). En 2020 el sexo dice «M | F» (masculino y femenino): M es varón y F mujer'
+        motivo_d6: categoría o columna que 2024 no publica (discontinuada o reclasificada)
+      2021:
+      - col: B
+        ruta: TOTAL
+        id: edu_ii_8_4_1_relevamiento_no_formal_matricula_total
+        concepto: RELEVAMIENTO NO FORMAL/MATRÍCULA/TOTAL
+        comprobado: 'renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas);
+          desde 2023, los cursos del Ministerio de Defensa Nacional (mantenedor, #300)'
+        motivo_d6: categoría o columna que 2024 no publica (discontinuada o reclasificada)
+      - col: C
+        ruta: MATRÍCULA/SEXO/V
+        id: edu_ii_8_4_1_relevamiento_no_formal_matricula_sexo_v
+        concepto: RELEVAMIENTO NO FORMAL/MATRÍCULA/SEXO/V
+        comprobado: 'renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas);
+          desde 2023, los cursos del Ministerio de Defensa Nacional (mantenedor, #300)'
+        motivo_d6: categoría o columna que 2024 no publica (discontinuada o reclasificada)
+      - col: D
+        ruta: MATRÍCULA/SEXO/M
+        id: edu_ii_8_4_1_relevamiento_no_formal_matricula_sexo_m
+        concepto: RELEVAMIENTO NO FORMAL/MATRÍCULA/SEXO/M
+        comprobado: 'renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas);
+          desde 2023, los cursos del Ministerio de Defensa Nacional (mantenedor, #300)'
+        motivo_d6: categoría o columna que 2024 no publica (discontinuada o reclasificada)
+      - col: E
+        ruta: MATRÍCULA/SEXO/SD
+        id: edu_ii_8_4_1_relevamiento_no_formal_matricula_sexo_sd
+        concepto: RELEVAMIENTO NO FORMAL/MATRÍCULA/SEXO/SD
+        comprobado: 'renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas);
+          desde 2023, los cursos del Ministerio de Defensa Nacional (mantenedor, #300)'
+        motivo_d6: categoría o columna que 2024 no publica (discontinuada o reclasificada)
+      - col: F
+        ruta: TOTAL
+        id: edu_ii_8_4_1_relevamiento_no_formal_docentes_total
+        concepto: RELEVAMIENTO NO FORMAL/DOCENTES/TOTAL
+        comprobado: 'renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas);
+          desde 2023, los cursos del Ministerio de Defensa Nacional (mantenedor, #300)'
+        motivo_d6: categoría o columna que 2024 no publica (discontinuada o reclasificada)
+      - col: G
+        ruta: DOCENTES/SEXO/V
+        id: edu_ii_8_4_1_relevamiento_no_formal_docentes_sexo_v
+        concepto: RELEVAMIENTO NO FORMAL/DOCENTES/SEXO/V
+        comprobado: 'renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas);
+          desde 2023, los cursos del Ministerio de Defensa Nacional (mantenedor, #300)'
+        motivo_d6: categoría o columna que 2024 no publica (discontinuada o reclasificada)
+      - col: H
+        ruta: DOCENTES/SEXO/M
+        id: edu_ii_8_4_1_relevamiento_no_formal_docentes_sexo_m
+        concepto: RELEVAMIENTO NO FORMAL/DOCENTES/SEXO/M
+        comprobado: 'renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas);
+          desde 2023, los cursos del Ministerio de Defensa Nacional (mantenedor, #300)'
+        motivo_d6: categoría o columna que 2024 no publica (discontinuada o reclasificada)
+      - col: I
+        ruta: DOCENTES/SEXO/SD
+        id: edu_ii_8_4_1_relevamiento_no_formal_docentes_sexo_sd
+        concepto: RELEVAMIENTO NO FORMAL/DOCENTES/SEXO/SD
+        comprobado: 'renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas);
+          desde 2023, los cursos del Ministerio de Defensa Nacional (mantenedor, #300)'
+        motivo_d6: categoría o columna que 2024 no publica (discontinuada o reclasificada)
+      2022:
+      - col: B
+        ruta: TOTAL
+        id: edu_ii_8_4_1_relevamiento_no_formal_matricula_total
+        concepto: RELEVAMIENTO NO FORMAL/MATRÍCULA/TOTAL
+        comprobado: 'renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas);
+          desde 2023, los cursos del Ministerio de Defensa Nacional (mantenedor, #300)'
+        motivo_d6: categoría o columna que 2024 no publica (discontinuada o reclasificada)
+      - col: C
+        ruta: MATRÍCULA/SEXO/V
+        id: edu_ii_8_4_1_relevamiento_no_formal_matricula_sexo_v
+        concepto: RELEVAMIENTO NO FORMAL/MATRÍCULA/SEXO/V
+        comprobado: 'renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas);
+          desde 2023, los cursos del Ministerio de Defensa Nacional (mantenedor, #300)'
+        motivo_d6: categoría o columna que 2024 no publica (discontinuada o reclasificada)
+      - col: D
+        ruta: MATRÍCULA/SEXO/M
+        id: edu_ii_8_4_1_relevamiento_no_formal_matricula_sexo_m
+        concepto: RELEVAMIENTO NO FORMAL/MATRÍCULA/SEXO/M
+        comprobado: 'renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas);
+          desde 2023, los cursos del Ministerio de Defensa Nacional (mantenedor, #300)'
+        motivo_d6: categoría o columna que 2024 no publica (discontinuada o reclasificada)
+      - col: E
+        ruta: MATRÍCULA/SEXO/SD
+        id: edu_ii_8_4_1_relevamiento_no_formal_matricula_sexo_sd
+        concepto: RELEVAMIENTO NO FORMAL/MATRÍCULA/SEXO/SD
+        comprobado: 'renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas);
+          desde 2023, los cursos del Ministerio de Defensa Nacional (mantenedor, #300)'
+        motivo_d6: categoría o columna que 2024 no publica (discontinuada o reclasificada)
+      - col: F
+        ruta: TOTAL
+        id: edu_ii_8_4_1_relevamiento_no_formal_docentes_total
+        concepto: RELEVAMIENTO NO FORMAL/DOCENTES/TOTAL
+        comprobado: 'renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas);
+          desde 2023, los cursos del Ministerio de Defensa Nacional (mantenedor, #300)'
+        motivo_d6: categoría o columna que 2024 no publica (discontinuada o reclasificada)
+      - col: G
+        ruta: DOCENTES/SEXO/V
+        id: edu_ii_8_4_1_relevamiento_no_formal_docentes_sexo_v
+        concepto: RELEVAMIENTO NO FORMAL/DOCENTES/SEXO/V
+        comprobado: 'renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas);
+          desde 2023, los cursos del Ministerio de Defensa Nacional (mantenedor, #300)'
+        motivo_d6: categoría o columna que 2024 no publica (discontinuada o reclasificada)
+      - col: H
+        ruta: DOCENTES/SEXO/M
+        id: edu_ii_8_4_1_relevamiento_no_formal_docentes_sexo_m
+        concepto: RELEVAMIENTO NO FORMAL/DOCENTES/SEXO/M
+        comprobado: 'renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas);
+          desde 2023, los cursos del Ministerio de Defensa Nacional (mantenedor, #300)'
+        motivo_d6: categoría o columna que 2024 no publica (discontinuada o reclasificada)
+      - col: I
+        ruta: DOCENTES/SEXO/SD
+        id: edu_ii_8_4_1_relevamiento_no_formal_docentes_sexo_sd
+        concepto: RELEVAMIENTO NO FORMAL/DOCENTES/SEXO/SD
+        comprobado: 'renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas);
+          desde 2023, los cursos del Ministerio de Defensa Nacional (mantenedor, #300)'
+        motivo_d6: categoría o columna que 2024 no publica (discontinuada o reclasificada)
+      2023:
+      - col: B
+        ruta: TOTAL
+        id: edu_ii_8_4_1_total
+      - col: C
+        ruta: MATRÍCULA/SEXO/V
+        id: edu_ii_8_4_1_matricula_sexo_v
+      - col: D
+        ruta: MATRÍCULA/SEXO/M
+        id: edu_ii_8_4_1_matricula_sexo_m
+      2024:
+      - col: B
+        ruta: TOTAL
+        id: edu_ii_8_4_1_total
+      - col: C
+        ruta: MATRÍCULA/SEXO/V
+        id: edu_ii_8_4_1_matricula_sexo_v
+      - col: D
+        ruta: MATRÍCULA/SEXO/M
+        id: edu_ii_8_4_1_matricula_sexo_m
+    solo_filas:
+    - PÚBLICO TOTAL$
+    - PRIVADO TOTAL$
+    rotulos_de_fila:
+      TOTAL PÚBLICO Y PRIVADA: TOTAL
+      MINISTERIO DE DEFENSA NACIONAL: TOTAL
   II-8.4.2:
     titulo: INGRESO, MATRÍCULA Y EGRESO DE LOS CURSOS DICTADOS POR EL CENTRO DE ALTOS ESTUDIOS NACIONALES, SEGÚN SEXO
     tipos:
@@ -21761,7 +22685,7 @@ cuadros:
       2022: B
       2023: B
       2024: B
-    ola: 2
+    ola: 1
     unidad: estudiantes
     anios:
     - 2020
@@ -21769,22 +22693,238 @@ cuadros:
     - 2022
     - 2023
     - 2024
+    mapeo:
+      2020:
+      - col: B
+        ruta: MATRÍCULA/TOTAL
+        id: edu_ii_8_4_2_relevamiento_no_formal_matricula_total
+        concepto: RELEVAMIENTO NO FORMAL/MATRÍCULA/TOTAL
+        comprobado: 'renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas);
+          desde 2023, los cursos del Centro de Altos Estudios Nacionales (mantenedor, #300). En 2020 el sexo dice «M | F» (masculino y femenino): M es varón y F mujer'
+        motivo_d6: categoría o columna que 2024 no publica (discontinuada o reclasificada)
+      - col: C
+        ruta: MATRÍCULA/SEXO/M
+        id: edu_ii_8_4_2_relevamiento_no_formal_matricula_sexo_v
+        concepto: RELEVAMIENTO NO FORMAL/MATRÍCULA/SEXO/V
+        comprobado: 'renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas);
+          desde 2023, los cursos del Centro de Altos Estudios Nacionales (mantenedor, #300). En 2020 el sexo dice «M | F» (masculino y femenino): M es varón y F mujer'
+        motivo_d6: categoría o columna que 2024 no publica (discontinuada o reclasificada)
+      - col: D
+        ruta: MATRÍCULA/SEXO/F
+        id: edu_ii_8_4_2_relevamiento_no_formal_matricula_sexo_m
+        concepto: RELEVAMIENTO NO FORMAL/MATRÍCULA/SEXO/M
+        comprobado: 'renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas);
+          desde 2023, los cursos del Centro de Altos Estudios Nacionales (mantenedor, #300). En 2020 el sexo dice «M | F» (masculino y femenino): M es varón y F mujer'
+        motivo_d6: categoría o columna que 2024 no publica (discontinuada o reclasificada)
+      - col: E
+        ruta: MATRÍCULA/SEXO/SD
+        id: edu_ii_8_4_2_relevamiento_no_formal_matricula_sexo_sd
+        concepto: RELEVAMIENTO NO FORMAL/MATRÍCULA/SEXO/SD
+        comprobado: 'renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas);
+          desde 2023, los cursos del Centro de Altos Estudios Nacionales (mantenedor, #300). En 2020 el sexo dice «M | F» (masculino y femenino): M es varón y F mujer'
+        motivo_d6: categoría o columna que 2024 no publica (discontinuada o reclasificada)
+      2021:
+      - col: B
+        ruta: MATRÍCULA/TOTAL
+        id: edu_ii_8_4_2_relevamiento_no_formal_matricula_total
+        concepto: RELEVAMIENTO NO FORMAL/MATRÍCULA/TOTAL
+        comprobado: 'renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas);
+          desde 2023, los cursos del Centro de Altos Estudios Nacionales (mantenedor, #300)'
+        motivo_d6: categoría o columna que 2024 no publica (discontinuada o reclasificada)
+      - col: C
+        ruta: MATRÍCULA/SEXO/V
+        id: edu_ii_8_4_2_relevamiento_no_formal_matricula_sexo_v
+        concepto: RELEVAMIENTO NO FORMAL/MATRÍCULA/SEXO/V
+        comprobado: 'renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas);
+          desde 2023, los cursos del Centro de Altos Estudios Nacionales (mantenedor, #300)'
+        motivo_d6: categoría o columna que 2024 no publica (discontinuada o reclasificada)
+      - col: D
+        ruta: MATRÍCULA/SEXO/M
+        id: edu_ii_8_4_2_relevamiento_no_formal_matricula_sexo_m
+        concepto: RELEVAMIENTO NO FORMAL/MATRÍCULA/SEXO/M
+        comprobado: 'renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas);
+          desde 2023, los cursos del Centro de Altos Estudios Nacionales (mantenedor, #300)'
+        motivo_d6: categoría o columna que 2024 no publica (discontinuada o reclasificada)
+      - col: E
+        ruta: MATRÍCULA/SEXO/SD
+        id: edu_ii_8_4_2_relevamiento_no_formal_matricula_sexo_sd
+        concepto: RELEVAMIENTO NO FORMAL/MATRÍCULA/SEXO/SD
+        comprobado: 'renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas);
+          desde 2023, los cursos del Centro de Altos Estudios Nacionales (mantenedor, #300)'
+        motivo_d6: categoría o columna que 2024 no publica (discontinuada o reclasificada)
+      2022:
+      - col: B
+        ruta: MATRÍCULA/TOTAL
+        id: edu_ii_8_4_2_relevamiento_no_formal_matricula_total
+        concepto: RELEVAMIENTO NO FORMAL/MATRÍCULA/TOTAL
+        comprobado: 'renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas);
+          desde 2023, los cursos del Centro de Altos Estudios Nacionales (mantenedor, #300)'
+        motivo_d6: categoría o columna que 2024 no publica (discontinuada o reclasificada)
+      - col: C
+        ruta: MATRÍCULA/SEXO/V
+        id: edu_ii_8_4_2_relevamiento_no_formal_matricula_sexo_v
+        concepto: RELEVAMIENTO NO FORMAL/MATRÍCULA/SEXO/V
+        comprobado: 'renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas);
+          desde 2023, los cursos del Centro de Altos Estudios Nacionales (mantenedor, #300)'
+        motivo_d6: categoría o columna que 2024 no publica (discontinuada o reclasificada)
+      - col: D
+        ruta: MATRÍCULA/SEXO/M
+        id: edu_ii_8_4_2_relevamiento_no_formal_matricula_sexo_m
+        concepto: RELEVAMIENTO NO FORMAL/MATRÍCULA/SEXO/M
+        comprobado: 'renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas);
+          desde 2023, los cursos del Centro de Altos Estudios Nacionales (mantenedor, #300)'
+        motivo_d6: categoría o columna que 2024 no publica (discontinuada o reclasificada)
+      - col: E
+        ruta: MATRÍCULA/SEXO/SD
+        id: edu_ii_8_4_2_relevamiento_no_formal_matricula_sexo_sd
+        concepto: RELEVAMIENTO NO FORMAL/MATRÍCULA/SEXO/SD
+        comprobado: 'renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas);
+          desde 2023, los cursos del Centro de Altos Estudios Nacionales (mantenedor, #300)'
+        motivo_d6: categoría o columna que 2024 no publica (discontinuada o reclasificada)
+      2023:
+      - col: B
+        ruta: INGRESO/Total
+        id: edu_ii_8_4_2_ingreso_total
+      - col: C
+        ruta: INGRESO/Varón
+        id: edu_ii_8_4_2_ingreso_varon
+      - col: D
+        ruta: INGRESO/Mujer
+        id: edu_ii_8_4_2_ingreso_mujer
+      - col: E
+        ruta: MATRÍCULA/Total
+        id: edu_ii_8_4_2_matricula_total
+      - col: F
+        ruta: MATRÍCULA/Varón
+        id: edu_ii_8_4_2_matricula_varon
+      - col: G
+        ruta: MATRÍCULA/Mujer
+        id: edu_ii_8_4_2_matricula_mujer
+      - col: H
+        ruta: EGRESO/Total
+        id: edu_ii_8_4_2_egreso_total
+      - col: I
+        ruta: EGRESO/Varón
+        id: edu_ii_8_4_2_egreso_varon
+      - col: J
+        ruta: EGRESO/Mujer
+        id: edu_ii_8_4_2_egreso_mujer
+      2024:
+      - col: B
+        ruta: INGRESO/Total
+        id: edu_ii_8_4_2_ingreso_total
+      - col: C
+        ruta: INGRESO/Varón
+        id: edu_ii_8_4_2_ingreso_varon
+      - col: D
+        ruta: INGRESO/Mujer
+        id: edu_ii_8_4_2_ingreso_mujer
+      - col: E
+        ruta: MATRÍCULA/Total
+        id: edu_ii_8_4_2_matricula_total
+      - col: F
+        ruta: MATRÍCULA/Varón
+        id: edu_ii_8_4_2_matricula_varon
+      - col: G
+        ruta: MATRÍCULA/Mujer
+        id: edu_ii_8_4_2_matricula_mujer
+      - col: H
+        ruta: EGRESO/Total
+        id: edu_ii_8_4_2_egreso_total
+      - col: I
+        ruta: EGRESO/Varón
+        id: edu_ii_8_4_2_egreso_varon
+      - col: J
+        ruta: EGRESO/Mujer
+        id: edu_ii_8_4_2_egreso_mujer
+    solo_filas: *id003
+    rotulos_de_fila:
+      MONTEVIDEO: TOTAL MONTEVIDEO
   II-8.4.3:
     titulo: MATRÍCULA DE LOS CURSOS DE FORMACIÓN BRINDADOS POR EL CENTRO DE FORMACIÓN PENITENCIARIA DEL INSTITUTO NACIONAL DE REHABILITACIÓN DEL MINISTERIO DEL INTERIOR
       POR ÁREA DE CONOCIMIENTO, SEGÚN SEXO
     tipos:
       2023: C
       2024: C
-    ola: 2
+    ola: 1
     unidad: estudiantes
     anios:
     - 2023
     - 2024
+    mapeo:
+      2023:
+      - col: B
+        ruta: TOTAL
+        id: edu_ii_8_4_3_total
+      - col: C
+        ruta: MATRÍCULA/SEXO/V
+        id: edu_ii_8_4_3_matricula_sexo_v
+      - col: D
+        ruta: MATRÍCULA/SEXO/M
+        id: edu_ii_8_4_3_matricula_sexo_m
+      - col: E
+        ruta: MATRÍCULA/SEXO/SD
+        id: edu_ii_8_4_3_matricula_sexo_sd
+      2024:
+      - col: B
+        ruta: TOTAL
+        id: edu_ii_8_4_3_total
+      - col: C
+        ruta: MATRÍCULA/SEXO/V
+        id: edu_ii_8_4_3_matricula_sexo_v
+      - col: D
+        ruta: MATRÍCULA/SEXO/M
+        id: edu_ii_8_4_3_matricula_sexo_m
+      - col: E
+        ruta: MATRÍCULA/SEXO/SD
+        id: edu_ii_8_4_3_matricula_sexo_sd
+    solo_filas: *id003
+    rotulos_de_fila:
+      CENTRO DE FORMACIÓN PENITENCIARIA: TOTAL
   II-8.4.4:
     titulo: INGRESO, MATRÍCULA Y EGRESO DE LAS OFERTAS EDUCATIVAS DE LA ESCUELA MULTIDISCIPLINARIA DE ARTE DRAMÁTICO MARGARITA XIRGU, SEGÚN SEXO
     tipos:
       2024: B
-    ola: 2
+    ola: 1
     unidad: estudiantes
     anios:
     - 2024
+    mapeo:
+      2024:
+      - col: B
+        ruta: TOTAL
+        id: edu_ii_8_4_4_ingreso_total
+        concepto: INGRESO/TOTAL
+        comprobado: B = C + D
+      - col: C
+        ruta: INGRESO/SEXO/V
+        id: edu_ii_8_4_4_ingreso_sexo_v
+      - col: D
+        ruta: INGRESO/SEXO/M
+        id: edu_ii_8_4_4_ingreso_sexo_m
+      - col: E
+        ruta: TOTAL
+        id: edu_ii_8_4_4_matricula_total
+        concepto: MATRÍCULA/TOTAL
+        comprobado: E = F + G
+      - col: F
+        ruta: MATRÍCULA/SEXO/V
+        id: edu_ii_8_4_4_matricula_sexo_v
+      - col: G
+        ruta: MATRÍCULA/SEXO/M
+        id: edu_ii_8_4_4_matricula_sexo_m
+      - col: H
+        ruta: TOTAL
+        id: edu_ii_8_4_4_egreso_total
+        concepto: EGRESO/TOTAL
+        comprobado: H = I + J
+      - col: I
+        ruta: EGRESO/SEXO/V
+        id: edu_ii_8_4_4_egreso_sexo_v
+      - col: J
+        ruta: EGRESO/SEXO/M
+        id: edu_ii_8_4_4_egreso_sexo_m
+    solo_filas: *id003
+    filas_sin_rotulo:
+      2024:
+        9: TOTAL
