@@ -51,7 +51,8 @@ const ETIQUETA: Record<Nivel, string> = {
 	municipio_mvd: 'Municipio',
 	ccz_mvd: 'CCZ',
 	area_especial: 'Área especial',
-	region: 'Región'
+	region: 'Región',
+	seccional_policial: 'Seccional policial'
 };
 
 export function crearBuscador(indice: EntradaIndice[]): Buscador {

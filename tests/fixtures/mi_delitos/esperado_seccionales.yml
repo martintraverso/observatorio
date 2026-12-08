@@ -1,0 +1,4 @@
+# Valores esperados del fixture tests/fixtures/mi_delitos/seccionalespoliciales-kml.kml (6 seccionales).
+seccionales: 6
+area_km2: 150.5
+tolerancia_area: 0.02

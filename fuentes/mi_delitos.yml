@@ -1,7 +1,8 @@
 # Registro de fuente: una entrada por dataset (AC-P9, AC-C5). Relevado en F5.1 (#304), 2026-12-02.
-# Dos datasets del Ministerio del Interior en el Catálogo Nacional de Datos Abiertos: los delitos y la capa de
-# seccionales (geometría del nivel seccional_policial, F5.3). Las URL de descarga se leen en cada corrida de la API
-# CKAN (package_show); las de abajo son solo el registro de lo relevado, nunca se arman a mano (AC-C5).
+# Dataset de delitos del Ministerio del Interior en el Catálogo Nacional de Datos Abiertos. La capa de seccionales
+# (geometría del nivel seccional_policial) tiene su propio registro: fuentes/mi_seccionales.yml (#320). Las URL de
+# descarga se leen en cada corrida de la API CKAN (package_show); las de abajo son solo el registro de lo relevado,
+# nunca se arman a mano (AC-C5).
 id: mi_delitos
 nombre: Delitos denunciados en el Uruguay
 organismo: Ministerio del Interior (MI)
@@ -37,15 +38,7 @@ ckan:
       - {id: 13285391-71b7-4cf3-bec8-26031275aca4, nombre: Metadatos de denuncias de otros delitos, formato: JSON, bytes: 6195, last_modified: "2025-10-14T00:25:44"}
     # Mismos homicidios en otros formatos (no se usan): XLSX 3d59e7df-1823-4ec0-b5ac-38d39f31acaa, XML
     # 7976b0c4-bc46-4e8f-8f19-b156ca4f3900. Nota metodológica (enlace a gub.uy): b73f0b7a-43f3-421f-ae44-8a8ebc0eb440.
-  seccionales:
-    dataset: tic-ministerio-del-interior-seccionales-policiales
-    dataset_id: 0d3f05e1-f5b9-45aa-9a3c-5dde755e9fee
-    metadata_modified: "2025-01-17T16:57:56"
-    version_geo: MI-2025
-    recursos:
-      - {id: 4b7423bf-a1c2-49a5-9c36-7e5944d0e7f6, nombre: Seccionales Policiales, formato: KML, bytes: 23306208, last_modified: "2025-01-17T16:54:29"}
-      - {id: 971e94f5-579c-45e5-9fae-a714d0cc92f3, nombre: Metadatos, formato: ODS, bytes: 12063, last_modified: "2025-01-17T16:57:56"}
-    # La misma capa en SHP dentro de un .rar (no se usa): 942d7cee-0840-4016-932c-f8123a6dee61.
+  # La capa de seccionales es otra fuente: fuentes/mi_seccionales.yml (F5.3a, #320).
 
 # Cifras oficiales nacionales para el control de AC-C21 (solo comparación, nunca se cargan). Anuario AECA 2025,
 # Tabla 1.1 «Indicadores de violencia y criminalidad, por año» (p. 15), con cierre de datos el 23/01/2026.

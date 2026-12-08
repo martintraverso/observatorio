@@ -19,8 +19,9 @@ def test_c5_registro_con_los_ids_ckan_de_los_dos_datasets():
     assert r["estado"] == "en preparación"
     assert "package_show" in r["url_descarga"]  # las URL salen de la API, no se arman (AC-C5)
     assert r["ckan"]["delitos"]["dataset"] == "ministerio-del-interior-delitos_denunciados_en_el_uruguay"
-    assert r["ckan"]["seccionales"]["dataset"] == "tic-ministerio-del-interior-seccionales-policiales"
-    recursos = {x["nombre"]: x for d in r["ckan"].values() for x in d["recursos"]}
+    s = _registro("mi_seccionales.yml")  # la capa es su propia fuente (#320)
+    assert s["ckan"]["seccionales"]["dataset"] == "tic-ministerio-del-interior-seccionales-policiales"
+    recursos = {x["nombre"]: x for reg in (r, s) for d in reg["ckan"].values() for x in d["recursos"]}
     for nombre in ["Homicidios dolosos consumados", "Denuncias de otros delitos", "Seccionales Policiales",
                    "Metadatos de homicidios dolosos consumados", "Metadatos de denuncias de otros delitos"]:
         assert recursos[nombre]["id"] and recursos[nombre]["last_modified"] and recursos[nombre]["bytes"] > 0
