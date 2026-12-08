@@ -94,15 +94,22 @@ def indicadores() -> pd.DataFrame:
                          for c, n in INDICADORES.items()])
 
 
+DEPARTAMENTOS = 19  # los del Censo 2023
+
+
 def cargar(carpeta: Path, salida: Path, fuentes: dict, forzar: bool = False) -> dict:
     paths = sorted(p for p in carpeta.iterdir() if PATRON.fullmatch(p.name))
     if not paths:
         raise ErrorCalculados(f"no hay archivos ech_ingresos_departamentos_<año>.csv en {carpeta}")
     obs, capturas, calc = tablas({p: leer_archivo(p) for p in paths})
-    faltan = set(obs.territorio_id) - set(pd.read_parquet(salida / "territorios.parquet", columns=["id"]).id)
+    territorios = pd.read_parquet(salida / "territorios.parquet", columns=["id", "nivel"])
+    faltan = set(obs.territorio_id) - set(territorios.id)
     if faltan:
         detalle = f"la geografía no tiene {len(faltan)} departamentos (p. ej. {sorted(faltan)[0]})"
-        if fuentes[FUENTE_ID].get("estado") != "activa":  # p. ej. el pipeline de CI sobre el fixture del Censo
+        # Una geografía parcial (el fixture del Censo del CI, con 4 departamentos) no puede recibir los 19: se omite,
+        # esté o no activa (#344). Con la geografía completa, un departamento que falta es un error.
+        parcial = territorios.nivel.eq("departamento").sum() < DEPARTAMENTOS
+        if parcial or fuentes[FUENTE_ID].get("estado") != "activa":
             return {"resultado": "omitida", "fuente": FUENTE_ID, "detalle": detalle}
         raise ErrorCalculados(detalle)
     # En Actions se bajan solo las tablas compartidas y el DuckDB: sin esto la carpeta de la fuente no existe y

@@ -16,9 +16,9 @@ formato: >-
 licencia: "No publicada por el INE. Los microdatos se usan según las condiciones de uso del catálogo del INE."
 cita: "Calculado por el observatorio a partir de los microdatos de la Encuesta Continua de Hogares (INE)."
 frecuencia: anual (una base por año; se calcula a mano cuando el INE publica la base anual)
-# «en preparación» hasta que la app muestre los valores calculados (F3.9c, #161): se cargan en el release, pero no
-# en la app ni en el servidor MCP (v_publicadas).
-estado: en preparación     # activa | en preparación | a relevar
+# Activa desde F3.9c2b (#344): el mapa (#343) y las fichas muestran los valores calculados con su etiqueta, su
+# margen de error y el enlace a esta página (decisión del mantenedor del 2026-12-07, #161).
+estado: activa     # activa | en preparación | a relevar
 cargar: true
 # Originales versionados en el repo, no en el release crudos (decisión del mantenedor del 2026-12-06, #160):
 # conseguir_originales.py no los baja ni los sube.

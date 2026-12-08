@@ -5,6 +5,7 @@ from pathlib import Path
 
 import duckdb
 import ech_microdatos as em
+import geopandas as gpd
 import pandas as pd
 import pytest
 from test_ech_cargar import completar_departamentos
@@ -68,9 +69,10 @@ def test_metodo_margen_y_muestra_por_valor_ac_i27(cargado):
     assert filas.microdatos_sha256.str.fullmatch(r"[0-9a-f]{64}").all()
 
 
-def test_no_se_publica_en_la_app_mientras_esta_en_preparacion(cargado):
+def test_activa_se_publica_en_la_app_y_el_mcp(cargado):
+    """F3.9c2b (#344): la fuente está activa: sus 38 valores están en v_publicadas (app y servidor MCP)."""
     con = duckdb.connect(str(cargado / "observatorio.duckdb"), read_only=True)
-    assert con.sql("SELECT count(*) FROM v_publicadas WHERE indicador LIKE '%_calc'").fetchall() == [(0,)]
+    assert con.sql("SELECT count(*) FROM v_publicadas WHERE indicador LIKE '%_calc'").fetchall() == [(38,)]
 
 
 def test_sin_cambios_y_carpeta_reconstruida_con_sus_calculos(cargado):
@@ -103,15 +105,25 @@ def test_archivo_agregado_invalido_no_se_carga(tmp_path, cambio, error):
         em.leer_archivo(path)
 
 
-def test_sin_los_19_departamentos_se_omite_si_no_esta_activa(salida, tmp_path):
-    copia = copiar_salida(salida, tmp_path / "salida")  # fixture del Censo: 4 departamentos
+def test_con_una_geografia_parcial_se_omite_aunque_este_activa(salida, tmp_path):
+    """#344: el pipeline del CI sobre el fixture del Censo (4 departamentos) omite la fuente activa, no falla."""
+    copia = copiar_salida(salida, tmp_path / "salida")
     deptos = pd.read_parquet(copia / "territorios.parquet", columns=["nivel"]).nivel.eq("departamento").sum()
     if deptos == 19:
         pytest.skip("con datos completos están los 19 departamentos")
-    assert em.cargar(CARPETA, copia, FUENTES)["resultado"] == "omitida"
+    for estado in ("activa", "en preparación"):
+        f = {**FUENTES, em.FUENTE_ID: {**FUENTES[em.FUENTE_ID], "estado": estado}}
+        assert em.cargar(CARPETA, copia, f)["resultado"] == "omitida", estado
+
+
+def test_con_la_geografia_completa_un_departamento_que_falta_es_un_error(entorno):
+    """Con los 19 departamentos, uno que el archivo nombra y la geografía no tiene frena la carga de la fuente activa."""
+    t = gpd.read_parquet(entorno / "territorios.parquet")
+    otro = t[t.id == "INE-2023/departamento/07"].assign(id="INE-2023/departamento/99", codigo="99")
+    pd.concat([t[t.id != "INE-2023/departamento/07"], otro]).to_parquet(entorno / "territorios.parquet")  # 19, sin Flores
     activa = {**FUENTES, em.FUENTE_ID: {**FUENTES[em.FUENTE_ID], "estado": "activa"}}
     with pytest.raises(em.ErrorCalculados, match="departamentos"):
-        em.cargar(CARPETA, copia, activa)
+        em.cargar(CARPETA, entorno, activa)
 
 
 def test_registro_con_originales_en_el_repo():
@@ -207,8 +219,10 @@ def test_exportacion_para_la_app_ac_i32(cargado):
     assert mvd["indicadores"]["ing_hogar_medio_sagu_svl_calc"]["metodo_url"] == "/fuentes/ine_ech_microdatos"
 
 
-def test_en_preparacion_no_llega_a_la_app(cargado):
-    """Sin la vista previa, nada de lo calculado llega a la app hasta F3.9c2 (#340)."""
+def test_activa_llega_a_la_app(cargado):
+    """F3.9c2b (#344): la fuente está activa: sin la vista previa, lo calculado llega al catálogo, a los valores del
+    mapa y a las fichas de los 19 departamentos, con su margen."""
     cat, valores, fichas = _web(cargado, False)
-    assert not set(em.INDICADORES) & set(cat) and "margenes" not in valores
-    assert not any(o["indicador"] in em.INDICADORES for f in fichas.values() for o in f["observaciones"])
+    assert set(em.INDICADORES) <= set(cat) and set(valores["margenes"]) == set(em.INDICADORES)
+    deptos = {i for i, f in fichas.items() if any(o["indicador"] in em.INDICADORES for o in f["observaciones"])}
+    assert len(deptos) == 19 and all("/departamento/" in i for i in deptos)

@@ -117,7 +117,8 @@
 		<div class="principal">
 			<p class="etiqueta" tabindex="-1" bind:this={tituloValor}>{titulo} · {etiquetaPeriodo(principal.periodo)}</p>
 			<p class="valor">
-				{publicado(principal.valor)} <span class="unidad">{ind(principal)?.unidad}</span>
+				<!-- F3.9c2b: un valor calculado, en enteros (su margen es de miles de pesos) -->
+				{calculo?.es_calculado ? numero(principal.valor) : publicado(principal.valor)} <span class="unidad">{ind(principal)?.unidad}</span>
 				{#if principal.es_estimado}<span class="estimado">estimado</span>{/if}
 			</p>
 			{#if margen}<p class="margen">{margen} <span class="suave">de margen de error (95 %)</span></p>{/if}
