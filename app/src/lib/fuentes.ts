@@ -87,6 +87,7 @@ const FINURA: Record<string, number> = {
 	municipio_mvd: 2,
 	ccz_mvd: 2.5, // los CCZ agrupan barrios y caen dentro de un municipio
 	seccion: 3,
+	seccional_policial: 3, // D13: como la sección; cubre todo el país
 	barrio_mvd: 3,
 	localidad: 3,
 	segmento: 4,

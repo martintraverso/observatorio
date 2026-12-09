@@ -1,6 +1,6 @@
 // Lógica de las fichas (M7) sin DOM: secciones por tema, nota de suma no aditiva y cita.
 
-import { NOMBRE_NIVEL, type Captura, type Ficha, type FuenteRef, type Indicador, type Observacion, type Resumen } from '../datos.ts';
+import { NOMBRE_NIVEL, rotuloCodigo, type Captura, type Ficha, type FuenteRef, type Indicador, type Observacion, type Resumen } from '../datos.ts';
 import { fecha, numero, porcentaje } from '../formato.ts';
 import { codigoReferenciaIne } from '../mapa/estado.ts';
 
@@ -109,7 +109,7 @@ export function notaNoAditiva(f: Ficha, indicador = 'pob_total', periodo = '2023
 export function cita(f: Ficha, url: string, accedido: Date): string {
 	const fuentes = [...new Set(Object.values(f.fuentes).map((x) => `${x.organismo}, ${x.nombre}`))].join('; ');
 	return (
-		`Observatorio Uruguay. «${f.nombre}» (${NOMBRE_NIVEL[f.nivel].toLowerCase()}, código INE ${f.codigo}). ` +
+		`Observatorio Uruguay. «${f.nombre}» (${NOMBRE_NIVEL[f.nivel].toLowerCase()}, ${rotuloCodigo(f.nivel).replace('Código', 'código')} ${f.codigo}). ` +
 		`Datos: ${fuentes}. ${url}. Consultado el ${fecha(accedido.toISOString())}.`
 	);
 }

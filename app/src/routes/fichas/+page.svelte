@@ -27,6 +27,8 @@
 				<th scope="col" class="num">Secciones</th>
 				<th scope="col" class="num">Segmentos</th>
 				<th scope="col" class="num">Localidades</th>
+				<!-- F5.3b (#307): solo si los datos traen seccionales del MI -->
+				{#if Object.keys(data.seccionales).length}<th scope="col" class="num">Seccionales</th>{/if}
 			</tr>
 		</thead>
 		<tbody>
@@ -37,6 +39,7 @@
 					<td class="num">{numero(data.secciones[d.codigo] ?? 0)}</td>
 					<td class="num">{numero(data.segmentos[d.codigo] ?? 0)}</td>
 					<td class="num">{numero(data.localidades[d.codigo] ?? 0)}</td>
+					{#if Object.keys(data.seccionales).length}<td class="num">{numero(data.seccionales[d.codigo] ?? 0)}</td>{/if}
 				</tr>
 			{/each}
 		</tbody>

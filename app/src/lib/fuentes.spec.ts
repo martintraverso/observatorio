@@ -86,3 +86,10 @@ describe('nivelesDetallados con regiones (F3)', () => {
 		expect(nivelesDetallados({ niveles_publicados: ['pais', 'region', 'departamento'] } as never)).toBe('Región · Departamento (solo Montevideo)');
 	});
 });
+
+describe('AC-C30 (#307): «nivel más detallado» con las seccionales del MI', () => {
+	const fu = (niveles: string[]) => ({ niveles_publicados: niveles }) as unknown as Fuente;
+	it('las seccionales son el nivel más fino de alcance nacional de la fuente de delitos', () => {
+		expect(nivelesDetallados(fu(['pais', 'departamento', 'seccional_policial']))).toBe('Seccional policial');
+	});
+});
