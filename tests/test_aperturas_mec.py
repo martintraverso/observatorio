@@ -26,7 +26,7 @@ def test_encabezados_totales_y_oferta_con_detalle():
     s, err = am.familias([
         fila("t", "TOTAL"),
         fila("pub", "FORMA DE ADMINISTRACIÓN/PÚBLICA/Total Público"),
-        fila("pub_rural_m", "FORMA DE ADMINISTRACIÓN/PÚBLICA/Inicial en Escuelas/RURAL/SEXO/M"),
+        fila("pub_rural_m", "FORMA DE ADMINISTRACIÓN/PÚBLICA/Educación Inicial/Jardín común/SEXO/M"),
         fila("pub_esc_v", "FORMA DE ADMINISTRACIÓN/PÚBLICA/Inicial en Escuelas/SEXO/V"),
         fila("priv", "FORMA DE ADMINISTRACIÓN/PRIVADA*/Total"),
     ], {})
@@ -37,8 +37,37 @@ def test_encabezados_totales_y_oferta_con_detalle():
     assert s["priv"]["apertura"] == [par("Administración", "Privada")]  # sin el «*» del MEC
     # respuesta 1 en #378: la ruta entera en «Oferta» y `detalle`; respuesta 2: dimensiones cruzadas
     assert s["pub_rural_m"] == {"familia": "t", "detalle": True, "apertura": [
-        par("Administración", "Pública"), par("Oferta", "Inicial en Escuelas › Rural"), par("Sexo", "Mujeres")]}
+        par("Administración", "Pública"), par("Oferta", "Educación Inicial › Jardín común"), par("Sexo", "Mujeres")]}
     assert "detalle" not in s["pub_esc_v"] and s["pub_esc_v"]["apertura"][1] == par("Oferta", "Inicial en Escuelas")
+
+
+@pytest.mark.parametrize("ruta, apertura", [
+    # encabezados seguidos: se cruzan, en orden (revisión de #378)
+    ("FORMA DE ADMINISTRACIÓN/TIPO DE EDUCACIÓN/PÚBLICA/Común",
+     [par("Administración", "Pública"), par("Tipo de educación", "Común")]),
+    # «<ENCABEZADO>/TOTAL» consume ese encabezado; lo que sigue es de otra dimensión
+    ("FORMA DE ADMINISTRACIÓN/TOTAL/MUJER", [par("Sexo", "Mujeres")]),
+    ("GRADO/TOTAL/Privada", [par("Administración", "Privada")]),
+    # valores conocidos sin encabezado
+    ("PRIVADA*/SEXO/Mujer", [par("Administración", "Privada"), par("Sexo", "Mujeres")]),
+    ("TOTAL/Pública", [par("Administración", "Pública")]),
+    # la «/» de «Educador/a» no separa segmentos
+    ("FUNCIÓN/Educador/a auxiliar", [par("Función", "Educador/a auxiliar")]),
+])
+def test_rutas_leidas(ruta, apertura):
+    assert am.analizar(ruta, None, {})[1] == apertura
+
+
+def test_promovidos_sin_encabezado_y_otra_forma_del_encabezado_son_otras_familias():
+    reg = {"II-9.9.9": {"grupos": {"RENDIMIENTO ESCOLAR/": "2020"}}}
+    s, err = am.familias([
+        fila("p", "PROMOVIDOS/TOTAL"), fila("pm", "PROMOVIDOS/Sexo/Mujer"),
+        fila("np", "NO PROMOVIDOS/TOTAL"), fila("npm", "NO PROMOVIDOS/Sexo/Mujer"),
+        fila("p20", "RENDIMIENTO ESCOLAR/PROMOVIDOS/TOTAL"), fila("p20r", "RENDIMIENTO ESCOLAR/PROMOVIDOS/ÁREA/Rural"),
+    ], reg)
+    assert err == []
+    assert [s[c]["familia"] for c in ("p", "pm", "np", "npm", "p20", "p20r")] == ["p", "p", "np", "np", "p20", "p20"]
+    assert s["pm"]["apertura"] == [par("Sexo", "Mujeres")]
 
 
 def test_una_familia_por_medida_y_sin_total_cuando_el_mec_no_lo_publica():
@@ -96,16 +125,17 @@ def test_filas_sexo_en_un_total_y_grados():
     ([fila("a", "TOTAL"), fila("b", "Total")], {}, "2 totales"),
     ([fila("a", "SEXO/M"), fila("b", "SEXO/MUJER")], {}, "aperturas repetidas"),
     ([fila("a", "SEXO/M", nombre="T: SEXO/M — 10 años")], {}, "falta `fila`"),
+    ([fila("a", "TOTAL"), fila("b", "Común"), fila("c", "TIPO DE EDUCACIÓN/Común")], {}, "como «Oferta» y como otra"),
 ])
 def test_ac_v61_lo_que_no_cumple_se_informa(filas, reg, error):
     assert any(error in e for e in am.familias(filas, reg)[1])
 
 
-def test_registro_ignorar_y_aparte():
-    reg = {"II-9.9.9": {"ignorar": ["SEXO/MUJER"], "aparte": {"SEXO/X": "no se sabe qué mide"}}}
-    s, err = am.familias([fila("t", "TOTAL"), fila("m", "SEXO/M"), fila("m2", "SEXO/MUJER"), fila("x", "SEXO/X")], reg)
-    assert err == [] and "m2" not in s
-    assert s["x"] == {"familia": "x", "apertura": []} and s["m"]["familia"] == "t"
+def test_registro_aparte_nunca_descarta():
+    reg = {"II-9.9.9": {"aparte": {"SEXO/MUJER": "repite «M» con otros valores"}}}
+    s, err = am.familias([fila("t", "TOTAL"), fila("m", "SEXO/M"), fila("m2", "SEXO/MUJER")], reg)
+    assert err == []
+    assert s["m2"] == {"familia": "m2", "apertura": []} and s["m"]["familia"] == "t"
 
 
 def test_el_registro_del_repo_cubre_ii_1_y_ii_2_y_el_mapa_conserva_lo_suyo():

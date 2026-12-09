@@ -19,9 +19,10 @@ Reglas:
 - los demás segmentos son la «Oferta».
 
 El registro, por cuadro, puede: nombrar dimensiones propias (`dimensiones: {ENCABEZADO: Dimensión}`), decir qué
-segmentos son medidas (`medidas: [SEGMENTO, …]`), la dimensión de las filas (`fila: Edad`), qué rutas se ignoran por
-repetidas (`ignorar: [ruta, …]`; solo si sus valores son iguales todos los años) y cuáles quedan aparte, en su propia
-familia, porque no se sabe qué miden (`aparte: {ruta: motivo}`).
+segmentos son medidas (`medidas: [SEGMENTO, …]`), la dimensión de las filas (`fila: Edad`), qué rutas forman
+otra familia por ser otra forma del encabezado (`grupos: {prefijo de ruta: nombre}`, p. ej. el de un solo año) y qué rutas quedan aparte, en su propia familia,
+porque no se sabe qué miden o repiten otra columna (`aparte: {ruta: motivo}`). Nunca se descarta una columna: una
+repetida da «aperturas repetidas» hasta que el registro la deja aparte con su motivo.
 """
 
 from __future__ import annotations
@@ -52,6 +53,12 @@ VALORES = {"M": "Mujeres", "MUJER": "Mujeres", "MUJERES": "Mujeres", "V": "Varon
 ORDINALES = {"primero": 1, "primer": 1, "segundo": 2, "tercero": 3, "tercer": 3, "cuarto": 4, "quinto": 5, "sexto": 6,
              "séptimo": 7, "octavo": 8, "noveno": 9}
 SEPARADOR_OFERTA = " › "
+# segmentos sin encabezado que son una medida (una familia cada una), como en II-2.2.12 «PROMOVIDOS/Sexo/Mujer»
+MEDIDAS_SUELTAS = {"PROMOVIDOS", "NO PROMOVIDOS"}
+# valores que dicen su dimensión aunque el MEC no ponga el encabezado
+VALOR_DIMENSION = {"PÚBLICA": "Administración", "PÚBLICO": "Administración", "PRIVADA": "Administración",
+                   "PRIVADO": "Administración", "MUJER": "Sexo", "MUJERES": "Sexo", "VARÓN": "Sexo", "VARONES": "Sexo",
+                   "RURAL": "Área", "URBANA": "Área"}
 
 
 def es_total(seg: str) -> bool:
@@ -83,40 +90,50 @@ def fila_de(nombre: str, ruta: str) -> str:
 
 def analizar(ruta: str, derivado: str | None, reg: dict, fila: str = "") -> tuple[str, list[dict], bool]:
     """(medida, apertura, detalle) de una ruta. `derivado`: el nombre de la tasa calculada (su medida), o None.
-    `fila`: la categoría de la fila; su dimensión la nombra el registro (`fila: Edad`)."""
+    `fila`: la categoría de la fila; su dimensión la nombra el registro (`fila: Edad`).
+    Los encabezados esperan su valor en orden: «FORMA DE ADMINISTRACIÓN/TIPO DE EDUCACIÓN/PÚBLICA/Común» cruza
+    Administración: Pública y Tipo de educación: Común; un «TOTAL» consume el encabezado que espera."""
     dims = {**DIMENSIONES, **(reg.get("dimensiones") or {})}
     medidas = MEDIDAS | set(reg.get("medidas") or [])
-    segs = [s for s in (ruta or "").split("/") if s.strip()]
-    pares, oferta, medida, i, lugar = [], [], "", 0, None
+    grupo = next((g for pre, g in (reg.get("grupos") or {}).items() if (ruta or "").startswith(pre)), "")
+    # «Educador/a auxiliar», «Maestra/o»: la «/» del valor no separa segmentos
+    ruta = re.sub(r"(?<=[a-záéíóúñ])/(?=(?:a|o|as|os)\b)", "\u2215", ruta or "")
+    segs = [s.replace("\u2215", "/") for s in ruta.split("/") if s.strip()]
+    pares, oferta, espera, medida, lugar = [], [], [], "", None
+    i = 0
     while i < len(segs):
         seg, clave = segs[i], segs[i].strip().rstrip("*").strip().upper()
-        if clave in medidas and i + 1 < len(segs) and clave in MEDIDAS:
+        if clave in MEDIDAS and i + 1 < len(segs):  # «RENDIMIENTO ESCOLAR/PROMOVIDOS»
             medida = "" if es_total(segs[i + 1]) else valor(segs[i + 1])
             i += 2
-        elif clave in medidas:  # el segmento mismo es la medida (registro)
+            continue
+        if clave in medidas or clave in MEDIDAS_SUELTAS:  # el segmento mismo es la medida
             medida = valor(seg)
-            i += 1
         elif es_total(seg) and (sexo := seg.strip().split(maxsplit=1)[-1].upper()) in VALORES:
             pares.append({"dimension": "Sexo", "valor": VALORES[sexo]})  # «TOTAL MUJERES»: no es un total
-            i += 1
         elif es_total(seg):
-            i += 1
-        elif clave in dims and i + 1 < len(segs):
-            if not es_total(segs[i + 1]):
-                pares.append({"dimension": dims[clave], "valor": valor(segs[i + 1], dims[clave])})
-            i += 2
+            if espera:
+                espera.pop(0)
+        elif clave in dims:
+            espera.append(dims[clave])
+        elif espera:
+            d = espera.pop(0)
+            pares.append({"dimension": d, "valor": valor(seg, d)})
+        elif clave in VALOR_DIMENSION:  # «PRIVADA*/SEXO/Mujer», «TOTAL/Pública»: un valor conocido sin encabezado
+            d = VALOR_DIMENSION[clave]
+            pares.append({"dimension": d, "valor": valor(seg, d)})
         else:
             lugar = len(pares) if lugar is None else lugar  # la «Oferta» va donde aparece en la ruta
             oferta.append(valor(seg))
-            i += 1
+        i += 1
     if oferta:
-        pares.insert(lugar or 0, {"dimension": "Oferta", "valor": SEPARADOR_OFERTA.join(oferta)})
+        pares.insert(lugar if lugar is not None else 0, {"dimension": "Oferta", "valor": SEPARADOR_OFERTA.join(oferta)})
     if fila and not es_total(fila):
         dimension = reg.get("fila") or "Fila"
         pares.append({"dimension": dimension, "valor": valor(fila, dimension)})
     if derivado:
         medida = f"calculado:{derivado}"
-    return medida, pares, len(oferta) > 1
+    return f"{medida} · {grupo}" if grupo else medida, pares, len(oferta) > 1
 
 
 def familias(filas: list[dict], registro: dict) -> tuple[dict[str, dict], list[str]]:
@@ -135,8 +152,6 @@ def familias(filas: list[dict], registro: dict) -> tuple[dict[str, dict], list[s
             derivado = re.sub(r"\s*\(por [^)]*\)$", "", (f.get("nombre") or f["codigo"]).split(" — ")[0])
             numerador = re.search(r"\bedu_\w+", f.get("formula") or "")
             ruta, fila = origen.get(numerador.group(0) if numerador else "", (ruta, fila))
-        if ruta in (reg.get("ignorar") or []):
-            continue
         if ruta in (reg.get("aparte") or {}):  # una columna sin explicar: su propia familia, nunca una apertura
             grupos[(f["cuadro"], f"aparte:{ruta}")].append((f["codigo"], [], False))
             continue
@@ -157,6 +172,11 @@ def familias(filas: list[dict], registro: dict) -> tuple[dict[str, dict], list[s
             errores.append(f"{cuadro} {medida or '(total)'}: {len(totales)} totales ({', '.join(totales[:3])})")
         if repetidas:
             errores.append(f"{cuadro} {medida or '(total)'}: aperturas repetidas {repetidas[:2]}")
+        # un mismo valor como «Oferta» y como otra dimensión: la regla leyó mal un segmento
+        oferta = {v for a, _ in [(a, 0) for _, a, _ in ind] for p in a if p["dimension"] == "Oferta"
+                  for v in p["valor"].split(SEPARADOR_OFERTA)}
+        if choques := sorted({p["valor"] for _, a, _ in ind for p in a if p["dimension"] != "Oferta"} & oferta):
+            errores.append(f"{cuadro} {medida or '(total)'}: {choques[:3]} como «Oferta» y como otra dimensión")
         familia = totales[0] if totales else ind[0][0]
         for codigo, apertura, detalle in ind:
             e = {"familia": familia, "apertura": apertura}
