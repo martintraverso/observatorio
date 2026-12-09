@@ -9,7 +9,8 @@ Lee las salidas del pipeline (datos/salida/*.parquet) y escribe datos/salida/web
   fichas/<nivel>/<codigo>/educacion.json  la educación de la ficha (MEC), aparte: la app la pide al ver la sección (#227)
   indicadores.json             catálogo de indicadores, con los niveles y períodos en que hay datos; los calculados con
                                microdatos, con `es_calculado`, `etiqueta_calculo` y `metodo_url` (F3.9c1)
-  niveles.json                 catálogo de niveles: etiqueta, orden, si va al mapa, zoom mínimo y ámbito (M11)
+  niveles.json                 catálogo de niveles: etiqueta, orden, si va al mapa, zoom mínimo, ámbito (M11) y
+                               version_geo (F5.3c)
   educacion_catalogo.json      cuadros del anuario del MEC con datos: código, título, tipo, años, si es por departamento, tasa del mapa (AC-E32)
   valores/<nivel>.json         valores de cada indicador por territorio, para pintar el mapa; `margenes`: el margen de
                                error de los valores calculados con microdatos (F3.9c1)
@@ -54,6 +55,8 @@ from comun.huella import sha256_archivo
 from comun.registro import RAIZ, cargar_fuentes
 
 ATRIBUCION = "Límites: INE, unidades geoestadísticas 2023"
+# F5.3c (#321, AC-C3): la capa de seccionales es geometría del Ministerio del Interior, no del INE.
+ATRIBUCION_MI = "Seccionales: Ministerio del Interior"
 DECIMALES = 5
 
 # Niveles con GeoJSON y su tolerancia de simplificación (grados; ~0.001 = 100 m).
@@ -67,21 +70,23 @@ GEOJSON = {
     "ccz_mvd": 0.0002,
     "pais": 0.002,
     "municipio_mvd": 0.0002,
+    "seccional_policial": 0.0015,  # F5.3c (#321): la de sección, de tamaño parecido
 }
 GRUPOS_COBERTURA = [["departamento", "area_especial"], ["seccion"], ["localidad"], ["barrio_mvd"], ["ccz_mvd"],
-                    ["pais"], ["municipio_mvd"]]
+                    ["pais"], ["municipio_mvd"], ["seccional_policial"]]
 
 # Capas del PMTiles: nivel -> zoom mínimo en que aparece.
 PMTILES_MINZOOM = {
     "departamento": 0, "area_especial": 0, "seccion": 0, "localidad": 0,
-    "barrio_mvd": 0, "ccz_mvd": 0, "segmento": 9, "pais": 0, "municipio_mvd": 0,
+    "barrio_mvd": 0, "ccz_mvd": 0, "segmento": 9, "pais": 0, "municipio_mvd": 0, "seccional_policial": 0,
 }
 PMTILES_MAXZOOM = 13  # la app hace overzoom; 14 duplicaba el tamaño (~26 MB)
 
 # M11.1 (AC-N1): catálogo de niveles, de grueso a fino (orden de D2, #200). `en_mapa` es la decisión D1: qué niveles
 # ofrece el selector del mapa (localidad no cubre el país; CCZ casi repite al municipio). La seccional policial
-# (F5) va entre municipio y sección; con su capa en PMTILES_MINZOOM (F5.3) el selector no cambia (AC-N13), pero el
-# resto de la app necesita F5.3b (ids con la version_geo del nivel, D7).
+# (F5) va entre municipio y sección; con su capa en PMTILES_MINZOOM (F5.3c) el selector no cambia (AC-N13). El selector
+# solo ofrece niveles con datos del indicador (AC-N4): la seccional aparece cuando haya delitos (F5.6), y para
+# entonces el resto de la app necesita F5.3b (ids con la version_geo del nivel, D7).
 # D2 ordena solo los niveles del mapa: los que no van (localidad, CCZ, área especial) quedan al final. Si D1 suma uno,
 # hay que moverlo a su lugar de grueso a fino.
 # `dentro_de`: los niveles que contienen enteros a cada territorio de este nivel. Al cambiar de indicador, el mapa va al
@@ -93,8 +98,8 @@ NIVELES_CATALOGO = [
     {"id": "departamento", "etiqueta": "Departamento", "en_mapa": True, "ambito": "pais", "dentro_de": ["pais"]},
     {"id": "municipio_mvd", "etiqueta": "Municipio", "ayuda": "Solo Montevideo", "en_mapa": True, "ambito": "montevideo",
      "dentro_de": ["pais", "departamento"]},
-    # F5.2 (#305): geometría del Ministerio del Interior (MI-2025). Sin capa hasta F5.3, que pasa en_mapa a True.
-    {"id": "seccional_policial", "etiqueta": "Seccional policial", "en_mapa": False, "ambito": "pais",
+    # F5.2 (#305): geometría del Ministerio del Interior (MI-2025); capa desde F5.3c (#321).
+    {"id": "seccional_policial", "etiqueta": "Seccional policial", "en_mapa": True, "ambito": "pais",
      "dentro_de": ["pais", "departamento"]},
     {"id": "seccion", "etiqueta": "Sección", "en_mapa": True, "ambito": "pais", "dentro_de": ["pais", "departamento"]},
     {"id": "barrio_mvd", "etiqueta": "Barrio", "ayuda": "Solo Montevideo", "en_mapa": True, "ambito": "montevideo",
@@ -117,6 +122,9 @@ DERIVADOS = {"pais", "municipio_mvd"}
 # Niveles sin geometría (F3.2, AC-I3): no van a GeoJSON, PMTiles ni descargas por nivel; en el índice y las
 # fichas llevan bbox = null. Igual que SIN_GEOMETRIA en territorios_2023.py.
 SIN_GEOMETRIA = {"region"}
+# D7 (F5): la geometría de cada nivel. Todos son del Censo 2023 del INE salvo los que se nombran acá.
+VERSION_GEO = "INE-2023"
+VERSION_GEO_NIVEL = {"seccional_policial": "MI-2025"}
 
 
 # ---------------------------------------------------------------- utilidades
@@ -253,7 +261,8 @@ def escribir_pmtiles(territorios: gpd.GeoDataFrame, web: Path) -> str:
             "-Z0", f"-z{PMTILES_MAXZOOM}",
             "--detect-shared-borders",          # vecinos simplificados igual, sin huecos
             "--no-feature-limit", "--no-tile-size-limit",  # no descartar territorios
-            "-n", "Territorios INE 2023", "--attribution", ATRIBUCION,
+            "-n", "Territorios INE 2023",
+            "--attribution", ATRIBUCION + ("; " + ATRIBUCION_MI if (territorios.nivel == "seccional_policial").any() else ""),
             *capas,
         ], check=True)
     return destino.name
@@ -288,7 +297,8 @@ def valores_por_nivel(territorios: gpd.GeoDataFrame, obs: pd.DataFrame) -> dict[
 
 
 def catalogo_niveles() -> list[dict]:
-    """niveles.json (AC-N1): cada nivel con id, etiqueta, ayuda, orden, dibujable, zoom mínimo, ámbito y dentro_de.
+    """niveles.json (AC-N1): cada nivel con id, etiqueta, ayuda, orden, dibujable, zoom mínimo, ámbito, dentro_de y
+    `version_geo`, la geometría del nivel (D7, AC-C3): con ella la app arma los ids, como «MI-2025/seccional_policial/…».
     `dibujable`: el nivel va al mapa (D1) y tiene capa en el PMTiles; país y región nunca (AC-N3). `capa`: tiene capa en
     el PMTiles aunque no vaya al selector (localidad, CCZ): el mapa resalta ahí lo elegido en la búsqueda (M11.3)."""
     return [{
@@ -296,6 +306,7 @@ def catalogo_niveles() -> list[dict]:
         "dibujable": n["en_mapa"] and n["id"] in PMTILES_MINZOOM and n["id"] not in SIN_GEOMETRIA,
         "capa": n["id"] in PMTILES_MINZOOM and n["id"] not in SIN_GEOMETRIA,
         "minzoom": PMTILES_MINZOOM.get(n["id"]) or None, "ambito": n["ambito"], "dentro_de": n["dentro_de"],
+        "version_geo": VERSION_GEO_NIVEL.get(n["id"], VERSION_GEO),
     } for i, n in enumerate(NIVELES_CATALOGO)]
 
 
@@ -802,19 +813,21 @@ def escribir_descargas(s: Path, territorios, obs, indicadores, capturas, fuentes
     simples = simplificar(territorios, [*GRUPOS_COBERTURA, ["segmento"]],
                           {**GEOJSON, "segmento": TOLERANCIA_SEGMENTO_DESCARGA})
     for nivel in ["pais", "departamento", "seccion", "segmento", "localidad", "barrio_mvd", "municipio_mvd", "ccz_mvd",
-                  "area_especial"]:
+                  "area_especial", "seccional_policial"]:
         completo = territorios[territorios.nivel == nivel]
         if completo.empty:
             continue
         pq = d / f"territorios_{nivel}.parquet"
         completo.to_parquet(pq, index=False)
         origen = ("unión de geometrías del INE hecha por el pipeline" if nivel in DERIVADOS
+                  else "geometría completa del Ministerio del Interior" if nivel == "seccional_policial"
                   else "geometría completa del INE")
         registrar(pq, "Territorios", f"{nivel}: {origen} (GeoParquet, EPSG:4326).")
         gj = d / f"territorios_{nivel}.geojson"
         simples[simples.nivel == nivel][[*PROPIEDADES, "padre_id", "geometry"]].to_file(
             gj, driver="GeoJSON", layer_options={"COORDINATE_PRECISION": DECIMALES, "RFC7946": "YES", "WRITE_NAME": "NO"})
-        registrar(gj, "Territorios", f"{nivel}: geometría simplificada (GeoJSON, 5 decimales).")
+        mi = " del Ministerio del Interior" if nivel == "seccional_policial" else ""
+        registrar(gj, "Territorios", f"{nivel}: geometría simplificada{mi} (GeoJSON, 5 decimales).")
 
     registrar(s / "territorios.parquet", "Territorios", "Todos los niveles juntos, con geometría completa (GeoParquet).")
     registrar(s / "correspondencias.parquet", "Territorios", "Relaciones entre territorios (segmento → localidad, CCZ → municipio, "
