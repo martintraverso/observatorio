@@ -1,6 +1,6 @@
 # Observatorio Uruguay — Plan M14: Educación in the ficha, one chart
 
-Read `docs/ACCEPTANCE_CRITERIA_ficha_educacion.md` first (criteria AC-V54…AC-V65), then `docs/ACCEPTANCE_CRITERIA_UI_educacion.md` (M12, whose AC-V48 card grid this plan replaces) and the skill `.claude/skills/revisar-ui` (rules R1–R10). One story per PR; list the AC IDs in each PR and attach before/after screenshots at the four viewports (1440×900, 1024×768, 768×1024, 390×844).
+Read `docs/ACCEPTANCE_CRITERIA_ficha_educacion.md` first (criteria AC-V54…AC-V66), then `docs/ACCEPTANCE_CRITERIA_UI_educacion.md` (M12, whose AC-V48 card grid this plan replaces) and the skill `.claude/skills/revisar-ui` (rules R1–R10). One story per PR; list the AC IDs in each PR and attach before/after screenshots at the four viewports (1440×900, 1024×768, 768×1024, 390×844).
 
 GitHub: épica «M14 — Educación en la ficha, con un gráfico», milestone M14, label `app` (+ `pipeline` for M14.1–M14.3, `visual` on PRs that update baselines).
 
@@ -16,11 +16,8 @@ The Educación section of a ficha works like «Trabajo e ingresos»: **one large
 | D-M14.2 | The figure cards are **replaced**. Above the chart, one summary line for the chosen table: short title, figure, unit, year, change in words and the country total. Breakdowns and notes stay folded below the chart. |
 | D-M14.3 | The chart draws the table's **total**. A «Ver por» filter (as on the map) switches it to one breakdown at a time; only existing combinations are offered (R1, R2). |
 | D-M14.4 | **Country comparison**: the territory as a solid line and the country total as a dashed line, when the MEC publishes it for that table; not on the country's own ficha. |
-
-Open (recommendation first; the maintainer can answer in the docs PR):
-
-- **D-M14.5** The country ficha's national enrolment series 2002–2024 (today a separate chart, F4.7b3): (a) it becomes the first entry, «Sistema educativo → Matrícula», of the same chart; (b) it stays as its own chart above.
-- **D-M14.6** Where the choice lives: (a) in the URL fragment (`#educacion?cuadro=II-2.2.13`) so a table can be linked and the map's «Ver en la ficha» can open it; (b) only in the page state, like Trabajo today.
+| D-M14.5 | The country ficha's national enrolment series 2002–2024 (today a separate chart, F4.7b3) becomes the **first entry of the same chart**: «Nivel» = «Sistema educativo», «Cuadro» = «Matrícula». The separate chart goes away. |
+| D-M14.6 | The chosen table lives **in the URL fragment** (`#educacion?cuadro=II-2.2.13`): a table can be linked, and the map's «Ver en la ficha» can open it (AC-V65). |
 
 ## What exists (verify before editing)
 
@@ -62,9 +59,10 @@ Can start before M14.1–M14.3 with the data that exists (no country line until 
 2. The chart uses the section's full width and a fixed aspect (AC-V56); it reuses the axes of `GraficoCuadro` (ticks, labels, decimals, first/last values, cuts as separate segments).
 3. Changing «Nivel» selects the first table of that level and announces it in the existing `aria-live` region (R9).
 4. With M14.1 merged: the country's dashed line and its legend (AC-V58).
-5. D-M14.5 and D-M14.6 as decided.
+5. D-M14.5: the national enrolment series (today `SerieFicha` with `ordenSerieEducacion`, only in the country ficha) is the first entry, «Sistema educativo → Matrícula», with its years 2002–2024 in the same chart.
+6. D-M14.6: `#educacion?cuadro=<código>` (AC-V65); the map's panel links to the ficha with the table it shows.
 
-Done when: AC-V54…AC-V60, AC-V63, AC-V64.
+Done when: AC-V54…AC-V60, AC-V63…AC-V66.
 
 ## M14.5 — «Ver por» in the chart (app)
 

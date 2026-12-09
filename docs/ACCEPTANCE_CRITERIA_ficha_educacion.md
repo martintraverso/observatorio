@@ -27,6 +27,10 @@ Plan: `docs/PLAN_ficha_educacion.md`. IDs follow `ACCEPTANCE_CRITERIA.md`: **[au
 - **AC-V63** [manual] Screenshots at 1440, 1024, 768 and 390 of the Flores and country fichas (Primaria selected, a table with country line, a table with a concept cut, «Ver por» open), the `/revisar-ui` checklist R1–R10 in the PR, and the AC-V31 baselines updated (`visual`).
 - **AC-V64** [auto] With the full data, the Educación section of Flores at 1440 px with the detail folded is at most 900 px tall (today's grid is several screens), and nothing in it overflows horizontally at any of the four viewports (AC-V5).
 
-### Deep link (only if D-M14.6 = a)
+### Deep link (D-M14.6)
 
-- **AC-V65** [auto] `#educacion?cuadro=<código>` opens the ficha with that table chosen (and its level); choosing a table updates the fragment without adding history entries; an unknown code falls back to the first table.
+- **AC-V65** [auto] `#educacion?cuadro=<código>` opens the ficha with that table chosen (and its level); choosing a table updates the fragment without adding history entries; an unknown code falls back to the first table. In the map's panel, «Ver en la ficha» for an education indicator links to its table.
+
+### Country ficha (D-M14.5)
+
+- **AC-V66** [auto] In the country ficha, «Nivel» starts with «Sistema educativo» and «Cuadro» with «Matrícula»: the national enrolment series 2002–2024, total of the system first (as `ordenSerieEducacion` today), in the same chart. There is no second education chart in the section.
