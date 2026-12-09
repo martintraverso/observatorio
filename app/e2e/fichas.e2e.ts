@@ -60,6 +60,7 @@ test('AC-F4: el departamento explica que la suma de secciones no es su total', a
 });
 
 test('AC-F5: el CSV tiene exactamente los valores que muestra la ficha', async ({ page }) => {
+	test.slow(); // con los datos completos compara unas 3500 filas; en Firefox se acerca a los 30 s (#352)
 	await page.goto('territorio/departamento/07');
 	// todas las secciones de temas: con la vista previa (F2.8a) también trae Trabajo
 	const filas = page.locator('section.seccion:not(#fuentes) tbody tr');
@@ -84,7 +85,8 @@ test('AC-F5: el CSV tiene exactamente los valores que muestra la ficha', async (
 	// cuadro, es_derivado, es_calculado (false), sin método ni margen
 	for (const l of resto.filter((x) => x.split(',')[4].startsWith('edu_'))) expect(l).toMatch(/,anio,.*\.xlsx,[0-9a-f]{64},II-[\d.]+,(true|false),false,,$/);
 	const tarjetas = page.locator('.calculados .tarjeta-cifra');
-	expect(calculadas.length > 0).toBe((await tarjetas.count()) > 0);
+	// una fila por tarjeta: si un día hay más de un año, el CSV no puede traer valores que la ficha no muestra (AC-F5)
+	expect(calculadas).toHaveLength(await tarjetas.count());
 	for (const l of calculadas) {
 		const c = campos(l);
 		expect(c[4], l).toMatch(/_calc$/);
@@ -682,9 +684,10 @@ test('AC-V50 (revisión de #278): abrir el detalle de II-2.2.12 en la ficha del 
 	const s = page.locator('#educacion');
 	const boton = s.getByRole('button', { name: 'Evolución y detalle del cuadro II-2.2.12' });
 	await s.scrollIntoViewIfNeeded();
-	// la educación llega aparte (#227): se espera a que la sección tenga sus cuadros antes de decidir
-	await s.getByRole('button', { name: /^Evolución y detalle del cuadro/ }).first().waitFor({ timeout: 15_000 }).catch(() => {});
-	test.skip(!(await boton.count()), 'estos datos no traen II-2.2.12 en la ficha del país');
+	// la educación llega aparte (#227). Saltear lo deciden los datos, no el tiempo: si la sección tarda, el test falla (#352)
+	const parte = 'build/datos-web/fichas/pais/UY/educacion.json';
+	test.skip(!existsSync(parte) || !readFileSync(parte, 'utf-8').includes('"II-2.2.12"'), 'estos datos no traen II-2.2.12 en la ficha del país');
+	await boton.waitFor({ timeout: 60_000 });
 	await boton.click();
 	await expect(boton).toHaveAttribute('aria-expanded', 'true');
 	const filas = s.locator('#detalle-II-2\\.2\\.12 tbody tr');
