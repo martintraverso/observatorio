@@ -65,6 +65,7 @@ class Recurso:
 class Resumen:
     nuevas: int = 0
     sin_cambios: int = 0
+    revertidas: int = 0
     errores: list[dict] = field(default_factory=list)
 
 
@@ -88,11 +89,19 @@ def package_show(dataset: str, timeout: int = 60) -> dict:
 
 
 def bajar(url: str, timeout: int = 300) -> Iterable[bytes]:
-    """El contenido de la URL en bloques: nunca entero en memoria."""
+    """El contenido de la URL en bloques: nunca entero en memoria. Una conexión que se corta antes de
+    `Content-Length` es un error (http.client no lo avisa: `read` devuelve b"" y nada más)."""
     with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "observatorio-uruguay"}),
                                 timeout=timeout) as r:
+        if not r.geturl().startswith(DOMINIOS):  # urllib sigue redirecciones a cualquier sitio
+            raise ErrorCaptura(f"la descarga redirige fuera de {', '.join(DOMINIOS)}: {r.geturl()}")
+        esperado = r.headers.get("Content-Length")
+        n = 0
         while bloque := r.read(BLOQUE):
+            n += len(bloque)
             yield bloque
+        if esperado is not None and n != int(esperado):
+            raise ErrorCaptura(f"descarga incompleta: {n} de {esperado} bytes")
 
 
 def sha256_archivo(path: Path) -> str:
@@ -117,15 +126,22 @@ def escribir_registro(crudo: Path, registro: dict) -> None:
 
 
 def comprimir(origen: Path, destino: Path) -> None:
-    """gzip reproducible: sin fecha ni nombre en el encabezado."""
-    with open(origen, "rb") as f, open(destino, "wb") as salida, \
-            gzip.GzipFile(filename="", mode="wb", fileobj=salida, mtime=0) as gz:
-        shutil.copyfileobj(f, gz, BLOQUE)
+    """gzip sin fecha ni nombre en el encabezado (con la misma zlib, el mismo original da el mismo comprimido).
+    Se escribe a un temporal y se renombra: una compresión cortada no deja un `.gz` a medias con el nombre final."""
+    tmp = destino.with_name(f".{destino.name}.parcial")
+    try:
+        with open(origen, "rb") as f, open(tmp, "wb") as salida, \
+                gzip.GzipFile(filename="", mode="wb", fileobj=salida, mtime=0) as gz:
+            shutil.copyfileobj(f, gz, BLOQUE)
+        tmp.replace(destino)
+    finally:
+        tmp.unlink(missing_ok=True)
 
 
 def guardar(recurso: Recurso, url: str, last_modified: str | None, crudo: Path, registro: dict,
-            bajar_: Callable[[str], Iterable[bytes]], hoy: str, umbral: int) -> bool:
-    """Baja el recurso y lo registra; False si es igual al vigente."""
+            bajar_: Callable[[str], Iterable[bytes]], hoy: str, umbral: int) -> str:
+    """Baja el recurso y lo registra: «nueva», «sin cambios» o «revertida» (la fuente volvió a una versión que ya
+    está capturada: esa captura vuelve a ser la vigente, sin otra copia ni otro id)."""
     carpeta = crudo / CARPETA
     carpeta.mkdir(parents=True, exist_ok=True)
     nombre = PurePosixPath(unquote(urlparse(url).path)).name
@@ -145,7 +161,14 @@ def guardar(recurso: Recurso, url: str, last_modified: str | None, crudo: Path, 
         del_recurso = [c for c in registro["capturas"] if c["recurso"] == recurso.id]
         vigente = next((c for c in reversed(del_recurso) if c["vigente"]), None)
         if vigente and vigente["sha256_original"] == original:
-            return False
+            return "sin cambios"
+        previa = next((c for c in del_recurso if c["sha256_original"] == original), None)
+        if previa is not None:  # A → B → A
+            if sha256_archivo(crudo / previa["archivo"]) != previa["sha256"]:
+                raise ErrorCaptura(f"el original {previa['archivo']} no coincide con el sha256 de su captura")
+            for c in del_recurso:
+                c["vigente"] = c is previa
+            return "revertida"
         archivo = f"{nombre}.gz" if n > umbral else nombre
         destino = carpeta / archivo
         if destino.exists():  # nunca se pisa un original: el nuevo lleva su sha256 en el nombre
@@ -169,7 +192,7 @@ def guardar(recurso: Recurso, url: str, last_modified: str | None, crudo: Path, 
         "recurso": recurso.id, "nombre": recurso.nombre, "url": url, "archivo": f"{CARPETA}/{archivo}",
         "sha256": guardado, "sha256_original": original, "bytes_original": n, "comprimido": n > umbral,
         "last_modified": last_modified, "descargado": hoy, "vigente": True})
-    return True
+    return "nueva"
 
 
 def capturar(crudo: Path, lista: list[Recurso], ckan: Callable[[str], dict] = package_show,
@@ -198,11 +221,13 @@ def capturar(crudo: Path, lista: list[Recurso], ckan: Callable[[str], dict] = pa
                 url = r.get("url") or ""
                 if not url.startswith(DOMINIOS):
                     raise ErrorCaptura(f"solo se admiten URLs de {', '.join(DOMINIOS)}: {url}")
-                if guardar(rec, url, r.get("last_modified"), crudo, registro, bajar_, hoy, umbral):
-                    resumen.nuevas += 1
-                    escribir_registro(crudo, registro)  # una corrida cortada no pierde lo guardado
-                else:
+                resultado = guardar(rec, url, r.get("last_modified"), crudo, registro, bajar_, hoy, umbral)
+                if resultado == "sin cambios":
                     resumen.sin_cambios += 1
+                else:
+                    resumen.nuevas += resultado == "nueva"
+                    resumen.revertidas += resultado == "revertida"
+                    escribir_registro(crudo, registro)  # una corrida cortada no pierde lo guardado
             except Exception as e:  # noqa: BLE001 — AC-C8: se informa y sigue; queda la última captura buena
                 resumen.errores.append({"recurso": rec.id, "nombre": rec.nombre, "error": f"{type(e).__name__}: {e}"})
     finally:
@@ -220,7 +245,8 @@ def main(argv=None) -> int:
     except ErrorCaptura as e:
         print(f"FALLA: {e}", file=sys.stderr)
         return 1
-    print(json.dumps({"nuevas": r.nuevas, "sin_cambios": r.sin_cambios, "errores": r.errores}, ensure_ascii=False))
+    print(json.dumps({"nuevas": r.nuevas, "sin_cambios": r.sin_cambios, "revertidas": r.revertidas,
+                      "errores": r.errores}, ensure_ascii=False))
     for e in r.errores:
         print(f"::warning::MI: no se pudo bajar {e['nombre']}: {e['error']}")
     return 0

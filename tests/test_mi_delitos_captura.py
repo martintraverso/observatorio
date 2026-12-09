@@ -120,3 +120,55 @@ def test_ac_c5_se_capturan_delitos_metadatos_y_la_capa_de_seccionales():
     nombres = {r.nombre for r in cap.recursos()}
     assert {"Homicidios dolosos consumados", "Denuncias de otros delitos", "Metadatos de homicidios dolosos consumados",
             "Metadatos de denuncias de otros delitos", "Seccionales Policiales"} == nombres
+
+
+def test_ac_c8_una_descarga_cortada_antes_de_content_length_no_es_captura(tmp_path, monkeypatch):
+    """Revisión de #377: http.client no avisa el corte (read devuelve b""); `bajar` compara con Content-Length."""
+    import http.server
+    import threading
+
+    class Corta(http.server.BaseHTTPRequestHandler):
+        def do_GET(self):
+            self.send_response(200)
+            self.send_header("Content-Length", "1000000")
+            self.end_headers()
+            self.wfile.write(b"x" * 5000)
+
+        def log_message(self, *a):
+            pass
+
+    srv = http.server.HTTPServer(("127.0.0.1", 0), Corta)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{srv.server_port}/"
+    try:
+        cap.capturar(tmp_path, [HOMICIDIOS], ckan(ARCHIVOS[:1]), descargas({"homicidios_dolosos_consumados.csv": CSV_HOM}))
+        monkeypatch.setattr(cap, "DOMINIOS", (base,))
+        paquete = lambda ds: {"resources": [{"id": "5ed98add", "url": base + "homicidios_dolosos_consumados.csv"}]}  # noqa: E731
+        r = cap.capturar(tmp_path, [HOMICIDIOS], paquete)
+    finally:
+        srv.shutdown()
+    assert r.nuevas == 0 and "descarga incompleta: 5000 de 1000000 bytes" in r.errores[0]["error"]
+    caps = json.loads((tmp_path / "mi_delitos" / "capturas.json").read_text())["capturas"]
+    assert len(caps) == 1 and caps[0]["vigente"]  # sigue la última buena
+    assert not list((tmp_path / "mi_delitos").glob(".*parcial"))
+
+
+def test_una_compresion_cortada_no_deja_un_gz_a_medias(tmp_path, monkeypatch):
+    def corta(f, gz, n):
+        gz.write(f.read(10))
+        raise KeyboardInterrupt
+    monkeypatch.setattr(cap.shutil, "copyfileobj", corta)
+    with pytest.raises(KeyboardInterrupt):
+        cap.capturar(tmp_path, [OTROS], ckan(ARCHIVOS[1:]), descargas({"otros-delitos-2.csv": CSV_OTROS}), umbral=100)
+    assert [p.name for p in (tmp_path / "mi_delitos").iterdir()] == ["capturas.json"]
+
+
+def test_a_b_a_b_la_captura_anterior_vuelve_a_ser_vigente_sin_copias_ni_ids_repetidos(tmp_path):
+    a, b = CSV_HOM, CSV_HOM + b"2,02.01.2025\n"
+    for i, datos in enumerate([a, b, a, b]):
+        r = cap.capturar(tmp_path, [HOMICIDIOS], ckan(ARCHIVOS[:1]), descargas({"homicidios_dolosos_consumados.csv": datos}))
+        assert r.errores == [] and (r.nuevas, r.revertidas) == ((1, 0) if i < 2 else (0, 1))
+    caps = json.loads((tmp_path / "mi_delitos" / "capturas.json").read_text())["capturas"]
+    assert len(caps) == 2 and len({c["id"] for c in caps}) == 2
+    assert [c["vigente"] for c in caps] == [False, True] and caps[1]["sha256_original"] == sha(b)
+    assert len(list((tmp_path / "mi_delitos").glob("homicidios*"))) == 2
