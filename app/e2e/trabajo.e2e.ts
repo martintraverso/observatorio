@@ -140,6 +140,7 @@ test('la nota del total del país depende del período (nunca se suma)', async (
 const ficha = (nivel: string, codigo: string) =>
 	JSON.parse(readFileSync(`build/datos-web/fichas/${nivel}/${codigo}.json`, 'utf-8')) as {
 		observaciones: { indicador: string; periodo: string; tipo_periodo: string; valor: number | null }[];
+		indicadores?: Record<string, { es_calculado?: boolean }>;
 	};
 const nPeriodos = (nivel: string, codigo: string, indicador: string) =>
 	ficha(nivel, codigo).observaciones.filter((o) => o.indicador === indicador && o.tipo_periodo !== 'censo' && o.valor !== null).length;
@@ -157,8 +158,10 @@ test('AC-L25: la ficha de un departamento muestra la serie desde 2022 frente al 
 	await expect(selector.locator('option')).toHaveCount(7);
 	await selector.selectOption({ label: 'Tasa de desempleo' });
 	await expect(grafico).toHaveAttribute('aria-label', /^Tasa de desempleo:/);
+	// los ingresos calculados con microdatos van en tarjetas, no en la tabla (#344, #352)
+	const f = ficha('departamento', '10');
 	await expect(seccion.locator('details tbody tr')).toHaveCount(
-		ficha('departamento', '10').observaciones.filter((o) => o.tipo_periodo !== 'censo').length
+		f.observaciones.filter((o) => o.tipo_periodo !== 'censo' && !f.indicadores?.[o.indicador]?.es_calculado).length
 	);
 	expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
