@@ -18,6 +18,9 @@ The Educación section of a ficha works like «Trabajo e ingresos»: **one large
 | D-M14.4 | **Country comparison**: the territory as a solid line and the country total as a dashed line, when the MEC publishes it for that table; not on the country's own ficha. |
 | D-M14.5 | The country ficha's national enrolment series 2002–2024 (today a separate chart, F4.7b3) becomes the **first entry of the same chart**: «Nivel» = «Sistema educativo», «Cuadro» = «Matrícula». The separate chart goes away. |
 | D-M14.6 | The chosen table lives **in the URL fragment** (`#educacion?cuadro=II-2.2.13`): a table can be linked, and the map's «Ver en la ficha» can open it (AC-V65). |
+| D-M14.7 | *(spike M14.2, #358)* Breakdowns come from **rules over the MEC header routes plus a per-table registry** (`fuentes/mapa/aperturas_mec.yml`, 3–8 lines per table: the measure of each segment, the dimension of headerless segments, the total of each measure, repeated columns to ignore), reviewed in the M14.3 PR. Rules alone cover 48 of 109 tables (39 % of indicators). A repeated column is dropped only if its values are equal every year; otherwise the validation report says so. |
+| D-M14.8 | *(#358)* Where the MEC publishes **no total** (43 tables, e.g. II-2.2.8 only «Pública» and «Privada»; II-2.2.12 «Promovidos» and «No promovidos»), the chart opens on the first breakdown or measure, and «Ver por» (or a «Medida» control) switches to the others, one at a time. Never a sum (§4). |
+| D-M14.9 | *(#358)* Headerless breakdowns by kind of centre or course («Educación inicial → Jardín común», «DGES → Liceos públicos → Diurnos → Ciclo básico») are offered as **«Ver por: Oferta» with the first level only**; finer levels stay in the folded table. |
 
 ## What exists (verify before editing)
 
@@ -47,7 +50,7 @@ Done when: the report is on the issue and the maintainer chose the approach. No 
 
 ## M14.3 — Breakdown metadata for every education indicator (pipeline)
 
-With the spike's decision: every education indicator in the ficha carries `familia` (the code of its total) and `apertura` (`[{dimension, valor}]`, `[]` for the total), with the same contract as the map (M12.1b). The map registry stays the source for its 59 indicators; the rest come from the rules/registry. Test: every family has exactly one total; no indicator in two families.
+With the spike's decisions (D-M14.7–D-M14.9, #358): every education indicator in the ficha carries `familia` (the code of its total, or of its first breakdown when the MEC publishes no total) and `apertura` (`[{dimension, valor}]`, `[]` for the total), with the same contract as the map (M12.1b). A family without a published total is marked `sin_total: true` (D-M14.8). The map registry stays the source for its 59 indicators; the rest come from the rules and `fuentes/mapa/aperturas_mec.yml` (D-M14.7). «Oferta» keeps only its first level (D-M14.9). Test: every family has exactly one total or `sin_total`; no indicator in two families; no repeated breakdown in a family.
 
 Done when: AC-V54 data part, AC-V61 data part.
 
