@@ -735,18 +735,50 @@ def test_283_el_renombre_de_2024_de_ii_2_2_17_corta_la_serie_con_su_motivo():
 
 
 def test_279_la_parte_de_educacion_trae_titulos_cortos_y_el_total_del_pais():
-    """AC-V48 (#279): el educacion.json de una ficha trae el título corto de cada cuadro (registro revisado) y el total
-    del país publicado de cada indicador en su último año en la ficha; la del país no lo repite."""
+    """AC-V48 (#279) y AC-V58 (M14.1, #357): el educacion.json de una ficha trae el título corto de cada cuadro
+    (registro revisado) y la serie del total del país publicado de cada indicador de la ficha, con todos sus años, también
+    los que el territorio no tiene; la del país no la repite."""
     from web import separar_educacion
 
     f = {"nivel": "departamento", "padres": [], "contenidos": {},
          "observaciones": [{"indicador": "e", "periodo": "2023", "captura_id": "c"}, {"indicador": "e", "periodo": "2024", "captura_id": "c"}],
          "indicadores": {"e": {"cuadro": "II-2.2.1"}}, "capturas": {"c": {"fuente_id": "mec"}}, "fuentes": {"mec": {}}}
-    _, parte = separar_educacion(f, {"e"}, {"II-2.2.1": "Matrícula en primaria común"}, {"e": {"2023": 1.0, "2024": 2.0}})
+    pais = {"e": {"2024": 2.0, "2022": 0.5, "2023": 1.0}, "otro": {"2024": 9.0}}
+    _, parte = separar_educacion(f, {"e", "otro"}, {"II-2.2.1": "Matrícula en primaria común"}, pais)
     assert parte["cuadros"] == {"II-2.2.1": "Matrícula en primaria común"}
-    assert parte["pais"] == {"e": {"2024": 2.0}}
+    assert parte["pais"] == {"e": {"2022": 0.5, "2023": 1.0, "2024": 2.0}}  # todos los años, en orden; solo los de la ficha
+    assert list(parte["pais"]["e"]) == ["2022", "2023", "2024"]
     _, del_pais = separar_educacion({**f, "nivel": "pais"}, {"e"}, {}, {"e": {"2024": 2.0}})
     assert "pais" not in del_pais
+
+
+def test_m14_1_la_serie_del_pais_es_la_publicada_y_pesa_poco(web, modo):
+    """AC-V58 (data) y AC-V62 (M14.1, #357): en cada educacion.json de departamento, región o país, `pais` trae, para
+    cada indicador de la ficha que el país publica, todos los años del país, copiados de la ficha del país (nunca una
+    suma). La ficha del país no lo lleva. Peso: `pais` es como mucho el 25 % del resto del archivo, así que agregarlo
+    no lo hace crecer más que eso."""
+    del_pais = web / "fichas" / "pais" / "UY" / "educacion.json"
+    if not del_pais.exists():
+        assert modo != "completo", "con datos completos la ficha del país tiene educación"
+        pytest.skip("el fixture no tiene educación en la salida de la sesión")
+    p = json.loads(del_pais.read_text(encoding="utf-8"))
+    assert "pais" not in p
+    serie: dict[str, dict[str, float]] = {}
+    for o in p["observaciones"]:
+        if o["valor"] is not None:
+            serie.setdefault(o["indicador"], {})[o["periodo"]] = o["valor"]
+    revisados = 0
+    for nivel in ("departamento", "region"):
+        for archivo in sorted((web / "fichas" / nivel).glob("*/educacion.json")):
+            texto = archivo.read_text(encoding="utf-8")
+            d = json.loads(texto)
+            propios = {o["indicador"] for o in d["observaciones"]}
+            assert d.get("pais", {}) == {k: serie[k] for k in sorted(propios) if k in serie}, archivo
+            sin_pais = len(json.dumps({k: v for k, v in d.items() if k != "pais"}, ensure_ascii=False,
+                                      separators=(",", ":")))
+            assert len(texto) - sin_pais <= 0.25 * sin_pais, archivo
+            revisados += 1
+    assert revisados
 
 
 def test_279_cada_cuadro_con_datos_tiene_titulo_corto(web):
