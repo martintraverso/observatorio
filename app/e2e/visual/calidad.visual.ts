@@ -548,7 +548,13 @@ test('AC-V43…AC-V46: título con apertura y año, barras con el total del paí
 	const lineas = await p.locator('.principal .etiqueta').evaluate((e) => Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight)));
 	expect(lineas).toBeLessThanOrEqual(2);
 	// AC-V43: nada desborda en el panel (330 px) ni en la hoja de celular
-	const desbordes = await p.evaluate((a) => [...a.querySelectorAll<HTMLElement>('*')].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.className));
+	// un elemento en línea (span) no tiene ancho propio: clientWidth es 0 por definición y Firefox igual le da scrollWidth;
+	// si su texto desborda, lo marca la caja que lo contiene (#352)
+	const desbordes = await p.evaluate((a) =>
+		[...a.querySelectorAll<HTMLElement>('*')]
+			.filter((e) => getComputedStyle(e).display !== 'inline' && e.scrollWidth > e.clientWidth + 1)
+			.map((e) => e.className)
+	);
 	expect(desbordes).toEqual([]);
 	expect(await p.evaluate((a) => a.scrollWidth - a.clientWidth)).toBeLessThanOrEqual(0);
 	// AC-V44: el total del país del MEC para 2024, en barras con sus números, y el cambio escrito
