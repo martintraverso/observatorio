@@ -1,0 +1,331 @@
+<script lang="ts">
+	// M14.4a (#371, D-M14.1/D-M14.2): la educación de la ficha en un solo gráfico grande, como «Trabajo e ingresos»:
+	// selects «Nivel» y «Cuadro» (AC-V54/AC-V55), una línea de resumen (cifra, cambio en palabras, país y «calculado»),
+	// el gráfico con ejes (AC-V56, AC-V59) y el detalle del cuadro plegado (AC-V60). Reemplaza la grilla de tarjetas.
+	import { publicado } from '../formato.ts';
+	import TablaDesplazable from '../TablaDesplazable.svelte';
+	import GraficoCuadro from './GraficoCuadro.svelte';
+	import { cambioCuadro, opcionesEducacion, type cuadrosEducacion } from './logica.ts';
+
+	let {
+		niveles: todos,
+		anunciar = () => {}
+	}: { niveles: ReturnType<typeof cuadrosEducacion>; anunciar?: (texto: string) => void } = $props();
+
+	let niveles = $derived(opcionesEducacion(todos));
+	let nivel = $state('');
+	let codigo = $state('');
+	let abierto = $state(false);
+	let ancho = $state(0);
+
+	let elegido = $derived(niveles.find((n) => n.nivel === nivel) ?? niveles[0]);
+	let cuadros = $derived(elegido?.grupos.flatMap((g) => g.cuadros) ?? []);
+	let c = $derived(cuadros.find((x) => x.cuadro === codigo) ?? cuadros[0]);
+	let cambio = $derived(
+		c?.principal ? cambioCuadro(c.principal.observacion.valor, c.anterior, c.principal.unidad, c.tramos.length > 1) : null
+	);
+	let puntos = $derived(c?.tramos.flat() ?? []);
+	// AC-V56: 320 px de alto con lugar (desde 1024 la sección tiene más de 600 px), 220 en el celular
+	let alto = $derived(ancho >= 600 ? 320 : 220);
+
+	// AC-V51: los años de los anuarios y los cuadros de la sección, para la fuente al pie
+	let pie = $derived.by(() => {
+		const cs = todos.flatMap((n) => n.grupos.flatMap((g) => g.cuadros));
+		if (!cs.length) return null;
+		const anios = [...new Set(cs.map((x) => /(\d{4}), cuadro/.exec(x.fuente)?.[1]).filter(Boolean))].sort();
+		const rango = anios.length > 1 ? `${anios[0]}–${anios.at(-1)}` : (anios[0] ?? '');
+		return { anios: rango, cuadros: cs.length > 1 ? `${cs[0].cuadro} a ${cs.at(-1)!.cuadro}` : cs[0].cuadro };
+	});
+
+	function cambiarNivel(e: Event) {
+		nivel = (e.currentTarget as HTMLSelectElement).value;
+		const primero = (niveles.find((n) => n.nivel === nivel)?.grupos[0]?.cuadros[0]) ?? null;
+		codigo = primero?.cuadro ?? '';
+		abierto = false;
+		// AC-V55: el cuadro cambió solo; se anuncia en la región viva de la página
+		if (primero) anunciar(`Cuadro: ${primero.tituloCorto}`);
+	}
+
+	function cambiarCuadro(e: Event) {
+		codigo = (e.currentTarget as HTMLSelectElement).value;
+		abierto = false;
+	}
+</script>
+
+{#if c}
+	<div class="educacion-grafico" bind:clientWidth={ancho}>
+		<div class="controles">
+			<div class="control">
+				<label for="educacion-nivel">Nivel</label>
+				<select id="educacion-nivel" value={elegido.nivel} onchange={cambiarNivel}>
+					{#each niveles as n (n.nivel)}<option value={n.nivel}>{n.nivel}</option>{/each}
+				</select>
+			</div>
+			<div class="control">
+				<label for="educacion-cuadro">Cuadro</label>
+				<select id="educacion-cuadro" value={c.cuadro} onchange={cambiarCuadro}>
+					{#each elegido.grupos as g (g.grupo)}
+						<optgroup label={g.grupo}>
+							{#each g.cuadros as x (x.cuadro)}<option value={x.cuadro}>{x.tituloCorto}</option>{/each}
+						</optgroup>
+					{/each}
+				</select>
+			</div>
+		</div>
+
+		<!-- D-M14.2: una línea de resumen sobre el gráfico, en lugar de la tarjeta -->
+		<div class="resumen" data-cuadro={c.cuadro}>
+			<p class="titulo">{c.tituloCorto} · {c.anio}</p>
+			{#if c.principal}
+				<p class="valor">
+					<span class="cifra">{publicado(c.principal.observacion.valor)}</span>
+					<span class="unidad">{c.principal.unidad}</span>
+					{#if cambio}
+						<span class="cambio">{#if cambio.flecha}<span class="flecha" aria-hidden="true">{cambio.flecha}</span>{/if}{cambio.texto}</span>
+					{/if}
+					{#if c.pais !== null}<span class="pais suave">País: {publicado(c.pais)} {c.principal.unidad}</span>{/if}
+					{#if c.principal.calculado}<span class="calculado">calculado</span>{/if}
+				</p>
+			{:else}
+				<p class="valor suave">Este cuadro no tiene un total publicado: sus aperturas están en el detalle.</p>
+			{/if}
+		</div>
+
+		<!-- AC-V56: con un solo año, la cifra de arriba alcanza (sin gráfico, R6) -->
+		{#if puntos.length > 1}
+			{#key c.cuadro}
+				<GraficoCuadro tramos={c.tramos} unidad={c.principal?.unidad ?? ''} cortes={c.cortes} maximo={4000} {alto} />
+			{/key}
+		{/if}
+
+		<button
+			type="button"
+			class="ver-detalle"
+			aria-expanded={abierto}
+			aria-controls="detalle-{c.cuadro}"
+			onclick={() => (abierto = !abierto)}
+		>
+			Detalle del cuadro {c.cuadro}
+		</button>
+		<div class="detalle" id="detalle-{c.cuadro}" hidden={!abierto}>
+			{#if abierto}
+				<p class="titulo-mec suave">{c.titulo} (cuadro {c.cuadro})</p>
+				{#if c.tabla.length}
+					<TablaDesplazable etiqueta="Aperturas del cuadro {c.cuadro}" clase="tabla-apilada">
+						<table>
+							<caption class="visualmente-oculto">Aperturas del cuadro {c.cuadro}</caption>
+							<thead>
+								<tr>
+									<th scope="col">Apertura</th>
+									{#each c.anios as a (a)}<th scope="col" class="num">{a}</th>{/each}
+								</tr>
+							</thead>
+							<tbody>
+								{#each c.tabla as f (f.indicador)}
+									<tr>
+										<th scope="row">
+											{f.etiqueta}
+											{#if f.calculado}<span class="calculado">calculado</span>{/if}
+										</th>
+										{#if c.anios.length > 1}<td class="num" data-etiqueta={c.anios[0]}>{publicado(f.anterior)}</td>{/if}
+										<td class="num" data-etiqueta={c.anios.at(-1)}><span>{publicado(f.ultimo)} <span class="unidad">{f.unidad}</span></span></td>
+									</tr>
+								{/each}
+							</tbody>
+						</table>
+					</TablaDesplazable>
+				{/if}
+				{#if c.nota}<p class="nota">{c.nota}</p>{/if}
+				{#if puntos.length > 1}
+					<!-- AC-V60: la serie del gráfico como tabla (equivalente accesible) -->
+					<table class="serie-tabla">
+						<caption>Serie del gráfico{c.principal ? `: ${c.principal.etiqueta}` : ''}</caption>
+						<thead>
+							<tr><th scope="col">Año</th><th scope="col" class="num">Valor</th></tr>
+						</thead>
+						<tbody>
+							{#each c.tramos as t, i (i)}
+								{#each t as p (p.anio)}
+									<tr>
+										<th scope="row">{p.anio}</th>
+										<td class="num">{publicado(p.valor)} <span class="unidad">{c.principal?.unidad ?? ''}</span></td>
+									</tr>
+								{/each}
+							{/each}
+						</tbody>
+					</table>
+				{/if}
+			{/if}
+		</div>
+	</div>
+{/if}
+
+{#if pie}
+	<!-- AC-V51 (#279): la fuente, una vez por sección; el detalle conserva el código de su cuadro -->
+	<div class="pie-educacion">
+		<p class="suave">
+			Fuente de esta sección: MEC, Anuario Estadístico de Educación {pie.anios} (cuadros {pie.cuadros}).
+			«Calculado»: lo calcula el observatorio a partir de los valores que publica el MEC (una tasa o un porcentaje).
+		</p>
+	</div>
+{/if}
+
+<style>
+	.controles {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--espacio-3);
+		margin: var(--espacio-3) 0;
+	}
+
+	.control {
+		display: flex;
+		flex-direction: column;
+		gap: var(--espacio-1);
+		min-width: 0;
+		flex: 1 1 16rem;
+		max-width: 100%;
+	}
+
+	label {
+		font-weight: 600;
+		font-size: var(--texto-s);
+	}
+
+	select {
+		min-height: var(--toque-min);
+		width: 100%;
+		max-width: 100%;
+		min-width: 0;
+		padding: 0 var(--espacio-2);
+		border: 1px solid var(--borde);
+		border-radius: var(--radio-s);
+		background: var(--tarjeta);
+		color: var(--texto);
+		font: inherit;
+	}
+
+	.resumen p {
+		margin: 0 0 var(--espacio-1);
+	}
+
+	.titulo {
+		font-weight: 600;
+		overflow-wrap: anywhere;
+	}
+
+	.valor {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		column-gap: var(--espacio-3);
+		row-gap: var(--espacio-1);
+	}
+
+	.cifra {
+		font-family: var(--fuente-titulos);
+		font-size: 2rem; /* ≥ 28 px, estilo KPI */
+		font-weight: 600;
+		line-height: 1.1;
+	}
+
+	.cambio,
+	.pais,
+	.calculado {
+		font-size: var(--texto-s);
+	}
+
+	.calculado {
+		font-style: italic;
+	}
+
+	.flecha {
+		margin-right: 0.35em;
+	}
+
+	.unidad {
+		color: var(--texto-suave);
+	}
+
+	.ver-detalle {
+		min-height: var(--toque-min);
+		padding: 0 var(--espacio-3);
+		border: 1px solid var(--borde);
+		border-radius: var(--radio-s);
+		background: var(--tarjeta);
+		color: var(--primario);
+		font: inherit;
+		font-size: var(--texto-s);
+		cursor: pointer;
+		text-align: left;
+	}
+
+	.ver-detalle[aria-expanded='true'] {
+		border-color: var(--primario);
+	}
+
+	.detalle {
+		padding-top: var(--espacio-3);
+	}
+
+	.titulo-mec,
+	.nota {
+		font-size: var(--texto-s);
+	}
+
+	.nota {
+		margin-top: var(--espacio-2);
+	}
+
+	table {
+		border-collapse: collapse;
+		width: 100%;
+		font-size: var(--texto-s);
+	}
+
+	.serie-tabla {
+		margin-top: var(--espacio-3);
+		width: auto;
+	}
+
+	caption {
+		text-align: left;
+		font-weight: 600;
+		padding-bottom: var(--espacio-1);
+	}
+
+	th,
+	td {
+		padding: var(--espacio-1) var(--espacio-2);
+		border-bottom: 1px solid var(--borde);
+		text-align: left;
+		vertical-align: top;
+	}
+
+	/* la columna de la apertura toma el lugar que queda y se ajusta: los años siempre se ven */
+	tbody th,
+	thead th:first-child {
+		width: 100%;
+	}
+
+	.serie-tabla tbody th,
+	.serie-tabla thead th:first-child {
+		width: auto;
+	}
+
+	tbody th {
+		font-weight: 400;
+		overflow-wrap: anywhere;
+	}
+
+	td.num,
+	th.num {
+		white-space: nowrap;
+		text-align: right;
+	}
+
+	.pie-educacion {
+		margin-top: var(--espacio-4);
+		font-size: var(--texto-s);
+	}
+</style>

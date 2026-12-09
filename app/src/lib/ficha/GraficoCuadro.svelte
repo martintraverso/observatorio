@@ -5,12 +5,19 @@
 	import { numero, publicado } from '../formato.ts';
 	import { decimalesComunes, geometriaDetalle } from './logica.ts';
 
-	let { tramos, unidad, cortes = [] }: { tramos: { anio: string; valor: number }[][]; unidad: string; cortes?: string[] } = $props();
+	// M14.4a (#371, AC-V56): `maximo` y `alto` para el gráfico grande de la sección (todo el ancho, 320 px de alto)
+	let {
+		tramos,
+		unidad,
+		cortes = [],
+		maximo = 720,
+		alto = 220
+	}: { tramos: { anio: string; valor: number }[][]; unidad: string; cortes?: string[]; maximo?: number; alto?: number } = $props();
 
 	// se dibuja a su ancho real (entre 280 y 720 px): el texto no se agranda ni se achica con el lienzo
 	let ancho = $state(560);
-	let W = $derived(Math.max(280, Math.min(720, ancho)));
-	const H = 220;
+	let W = $derived(Math.max(280, Math.min(maximo, ancho)));
+	let H = $derived(alto);
 	const MARGEN = { izq: 56, der: 28, arriba: 26, abajo: 30 };
 	let g = $derived(geometriaDetalle(tramos, W, H, MARGEN));
 	let puntos = $derived(g.series.flatMap((s) => s.puntos));

@@ -7,7 +7,7 @@
 	import LocalizadorCerca from '#lib/mapa/LocalizadorCerca.svelte';
 	import SerieIngresos from '#lib/ficha/SerieIngresos.svelte';
 	import IngresosCalculados from '#lib/ficha/IngresosCalculados.svelte';
-	import EducacionFicha from '#lib/ficha/EducacionFicha.svelte';
+	import EducacionGrafico from '#lib/ficha/EducacionGrafico.svelte';
 	import { descargarCsv } from '#lib/csv.ts';
 	import {
 		cargarEducacion,
@@ -134,6 +134,8 @@
 	let nota = $derived(notaNoAditiva(f));
 	let url = $state('');
 	let mensaje = $state('');
+	// M14.4a (#371, AC-V55): lo que anuncia la sección Educación, en la misma región viva
+	let anuncioEdu = $state('');
 	let textoCita = $derived(url ? cita(f, url, new Date()) : '');
 
 	onMount(() => {
@@ -247,7 +249,8 @@
 			<button type="button" class="boton" onclick={() => copiar(url, 'Enlace copiado.')}>Copiar enlace</button>
 			<a class="boton" href="#citar">Cómo citar</a>
 		</div>
-		<p class="visualmente-oculto" role="status" aria-live="polite">{mensaje}</p>
+		<!-- también lo que cambia solo en la sección Educación (AC-V55: «Cuadro: …» al cambiar de nivel) -->
+		<p class="visualmente-oculto" role="status" aria-live="polite">{mensaje || anuncioEdu}</p>
 		{#if mensaje}<p class="suave mensaje" aria-hidden="true">{mensaje}</p>{/if}
 	</div>
 	<!-- Las regiones (F3.2) no tienen geometría: sin mapa de ubicación (AC-I23 completa la ficha en F3.7) -->
@@ -335,7 +338,7 @@
 			{/if}
 		{/if}
 		{#if educacion.length}
-			<EducacionFicha niveles={educacion} />
+			<EducacionGrafico niveles={educacion} anunciar={(t) => (anuncioEdu = t)} />
 			<!-- AC-E32: el catálogo de los cuadros del anuario -->
 			<p class="suave"><a href={resolve('/educacion')}>Catálogo de educación: todos los cuadros del anuario</a></p>
 		{/if}

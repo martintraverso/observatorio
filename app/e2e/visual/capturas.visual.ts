@@ -170,7 +170,7 @@ test('AC-V53: captura mapa-educacion-seleccion', async ({ page }) => {
 	await capturar(page, 'mapa-educacion-seleccion');
 });
 
-// La sección Educación de la ficha de Flores (tarjetas de cifra, pie con la fuente) con cada detalle plegado. Se
+// La sección Educación de la ficha de Flores (selects, resumen, gráfico y pie con la fuente; M14.4a) con el detalle plegado. Se
 // captura la sección sola: la ficha entera ya está en `ficha-departamento`. Se llega desde /fichas para que la app
 // pida el JSON de la ficha (la carga directa viene prerenderizada, sin `educacion: true`).
 test('AC-V53: captura ficha-departamento-educacion', async ({ page }) => {
@@ -184,7 +184,7 @@ test('AC-V53: captura ficha-departamento-educacion', async ({ page }) => {
 		await expect(page).toHaveURL(/territorio\/departamento\/07$/);
 		await seccion.scrollIntoViewIfNeeded();
 		// la sección pide su archivo al acercarse a la pantalla
-		await expect(seccion.locator('.cuadro').first()).toBeVisible({ timeout: 5_000 });
+		await expect(seccion.locator('.resumen')).toBeVisible({ timeout: 5_000 });
 	}).toPass({ timeout: 45_000 });
 	await expect(seccion.getByText('Cargando…')).toHaveCount(0);
 	await esperarQuieta(page);
@@ -193,6 +193,8 @@ test('AC-V53: captura ficha-departamento-educacion', async ({ page }) => {
 	// el índice de secciones es fijo arriba y taparía el comienzo de la sección según el desplazamiento (ya está en
 	// la captura `ficha-departamento`)
 	expect(await detectarDesbordes(page)).toEqual([]); // R4 / AC-V5, con los datos de educación
+	// AC-V64 (M14.4a): con el detalle plegado, la sección de Flores mide como mucho 900 px de alto a 1440
+	if (page.viewportSize()!.width >= 1440) expect((await seccion.boundingBox())!.height).toBeLessThanOrEqual(900);
 	await page.getByRole('navigation', { name: 'Secciones de la ficha' }).evaluate((n) => (n.style.visibility = 'hidden'));
 	await expect(seccion).toHaveScreenshot('ficha-departamento-educacion.png', OPCIONES);
 });

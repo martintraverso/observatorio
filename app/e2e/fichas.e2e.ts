@@ -481,34 +481,40 @@ async function floresConEducacion(page: import('@playwright/test').Page) {
 	await page.locator('#educacion').scrollIntoViewIfNeeded();
 }
 
-test('AC-E27 y AC-E29: la sección «Educación» de un departamento, por nivel, grupo y cuadro, con fuente y notas', async ({ page, browserName }) => {
+test('AC-E27 y AC-E29: la sección «Educación» de un departamento, por nivel y cuadro, con fuente y notas', async ({ page, browserName }) => {
 	await floresConEducacion(page);
 	const s = page.locator('#educacion');
-	await expect(s.getByRole('heading', { name: 'Primaria', level: 3 })).toBeVisible();
-	await expect(s.getByRole('heading', { name: 'Estudiantes', level: 4 })).toBeVisible();
-	const cuadro = (c: string) => s.locator(`.cuadro[data-cuadro="${c}"]`);
-	const matricula = cuadro('II-2.2.1');
-	// el total publicado del último año, con unidad y año, y la fuente con el anuario y el cuadro (AC-E29)
-	// AC-V48 (#279): tarjeta con el título corto, la cifra, la unidad y el año; la fuente va una vez al pie (AC-V51)
-	await expect(matricula.locator('.titulo')).toHaveText('Matrícula en primaria común');
-	await expect(matricula.locator('.cifra')).toHaveText('2.112');
-	await expect(matricula.locator('.valor')).toContainText('estudiantes · 2024');
-	await expect(matricula.locator('.cambio')).toHaveText(/^(▲|▼)? ?\d[\d.,]* (más|menos) que en 2023$|^sin cambios desde 2023$/);
+	// M14.4a (#371, AC-V54): «Nivel» (en el orden del anuario) y «Cuadro» (por grupo, con el título corto)
+	const nivel = s.getByLabel('Nivel', { exact: true });
+	const cuadro = s.getByLabel('Cuadro', { exact: true });
+	await expect(nivel.locator('option')).toHaveText(['Primaria', 'Media básica']);
+	await expect(cuadro.locator('optgroup')).toHaveAttribute('label', 'Estudiantes');
+	await expect(cuadro.locator('option')).toHaveText(['Matrícula en primaria común', 'Promoción en primaria pública, urbana y rural']);
+	// el total publicado del último año, con unidad y año (AC-E29), en la línea de resumen (D-M14.2)
+	const r = s.locator('.resumen');
+	await expect(r.locator('.titulo')).toHaveText('Matrícula en primaria común · 2024');
+	await expect(r.locator('.cifra')).toHaveText('2.112');
+	await expect(r.locator('.valor')).toContainText('estudiantes');
+	await expect(r.locator('.cambio')).toHaveText(/^(▲|▼)? ?\d[\d.,]* (más|menos) que en 2023$|^sin cambios desde 2023$/);
 	await expect(s.locator('.pie-educacion')).toContainText('Fuente de esta sección: MEC, Anuario Estadístico de Educación');
 	await expect(s.getByRole('link', { name: /Catálogo de educación/ })).toHaveAttribute('href', /\/educacion$/);
 	await expect(s.getByText(/^Fuente: MEC/)).toHaveCount(0);
-	// el detalle (evolución, aperturas y notas del cuadro) está plegado (AC-V50, #278)
-	const boton = matricula.getByRole('button', { name: 'Evolución y detalle del cuadro II-2.2.1' });
+	// el detalle (aperturas, notas y la serie como tabla) está plegado (AC-V60)
+	const boton = s.getByRole('button', { name: 'Detalle del cuadro II-2.2.1' });
 	await expect(boton).toHaveAttribute('aria-expanded', 'false');
-	await expect(matricula.locator('.detalle .nota')).toBeHidden();
+	await expect(s.locator('.detalle .nota')).toBeHidden();
 	await boton.click();
 	await expect(boton).toHaveAttribute('aria-expanded', 'true');
-	await expect(matricula.locator('.detalle .nota')).toContainText('Pública no incluye JI');
-	await expect(matricula.locator('.detalle tbody tr').filter({ hasText: '% en privada' })).toContainText('calculado');
+	await expect(s.locator('.detalle .nota')).toContainText('Pública no incluye JI');
+	await expect(s.locator('.detalle tbody tr').filter({ hasText: '% en privada' })).toContainText('calculado');
+	await expect(s.locator('.detalle .titulo-mec')).toContainText('(cuadro II-2.2.1)');
+	// AC-V60: la serie del gráfico como tabla, con sus cinco años
+	await expect(s.locator('.serie-tabla tbody tr')).toHaveCount(5);
 	// en rendimiento, el resumen es la tasa de promoción calculada por el observatorio
-	const rendimiento = cuadro('II-2.2.13');
-	await expect(rendimiento.locator('.valor')).toContainText('99,78');
-	await expect(rendimiento.locator('.calculado')).toHaveText('calculado');
+	await cuadro.selectOption('II-2.2.13');
+	await expect(r.locator('.valor')).toContainText('99,78');
+	await expect(r.locator('.calculado')).toHaveText('calculado');
+	await expect(s.getByRole('button', { name: 'Detalle del cuadro II-2.2.13' })).toHaveAttribute('aria-expanded', 'false');
 	await expect(s).not.toContainText('Todavía no hay fuentes cargadas');
 	// axe, salvo en Firefox: ahí la página con la ficha inyectada por `route` se cae a veces dentro de axe («Page crashed»),
 	// también sin dibujar esta sección (probado en local, ver el PR #215). Chromium y WebKit sí lo corren.
@@ -533,35 +539,36 @@ test('AC-E28: una sección dentro de un departamento con educación dice «Educa
 	await expect(aviso.getByRole('link')).toHaveAttribute('href', /territorio\/departamento\/07#educacion$/);
 });
 
-test('AC-E27 y AC-E30: cada cuadro con su serie 2020–2024; si cambia de concepto, dos tramos sin unir y la nota', async ({ page }) => {
+test('AC-E27, AC-E30 y AC-V59: el gráfico del cuadro con su serie 2020–2024; si cambia de concepto, dos tramos sin unir y la nota', async ({ page }) => {
 	await floresConEducacion(page);
 	const s = page.locator('#educacion');
-	const cuadro = (c: string) => s.locator(`.cuadro[data-cuadro="${c}"]`);
-	const abrir = async (c: string) => {
-		await cuadro(c).getByRole('button', { name: `Evolución y detalle del cuadro ${c}` }).click();
-		return cuadro(c).locator('figure.grafico');
-	};
-	// matrícula de primaria: una sola línea con los cinco años, en el detalle (AC-V50, #278)
-	const matricula = await abrir('II-2.2.1');
-	await expect(matricula.locator('polyline')).toHaveCount(1);
-	await expect(matricula.locator('circle')).toHaveCount(5);
-	await expect(matricula.locator('svg')).toHaveAttribute('aria-label', /^Evolución: 2020: 2\.145 estudiantes;.*2024: 2\.112 estudiantes$/);
+	const grafico = s.locator('figure.grafico');
+	// matrícula de primaria: una sola línea con los cinco años, sin abrir nada (M14.4a, AC-V56)
+	await expect(grafico.locator('polyline')).toHaveCount(1);
+	await expect(grafico.locator('circle')).toHaveCount(5);
+	await expect(grafico.locator('svg')).toHaveAttribute('aria-label', /^Evolución: 2020: 2\.145 estudiantes;.*2024: 2\.112 estudiantes$/);
 	// AC-V20: al menos 4 años en el eje x, del primero al último, y el valor escrito en el primer y el último punto
-	const anios = await matricula.locator('text.eje').allTextContents();
+	const anios = await grafico.locator('text.eje').allTextContents();
 	expect(anios.filter((t) => /^\d{4}$/.test(t)).length).toBeGreaterThanOrEqual(4);
 	expect(anios).toEqual(expect.arrayContaining(['2020', '2024']));
-	await expect(matricula.locator('text.valor')).toHaveText(['2.145', '2.112']);
+	await expect(grafico.locator('text.valor')).toHaveText(['2.145', '2.112']);
+	// AC-V60: las aperturas en tabla con los dos últimos años
+	await s.getByRole('button', { name: 'Detalle del cuadro II-2.2.1' }).click();
+	await expect(s.locator('.detalle thead th').first()).toHaveText('Apertura');
+	await expect(s.locator('.detalle table').first().locator('thead th')).toHaveText(['Apertura', '2023', '2024']);
 	// establecimientos de media básica: hasta 2022 sin privados, desde 2023 con privados (AC-E13): dos tramos y la nota
-	const media = await abrir('II-3.1.1');
-	await expect(media.locator('polyline')).toHaveCount(2);
-	await expect(media.locator('polyline.otro')).toHaveCount(1);
-	await expect(media.locator('svg')).toHaveAttribute('aria-label', /serie cortada/);
-	await expect(media.locator('figcaption')).toContainText('Serie cortada: hasta 2022 el total no incluye privados; desde 2023 sí');
+	await s.getByLabel('Nivel', { exact: true }).selectOption('Media básica');
+	// AC-V55: el primer cuadro del nivel, anunciado en la región viva de la página
+	await expect(s.getByLabel('Cuadro', { exact: true }).locator('option:checked')).toHaveText('Liceos y escuelas de media básica');
+	await expect(page.getByRole('status').filter({ hasText: 'Cuadro: Liceos y escuelas de media básica' })).toHaveCount(1);
+	await expect(s.getByRole('button', { name: 'Detalle del cuadro II-3.1.1' })).toHaveAttribute('aria-expanded', 'false');
+	await expect(grafico.locator('polyline')).toHaveCount(2);
+	await expect(grafico.locator('polyline.otro')).toHaveCount(1);
+	await expect(grafico.locator('svg')).toHaveAttribute('aria-label', /serie cortada/);
+	await expect(grafico.locator('figcaption')).toContainText('Serie cortada: hasta 2022 el total no incluye privados; desde 2023 sí');
 	// AC-V49: ninguna mini serie, y ningún gráfico de la sección más angosto que 280 px
 	await expect(s.locator('.mini-serie')).toHaveCount(0);
 	for (const svg of await s.locator('svg').all()) expect((await svg.boundingBox())!.width).toBeGreaterThanOrEqual(280);
-	// AC-V50: las aperturas en tabla con los dos últimos años
-	await expect(cuadro('II-2.2.1').locator('.detalle thead th')).toHaveText(['Apertura', '2023', '2024']);
 });
 
 test('AC-E27 (país): la serie de matrícula 2002–2024 empieza por el total del sistema, y los cuadros B y C van por nivel', async ({ page }) => {
@@ -585,9 +592,9 @@ test('AC-E27 (país): la serie de matrícula 2002–2024 empieza por el total de
 	// la tabla de la serie va de 2002 a 2024 con el total del sistema
 	await expect(s.locator('table')).toContainText('2002');
 	await expect(s.locator('table')).toContainText('1.042.564');
-	// el cuadro de tipo B (media básica, estudiantes) con su fila, bajo su nivel educativo
-	const media = s.locator('.nivel-educativo').filter({ has: page.getByRole('heading', { name: 'Media básica', level: 3 }) });
-	await expect(media.locator('.cuadro[data-cuadro="II-3.2.1"]')).toHaveCount(1);
+	// el cuadro de tipo B (media básica, estudiantes), bajo su nivel educativo (M14.4a: en los selects)
+	await expect(s.getByLabel('Nivel', { exact: true }).locator('option:checked')).toHaveText('Media básica');
+	await expect(s.getByLabel('Cuadro', { exact: true }).locator('option:checked')).toHaveAttribute('value', 'II-3.2.1');
 });
 
 test('AC-E32: el catálogo de educación lista cada cuadro con código, título, tipo, años y dónde se ve', async ({ page }) => {
@@ -647,14 +654,14 @@ test('#227: la educación llega aparte: «Cargando…», y si falla lo dice sin 
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Flores'); // el resto de la ficha sigue
 	falla = false;
 	await s.getByRole('button', { name: 'Reintentar' }).click();
-	await expect(s.getByRole('heading', { name: 'Primaria', level: 3 })).toBeVisible();
+	await expect(s.getByLabel('Nivel', { exact: true })).toHaveValue('Primaria'); // M14.4a: la sección, con sus selects
 	await expect(s.getByRole('alert')).toHaveCount(0);
 });
 
 test('#227 y AC-F5: el CSV de la ficha trae la educación aunque la sección no se haya visto', async ({ page }) => {
 	await conEducacion(page, 'departamento/07', EDUCACION);
 	await irAFlores(page); // sin bajar a la sección
-	await expect(page.locator('#educacion').getByRole('heading', { name: 'Primaria', level: 3 })).toHaveCount(0);
+	await expect(page.locator('#educacion').getByLabel('Nivel', { exact: true })).toHaveCount(0);
 	const [descarga] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Descargar CSV' }).click()]);
 	const filas = readFileSync((await descarga.path())!, 'utf-8').trim().split('\r\n').slice(1);
 	const edu = filas.filter((l) => l.split(',')[4].startsWith('edu_'));
@@ -676,47 +683,73 @@ test('#227 y AC-F6: la cita y «Fuentes de esta ficha» nombran al MEC sin bajar
 	await expect(page.locator('#fuentes')).toContainText('Anuario Estadístico de Educación (MEC)');
 });
 
-test('AC-V50 (revisión de #278): abrir el detalle de II-2.2.12 en la ficha del país no rompe la ficha y cada grado tiene su año anterior', async ({ page }) => {
+test('AC-V60 y AC-V50 (revisión de #278): abrir el detalle de II-2.2.12 en la ficha del país no rompe la ficha y cada grado tiene su año anterior', async ({ page }) => {
 	test.slow(); // la ficha del país con la educación completa pasa los 30 s en Safari móvil (#352)
 	const errores: string[] = [];
 	page.on('pageerror', (e) => errores.push(e.message));
 	await page.goto('territorio/pais/UY');
 	const s = page.locator('#educacion');
-	const boton = s.getByRole('button', { name: 'Evolución y detalle del cuadro II-2.2.12' });
 	await s.scrollIntoViewIfNeeded();
 	// la educación llega aparte (#227). Saltear lo deciden los datos, no el tiempo: si la sección tarda, el test falla (#352)
 	const parte = 'build/datos-web/fichas/pais/UY/educacion.json';
 	test.skip(!existsSync(parte) || !readFileSync(parte, 'utf-8').includes('"II-2.2.12"'), 'estos datos no traen II-2.2.12 en la ficha del país');
-	await boton.waitFor({ timeout: 60_000 });
+	const nivel = s.getByLabel('Nivel', { exact: true });
+	await nivel.waitFor({ timeout: 60_000 });
+	await nivel.selectOption('Primaria');
+	await s.getByLabel('Cuadro', { exact: true }).selectOption('II-2.2.12');
+	const boton = s.getByRole('button', { name: 'Detalle del cuadro II-2.2.12' });
 	await boton.click();
 	await expect(boton).toHaveAttribute('aria-expanded', 'true');
 	const filas = s.locator('#detalle-II-2\\.2\\.12 tbody tr');
 	expect(await filas.count()).toBeGreaterThan(1);
 	expect(errores).toEqual([]);
-	await expect(s.getByRole('button', { name: /^Evolución y detalle del cuadro/ }).first()).toBeVisible(); // la sección sigue
+	await expect(s.getByRole('button', { name: /^Detalle del cuadro/ })).toBeVisible(); // la sección sigue
 });
 
-test('AC-V48 (#279): tarjetas de cifra en grilla, con título corto, cifra KPI, cambio en palabras, país y «calculado»', async ({ page }) => {
+test('AC-V54, AC-V55, AC-V56 y AC-V64 (M14.4a): un gráfico grande y dos selects, sin tarjetas; resumen con cifra, cambio, país y «calculado»', async ({ page }) => {
 	await floresConEducacion(page);
 	const s = page.locator('#educacion');
-	const cuadro = (c: string) => s.locator(`.cuadro[data-cuadro="${c}"]`);
-	await expect(cuadro('II-2.2.1')).toBeVisible();
-	// 3 columnas desde 1024, 2 a 768, 1 en celular
-	const ancho = page.viewportSize()!.width;
-	const columnas = await s.locator('.cuadros').first().evaluate((e) => getComputedStyle(e).gridTemplateColumns.split(' ').length);
-	expect(columnas).toBe(ancho >= 1024 ? 3 : ancho >= 768 ? 2 : 1);
-	const m = cuadro('II-2.2.1');
-	await expect(m.locator('.titulo')).toHaveText('Matrícula en primaria común');
-	const cifra = await m.locator('.cifra').evaluate((e) => ({ px: parseFloat(getComputedStyle(e).fontSize), familia: getComputedStyle(e).fontFamily }));
+	const nivel = s.getByLabel('Nivel', { exact: true });
+	const cuadro = s.getByLabel('Cuadro', { exact: true });
+	await expect(nivel).toBeVisible();
+	// sin grilla de tarjetas (AC-V54) y un solo gráfico
+	await expect(s.locator('li.cuadro')).toHaveCount(0);
+	await expect(s.locator('figure.grafico')).toHaveCount(1);
+	// los rótulos se ven, los selects se usan con el teclado y miden al menos 44 px (R9)
+	for (const sel of [nivel, cuadro]) {
+		expect((await sel.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+		await sel.focus();
+		await expect(sel).toBeFocused();
+	}
+	await expect(s.locator('label', { hasText: /^Nivel$/ })).toBeVisible();
+	await expect(s.locator('label', { hasText: /^Cuadro$/ })).toBeVisible();
+	// los títulos cortos del select (R3)
+	for (const t of await cuadro.locator('option').allTextContents()) expect(t.length).toBeLessThanOrEqual(48);
+	// el resumen: cifra KPI, cambio en palabras (la flecha es decoración), país y «calculado» (D-M14.2)
+	const r = s.locator('.resumen');
+	const cifra = await r.locator('.cifra').evaluate((e) => ({ px: parseFloat(getComputedStyle(e).fontSize), familia: getComputedStyle(e).fontFamily }));
 	expect(cifra.px).toBeGreaterThanOrEqual(28);
 	expect(cifra.familia).toMatch(/Space Grotesk/);
-	await expect(m.locator('.cambio')).toHaveText('▼13 menos que en 2023');
-	await expect(m.locator('.cambio [aria-hidden="true"]')).toHaveText('▼'); // la flecha es decoración: el sentido lo dice el texto
-	await expect(m.locator('.pais')).toHaveText('País: 284.944 estudiantes');
-	await expect(cuadro('II-2.2.13').locator('.cambio')).toHaveText('▲0,2 puntos más que en 2023');
-	await expect(cuadro('II-2.2.13').locator('.calculado')).toHaveText('calculado');
+	await expect(r.locator('.cambio')).toHaveText('▼13 menos que en 2023');
+	await expect(r.locator('.cambio [aria-hidden="true"]')).toHaveText('▼');
+	await expect(r.locator('.pais')).toHaveText('País: 284.944 estudiantes');
+	await cuadro.selectOption('II-2.2.13');
+	await expect(r.locator('.cambio')).toHaveText('▲0,2 puntos más que en 2023');
+	await expect(r.locator('.calculado')).toHaveText('calculado');
+	// AC-V56: el gráfico toma el ancho de la sección; 320 px de alto desde 1024 y 220 en el celular
+	const ancho = page.viewportSize()!.width;
+	const caja = (await s.locator('figure.grafico svg').boundingBox())!;
+	const contenido = await s.locator('.educacion-grafico').evaluate((e) => e.clientWidth);
+	expect(caja.width).toBeGreaterThanOrEqual(Math.min(280, contenido));
+	expect(caja.width).toBeGreaterThanOrEqual(contenido - 2);
+	expect(caja.height).toBeGreaterThanOrEqual(ancho >= 1024 ? 320 : 220);
 	// la fuente, una vez al pie de la sección (AC-V51), con los años y los cuadros
 	await expect(s.locator('.pie-educacion')).toHaveText(/^Fuente de esta sección: MEC, Anuario Estadístico de Educación 2024 \(cuadros II-2\.2\.1 a II-3\.1\.1\)\./);
+	// AC-V64: con el detalle plegado la sección entra en una pantalla (900 px a 1440; acá desde 1280, más angosta y por lo
+	// tanto más alta) y nada desborda a lo ancho (AC-V5)
+	if (ancho >= 1280) expect((await s.boundingBox())!.height).toBeLessThanOrEqual(900);
+	const desborde = await s.evaluate((e) => [e, ...e.querySelectorAll('*')].filter((x) => getComputedStyle(x).display !== 'inline' && x.scrollWidth > x.clientWidth + 1).length);
+	expect(desborde).toBe(0);
 });
 
 test('#281 (AC-G4, R4): la ficha del país con su educación no desborda a lo ancho, aunque un indicador tenga un nombre largo', async ({ page }) => {
