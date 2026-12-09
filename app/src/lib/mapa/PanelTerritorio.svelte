@@ -2,7 +2,7 @@
 	// Panel del territorio seleccionado (AC-M3, AC-M4, AC-G2).
 	import { tick } from 'svelte';
 	import { descargarCsvCompleto } from '../csv.ts';
-	import { hrefFicha, hrefMetodo, NOMBRE_NIVEL, type Ficha, type Observacion } from '../datos.ts';
+	import { hrefFicha, hrefMetodo, NOMBRE_NIVEL, rotuloCodigo, type Ficha, type Observacion } from '../datos.ts';
 	import { numero, publicado } from '../formato.ts';
 	import {
 		cambioRespecto,
@@ -102,7 +102,7 @@
 	<header>
 		<div>
 			<h2 id="panel-titulo">{ficha.nombre}</h2>
-			<p class="suave">{NOMBRE_NIVEL[ficha.nivel]} · Código INE {ficha.codigo}</p>
+			<p class="suave">{NOMBRE_NIVEL[ficha.nivel]} · {rotuloCodigo(ficha.nivel)} {ficha.codigo}</p>
 		</div>
 		<button type="button" class="cerrar" onclick={oncerrar} aria-label="Cerrar el panel de {ficha.nombre}">✕</button>
 	</header>

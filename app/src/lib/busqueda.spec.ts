@@ -96,3 +96,23 @@ describe('AC-S3: los resultados muestran nivel y padre', () => {
 		expect(b.buscar('pocitos')[0].contexto).toBe('Barrio · Montevideo');
 	});
 });
+
+describe('AC-C30 y AC-C3 (#307): las seccionales del MI se buscan por nombre; un número de 4 cifras sigue siendo sección', () => {
+	const sec = (codigo: string, nombre: string, depto: string) =>
+		({ ...t('seccional_policial', codigo, nombre, depto, `INE-2023/departamento/${depto}`), id: `MI-2025/seccional_policial/${codigo}` }) as EntradaIndice;
+	const conSeccionales = crearBuscador([...INDICE, sec('0110', 'Seccional 10', '01'), sec('1610', 'Seccional 10', '16'), sec('1605', 'Seccional 5', '16')]);
+	it('«Seccional 10 Montevideo» da la de Montevideo, primero', () => {
+		expect(conSeccionales.buscar('Seccional 10 Montevideo').map((r) => r.t.id)).toEqual(['MI-2025/seccional_policial/0110']);
+		expect(conSeccionales.buscar('seccional 10').map((r) => r.t.id)).toEqual(['MI-2025/seccional_policial/0110', 'MI-2025/seccional_policial/1610']);
+	});
+	it('el resultado dice el nivel y el departamento', () => {
+		expect(conSeccionales.buscar('Seccional 10 Montevideo')[0].contexto).toBe('Seccional policial · Montevideo');
+	});
+	it('«1605» sigue siendo la sección censal, aunque una seccional tenga el mismo código', () => {
+		expect(conSeccionales.porCodigo('1605')?.id).toBe('INE-2023/seccion/1605');
+		expect(conSeccionales.buscar('1605')[0].t.id).toBe('INE-2023/seccion/1605');
+	});
+	it('un nivel que no está en el orden va al final, nunca primero', () => {
+		expect(conSeccionales.buscar('san jose').map((r) => r.t.nivel)[0]).toBe('departamento');
+	});
+});
