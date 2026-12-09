@@ -752,14 +752,15 @@ def test_279_la_parte_de_educacion_trae_titulos_cortos_y_el_total_del_pais():
     assert "pais" not in del_pais
 
 
-def test_m14_1_la_serie_del_pais_es_la_publicada_y_pesa_poco(web):
+def test_m14_1_la_serie_del_pais_es_la_publicada_y_pesa_poco(web, modo):
     """AC-V58 (data) y AC-V62 (M14.1, #357): en cada educacion.json de departamento, región o país, `pais` trae, para
     cada indicador de la ficha que el país publica, todos los años del país, copiados de la ficha del país (nunca una
     suma). La ficha del país no lo lleva. Peso: `pais` es como mucho el 25 % del resto del archivo, así que agregarlo
     no lo hace crecer más que eso."""
     del_pais = web / "fichas" / "pais" / "UY" / "educacion.json"
     if not del_pais.exists():
-        pytest.skip("sin educación en la salida")
+        assert modo != "completo", "con datos completos la ficha del país tiene educación"
+        pytest.skip("el fixture no tiene educación en la salida de la sesión")
     p = json.loads(del_pais.read_text(encoding="utf-8"))
     assert "pais" not in p
     serie: dict[str, dict[str, float]] = {}
