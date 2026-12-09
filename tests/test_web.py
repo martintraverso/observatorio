@@ -7,6 +7,7 @@ import json
 import re
 import subprocess
 import sys
+from pathlib import Path
 
 import geopandas as gpd
 import pytest
@@ -754,6 +755,17 @@ def test_279_cada_cuadro_con_datos_tiene_titulo_corto(web):
     titulos = titulos_de_cuadros()
     cat = json.loads((web / "educacion_catalogo.json").read_text(encoding="utf-8"))
     assert {c["cuadro"] for c in cat} <= set(titulos)
+
+
+def test_279_cada_cuadro_del_registro_del_mec_tiene_titulo_corto():
+    """#363: lo mismo sin datos completos (el fixture no trae todos los cuadros): cada cuadro del registro del anuario
+    tiene título corto, también los que se cargan aparte (II-7.2.8). Faltaban los II-8 (#317) y datos.yml no publicaba."""
+    import yaml
+    from web import titulos_de_cuadros
+
+    raiz = Path(__file__).resolve().parents[1]
+    cuadros = yaml.safe_load((raiz / "fuentes" / "mec_anuario_educacion.yml").read_text(encoding="utf-8"))["cuadros"]
+    assert sorted(set(cuadros) - set(titulos_de_cuadros())) == []
 
 
 def test_279_el_registro_de_titulos_rechaza_uno_invalido(tmp_path):
