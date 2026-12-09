@@ -46,6 +46,7 @@ import unicodedata
 from collections import defaultdict
 from pathlib import Path
 
+import aperturas_mec
 import geopandas as gpd
 import pandas as pd
 import shapely
@@ -542,6 +543,37 @@ def con_nombres_del_mapa(filas: list[dict], registro: Path | None = None) -> lis
     return filas
 
 
+def familias_educacion(indicadores: pd.DataFrame, registro: Path | None = None,
+                       registro_mapa: Path | None = None) -> dict[str, dict]:
+    """M14.3a (#378, AC-V61): `familia`, `apertura` y, si corresponde, `sin_total` y `detalle` de cada indicador de
+    educación de los capítulos revisados (aperturas_mec.CUBIERTOS), con las reglas y fuentes/mapa/aperturas_mec.yml.
+    Los indicadores del mapa conservan su familia y apertura de fuentes/mapa/indicadores.yml. Un cuadro que no cumple
+    AC-V61 (dos totales, una apertura repetida, filas sin dimensión) frena el build, como el registro del mapa."""
+    ind = indicadores[indicadores.tema == "Educación"]
+    cuadro = ind.columna_origen.fillna("").str.extract(r"^Cuadro (II-[\d.]+)")[0]
+    ind = ind.assign(cuadro=cuadro)[cuadro.fillna("").str.startswith(aperturas_mec.CUBIERTOS)]
+    filas = [{"codigo": r.codigo, "cuadro": r.cuadro, "nombre": r.nombre,
+              "ruta": r.columna_origen.split(" · ", 1)[1] if " · " in r.columna_origen else "",
+              "es_derivado": bool(r.es_derivado) if pd.notna(r.es_derivado) else False,
+              "formula": r.formula if isinstance(r.formula, str) else ""} for r in ind.itertuples()]
+    salida, errores = aperturas_mec.familias(filas, aperturas_mec.leer_registro(registro or aperturas_mec.REGISTRO))
+    if errores:
+        raise ErrorRegistroMapa(f"{len(errores)} cuadros de educación sin familias válidas (AC-V61; completar "
+                                f"fuentes/mapa/aperturas_mec.yml): {errores[:5]}")
+    entradas, _ = leer_registro_mapa(registro_mapa)
+    for codigo in set(indicadores.codigo[indicadores.tema == "Educación"]) & set(entradas):
+        salida[codigo] = {"familia": entradas[codigo]["familia"], "apertura": entradas[codigo]["apertura"]}
+    # una familia con indicadores del mapa siempre tiene su total (AC-V35), y ninguna familia de las reglas puede
+    # nombrarse con un indicador del mapa que está en otra
+    del_mapa = {e["familia"] for e in entradas.values()}
+    if malos := sorted(c for c, e in salida.items() if c not in entradas and (
+            (e.get("sin_total") and e["familia"] in del_mapa)
+            or (e["familia"] in entradas and entradas[e["familia"]]["familia"] != e["familia"]))):
+        raise ErrorRegistroMapa(f"{len(malos)} indicadores de educación chocan con las familias del mapa (AC-V35, "
+                                f"AC-V61): {malos[:5]}")
+    return salida
+
+
 def solo_activas(obs, indicadores, capturas, fuentes, historial, incluir_en_preparacion=False):
     """Lo que ve la app: solo valores, indicadores, capturas e historial de fuentes activas. Una fuente con
     `cargar: true` que todavía no es activa (p. ej. «en preparación» hasta pasar sus controles) queda en el
@@ -689,7 +721,8 @@ def construir_fichas(territorios, obs, indicadores, capturas, fuentes, correspon
 
 
 def separar_educacion(f: dict, edu: set[str], titulos: dict[str, str] | None = None,
-                      pais: dict[str, dict[str, float]] | None = None) -> tuple[dict, dict | None]:
+                      pais: dict[str, dict[str, float]] | None = None,
+                      familias: dict[str, dict] | None = None) -> tuple[dict, dict | None]:
     """F4.10a (#227, decisión del mantenedor en #222): la educación de una ficha va en un archivo aparte
     (`fichas/<nivel>/<código>/educacion.json`) que la app pide al ver la sección. La ficha principal queda sin los
     valores de educación (los suyos y los de sus padres y contenidos) y lo avisa con `educacion: true` (en la ficha, si
@@ -720,7 +753,9 @@ def separar_educacion(f: dict, edu: set[str], titulos: dict[str, str] | None = N
     principal["educacion"] = True
     caps = {o["captura_id"] for o in propias}
     parte = {"observaciones": propias,
-             "indicadores": {k: f["indicadores"][k] for k in sorted({o["indicador"] for o in propias})},
+             # M14.3a (#378, AC-V61): cada indicador con su familia y apertura (los de capítulos ya revisados)
+             "indicadores": {k: {**f["indicadores"][k], **(familias or {}).get(k, {})}
+                             for k in sorted({o["indicador"] for o in propias})},
              "capturas": {k: f["capturas"][k] for k in sorted(caps)},
              "fuentes": {k: f["fuentes"][k] for k in sorted({f["capturas"][c]["fuente_id"] for c in caps})}}
     # M12.4b (#279, AC-V48): el título corto de cada cuadro (registro revisado). M14.1 (#357, AC-V58): la serie del
@@ -904,8 +939,9 @@ def main(argv=None):
     pais_edu: dict[str, dict[str, float]] = {}
     for i, p, v in zip(o_pais.indicador, o_pais.periodo, o_pais.valor):
         pais_edu.setdefault(i, {})[p] = v
+    familias_edu = familias_educacion(indicadores)
     for f in fichas.values():
-        principal, parte = separar_educacion(f, edu, titulos, pais_edu)  # F4.10a (#227): la educación, aparte
+        principal, parte = separar_educacion(f, edu, titulos, pais_edu, familias_edu)  # F4.10a (#227): la educación, aparte
         escribir_json(web / "fichas" / f["nivel"] / f"{f['codigo']}.json", principal)
         if parte:
             escribir_json(web / "fichas" / f["nivel"] / f["codigo"] / "educacion.json", parte)
