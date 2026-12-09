@@ -483,14 +483,20 @@ MUESTRA_TERRITORIOS = 1000
 def muestra(con, indicadores: list[str], territorios: list[str], n_ind: int, donde: str):
     """#350: con los datos completos, todos los indicadores en todos los territorios son millones de llamadas. Si la base
     es grande, una muestra fija: los territorios de `donde` y hasta `n_ind` indicadores publicados (de fuentes activas)
-    con valores ahí (pob_total siempre). Con el fixture, todo."""
+    con valores ahí (pob_total y los calculados con microdatos, siempre). Con el fixture, todo."""
+    from observatorio_mcp.busqueda import tiene
     if len(territorios) <= MUESTRA_TERRITORIOS:
         return indicadores, territorios
     territorios = [t for (t,) in con.execute(f"select id from territorios where {donde} order by id").fetchall()]
     con_valor = [c for (c,) in con.execute(
         "select distinct indicador from v_publicadas where territorio_id in (select unnest(?)) order by indicador",
         [territorios]).fetchall()]
-    return sorted(set(con_valor[::max(1, len(con_valor) // n_ind)]) | {"pob_total"}), territorios
+    # siempre pob_total y los calculados con microdatos (regla 7 de §4), si la base los tiene
+    calculados = {c for (c,) in con.execute(
+        "select i.codigo from indicadores i where i.codigo in (select unnest(?)) and "
+        + ("coalesce(i.es_calculado, false)" if tiene(con, "indicadores", "es_calculado") else "false"),
+        [con_valor]).fetchall()}
+    return sorted(set(con_valor[::max(1, len(con_valor) // n_ind)]) | {"pob_total"} | calculados), territorios
 
 
 def test_mcp14_todo_valor_devuelto_esta_en_observaciones(servidor, base):
@@ -719,8 +725,11 @@ def test_mcp_una_base_sin_calculos_sigue_andando(base, tmp_path):
     assert r["indicador"]["calculado"] is False and "margen_error_95" not in r["valores"][0]
     serie = llamar(s, "obtener_serie", {"indicador": "pob_mujeres", "territorio": "seccion/0701"})
     assert "margen_error_95" not in serie["tramos"][0]["puntos"][0]
-    # con los datos completos hay tasas derivadas (F4.2), que sí son `calculado`; ninguno lo es con microdatos
-    assert not any("etiqueta_calculo" in i for i in llamar(s, "buscar_indicadores", {"limite": 100})["indicadores"])
+    # sin la columna, `calculado` es solo el de las tasas derivadas (F4.2), y ninguno trae la etiqueta de microdatos
+    with duckdb.connect(str(base.ruta), read_only=True) as con:
+        derivado = dict(con.execute("select codigo, es_derivado from indicadores").fetchall())
+    filas = llamar(s, "buscar_indicadores", {"limite": 100})["indicadores"]
+    assert filas and all(i["calculado"] is bool(derivado[i["codigo"]]) and "etiqueta_calculo" not in i for i in filas)
 
 
 def test_mcp_la_etiqueta_del_calculo_es_la_de_la_app():
