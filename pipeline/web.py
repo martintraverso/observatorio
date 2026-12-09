@@ -723,16 +723,15 @@ def separar_educacion(f: dict, edu: set[str], titulos: dict[str, str] | None = N
              "indicadores": {k: f["indicadores"][k] for k in sorted({o["indicador"] for o in propias})},
              "capturas": {k: f["capturas"][k] for k in sorted(caps)},
              "fuentes": {k: f["fuentes"][k] for k in sorted({f["capturas"][c]["fuente_id"] for c in caps})}}
-    # M12.4b (#279, AC-V48): el título corto de cada cuadro (registro revisado) y el total del país que publica la
-    # fuente para cada indicador en su último año en esta ficha (la tarjeta dice «País: …»; nunca se suma, §4).
+    # M12.4b (#279, AC-V48): el título corto de cada cuadro (registro revisado). M14.1 (#357, AC-V58): la serie del
+    # total del país que publica la fuente, con todos sus años, para cada indicador de esta ficha (la línea punteada del
+    # gráfico, D-M14.4). Es el valor del país tal como se publica: nunca una suma (§4.1). La ficha del país no la lleva.
     cuadros = {i.get("cuadro") for i in parte["indicadores"].values()} - {None, ""}
     if titulos:
         parte["cuadros"] = {c: titulos[c] for c in sorted(cuadros) if c in titulos}
     if pais and f["nivel"] != "pais":
-        ultimo: dict[str, str] = {}
-        for o in propias:
-            ultimo[o["indicador"]] = max(ultimo.get(o["indicador"], ""), o["periodo"])
-        parte["pais"] = {k: {p: pais[k][p]} for k, p in sorted(ultimo.items()) if p in pais.get(k, {})}
+        propios = {o["indicador"] for o in propias}
+        parte["pais"] = {k: dict(sorted(pais[k].items())) for k in sorted(propios) if pais.get(k)}
     return principal, parte
 
 
