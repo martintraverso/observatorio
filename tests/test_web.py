@@ -432,7 +432,8 @@ def test_el_resumen_de_las_advertencias_llega_a_la_web(web):
 
 # ------------------------------------------------------------------ M11.1: catálogo de niveles (AC-N1…N3)
 
-CAMPOS_NIVEL = {"id", "etiqueta", "ayuda", "orden", "dibujable", "capa", "minzoom", "ambito", "dentro_de"}
+CAMPOS_NIVEL = {"id", "etiqueta", "ayuda", "orden", "dibujable", "capa", "minzoom", "ambito", "dentro_de",
+                "version_geo"}
 
 
 def test_catalogo_de_niveles_en_niveles_json(web, territorios):
@@ -443,7 +444,7 @@ def test_catalogo_de_niveles_en_niveles_json(web, territorios):
     assert [n["orden"] for n in cat] == sorted({n["orden"] for n in cat})  # sin repetidos, ya ordenado
     assert set(territorios.nivel) <= {n["id"] for n in cat}  # ningún nivel de la base queda fuera
     dib = [n["id"] for n in cat if n["dibujable"]]
-    assert dib == ["departamento", "municipio_mvd", "seccion", "barrio_mvd", "segmento"]
+    assert dib == ["departamento", "municipio_mvd", "seccional_policial", "seccion", "barrio_mvd", "segmento"]
     por_id = {n["id"]: n for n in cat}
     assert por_id["segmento"]["minzoom"] == 9 and por_id["departamento"]["minzoom"] is None
     assert {n["id"] for n in cat if n["ambito"] == "montevideo"} == {"municipio_mvd", "barrio_mvd", "ccz_mvd"}
