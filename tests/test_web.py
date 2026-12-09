@@ -759,17 +759,13 @@ def test_279_cada_cuadro_con_datos_tiene_titulo_corto(web):
 
 def test_279_cada_cuadro_del_registro_del_mec_tiene_titulo_corto():
     """#363: lo mismo sin datos completos (el fixture no trae todos los cuadros): cada cuadro del registro del anuario
-    con columnas mapeadas a indicadores tiene título corto. Faltaban los II-8 (#317) y datos.yml no publicaba."""
+    tiene título corto, también los que se cargan aparte (II-7.2.8). Faltaban los II-8 (#317) y datos.yml no publicaba."""
     import yaml
     from web import titulos_de_cuadros
 
     raiz = Path(__file__).resolve().parents[1]
     cuadros = yaml.safe_load((raiz / "fuentes" / "mec_anuario_educacion.yml").read_text(encoding="utf-8"))["cuadros"]
-
-    def mapeado(c: dict) -> bool:
-        return any(isinstance(x, dict) and x.get("id") for cols in (c.get("mapeo") or {}).values() for x in (cols or []))
-
-    assert sorted(c for c, d in cuadros.items() if mapeado(d) and c not in titulos_de_cuadros()) == []
+    assert sorted(set(cuadros) - set(titulos_de_cuadros())) == []
 
 
 def test_279_el_registro_de_titulos_rechaza_uno_invalido(tmp_path):
