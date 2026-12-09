@@ -10,11 +10,16 @@ from pathlib import Path
 
 import geopandas as gpd
 import pytest
+import shapely
 import web as w
-from conftest import CON_PMTILES
+from conftest import CON_PMTILES, MODO
 from shapely.geometry import box
 from test_ech_cargar import completar_departamentos
 from test_mi_seccionales import correr
+
+# Con datos completos la salida ya trae las seccionales del MI cuando estén capturadas (#365); copiarla entera y correr
+# web.py otra vez sumaría minutos a datos.yml. La lógica se prueba con el fixture.
+pytestmark = pytest.mark.skipif(MODO != "fixture", reason="corre con el fixture")
 
 CODIGOS = {"0110", "0116", "0328", "1001", "1101", "1801"}
 
@@ -72,6 +77,8 @@ def test_ac_c3_indice_y_fichas(salida_web):
 def test_ac_c3_geojson_y_descargas_como_geometria_del_mi(salida_web):
     gj = leer(salida_web / "web" / "seccional_policial.geojson")
     assert {f["properties"]["codigo"] for f in gj["features"]} == CODIGOS
+    # Simplificada como cobertura: sin solapes ni huecos nuevos entre seccionales vecinas
+    assert shapely.coverage_is_valid(shapely.from_geojson([json.dumps(f["geometry"]) for f in gj["features"]]))
     archivos = {a["nombre"]: a for a in leer(salida_web / "web" / "descargas.json")["archivos"]}
     for nombre in ("territorios_seccional_policial.parquet", "territorios_seccional_policial.geojson"):
         assert "Ministerio del Interior" in archivos[nombre]["descripcion"], nombre
@@ -89,7 +96,11 @@ def test_ac_c3_capa_en_el_pmtiles_con_atribucion_del_mi(salida_web):
     assert "Seccionales: Ministerio del Interior" in meta["attribution"]
 
 
-def test_sin_seccionales_la_atribucion_es_solo_del_ine():
-    """La atribución del MI va solo si la capa está (el fixture de la sesión no tiene seccionales)."""
-    assert w.ATRIBUCION == "Límites: INE, unidades geoestadísticas 2023"
-    assert w.ATRIBUCION_MI == "Seccionales: Ministerio del Interior"
+@pytest.mark.skipif(not CON_PMTILES, reason="sin tippecanoe")
+def test_sin_seccionales_la_atribucion_es_solo_del_ine(web):
+    """La atribución del MI va solo si la capa está: la salida de la sesión no tiene seccionales."""
+    from pmtiles.reader import MmapSource, Reader
+
+    with open(web / "territorios.pmtiles", "rb") as f:
+        meta = Reader(MmapSource(f)).metadata()
+    assert meta["attribution"] == w.ATRIBUCION and "seccional_policial" not in {c["id"] for c in meta["vector_layers"]}
