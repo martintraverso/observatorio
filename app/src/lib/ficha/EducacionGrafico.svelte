@@ -93,9 +93,7 @@
 
 		<!-- AC-V56: con un solo año, la cifra de arriba alcanza (sin gráfico, R6) -->
 		{#if puntos.length > 1}
-			{#key c.cuadro}
-				<GraficoCuadro tramos={c.tramos} unidad={c.principal?.unidad ?? ''} cortes={c.cortes} maximo={4000} {alto} />
-			{/key}
+			<GraficoCuadro tramos={c.tramos} unidad={c.principal?.unidad ?? ''} cortes={c.cortes} maximo={4000} {alto} />
 		{/if}
 
 		<button

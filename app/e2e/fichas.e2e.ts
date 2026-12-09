@@ -700,8 +700,12 @@ test('AC-V60 y AC-V50 (revisión de #278): abrir el detalle de II-2.2.12 en la f
 	const boton = s.getByRole('button', { name: 'Detalle del cuadro II-2.2.12' });
 	await boton.click();
 	await expect(boton).toHaveAttribute('aria-expanded', 'true');
-	const filas = s.locator('#detalle-II-2\\.2\\.12 tbody tr');
+	// la tabla de aperturas (la primera del detalle; la serie del gráfico va aparte): un grado por fila, con su año anterior
+	const aperturas = s.locator('#detalle-II-2\\.2\\.12 table').first();
+	const filas = aperturas.locator('tbody tr');
 	expect(await filas.count()).toBeGreaterThan(1);
+	await expect(aperturas.locator('thead th')).toHaveCount(3);
+	for (const fila of await filas.all()) await expect(fila.locator('td').first()).not.toHaveText('');
 	expect(errores).toEqual([]);
 	await expect(s.getByRole('button', { name: /^Detalle del cuadro/ })).toBeVisible(); // la sección sigue
 });
@@ -750,6 +754,22 @@ test('AC-V54, AC-V55, AC-V56 y AC-V64 (M14.4a): un gráfico grande y dos selects
 	if (ancho >= 1280) expect((await s.boundingBox())!.height).toBeLessThanOrEqual(900);
 	const desborde = await s.evaluate((e) => [e, ...e.querySelectorAll('*')].filter((x) => getComputedStyle(x).display !== 'inline' && x.scrollWidth > x.clientWidth + 1).length);
 	expect(desborde).toBe(0);
+});
+
+test('AC-V55: después de «Copiar enlace», cambiar de nivel se sigue anunciando', async ({ page }) => {
+	await floresConEducacion(page);
+	const s = page.locator('#educacion');
+	const nivel = s.getByLabel('Nivel', { exact: true });
+	await expect(nivel).toBeVisible();
+	await page.getByRole('button', { name: 'Copiar enlace' }).click();
+	await expect(page.getByRole('status').filter({ hasText: /^(Enlace copiado\.|No se pudo copiar)/ })).toHaveCount(1);
+	await nivel.selectOption('Media básica');
+	await expect(page.getByRole('status').filter({ hasText: 'Cuadro: Liceos y escuelas de media básica' })).toHaveCount(1);
+	// otro cambio también se anuncia, y el select toma el foco del teclado (es un `<select>` nativo)
+	await nivel.selectOption('Primaria');
+	await expect(page.getByRole('status').filter({ hasText: 'Cuadro: Matrícula en primaria común' })).toHaveCount(1);
+	await nivel.focus();
+	await expect(nivel).toBeFocused();
 });
 
 test('#281 (AC-G4, R4): la ficha del país con su educación no desborda a lo ancho, aunque un indicador tenga un nombre largo', async ({ page }) => {

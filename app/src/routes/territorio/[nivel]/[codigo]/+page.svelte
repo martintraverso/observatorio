@@ -135,7 +135,8 @@
 	let url = $state('');
 	let mensaje = $state('');
 	// M14.4a (#371, AC-V55): lo que anuncia la sección Educación, en la misma región viva
-	let anuncioEdu = $state('');
+	// Guarda de qué ficha es: al pasar a otra ficha no se relee el «Cuadro: …» de la anterior.
+	let anuncioEdu = $state({ id: '', texto: '' });
 	let textoCita = $derived(url ? cita(f, url, new Date()) : '');
 
 	onMount(() => {
@@ -250,7 +251,7 @@
 			<a class="boton" href="#citar">Cómo citar</a>
 		</div>
 		<!-- también lo que cambia solo en la sección Educación (AC-V55: «Cuadro: …» al cambiar de nivel) -->
-		<p class="visualmente-oculto" role="status" aria-live="polite">{mensaje || anuncioEdu}</p>
+		<p class="visualmente-oculto" role="status" aria-live="polite">{mensaje || (anuncioEdu.id === data.ficha.id ? anuncioEdu.texto : '')}</p>
 		{#if mensaje}<p class="suave mensaje" aria-hidden="true">{mensaje}</p>{/if}
 	</div>
 	<!-- Las regiones (F3.2) no tienen geometría: sin mapa de ubicación (AC-I23 completa la ficha en F3.7) -->
@@ -338,7 +339,16 @@
 			{/if}
 		{/if}
 		{#if educacion.length}
-			<EducacionGrafico niveles={educacion} anunciar={(t) => (anuncioEdu = t)} />
+			<!-- otra ficha, otra sección: el nivel, el cuadro y el detalle abierto no pasan de una ficha a otra -->
+			{#key data.ficha.id}
+				<EducacionGrafico
+					niveles={educacion}
+					anunciar={(t) => {
+						mensaje = ''; // el último aviso es el que se lee (AC-V55): «Enlace copiado.» no lo tapa
+						anuncioEdu = { id: data.ficha.id, texto: t };
+					}}
+				/>
+			{/key}
 			<!-- AC-E32: el catálogo de los cuadros del anuario -->
 			<p class="suave"><a href={resolve('/educacion')}>Catálogo de educación: todos los cuadros del anuario</a></p>
 		{/if}

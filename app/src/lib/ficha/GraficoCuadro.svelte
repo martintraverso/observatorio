@@ -14,7 +14,7 @@
 		alto = 220
 	}: { tramos: { anio: string; valor: number }[][]; unidad: string; cortes?: string[]; maximo?: number; alto?: number } = $props();
 
-	// se dibuja a su ancho real (entre 280 y 720 px): el texto no se agranda ni se achica con el lienzo
+	// se dibuja a su ancho real (entre 280 px y `maximo`): el texto no se agranda ni se achica con el lienzo
 	let ancho = $state(560);
 	let W = $derived(Math.max(280, Math.min(maximo, ancho)));
 	let H = $derived(alto);
