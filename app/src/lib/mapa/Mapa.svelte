@@ -27,7 +27,7 @@
 		/** codigo -> valor del indicador y período elegidos, en el nivel elegido. */
 		valores: Record<string, number | null>;
 		clases: Clases | null;
-		/** id del territorio seleccionado ("INE-2023/seccion/1605"), o null. */
+		/** id del territorio seleccionado («INE-2023/seccion/1605», «MI-2025/seccional_policial/0110»), o null. */
 		seleccionado: string | null;
 		onseleccionar: (id: string) => void;
 		onzoom?: (zoom: number) => void;

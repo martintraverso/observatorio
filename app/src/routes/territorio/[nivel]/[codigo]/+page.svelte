@@ -177,7 +177,7 @@
 
 <svelte:head>
 	<title>{f.nombre} · {NOMBRE_NIVEL[f.nivel]} · {NOMBRE_SITIO}</title>
-	<meta name="description" content="Datos de {f.nombre} ({NOMBRE_NIVEL[f.nivel].toLowerCase()}, código INE {f.codigo}) con su fuente." />
+	<meta name="description" content="Datos de {f.nombre} ({NOMBRE_NIVEL[f.nivel].toLowerCase()}, {rotuloCodigo(f.nivel).replace('Código', 'código')} {f.codigo}) con su fuente." />
 </svelte:head>
 
 <nav aria-label="Ubicación" class="migas">
@@ -514,7 +514,7 @@
 	</ul>
 
 	<h3 id="citar">Cómo citar</h3>
-	<blockquote class="cita">{textoCita || `Observatorio Uruguay. «${f.nombre}» (${NOMBRE_NIVEL[f.nivel].toLowerCase()}, código INE ${f.codigo}).`}</blockquote>
+	<blockquote class="cita">{textoCita || `Observatorio Uruguay. «${f.nombre}» (${NOMBRE_NIVEL[f.nivel].toLowerCase()}, ${rotuloCodigo(f.nivel).replace('Código', 'código')} ${f.codigo}).`}</blockquote>
 	<button type="button" class="boton" onclick={() => copiar(textoCita, 'Cita copiada.')} disabled={!textoCita}>
 		Copiar cita
 	</button>

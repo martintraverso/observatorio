@@ -112,7 +112,8 @@ describe('AC-C30 y AC-C3 (#307): las seccionales del MI se buscan por nombre; un
 		expect(conSeccionales.porCodigo('1605')?.id).toBe('INE-2023/seccion/1605');
 		expect(conSeccionales.buscar('1605')[0].t.id).toBe('INE-2023/seccion/1605');
 	});
-	it('un nivel que no está en el orden va al final, nunca primero', () => {
-		expect(conSeccionales.buscar('san jose').map((r) => r.t.nivel)[0]).toBe('departamento');
+	it('un nivel que no está en el orden (municipio) va al final, nunca primero, si empata en puntaje', () => {
+		const b2 = crearBuscador([t('municipio_mvd', '05', 'Municipio CH', '01', null), t('ccz_mvd', '05', 'CCZ 5', '01', null)]);
+		expect(b2.buscar('05').map((r) => r.t.nivel)).toEqual(['ccz_mvd', 'municipio_mvd']);
 	});
 });

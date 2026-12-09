@@ -77,7 +77,6 @@ export function encuadreNivel(catalogo: NivelCatalogo[], nivel: string): 'montev
 	return n?.dentro_de.includes('departamento') ? 'departamento' : 'pais';
 }
 
-/** Zoom desde el que se dibuja el nivel (0 si no tiene mínimo). Reemplaza la constante de los segmentos. */
 /** AC-C30 (#307): id de un territorio con la versión de geometría de su nivel («MI-2025/seccional_policial/1001»). */
 export function idTerritorio(catalogo: NivelCatalogo[], nivel: string, codigo: string): string {
 	return `${catalogo.find((n) => n.id === nivel)?.version_geo ?? 'INE-2023'}/${nivel}/${codigo}`;
@@ -88,6 +87,7 @@ export function atribucionMapa(nivel: string | null): string {
 	return nivel === 'seccional_policial' ? `${ATRIBUCION_MAPA} · Seccionales: Ministerio del Interior` : ATRIBUCION_MAPA;
 }
 
+/** Zoom desde el que se dibuja el nivel (0 si no tiene mínimo). Reemplaza la constante de los segmentos. */
 export function zoomMinimo(catalogo: NivelCatalogo[], nivel: string): number {
 	return catalogo.find((n) => n.id === nivel)?.minzoom ?? 0;
 }

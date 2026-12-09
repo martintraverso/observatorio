@@ -680,7 +680,7 @@ test('AC-C30 y AC-C31 (#307): la pestaña de seccionales de Flores lleva a la fi
 		const r = await route.fetch({ url: route.request().url().replace('seccional_policial/0701', 'seccion/0701') });
 		const f = await r.json();
 		// sin población: nunca se suma hacia arriba ni se reparte (SYSTEM.md §4)
-		await route.fulfill({ response: r, json: { ...f, ...SEC, version_geo: 'MI-2025', contenidos: {}, relaciones: [], observaciones: [], indicadores: {} } });
+		await route.fulfill({ response: r, json: { ...f, ...SEC, version_geo: 'MI-2025', contenidos: {}, relaciones: [], observaciones: [], indicadores: {}, capturas: {}, fuentes: {} } });
 	});
 	await irAFlores(page);
 	const pestana = page.getByRole('tab', { name: 'Seccional policial (1)' });
@@ -691,7 +691,9 @@ test('AC-C30 y AC-C31 (#307): la pestaña de seccionales de Flores lleva a la fi
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Seccional 1');
 	await expect(page.locator('.chip').filter({ hasText: /^Código / })).toHaveText('Código MI 0701');
 	await expect(page.getByRole('navigation', { name: 'Ubicación' })).toContainText('Flores');
-	await expect(page.getByText(/Código INE 0701/)).toHaveCount(0);
+	// ni en el chip, ni en la cita prerenderizada, ni en la meta descripción
+	await expect(page.getByText(/c[oó]digo INE 0701/i)).toHaveCount(0);
+	await expect(page.locator('meta[name="description"]').last()).toHaveAttribute('content', /código MI 0701/);
 	await expect(page.getByText(/Superficie: a partir de la geometría del Ministerio del Interior/)).toBeVisible();
 });
 
