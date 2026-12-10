@@ -13,7 +13,8 @@ sha256, la fecha de descarga y si es la versión vigente (AC-L1, AC-L3):
 - El registro se guarda después de cada captura nueva, así una corrida cortada no lo deja inconsistente.
 - Si un original guardado ya no coincide con su sha256, la captura falla: los originales son inmutables.
 
-La carga en `observaciones` es de F2.5c (#58); subir los originales al release `crudos`, de F2.5d (#59).
+La carga en `observaciones` es de F2.5c (#58); subir los originales al release `crudos`, de F2.5d (#59). El workflow
+de datos corre esta captura cada semana y sube lo nuevo a `crudos` (F2.7, #46).
 
 Uso: python pipeline/ech_captura.py [--crudo datos/crudo] [--revisar] [--limite N]
 """
