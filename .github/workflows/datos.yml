@@ -60,6 +60,20 @@ jobs:
       - name: Conseguir originales
         run: python scripts/conseguir_originales.py --crudo datos/crudo
 
+      # F2.7 (#46, AC-L22): los informes mensuales de mercado de trabajo del INE. «Conseguir originales» ya armó
+      # ech_mt/ desde crudos, así que solo se baja lo que el descubrimiento encuentra y no está en el registro (el
+      # informe del mes nuevo, o otra versión con otra URL); «Procesar» lo carga. Si el INE no responde, el paso falla
+      # (pipefail) y la corrida sigue con lo que ya está en crudos.
+      - name: Capturar mercado de trabajo (INE)
+        timeout-minutes: 15
+        continue-on-error: true
+        shell: bash
+        run: python pipeline/ech_captura.py --crudo datos/crudo | tee -a "$GITHUB_STEP_SUMMARY"
+
+      # Lo nuevo va a «crudos» antes de procesar. Sin informes nuevos no sube nada.
+      - name: Subir informes nuevos de mercado de trabajo a crudos
+        run: python scripts/crudos_carpeta.py subir --crudo datos/crudo --carpeta ech_mt
+
       # F3.6 (#130, AC-I19): las planillas de ingresos del INE se capturan en cada corrida. Una planilla que da
       # error queda en el registro y no frena nada; una que cambió es una captura nueva, que «Procesar» carga.
       # Si el INE no responde, la corrida sigue con lo que ya está en crudos (el registro se escribe después de cada
