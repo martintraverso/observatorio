@@ -737,7 +737,10 @@ test('AC-V60 y AC-V50 (revisión de #278): abrir el detalle de II-2.2.12 en la f
 	const filas = aperturas.locator('tbody tr');
 	expect(await filas.count()).toBeGreaterThan(1);
 	await expect(aperturas.locator('thead th')).toHaveCount(3);
-	for (const fila of await filas.all()) await expect(fila.locator('td').first()).not.toHaveText('');
+	// #386: una sola lectura de todas las primeras celdas (con los datos completos son más de 60 filas y un expect por fila
+	// pasa los 90 s en WebKit); la tabla ya está dibujada (el conteo de arriba)
+	const primeras = await filas.evaluateAll((rs) => rs.map((r) => r.querySelector('td')?.textContent ?? ''));
+	expect(primeras.filter((t) => t.trim() === '')).toEqual([]);
 	expect(errores).toEqual([]);
 	await expect(s.getByRole('button', { name: /^Detalle del cuadro/ })).toBeVisible(); // la sección sigue
 });
