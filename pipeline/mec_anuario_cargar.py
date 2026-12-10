@@ -74,7 +74,7 @@ def leer_anuario(xlsx: bytes, anio: int, fuente: dict, sin_dato: set | None = No
         c = mec.parsear_cuadro(xlsx, cod, anio, mapeo, e["tipos"][anio], (e.get("categorias_segundas") or {}).get(anio, ()),
                                e.get("secciones_por_institucion"), e.get("solo_filas") or (),
                                e.get("filas_de_establecimiento"), e.get("rotulos_de_fila"), e.get("grupos_por_fila") or (),
-                               bool(e.get("solo_enteros")))
+                               bool(e.get("solo_enteros")), (e.get("filas_sin_rotulo") or {}).get(anio))
         partes.append(c.datos)
         if sin_dato is not None:
             sin_dato.update(c.sin_dato_claves)
@@ -512,11 +512,14 @@ def cuadros_reporte(fuente: dict, faltan: list[str]) -> list[str]:
     """AC-E24: cuadros mapeados (se cargan), listados sin carga (ola 2 o con motivo) y faltantes."""
     cuadros = fuente["cuadros"]
     mapeados = sorted(c for c, e in cuadros.items() if e.get("ola") == 1 and any((e.get("mapeo") or {}).values()))
-    sin_carga = {c: e for c, e in cuadros.items() if c not in mapeados}
+    aparte = sorted(c for c, e in cuadros.items() if c not in mapeados and e.get("se_carga_aparte"))  # #301: II-7.2.8
+    sin_carga = {c: e for c, e in cuadros.items() if c not in mapeados and c not in aparte}
     motivos = collections.Counter("ola 2 (F4.8)" if e.get("ola") == 2 else "sin mapeo" for e in sin_carga.values())
     salteados = [f"{c} {a}: {m}" for c, e in cuadros.items() for a, m in (e.get("sin_cargar") or {}).items()]
-    return ["### Cuadros (AC-E24)", "", f"Mapeados y cargados (ola 1): {len(mapeados)}. Listados sin carga: "
-            f"{len(sin_carga)} ({', '.join(f'{n} {k}' for k, n in motivos.items())}). Faltantes: {len(faltan)}.",
+    detalle = f" ({', '.join(f'{n} {k}' for k, n in motivos.items())})" if motivos else ""
+    return ["### Cuadros (AC-E24)", "", f"Mapeados y cargados (ola 1): {len(mapeados)}"
+            + (f" + {len(aparte)} aparte ({', '.join(aparte)})" if aparte else "")
+            + f". Listados sin carga: {len(sin_carga)}{detalle}. Faltantes: {len(faltan)}.",
             *[f"- {f}" for f in faltan],
             *([f"Cuadros-año de la ola 1 sin cargar: {'; '.join(salteados)}."] if salteados else [])]
 

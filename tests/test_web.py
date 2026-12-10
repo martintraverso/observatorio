@@ -7,12 +7,13 @@ import json
 import re
 import subprocess
 import sys
+from pathlib import Path
 
 import geopandas as gpd
 import pytest
 import shapely
 from pmtiles.reader import MmapSource, Reader, all_tiles
-from web import GEOJSON, GRUPOS_COBERTURA, PMTILES_MINZOOM, SIN_GEOMETRIA, agujeros, plegar
+from web import GEOJSON, GRUPOS_COBERTURA, PMTILES_MINZOOM, SIN_GEOMETRIA, agujeros, fuera_de_la_seccion, plegar
 
 from comun.huella import sha256_archivo
 
@@ -310,11 +311,13 @@ def test_csv_de_observaciones(salida, con):
                           dtype={"codigo": str, "periodo": str, "periodo_inicio": str, "periodo_fin": str})
     assert list(csv.columns) == ["territorio_id", "nivel", "codigo", "nombre", "indicador", "periodo", "periodo_inicio",
                                  "periodo_fin", "tipo_periodo", "valor", "unidad", "es_estimado", "fuente",
-                                 "archivo_origen", "sha256", "cuadro", "es_derivado"]
+                                 "archivo_origen", "sha256", "cuadro", "es_derivado", "es_calculado", "metodo",
+                                 "margen_error_95"]
     assert len(csv) == con.execute("""select count(*) from observaciones o
         join capturas c on c.id = o.captura_id join fuentes f on f.id = c.fuente_id and f.estado = 'activa'""").fetchone()[0]  # lo que muestra la app (fuentes activas)
     # valor puede venir vacío si el INE no lo publica (barrio 'N/a', código 1000000); el resto no.
-    assert csv.drop(columns=['valor', 'cuadro']).notna().all().all()  # cuadro: solo en los valores del MEC
+    # cuadro: solo en los valores del MEC; método y margen: solo en los calculados con microdatos (AC-I33)
+    assert csv.drop(columns=['valor', 'cuadro', 'metodo', 'margen_error_95']).notna().all().all()
     flores = csv[(csv.territorio_id == "INE-2023/departamento/07") & (csv.indicador == "pob_total")]
     assert flores.valor.tolist() == [26271] and flores.unidad.tolist() == ["personas"]
     assert flores[["periodo_inicio", "periodo_fin", "tipo_periodo"]].values.tolist() == [["2023-01-01", "2023-01-01", "censo"]]
@@ -429,7 +432,8 @@ def test_el_resumen_de_las_advertencias_llega_a_la_web(web):
 
 # ------------------------------------------------------------------ M11.1: catálogo de niveles (AC-N1…N3)
 
-CAMPOS_NIVEL = {"id", "etiqueta", "ayuda", "orden", "dibujable", "capa", "minzoom", "ambito", "dentro_de"}
+CAMPOS_NIVEL = {"id", "etiqueta", "ayuda", "orden", "dibujable", "capa", "minzoom", "ambito", "dentro_de",
+                "version_geo"}
 
 
 def test_catalogo_de_niveles_en_niveles_json(web, territorios):
@@ -440,7 +444,7 @@ def test_catalogo_de_niveles_en_niveles_json(web, territorios):
     assert [n["orden"] for n in cat] == sorted({n["orden"] for n in cat})  # sin repetidos, ya ordenado
     assert set(territorios.nivel) <= {n["id"] for n in cat}  # ningún nivel de la base queda fuera
     dib = [n["id"] for n in cat if n["dibujable"]]
-    assert dib == ["departamento", "municipio_mvd", "seccion", "barrio_mvd", "segmento"]
+    assert dib == ["departamento", "municipio_mvd", "seccional_policial", "seccion", "barrio_mvd", "segmento"]
     por_id = {n["id"]: n for n in cat}
     assert por_id["segmento"]["minzoom"] == 9 and por_id["departamento"]["minzoom"] is None
     assert {n["id"] for n in cat if n["ambito"] == "montevideo"} == {"municipio_mvd", "barrio_mvd", "ccz_mvd"}
@@ -731,18 +735,50 @@ def test_283_el_renombre_de_2024_de_ii_2_2_17_corta_la_serie_con_su_motivo():
 
 
 def test_279_la_parte_de_educacion_trae_titulos_cortos_y_el_total_del_pais():
-    """AC-V48 (#279): el educacion.json de una ficha trae el título corto de cada cuadro (registro revisado) y el total
-    del país publicado de cada indicador en su último año en la ficha; la del país no lo repite."""
+    """AC-V48 (#279) y AC-V58 (M14.1, #357): el educacion.json de una ficha trae el título corto de cada cuadro
+    (registro revisado) y la serie del total del país publicado de cada indicador de la ficha, con todos sus años, también
+    los que el territorio no tiene; la del país no la repite."""
     from web import separar_educacion
 
     f = {"nivel": "departamento", "padres": [], "contenidos": {},
          "observaciones": [{"indicador": "e", "periodo": "2023", "captura_id": "c"}, {"indicador": "e", "periodo": "2024", "captura_id": "c"}],
          "indicadores": {"e": {"cuadro": "II-2.2.1"}}, "capturas": {"c": {"fuente_id": "mec"}}, "fuentes": {"mec": {}}}
-    _, parte = separar_educacion(f, {"e"}, {"II-2.2.1": "Matrícula en primaria común"}, {"e": {"2023": 1.0, "2024": 2.0}})
+    pais = {"e": {"2024": 2.0, "2022": 0.5, "2023": 1.0}, "otro": {"2024": 9.0}}
+    _, parte = separar_educacion(f, {"e", "otro"}, {"II-2.2.1": "Matrícula en primaria común"}, pais)
     assert parte["cuadros"] == {"II-2.2.1": "Matrícula en primaria común"}
-    assert parte["pais"] == {"e": {"2024": 2.0}}
+    assert parte["pais"] == {"e": {"2022": 0.5, "2023": 1.0, "2024": 2.0}}  # todos los años, en orden; solo los de la ficha
+    assert list(parte["pais"]["e"]) == ["2022", "2023", "2024"]
     _, del_pais = separar_educacion({**f, "nivel": "pais"}, {"e"}, {}, {"e": {"2024": 2.0}})
     assert "pais" not in del_pais
+
+
+def test_m14_1_la_serie_del_pais_es_la_publicada_y_pesa_poco(web, modo):
+    """AC-V58 (data) y AC-V62 (M14.1, #357): en cada educacion.json de departamento, región o país, `pais` trae, para
+    cada indicador de la ficha que el país publica, todos los años del país, copiados de la ficha del país (nunca una
+    suma). La ficha del país no lo lleva. Peso: `pais` es como mucho el 25 % del resto del archivo, así que agregarlo
+    no lo hace crecer más que eso."""
+    del_pais = web / "fichas" / "pais" / "UY" / "educacion.json"
+    if not del_pais.exists():
+        assert modo != "completo", "con datos completos la ficha del país tiene educación"
+        pytest.skip("el fixture no tiene educación en la salida de la sesión")
+    p = json.loads(del_pais.read_text(encoding="utf-8"))
+    assert "pais" not in p
+    serie: dict[str, dict[str, float]] = {}
+    for o in p["observaciones"]:
+        if o["valor"] is not None:
+            serie.setdefault(o["indicador"], {})[o["periodo"]] = o["valor"]
+    revisados = 0
+    for nivel in ("departamento", "region"):
+        for archivo in sorted((web / "fichas" / nivel).glob("*/educacion.json")):
+            texto = archivo.read_text(encoding="utf-8")
+            d = json.loads(texto)
+            propios = {o["indicador"] for o in d["observaciones"]}
+            assert d.get("pais", {}) == {k: serie[k] for k in sorted(propios) if k in serie}, archivo
+            sin_pais = len(json.dumps({k: v for k, v in d.items() if k != "pais"}, ensure_ascii=False,
+                                      separators=(",", ":")))
+            assert len(texto) - sin_pais <= 0.25 * sin_pais, archivo
+            revisados += 1
+    assert revisados
 
 
 def test_279_cada_cuadro_con_datos_tiene_titulo_corto(web):
@@ -754,6 +790,17 @@ def test_279_cada_cuadro_con_datos_tiene_titulo_corto(web):
     assert {c["cuadro"] for c in cat} <= set(titulos)
 
 
+def test_279_cada_cuadro_del_registro_del_mec_tiene_titulo_corto():
+    """#363: lo mismo sin datos completos (el fixture no trae todos los cuadros): cada cuadro del registro del anuario
+    tiene título corto, también los que se cargan aparte (II-7.2.8). Faltaban los II-8 (#317) y datos.yml no publicaba."""
+    import yaml
+    from web import titulos_de_cuadros
+
+    raiz = Path(__file__).resolve().parents[1]
+    cuadros = yaml.safe_load((raiz / "fuentes" / "mec_anuario_educacion.yml").read_text(encoding="utf-8"))["cuadros"]
+    assert sorted(set(cuadros) - set(titulos_de_cuadros())) == []
+
+
 def test_279_el_registro_de_titulos_rechaza_uno_invalido(tmp_path):
     import pytest
     from web import ErrorRegistroMapa, titulos_de_cuadros
@@ -763,3 +810,25 @@ def test_279_el_registro_de_titulos_rechaza_uno_invalido(tmp_path):
         p.write_text(malo + "\n", encoding="utf-8")
         with pytest.raises(ErrorRegistroMapa):
             titulos_de_cuadros(p)
+
+
+def test_381_fuera_de_la_seccion(web, modo, tmp_path):
+    """#381 (mantenedor): un indicador de `fuera_de_la_seccion` sigue en la ficha (y su CSV) con `en_seccion: false`,
+    y con su nota; los demás no llevan la clave."""
+    reg = tmp_path / "reg.yml"
+    reg.write_text("fuera_de_la_seccion:\n  x: motivo\n", encoding="utf-8")
+    assert fuera_de_la_seccion(reg) == {"x": "motivo"}
+    ocultos = fuera_de_la_seccion()
+    assert ocultos and all(len(m) > 20 for m in ocultos.values())
+    vistos = 0
+    for path in (web / "fichas").glob("*/*/educacion.json"):
+        ind = json.loads(path.read_text(encoding="utf-8"))["indicadores"]
+        for codigo, i in ind.items():
+            assert ("en_seccion" in i) == (codigo in ocultos), f"{path}: {codigo}"
+            if codigo in ocultos:
+                vistos += 1
+                assert i["en_seccion"] is False and i["aviso_seccion"] == ocultos[codigo] and "#" not in i["aviso_seccion"]
+    if modo == "completo":
+        assert vistos >= 19  # la columna «M» de II-2.2.17 está en cada departamento
+        catalogo = {i["codigo"] for i in json.loads((web / "indicadores.json").read_text(encoding="utf-8"))}
+        assert set(ocultos) <= catalogo, "fuera_de_la_seccion nombra indicadores que no existen"

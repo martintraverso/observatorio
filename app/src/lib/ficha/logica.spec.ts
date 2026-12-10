@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Ficha, Observacion } from '../datos';
 import {
+	ingresosCalculados,
 	cita,
 	consultaMapa,
 	CORTE_SIN_MOTIVO,
@@ -371,6 +372,22 @@ describe('F4.7b1: educación en la ficha (AC-E27, AC-E28, AC-E29)', () => {
 		expect(rendimiento.principal?.unidad).toBe('%');
 	});
 
+	it('#381: un indicador con en_seccion false no aparece en la sección', () => {
+		const g = {
+			capturas: { c24: { archivo: 'mec_anuario/2024.xlsx' } },
+			indicadores: {
+				t: ind('t', 'II-2.2.17', 'TOTAL'),
+				m: ind('m', 'II-2.2.17', 'PÚBLICA/SEXO/M', { en_seccion: false, aviso_seccion: 'No se muestra la columna «M».' }),
+				solo: ind('solo', 'II-2.2.18', 'TOTAL', { en_seccion: false })
+			},
+			observaciones: [o('t', '2024', 100), o('m', '2024', 6560), o('solo', '2024', 5)]
+		} as never;
+		const cs = cuadrosEducacion(g).flatMap((n) => n.grupos.flatMap((x) => x.cuadros));
+		expect(cs.map((c) => c.cuadro)).toEqual(['II-2.2.17']);
+		expect(cs[0].aperturas).toEqual([]);
+		expect(cs[0].nota).toBe('Fuente: DIEE. No se muestra la columna «M».');
+	});
+
 	it('la apertura se lee sin mayúsculas sostenidas ni barras, sin cambiar sus palabras', () => {
 		expect(rutaLegible('FORMA DE ADMINISTRACIÓN/PRIVADA/SEXO/M')).toBe('Forma de administración · Privada · Sexo · M');
 		expect(rutaLegible('TIPO DE CURSO/Articulación/RENDIMIENTO/Promovido')).toBe('Tipo de curso · Articulación · Rendimiento · Promovido');
@@ -494,5 +511,68 @@ describe('F4.7b1: educación en la ficha (AC-E27, AC-E28, AC-E29)', () => {
 	it('AC-E28: las fichas más chicas dicen «Educación: datos por departamento»', () => {
 		expect(textoEnPadre(['Educación'], 'departamento')).toBe('Educación: datos por departamento');
 		expect(textoEnPadre(['Trabajo'], 'departamento')).toBe('Trabajo: se publica por departamento');
+	});
+});
+
+describe('F3.9c2b (AC-I32): ingresos calculados con microdatos en la ficha', () => {
+	const obs = (indicador: string, periodo: string, valor: number, extra = {}) =>
+		({ indicador, periodo, periodo_inicio: `${periodo}-01-01`, periodo_fin: `${periodo}-12-31`, tipo_periodo: 'anio', valor, es_estimado: false, captura_id: 'c', ...extra }) as Observacion;
+	const calc = { es_calculado: true, unidad: 'pesos corrientes por mes' };
+	const ficha = (observaciones: Observacion[]) =>
+		({
+			observaciones,
+			indicadores: {
+				ing_hogar_medio_sagu_svl_calc: { codigo: 'ing_hogar_medio_sagu_svl_calc', ...calc },
+				ing_pc_medio_sagu_svl_calc: { codigo: 'ing_pc_medio_sagu_svl_calc', ...calc },
+				ing_hogar_medio_sagu_svl: { codigo: 'ing_hogar_medio_sagu_svl', unidad: 'pesos corrientes por mes' }
+			}
+		}) as unknown as Ficha;
+
+	it('el último año de cada calculado, por hogar primero, con su margen', () => {
+		const r = ingresosCalculados(
+			ficha([
+				obs('ing_pc_medio_sagu_svl_calc', '2025', 40696.7, { margen_error_95: 847.7 }),
+				obs('ing_hogar_medio_sagu_svl_calc', '2024', 100000, { margen_error_95: 2000 }),
+				obs('ing_hogar_medio_sagu_svl_calc', '2025', 109985.6, { margen_error_95: 2197.2 })
+			])
+		);
+		expect(r.map((x) => [x.medida, x.observacion.periodo, x.observacion.margen_error_95])).toEqual([
+			['Por hogar', '2025', 2197.2],
+			['Per cápita', '2025', 847.7]
+		]);
+		expect(r.every((x) => x.referencia === null)).toBe(true); // fuera de Montevideo el INE no publica la variante
+	});
+
+	it('la cifra del INE del mismo año y variante va como referencia (Montevideo)', () => {
+		const ine = obs('ing_hogar_medio_sagu_svl', '2025', 110868.5);
+		const r = ingresosCalculados(
+			ficha([obs('ing_hogar_medio_sagu_svl', '2024', 1), ine, obs('ing_hogar_medio_sagu_svl_calc', '2025', 109985.6)])
+		);
+		expect(r[0].referencia).toBe(ine);
+	});
+
+	it('el Interior sigue como referencia del INE aunque el departamento tenga ingresos calculados', () => {
+		const f = {
+			...ficha([obs('ing_hogar_medio_sagu_svl_calc', '2025', 75000)]),
+			padres: [],
+			region: { id: 'INE-2023/region/interior', nivel: 'region', codigo: 'interior', nombre: 'Interior del país', temas: ['Ingresos'] }
+		} as unknown as Ficha;
+		f.indicadores.ing_hogar_medio_sagu_svl_calc.tema = 'Ingresos';
+		expect(datosEnRegion(f, ['Trabajo', 'Ingresos'])?.temas).toEqual(['Ingresos']);
+	});
+
+	it('en una sección de Flores, el departamento con solo calculados no reemplaza al Interior', () => {
+		const f = {
+			...ficha([]),
+			padres: [{ id: 'INE-2023/departamento/07', nivel: 'departamento', codigo: '07', nombre: 'Flores', valores: { ing_hogar_medio_sagu_svl_calc: { '2025': 77975 } } }],
+			region: { id: 'INE-2023/region/interior', nivel: 'region', codigo: 'interior', nombre: 'Interior del país', temas: ['Ingresos'] }
+		} as unknown as Ficha;
+		f.indicadores.ing_hogar_medio_sagu_svl_calc.tema = 'Ingresos';
+		expect(datosEnPadre(f, ['Trabajo', 'Ingresos'])).toBeNull();
+		expect(datosEnRegion(f, ['Trabajo', 'Ingresos'])?.temas).toEqual(['Ingresos']);
+	});
+
+	it('sin indicadores calculados, nada', () => {
+		expect(ingresosCalculados(ficha([obs('ing_hogar_medio_sagu_svl', '2025', 1)]))).toEqual([]);
 	});
 });

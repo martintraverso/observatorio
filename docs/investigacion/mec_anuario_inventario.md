@@ -116,19 +116,19 @@ Ola por cuadro y tipo por año; «·» = no está ese año; «∅» = sin datos 
 | II-7.2.7 | ESTUDIANTES INGRESADOS, MATRICULADOS Y EGRESADOS EN PROGRAMAS DE POSGRADO DE INSTITUTOS UN | C | 1 | estudiantes | C | C | C | C | C |
 | II-7.2.8 | EVOLUCIÓN DE LA MATRÍCULA UNIVERSITARIA DE GRADO Y POSTGRADO POR AÑO LECTIVO, SEGÚN INSTIT | C | 2 | estudiantes | C | C | C | C | C |
 | II-7.3.1 | PERSONAL DOCENTE Y NO DOCENTE DE INSTITUCIONES UNIVERSITARIAS POR CARGA HORARIA SEMANAL Y  | C | 1 | docentes | C | C | C | C | C |
-| II-8.1.1 | ESTUDIANTES MATRICULADOS EN CURSOS DE EDUCACIÓN TÉCNICA PARA JÓVENES Y ADULTOS POR GRANDES | B | 2 | estudiantes | B | B | B | B | B |
-| II-8.1.2 | ESTUDIANTES MATRICULADOS EN CURSOS DE EDUCACIÓN TÉCNICA PARA JÓVENES Y ADULTOS POR EDAD SE | B | 2 | estudiantes | B | B | B | B | B |
-| II-8.1.3 | ESTUDIANTES MATRICULADOS EN EDUCACIÓN TÉCNICA EN NIVEL DE FORMACIÓN PROFESIONAL | A | 2 | estudiantes | A | A | A | A | A |
-| II-8.1.4 | ESTUDIANTES MATRICULADOS EN EDUCACIÓN TÉCNICA POR TIPO DE CURSO SEGÚN ÁREAS Y SECTORES DE  | B | 2 | estudiantes | B | B | B | B | B |
-| II-8.1.5 | ESTUDIANTES INGRESADOS, MATRICULADOS Y EGRESADOS EN CECAP POR SEXO, SEGÚN DEPARTAMENTO Y E | A/B | 2 | estudiantes | B | B | B | B | A |
-| II-8.1.6 | ESTUDIANTES CON EGRESO ANTICIPADO Y DESVINCULADOS DE CECAP POR SEXO, SEGÚN DEPARTAMENTO Y  | B | 2 | estudiantes | B | B | B | B | B |
-| II-8.1.7 | ESTUDIANTES INGRESADOS, MATRICULADOS Y EGRESADOS EN OFERTAS EDUCATIVAS NO TERCIARIAS DE IN | C | 2 | estudiantes | C | C | C | C | C |
-| II-8.2.1 | PERSONAL DOCENTE DE CECAP, POR SEXO, REGIÓN Y DEPARTAMENTO SEGÚN CARGA HORARIA SEMANAL | B | 2 | docentes | B | B | B | B | B |
-| II-8.3.1 | CANTIDAD DE CURSOS, ESTUDIANTES MATRICULADOS Y DOCENTES SEGÚN ÁREA DE CONOCIMIENTO - COCAP | B | 2 | docentes | B | B | B | B | B |
-| II-8.4.1 | MATRÍCULA DE LOS CURSOS DE FORMACIÓN BRINDADOS POR EL MINISTERIO DE DEFENSA NACIONAL POR Á | B/C | 2 | estudiantes | C | C | B | B | B |
-| II-8.4.2 | INGRESO, MATRÍCULA Y EGRESO DE LOS CURSOS DICTADOS POR EL CENTRO DE ALTOS ESTUDIOS NACIONA | B | 2 | estudiantes | B | B | B | B | B |
-| II-8.4.3 | MATRÍCULA DE LOS CURSOS DE FORMACIÓN BRINDADOS POR EL CENTRO DE FORMACIÓN PENITENCIARIA DE | C | 2 | estudiantes | · | · | · | C | C |
-| II-8.4.4 | INGRESO, MATRÍCULA Y EGRESO DE LAS OFERTAS EDUCATIVAS DE LA ESCUELA MULTIDISCIPLINARIA DE  | B | 2 | estudiantes | · | · | · | · | B |
+| II-8.1.1 | ESTUDIANTES MATRICULADOS EN CURSOS DE EDUCACIÓN TÉCNICA PARA JÓVENES Y ADULTOS POR GRANDES | B | 1 | estudiantes | B | B | B | B | B |
+| II-8.1.2 | ESTUDIANTES MATRICULADOS EN CURSOS DE EDUCACIÓN TÉCNICA PARA JÓVENES Y ADULTOS POR EDAD SE | B | 1 | estudiantes | B | B | B | B | B |
+| II-8.1.3 | ESTUDIANTES MATRICULADOS EN EDUCACIÓN TÉCNICA EN NIVEL DE FORMACIÓN PROFESIONAL | A | 1 | estudiantes | A | A | A | A | A |
+| II-8.1.4 | ESTUDIANTES MATRICULADOS EN EDUCACIÓN TÉCNICA POR TIPO DE CURSO SEGÚN ÁREAS Y SECTORES DE  | B | 1 | estudiantes | B | B | B | B | B |
+| II-8.1.5 | ESTUDIANTES INGRESADOS, MATRICULADOS Y EGRESADOS EN CECAP POR SEXO, SEGÚN DEPARTAMENTO Y E | A | 1 | estudiantes | A | A | A | A | A |
+| II-8.1.6 | ESTUDIANTES CON EGRESO ANTICIPADO Y DESVINCULADOS DE CECAP POR SEXO, SEGÚN DEPARTAMENTO Y  | A | 1 | estudiantes | A | A | A | A | A |
+| II-8.1.7 | ESTUDIANTES INGRESADOS, MATRICULADOS Y EGRESADOS EN OFERTAS EDUCATIVAS NO TERCIARIAS DE IN | C | 1 | estudiantes | C | C | C | C | C |
+| II-8.2.1 | PERSONAL DOCENTE DE CECAP, POR SEXO, REGIÓN Y DEPARTAMENTO SEGÚN CARGA HORARIA SEMANAL | A | 1 | docentes | A | A | A | A | A |
+| II-8.3.1 | CANTIDAD DE CURSOS, ESTUDIANTES MATRICULADOS Y DOCENTES SEGÚN ÁREA DE CONOCIMIENTO - COCAP | B | 1 | docentes | B | B | B | B | B |
+| II-8.4.1 | MATRÍCULA DE LOS CURSOS DE FORMACIÓN BRINDADOS POR EL MINISTERIO DE DEFENSA NACIONAL POR Á | B/C | 1 | estudiantes | C | C | B | B | B |
+| II-8.4.2 | INGRESO, MATRÍCULA Y EGRESO DE LOS CURSOS DICTADOS POR EL CENTRO DE ALTOS ESTUDIOS NACIONA | B | 1 | estudiantes | B | B | B | B | B |
+| II-8.4.3 | MATRÍCULA DE LOS CURSOS DE FORMACIÓN BRINDADOS POR EL CENTRO DE FORMACIÓN PENITENCIARIA DE | C | 1 | estudiantes | · | · | · | C | C |
+| II-8.4.4 | INGRESO, MATRÍCULA Y EGRESO DE LAS OFERTAS EDUCATIVAS DE LA ESCUELA MULTIDISCIPLINARIA DE  | B | 1 | estudiantes | · | · | · | · | B |
 
 ## Cambios de encabezado entre años (ola 1)
 
@@ -207,6 +207,14 @@ signifique lo mismo: ver la sección siguiente.
 - **II-7.2.5**, 2023 → 2024: + `EGRESO/SEXO/M`; + `EGRESO/SEXO/V`; + `INGRESO/SEXO/M`; + `INGRESO/SEXO/V`; − `EGRESADOS (UDELAR datos preliminares)/SEXO/M`; − `EGRESADOS (UDELAR datos preliminares)/SEXO/V`; − `INGRESADOS/SEXO/M`; − `INGRESADOS/SEXO/V`
 - **II-7.2.6**, 2023 → 2024: + `EGRESO/SEXO/M`; + `EGRESO/SEXO/V`; + `INGRESO/SEXO/M`; + `INGRESO/SEXO/V`; + `MATRÍCULA/SEXO/M`; + `MATRÍCULA/SEXO/V`; − `EGRESADOS/SEXO/M`; − `EGRESADOS/SEXO/V`; − `INGRESADOS/SEXO/M`; − `INGRESADOS/SEXO/V`; − `MATRICULADOS/SEXO/M`; − `MATRICULADOS/SEXO/V`
 - **II-7.2.7**, 2023 → 2024: + `EGRESO/SEXO/M`; + `EGRESO/SEXO/V`; + `INGRESO/SEXO/M`; + `INGRESO/SEXO/V`; + `MATRÍCULA/SEXO/M`; + `MATRÍCULA/SEXO/V`; − `EGRESADOS/SEXO/M`; − `EGRESADOS/SEXO/V`; − `INGRESADOS/SEXO/M`; − `INGRESADOS/SEXO/V`; − `MATRICULADOS/SEXO/M`; − `MATRICULADOS/SEXO/V`
+- **II-8.1.2**, 2020 → 2021: + `11 años`; + `12 años`; + `13 años`; + `18 años`; + `19 años`; + `20 años`; + `21 años`; + `22 años`; + `23 años`; + `24 años`; + `30 y más años`; − `18años`; − `19años`; − `20 a 24 años`; − `30 años y más`
+- **II-8.2.1**, 2022 → 2023: − `DOCENTES/SEXO/M`; − `DOCENTES/SEXO/V`
+- **II-8.3.1**, 2020 → 2021: + `RECURSOS HUMANOS/DOCENTES/SD`; − `CURSOS/HORAS`; − `RECURSOS HUMANOS/FUNCIONARIOS/M`; − `RECURSOS HUMANOS/FUNCIONARIOS/V`; − `RECURSOS HUMANOS/TOTAL`
+- **II-8.3.1**, 2021 → 2022: − `RECURSOS HUMANOS/DOCENTES/SD`
+- **II-8.4.1**, 2020 → 2021: + `DOCENTES/SEXO/V`; + `MATRÍCULA/SEXO/V`; − `DOCENTES/SEXO/F`; − `MATRÍCULA/SEXO/F`
+- **II-8.4.1**, 2022 → 2023: − `DOCENTES/SEXO/M`; − `DOCENTES/SEXO/SD`; − `DOCENTES/SEXO/V`; − `MATRÍCULA/SEXO/SD`
+- **II-8.4.2**, 2020 → 2021: + `MATRÍCULA/SEXO/V`; − `MATRÍCULA/SEXO/F`
+- **II-8.4.2**, 2022 → 2023: + `EGRESO/Mujer`; + `EGRESO/Total`; + `EGRESO/Varón`; + `INGRESO/Mujer`; + `INGRESO/Total`; + `INGRESO/Varón`; + `MATRÍCULA/Mujer`; + `MATRÍCULA/Varón`; − `MATRÍCULA/SEXO/M`; − `MATRÍCULA/SEXO/SD`; − `MATRÍCULA/SEXO/V`
 
 ## Mismo encabezado, otro significado
 
@@ -1242,6 +1250,148 @@ etiquetados con su comprobación con sumas (D5), y columnas con datos de otro a�
   - H `TOTAL` → `EGRESO/TOTAL` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
   - I `EGRESO/SEXO/V` → `EGRESO/SEXO/V` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
   - J `EGRESO/SEXO/M` → `EGRESO/SEXO/M` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+- **II-8.1.1 2020:**
+  - B `TOTAL/Total` omitir: columna vacía: separador del encabezado, sin datos
+  - C `TOTAL/Total` → `TOTAL/SEXO/TOTAL` (C = D + E)
+- **II-8.1.1 2021:**
+  - B `TOTAL/Total` omitir: columna vacía: separador del encabezado, sin datos
+  - C `TOTAL/Total` → `TOTAL/SEXO/TOTAL` (C = D + E)
+- **II-8.1.1 2022:**
+  - B `TOTAL/Total` omitir: columna vacía: separador del encabezado, sin datos
+  - C `TOTAL/Total` → `TOTAL/SEXO/TOTAL` (C = D + E)
+- **II-8.1.1 2023:**
+  - B `TOTAL/Total` omitir: columna vacía: separador del encabezado, sin datos
+  - C `TOTAL/Total` → `TOTAL/SEXO/TOTAL` (C = D + E)
+- **II-8.1.1 2024:**
+  - B `TOTAL/Total` omitir: columna vacía: separador del encabezado, sin datos
+  - C `TOTAL/Total` → `TOTAL/SEXO/TOTAL` (C = D + E)
+  - D `TOTAL/SEXO/Mujer` → `TOTAL/SEXO/Varón` (renombre a mano: el archivo rotula «Mujer | Varón» (y «M | V»), pero los valores de 2024 son al revés que en 2021–2023 con el mismo rótulo: Ascensos M. Mercante 90 mujeres de 95 (0 de 20, 25 y 55 en 2021–2023); Form. profes. en artes y artesanías 27 % de mujeres (70–73 %); Curso básico especialización 0 de 17 (84–86 %). Se cargan invertidas (mantenedor, #298).)
+  - E `TOTAL/SEXO/Varón` → `TOTAL/SEXO/Mujer` (renombre a mano: el archivo rotula «Mujer | Varón» (y «M | V»), pero los valores de 2024 son al revés que en 2021–2023 con el mismo rótulo: Ascensos M. Mercante 90 mujeres de 95 (0 de 20, 25 y 55 en 2021–2023); Form. profes. en artes y artesanías 27 % de mujeres (70–73 %); Curso básico especialización 0 de 17 (84–86 %). Se cargan invertidas (mantenedor, #298).)
+  - G `GRANDES ÁREAS/MONTEVIDEO/SEXO/M` → `GRANDES ÁREAS/MONTEVIDEO/SEXO/V` (renombre a mano: el archivo rotula «Mujer | Varón» (y «M | V»), pero los valores de 2024 son al revés que en 2021–2023 con el mismo rótulo: Ascensos M. Mercante 90 mujeres de 95 (0 de 20, 25 y 55 en 2021–2023); Form. profes. en artes y artesanías 27 % de mujeres (70–73 %); Curso básico especialización 0 de 17 (84–86 %). Se cargan invertidas (mantenedor, #298).)
+  - H `GRANDES ÁREAS/MONTEVIDEO/SEXO/V` → `GRANDES ÁREAS/MONTEVIDEO/SEXO/M` (renombre a mano: el archivo rotula «Mujer | Varón» (y «M | V»), pero los valores de 2024 son al revés que en 2021–2023 con el mismo rótulo: Ascensos M. Mercante 90 mujeres de 95 (0 de 20, 25 y 55 en 2021–2023); Form. profes. en artes y artesanías 27 % de mujeres (70–73 %); Curso básico especialización 0 de 17 (84–86 %). Se cargan invertidas (mantenedor, #298).)
+  - J `GRANDES ÁREAS/RESTO DEL PAÍS/SEXO/M` → `GRANDES ÁREAS/RESTO DEL PAÍS/SEXO/V` (renombre a mano: el archivo rotula «Mujer | Varón» (y «M | V»), pero los valores de 2024 son al revés que en 2021–2023 con el mismo rótulo: Ascensos M. Mercante 90 mujeres de 95 (0 de 20, 25 y 55 en 2021–2023); Form. profes. en artes y artesanías 27 % de mujeres (70–73 %); Curso básico especialización 0 de 17 (84–86 %). Se cargan invertidas (mantenedor, #298).)
+  - K `GRANDES ÁREAS/RESTO DEL PAÍS/SEXO/V` → `GRANDES ÁREAS/RESTO DEL PAÍS/SEXO/M` (renombre a mano: el archivo rotula «Mujer | Varón» (y «M | V»), pero los valores de 2024 son al revés que en 2021–2023 con el mismo rótulo: Ascensos M. Mercante 90 mujeres de 95 (0 de 20, 25 y 55 en 2021–2023); Form. profes. en artes y artesanías 27 % de mujeres (70–73 %); Curso básico especialización 0 de 17 (84–86 %). Se cargan invertidas (mantenedor, #298).)
+- **II-8.1.2 2020:**
+  - G `18años` → `18 años` (renombre a mano: el mismo tramo de edad que 2021–2024, escrito distinto («18años», «19años», «30 años y más»))
+  - H `19años` → `19 años` (renombre a mano: el mismo tramo de edad que 2021–2024, escrito distinto («18años», «19años», «30 años y más»))
+  - K `30 años y más` → `30 y más años` (renombre a mano: el mismo tramo de edad que 2021–2024, escrito distinto («18años», «19años», «30 años y más»))
+- **II-8.1.5 2020:**
+  - B `TOTAL` → `INGRESADOS/TOTAL` (B = C + D)
+  - E `TOTAL` → `MATRICULADOS/TOTAL` (E = F + G)
+  - H `TOTAL` → `EGRESADOS/TOTAL` (H = I + J)
+- **II-8.1.5 2021:**
+  - B `TOTAL` → `INGRESADOS/TOTAL` (B = C + D)
+  - E `TOTAL` → `MATRICULADOS/TOTAL` (E = F + G)
+  - H `TOTAL` → `EGRESADOS/TOTAL` (H = I + J)
+- **II-8.1.5 2022:**
+  - B `TOTAL` → `INGRESADOS/TOTAL` (B = C + D)
+  - E `TOTAL` → `MATRICULADOS/TOTAL` (E = F + G)
+  - H `TOTAL` → `EGRESADOS/TOTAL` (H = I + J)
+- **II-8.1.5 2023:**
+  - B `TOTAL` → `INGRESADOS/TOTAL` (B = C + D)
+  - E `TOTAL` → `MATRICULADOS/TOTAL` (E = F + G)
+  - H `TOTAL` → `EGRESADOS/TOTAL` (H = I + J)
+- **II-8.1.5 2024:**
+  - B `TOTAL` → `INGRESADOS/TOTAL` (B = C + D)
+  - E `TOTAL` → `MATRICULADOS/TOTAL` (E = F + G)
+  - H `TOTAL` → `EGRESADOS/TOTAL` (H = I + J)
+- **II-8.1.6 2020:**
+  - B `TOTAL` → `EGRESO ANTICIPADO/TOTAL` (B = C + D)
+  - E `TOTAL` → `DESVINCULADOS/TOTAL` (E = F + G)
+- **II-8.1.6 2021:**
+  - B `TOTAL` → `EGRESO ANTICIPADO/TOTAL` (B = C + D)
+  - E `TOTAL` → `DESVINCULADOS/TOTAL` (E = F + G)
+- **II-8.1.6 2022:**
+  - B `TOTAL` → `EGRESO ANTICIPADO/TOTAL` (B = C + D)
+  - E `TOTAL` → `DESVINCULADOS/TOTAL` (E = F + G)
+- **II-8.1.6 2023:**
+  - B `TOTAL` → `EGRESO ANTICIPADO/TOTAL` (B = C + D)
+  - E `TOTAL` → `DESVINCULADOS/TOTAL` (E = F + G)
+- **II-8.1.6 2024:**
+  - B `TOTAL` → `EGRESO ANTICIPADO/TOTAL` (B = C + D)
+  - E `TOTAL` → `DESVINCULADOS/TOTAL` (E = F + G)
+- **II-8.1.7 2020:**
+  - B `TOTAL` → `INGRESADOS/TOTAL` (renombre a mano: cada «TOTAL» es el de INGRESADOS, MATRICULADOS y EGRESADOS (como en 2024), pero incluye instituciones que no publican el sexo: no es V + M (#300))
+  - E `TOTAL` → `MATRICULADOS/TOTAL` (renombre a mano: cada «TOTAL» es el de INGRESADOS, MATRICULADOS y EGRESADOS (como en 2024), pero incluye instituciones que no publican el sexo: no es V + M (#300))
+  - H `TOTAL` → `EGRESADOS/TOTAL` (renombre a mano: cada «TOTAL» es el de INGRESADOS, MATRICULADOS y EGRESADOS (como en 2024), pero incluye instituciones que no publican el sexo: no es V + M (#300))
+- **II-8.1.7 2021:**
+  - B `TOTAL` → `INGRESADOS/TOTAL` (renombre a mano: cada «TOTAL» es el de INGRESADOS, MATRICULADOS y EGRESADOS (como en 2024), pero incluye instituciones que no publican el sexo: no es V + M (#300))
+  - E `TOTAL` → `MATRICULADOS/TOTAL` (renombre a mano: cada «TOTAL» es el de INGRESADOS, MATRICULADOS y EGRESADOS (como en 2024), pero incluye instituciones que no publican el sexo: no es V + M (#300))
+  - H `TOTAL` → `EGRESADOS/TOTAL` (renombre a mano: cada «TOTAL» es el de INGRESADOS, MATRICULADOS y EGRESADOS (como en 2024), pero incluye instituciones que no publican el sexo: no es V + M (#300))
+- **II-8.1.7 2022:**
+  - B `TOTAL` → `INGRESADOS/TOTAL` (renombre a mano: cada «TOTAL» es el de INGRESADOS, MATRICULADOS y EGRESADOS (como en 2024), pero incluye instituciones que no publican el sexo: no es V + M (#300))
+  - E `TOTAL` → `MATRICULADOS/TOTAL` (renombre a mano: cada «TOTAL» es el de INGRESADOS, MATRICULADOS y EGRESADOS (como en 2024), pero incluye instituciones que no publican el sexo: no es V + M (#300))
+  - H `TOTAL` → `EGRESADOS/TOTAL` (renombre a mano: cada «TOTAL» es el de INGRESADOS, MATRICULADOS y EGRESADOS (como en 2024), pero incluye instituciones que no publican el sexo: no es V + M (#300))
+- **II-8.1.7 2023:**
+  - B `TOTAL` → `INGRESADOS/TOTAL` (renombre a mano: cada «TOTAL» es el de INGRESADOS, MATRICULADOS y EGRESADOS (como en 2024), pero incluye instituciones que no publican el sexo: no es V + M (#300))
+  - E `TOTAL` → `MATRICULADOS/TOTAL` (renombre a mano: cada «TOTAL» es el de INGRESADOS, MATRICULADOS y EGRESADOS (como en 2024), pero incluye instituciones que no publican el sexo: no es V + M (#300))
+  - H `TOTAL` → `EGRESADOS/TOTAL` (renombre a mano: cada «TOTAL» es el de INGRESADOS, MATRICULADOS y EGRESADOS (como en 2024), pero incluye instituciones que no publican el sexo: no es V + M (#300))
+- **II-8.1.7 2024:**
+  - B `TOTAL` → `INGRESADOS/TOTAL` (B = C + D)
+  - E `TOTAL` → `MATRICULADOS/TOTAL` (E = F + G)
+  - H `TOTAL` → `EGRESADOS/TOTAL` (H = I + J)
+- **II-8.3.1 2020:**
+  - D `TOTAL` → `ESTUDIANTES MATRICULADOS/TOTAL` (renombre a mano: el primer «TOTAL» es la matrícula (= V + M), como «ESTUDIANTES MATRICULADOS/TOTAL» de 2021–2024 (#300))
+  - G `RECURSOS HUMANOS/TOTAL` → `RECURSOS HUMANOS/DOCENTES/TOTAL` (G = H + I)
+  - J `RECURSOS HUMANOS/TOTAL` → `RECURSOS HUMANOS/FUNCIONARIOS/TOTAL` (J = K + L)
+- **II-8.3.1 2021:**
+  - C `TOTAL` → `ESTUDIANTES MATRICULADOS/TOTAL` (C = D + E)
+  - F `TOTAL` → `RECURSOS HUMANOS/DOCENTES/TOTAL` (renombre a mano: el «TOTAL» de RECURSOS HUMANOS es el de docentes (los únicos recursos humanos desde 2021), como en 2020 (#300))
+- **II-8.3.1 2022:**
+  - C `TOTAL` → `ESTUDIANTES MATRICULADOS/TOTAL` (C = D + E)
+  - F `TOTAL` → `RECURSOS HUMANOS/DOCENTES/TOTAL` (renombre a mano: el «TOTAL» de RECURSOS HUMANOS es el de docentes (los únicos recursos humanos desde 2021), como en 2020 (#300))
+- **II-8.3.1 2023:**
+  - C `TOTAL` → `ESTUDIANTES MATRICULADOS/TOTAL` (C = D + E)
+  - F `TOTAL` → `RECURSOS HUMANOS/DOCENTES/TOTAL` (renombre a mano: el «TOTAL» de RECURSOS HUMANOS es el de docentes (los únicos recursos humanos desde 2021), como en 2020 (#300))
+- **II-8.3.1 2024:**
+  - C `TOTAL` → `ESTUDIANTES MATRICULADOS/TOTAL` (C = D + E)
+  - F `TOTAL` → `RECURSOS HUMANOS/DOCENTES/TOTAL` (renombre a mano: el «TOTAL» de RECURSOS HUMANOS es el de docentes (los únicos recursos humanos desde 2021), como en 2020 (#300))
+- **II-8.4.1 2020:**
+  - B `TOTAL` → `RELEVAMIENTO NO FORMAL/MATRÍCULA/TOTAL` (renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas); desde 2023, los cursos del Ministerio de Defensa Nacional (mantenedor, #300). En 2020 el sexo dice «M | F» (masculino y femenino): M es varón y F mujer)
+  - C `MATRÍCULA/SEXO/M` → `RELEVAMIENTO NO FORMAL/MATRÍCULA/SEXO/V` (renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas); desde 2023, los cursos del Ministerio de Defensa Nacional (mantenedor, #300). En 2020 el sexo dice «M | F» (masculino y femenino): M es varón y F mujer)
+  - D `MATRÍCULA/SEXO/F` → `RELEVAMIENTO NO FORMAL/MATRÍCULA/SEXO/M` (renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas); desde 2023, los cursos del Ministerio de Defensa Nacional (mantenedor, #300). En 2020 el sexo dice «M | F» (masculino y femenino): M es varón y F mujer)
+  - E `MATRÍCULA/SEXO/SD` → `RELEVAMIENTO NO FORMAL/MATRÍCULA/SEXO/SD` (renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas); desde 2023, los cursos del Ministerio de Defensa Nacional (mantenedor, #300). En 2020 el sexo dice «M | F» (masculino y femenino): M es varón y F mujer)
+  - F `TOTAL` → `RELEVAMIENTO NO FORMAL/DOCENTES/TOTAL` (renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas); desde 2023, los cursos del Ministerio de Defensa Nacional (mantenedor, #300). En 2020 el sexo dice «M | F» (masculino y femenino): M es varón y F mujer)
+  - G `DOCENTES/SEXO/M` → `RELEVAMIENTO NO FORMAL/DOCENTES/SEXO/V` (renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas); desde 2023, los cursos del Ministerio de Defensa Nacional (mantenedor, #300). En 2020 el sexo dice «M | F» (masculino y femenino): M es varón y F mujer)
+  - H `DOCENTES/SEXO/F` → `RELEVAMIENTO NO FORMAL/DOCENTES/SEXO/M` (renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas); desde 2023, los cursos del Ministerio de Defensa Nacional (mantenedor, #300). En 2020 el sexo dice «M | F» (masculino y femenino): M es varón y F mujer)
+  - I `DOCENTES/SEXO/SD` → `RELEVAMIENTO NO FORMAL/DOCENTES/SEXO/SD` (renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas); desde 2023, los cursos del Ministerio de Defensa Nacional (mantenedor, #300). En 2020 el sexo dice «M | F» (masculino y femenino): M es varón y F mujer)
+- **II-8.4.1 2021:**
+  - B `TOTAL` → `RELEVAMIENTO NO FORMAL/MATRÍCULA/TOTAL` (renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas); desde 2023, los cursos del Ministerio de Defensa Nacional (mantenedor, #300))
+  - C `MATRÍCULA/SEXO/V` → `RELEVAMIENTO NO FORMAL/MATRÍCULA/SEXO/V` (renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas); desde 2023, los cursos del Ministerio de Defensa Nacional (mantenedor, #300))
+  - D `MATRÍCULA/SEXO/M` → `RELEVAMIENTO NO FORMAL/MATRÍCULA/SEXO/M` (renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas); desde 2023, los cursos del Ministerio de Defensa Nacional (mantenedor, #300))
+  - E `MATRÍCULA/SEXO/SD` → `RELEVAMIENTO NO FORMAL/MATRÍCULA/SEXO/SD` (renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas); desde 2023, los cursos del Ministerio de Defensa Nacional (mantenedor, #300))
+  - F `TOTAL` → `RELEVAMIENTO NO FORMAL/DOCENTES/TOTAL` (renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas); desde 2023, los cursos del Ministerio de Defensa Nacional (mantenedor, #300))
+  - G `DOCENTES/SEXO/V` → `RELEVAMIENTO NO FORMAL/DOCENTES/SEXO/V` (renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas); desde 2023, los cursos del Ministerio de Defensa Nacional (mantenedor, #300))
+  - H `DOCENTES/SEXO/M` → `RELEVAMIENTO NO FORMAL/DOCENTES/SEXO/M` (renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas); desde 2023, los cursos del Ministerio de Defensa Nacional (mantenedor, #300))
+  - I `DOCENTES/SEXO/SD` → `RELEVAMIENTO NO FORMAL/DOCENTES/SEXO/SD` (renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas); desde 2023, los cursos del Ministerio de Defensa Nacional (mantenedor, #300))
+- **II-8.4.1 2022:**
+  - B `TOTAL` → `RELEVAMIENTO NO FORMAL/MATRÍCULA/TOTAL` (renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas); desde 2023, los cursos del Ministerio de Defensa Nacional (mantenedor, #300))
+  - C `MATRÍCULA/SEXO/V` → `RELEVAMIENTO NO FORMAL/MATRÍCULA/SEXO/V` (renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas); desde 2023, los cursos del Ministerio de Defensa Nacional (mantenedor, #300))
+  - D `MATRÍCULA/SEXO/M` → `RELEVAMIENTO NO FORMAL/MATRÍCULA/SEXO/M` (renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas); desde 2023, los cursos del Ministerio de Defensa Nacional (mantenedor, #300))
+  - E `MATRÍCULA/SEXO/SD` → `RELEVAMIENTO NO FORMAL/MATRÍCULA/SEXO/SD` (renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas); desde 2023, los cursos del Ministerio de Defensa Nacional (mantenedor, #300))
+  - F `TOTAL` → `RELEVAMIENTO NO FORMAL/DOCENTES/TOTAL` (renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas); desde 2023, los cursos del Ministerio de Defensa Nacional (mantenedor, #300))
+  - G `DOCENTES/SEXO/V` → `RELEVAMIENTO NO FORMAL/DOCENTES/SEXO/V` (renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas); desde 2023, los cursos del Ministerio de Defensa Nacional (mantenedor, #300))
+  - H `DOCENTES/SEXO/M` → `RELEVAMIENTO NO FORMAL/DOCENTES/SEXO/M` (renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas); desde 2023, los cursos del Ministerio de Defensa Nacional (mantenedor, #300))
+  - I `DOCENTES/SEXO/SD` → `RELEVAMIENTO NO FORMAL/DOCENTES/SEXO/SD` (renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas); desde 2023, los cursos del Ministerio de Defensa Nacional (mantenedor, #300))
+- **II-8.4.2 2020:**
+  - B `MATRÍCULA/TOTAL` → `RELEVAMIENTO NO FORMAL/MATRÍCULA/TOTAL` (renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas); desde 2023, los cursos del Centro de Altos Estudios Nacionales (mantenedor, #300). En 2020 el sexo dice «M | F» (masculino y femenino): M es varón y F mujer)
+  - C `MATRÍCULA/SEXO/M` → `RELEVAMIENTO NO FORMAL/MATRÍCULA/SEXO/V` (renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas); desde 2023, los cursos del Centro de Altos Estudios Nacionales (mantenedor, #300). En 2020 el sexo dice «M | F» (masculino y femenino): M es varón y F mujer)
+  - D `MATRÍCULA/SEXO/F` → `RELEVAMIENTO NO FORMAL/MATRÍCULA/SEXO/M` (renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas); desde 2023, los cursos del Centro de Altos Estudios Nacionales (mantenedor, #300). En 2020 el sexo dice «M | F» (masculino y femenino): M es varón y F mujer)
+  - E `MATRÍCULA/SEXO/SD` → `RELEVAMIENTO NO FORMAL/MATRÍCULA/SEXO/SD` (renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas); desde 2023, los cursos del Centro de Altos Estudios Nacionales (mantenedor, #300). En 2020 el sexo dice «M | F» (masculino y femenino): M es varón y F mujer)
+- **II-8.4.2 2021:**
+  - B `MATRÍCULA/TOTAL` → `RELEVAMIENTO NO FORMAL/MATRÍCULA/TOTAL` (renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas); desde 2023, los cursos del Centro de Altos Estudios Nacionales (mantenedor, #300))
+  - C `MATRÍCULA/SEXO/V` → `RELEVAMIENTO NO FORMAL/MATRÍCULA/SEXO/V` (renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas); desde 2023, los cursos del Centro de Altos Estudios Nacionales (mantenedor, #300))
+  - D `MATRÍCULA/SEXO/M` → `RELEVAMIENTO NO FORMAL/MATRÍCULA/SEXO/M` (renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas); desde 2023, los cursos del Centro de Altos Estudios Nacionales (mantenedor, #300))
+  - E `MATRÍCULA/SEXO/SD` → `RELEVAMIENTO NO FORMAL/MATRÍCULA/SEXO/SD` (renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas); desde 2023, los cursos del Centro de Altos Estudios Nacionales (mantenedor, #300))
+- **II-8.4.2 2022:**
+  - B `MATRÍCULA/TOTAL` → `RELEVAMIENTO NO FORMAL/MATRÍCULA/TOTAL` (renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas); desde 2023, los cursos del Centro de Altos Estudios Nacionales (mantenedor, #300))
+  - C `MATRÍCULA/SEXO/V` → `RELEVAMIENTO NO FORMAL/MATRÍCULA/SEXO/V` (renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas); desde 2023, los cursos del Centro de Altos Estudios Nacionales (mantenedor, #300))
+  - D `MATRÍCULA/SEXO/M` → `RELEVAMIENTO NO FORMAL/MATRÍCULA/SEXO/M` (renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas); desde 2023, los cursos del Centro de Altos Estudios Nacionales (mantenedor, #300))
+  - E `MATRÍCULA/SEXO/SD` → `RELEVAMIENTO NO FORMAL/MATRÍCULA/SEXO/SD` (renombre a mano: concepto distinto (AC-E13): hasta 2022 el cuadro es el relevamiento de instituciones de educación no formal (públicas y privadas); desde 2023, los cursos del Centro de Altos Estudios Nacionales (mantenedor, #300))
+- **II-8.4.4 2024:**
+  - B `TOTAL` → `INGRESO/TOTAL` (B = C + D)
+  - E `TOTAL` → `MATRÍCULA/TOTAL` (E = F + G)
+  - H `TOTAL` → `EGRESO/TOTAL` (H = I + J)
 
 ## Conceptos según el anuario 2024 (D6, F4.3b-2)
 
@@ -1448,6 +1598,16 @@ de 2024 (`equivale_2024`); las demás conservan su id con un `motivo_d6`. Lo que
   - 4 × categoría o columna que 2024 no publica (discontinuada o reclasificada)
 - **II-7.1.2:** 0 equivalencias, 9 con motivo
   - 9 × categoría o columna que 2024 no publica (discontinuada o reclasificada)
+- **II-8.1.2:** 0 equivalencias, 1 con motivo
+  - 1 × categoría o columna que 2024 no publica (discontinuada o reclasificada)
+- **II-8.2.1:** 0 equivalencias, 6 con motivo
+  - 6 × categoría o columna que 2024 no publica (discontinuada o reclasificada)
+- **II-8.3.1:** 0 equivalencias, 5 con motivo
+  - 5 × categoría o columna que 2024 no publica (discontinuada o reclasificada)
+- **II-8.4.1:** 0 equivalencias, 24 con motivo
+  - 24 × categoría o columna que 2024 no publica (discontinuada o reclasificada)
+- **II-8.4.2:** 0 equivalencias, 12 con motivo
+  - 12 × categoría o columna que 2024 no publica (discontinuada o reclasificada)
 
 ## Encabezados completados (revisar)
 
@@ -10384,7 +10544,7 @@ Título, tipo, filas, rutas de encabezado (celdas combinadas aplanadas) y pie co
 
 <details><summary><b>II-8.1.5</b></summary>
 
-**2020** · hoja «II-8.1.5» · tipo B · 88 filas · ESTUDIANTES INGRESADOS, MATRICULADOS Y EGRESADOS EN CECAP POR SEXO, SEGÚN DEPARTAMENTO Y EDAD (Todo el país, 2020)
+**2020** · hoja «II-8.1.5» · tipo A · 88 filas · ESTUDIANTES INGRESADOS, MATRICULADOS Y EGRESADOS EN CECAP POR SEXO, SEGÚN DEPARTAMENTO Y EDAD (Todo el país, 2020)
 
 - `TOTAL`
 - `INGRESADOS/SEXO/V`
@@ -10401,7 +10561,7 @@ Título, tipo, filas, rutas de encabezado (celdas combinadas aplanadas) y pie co
 - *Matriculados: Todos los individuos que durante el año 2020 cursaron la propuesta educativa. (1er. 2do. 3er. 4to. Y 5to. semestre)*
 - *Egresos: Todos los individuos que culminaron durante el 2020 los cuatro semestres que prevee la propuesta educativa (Estudiantes con Estado Egresado que culminaron 4to y 5to semestre durante el 2020)*
 
-**2021** · hoja «II-8.1.5» · tipo B · 88 filas · ESTUDIANTES INGRESADOS, MATRICULADOS Y EGRESADOS EN CECAP POR SEXO, SEGÚN DEPARTAMENTO Y EDAD (Todo el país, 2021)
+**2021** · hoja «II-8.1.5» · tipo A · 88 filas · ESTUDIANTES INGRESADOS, MATRICULADOS Y EGRESADOS EN CECAP POR SEXO, SEGÚN DEPARTAMENTO Y EDAD (Todo el país, 2021)
 
 - `TOTAL`
 - `INGRESADOS/SEXO/V`
@@ -10418,7 +10578,7 @@ Título, tipo, filas, rutas de encabezado (celdas combinadas aplanadas) y pie co
 - *Matriculados: Todos los individuos que durante el año 2021 cursaron la propuesta educativa. (1er. 2do. 3er. 4to. Y 5to. semestre)*
 - *Egresos: Todos los individuos que culminaron durante el 2021 los cuatro semestres que prevee la propuesta educativa (Estudiantes con Estado Egresado que culminaron 4to y 5to semestre durante el 2021)*
 
-**2022** · hoja «II-8.1.5» · tipo B · 100 filas · ESTUDIANTES INGRESADOS, MATRICULADOS Y EGRESADOS EN CECAP POR SEXO, SEGÚN DEPARTAMENTO Y EDAD (Todo el país, 2022)
+**2022** · hoja «II-8.1.5» · tipo A · 100 filas · ESTUDIANTES INGRESADOS, MATRICULADOS Y EGRESADOS EN CECAP POR SEXO, SEGÚN DEPARTAMENTO Y EDAD (Todo el país, 2022)
 
 - `TOTAL`
 - `INGRESADOS/SEXO/V`
@@ -10435,7 +10595,7 @@ Título, tipo, filas, rutas de encabezado (celdas combinadas aplanadas) y pie co
 - *Matriculados: Todos los individuos que durante el año 2022 cursaron la propuesta educativa. (1er. 2do. 3er. 4to. Y 5to. semestre)*
 - *Egresos: Todos los individuos que culminaron durante el 2022 los cuatro semestres que prevee la propuesta educativa (Estudiantes con Estado Egresado que culminaron 4to y 5to semestre durante el 2022)*
 
-**2023** · hoja «II-8.1.5» · tipo B · 87 filas · ESTUDIANTES INGRESADOS, MATRICULADOS Y EGRESADOS EN CECAP POR SEXO, SEGÚN DEPARTAMENTO Y EDAD (Todo el país, 2023)
+**2023** · hoja «II-8.1.5» · tipo A · 87 filas · ESTUDIANTES INGRESADOS, MATRICULADOS Y EGRESADOS EN CECAP POR SEXO, SEGÚN DEPARTAMENTO Y EDAD (Todo el país, 2023)
 
 - `TOTAL`
 - `INGRESADOS/SEXO/V`
@@ -10473,7 +10633,7 @@ Título, tipo, filas, rutas de encabezado (celdas combinadas aplanadas) y pie co
 
 <details><summary><b>II-8.1.6</b></summary>
 
-**2020** · hoja «II-8.1.6» · tipo B · 77 filas · ESTUDIANTES CON EGRESO ANTICIPADO Y DESVINCULADOS DE CECAP POR SEXO, SEGÚN DEPARTAMENTO Y EDAD (Todo el país, 2020)
+**2020** · hoja «II-8.1.6» · tipo A · 77 filas · ESTUDIANTES CON EGRESO ANTICIPADO Y DESVINCULADOS DE CECAP POR SEXO, SEGÚN DEPARTAMENTO Y EDAD (Todo el país, 2020)
 
 - `TOTAL`
 - `EGRESO ANTICIPADO/SEXO/V`
@@ -10486,7 +10646,7 @@ Título, tipo, filas, rutas de encabezado (celdas combinadas aplanadas) y pie co
 - *Egreso Anticipado: Todos los individuos que durante el 2020 egresaron de CECAP para incorporarse a otra propuesta educativa o al mundo del trabajo, habiendo cursado un período menor a cuatro semestres.*
 - *Desvinculados: Todos los individuos que durante el 2020 dejaron de asistir a la propuesta.*
 
-**2021** · hoja «II-8.1.6» · tipo B · 81 filas · ESTUDIANTES CON EGRESO ANTICIPADO Y DESVINCULADOS DE CECAP POR SEXO, SEGÚN DEPARTAMENTO Y EDAD (Todo el país, 2021)
+**2021** · hoja «II-8.1.6» · tipo A · 81 filas · ESTUDIANTES CON EGRESO ANTICIPADO Y DESVINCULADOS DE CECAP POR SEXO, SEGÚN DEPARTAMENTO Y EDAD (Todo el país, 2021)
 
 - `TOTAL`
 - `EGRESO ANTICIPADO/SEXO/V`
@@ -10499,7 +10659,7 @@ Título, tipo, filas, rutas de encabezado (celdas combinadas aplanadas) y pie co
 - *Egreso Anticipado: Todos los individuos que durante el 2021 egresaron de CECAP para incorporarse a otra propuesta educativa o al mundo del trabajo, habiendo cursado un período menor a cuatro semestres.*
 - *Desvinculados: Todos los individuos que durante el 2021 dejaron de asistir a la propuesta.*
 
-**2022** · hoja «II-8.1.6» · tipo B · 92 filas · ESTUDIANTES CON EGRESO ANTICIPADO Y DESVINCULADOS DE CECAP POR SEXO, SEGÚN DEPARTAMENTO Y EDAD (Todo el país, 2022)
+**2022** · hoja «II-8.1.6» · tipo A · 92 filas · ESTUDIANTES CON EGRESO ANTICIPADO Y DESVINCULADOS DE CECAP POR SEXO, SEGÚN DEPARTAMENTO Y EDAD (Todo el país, 2022)
 
 - `TOTAL`
 - `EGRESO ANTICIPADO/SEXO/V`
@@ -10512,7 +10672,7 @@ Título, tipo, filas, rutas de encabezado (celdas combinadas aplanadas) y pie co
 - *Egreso Anticipado: Todos los individuos que durante el 2022 egresaron de CECAP para incorporarse a otra propuesta educativa o al mundo del trabajo, habiendo cursado un período menor a cuatro semestres.*
 - *Desvinculados: Todos los individuos que durante el 2022 dejaron de asistir a la propuesta.*
 
-**2023** · hoja «II-8.1.6» · tipo B · 91 filas · ESTUDIANTES CON EGRESO ANTICIPADO Y DESVINCULADOS DE CECAP POR SEXO, SEGÚN DEPARTAMENTO Y EDAD (Todo el país, 2023)
+**2023** · hoja «II-8.1.6» · tipo A · 91 filas · ESTUDIANTES CON EGRESO ANTICIPADO Y DESVINCULADOS DE CECAP POR SEXO, SEGÚN DEPARTAMENTO Y EDAD (Todo el país, 2023)
 
 - `TOTAL`
 - `EGRESO ANTICIPADO/SEXO/V`
@@ -10525,7 +10685,7 @@ Título, tipo, filas, rutas de encabezado (celdas combinadas aplanadas) y pie co
 - *Egreso Anticipado: Todos los individuos que durante el 2023 egresaron de CECAP para incorporarse a otra propuesta educativa o al mundo del trabajo, habiendo cursado un período menor a cuatro semestres.*
 - *Desvinculados: Todos los individuos que durante el 2023 dejaron de asistir a la propuesta.*
 
-**2024** · hoja «II-8.1.6» · tipo B · 98 filas · ESTUDIANTES CON EGRESO ANTICIPADO Y DESVINCULADOS DE CECAP POR SEXO, SEGÚN DEPARTAMENTO Y EDAD (Todo el país, 2024)
+**2024** · hoja «II-8.1.6» · tipo A · 98 filas · ESTUDIANTES CON EGRESO ANTICIPADO Y DESVINCULADOS DE CECAP POR SEXO, SEGÚN DEPARTAMENTO Y EDAD (Todo el país, 2024)
 
 - `TOTAL`
 - `EGRESO ANTICIPADO/SEXO/V`
@@ -10617,7 +10777,7 @@ Título, tipo, filas, rutas de encabezado (celdas combinadas aplanadas) y pie co
 
 <details><summary><b>II-8.2.1</b></summary>
 
-**2020** · hoja «II-8.2.1» · tipo B · 91 filas · PERSONAL DOCENTE DE CECAP, POR SEXO, REGIÓN Y DEPARTAMENTO SEGÚN CARGA HORARIA SEMANAL (Todo el país, 2020)
+**2020** · hoja «II-8.2.1» · tipo A · 91 filas · PERSONAL DOCENTE DE CECAP, POR SEXO, REGIÓN Y DEPARTAMENTO SEGÚN CARGA HORARIA SEMANAL (Todo el país, 2020)
 
 - `TOTAL DOCENTES`
 - `DOCENTES/SEXO/V`
@@ -10625,7 +10785,7 @@ Título, tipo, filas, rutas de encabezado (celdas combinadas aplanadas) y pie co
 - *Fuente: Procesamiento propio en base a datos proporcionados por el Área de Educación No Formal, Dirección de Educación, MEC.*
 - *Nota: Debido a cambios en el sistema de relevamiento de CECAP para el 2020 no se cuenta con la desagregación de docentes titulados y no titulados ni personal no docente.*
 
-**2021** · hoja «II-8.2.1» · tipo B · 78 filas · PERSONAL DOCENTE DE CECAP, POR SEXO, REGIÓN Y DEPARTAMENTO SEGÚN CARGA HORARIA SEMANAL (Todo el país, 2021)
+**2021** · hoja «II-8.2.1» · tipo A · 78 filas · PERSONAL DOCENTE DE CECAP, POR SEXO, REGIÓN Y DEPARTAMENTO SEGÚN CARGA HORARIA SEMANAL (Todo el país, 2021)
 
 - `TOTAL DOCENTES`
 - `DOCENTES/SEXO/V`
@@ -10633,7 +10793,7 @@ Título, tipo, filas, rutas de encabezado (celdas combinadas aplanadas) y pie co
 - *Fuente: Procesamiento propio en base a datos proporcionados por el Área de Innovación Educativa, Dirección Nacional de Educación, MEC.*
 - *Nota: Debido a cambios en el sistema de relevamiento de CECAP para el 2021 no se cuenta con la desagregación de docentes titulados y no titulados ni personal no docente.*
 
-**2022** · hoja «II-8.2.1» · tipo B · 80 filas · PERSONAL DOCENTE DE CECAP, POR SEXO, REGIÓN Y DEPARTAMENTO SEGÚN CARGA HORARIA SEMANAL (Todo el país, 2022)
+**2022** · hoja «II-8.2.1» · tipo A · 80 filas · PERSONAL DOCENTE DE CECAP, POR SEXO, REGIÓN Y DEPARTAMENTO SEGÚN CARGA HORARIA SEMANAL (Todo el país, 2022)
 
 - `TOTAL DOCENTES`
 - `DOCENTES/SEXO/V`
@@ -10641,13 +10801,13 @@ Título, tipo, filas, rutas de encabezado (celdas combinadas aplanadas) y pie co
 - *Fuente: Procesamiento propio en base a datos proporcionados por el Área de Innovación Educativa, Dirección Nacional de Educación, MEC.*
 - *Nota: Debido a cambios en el sistema de relevamiento de CECAP para el 2021 no se cuenta con la desagregación de docentes titulados y no titulados ni personal no docente.*
 
-**2023** · hoja «II-8.2.1» · tipo B · 78 filas · PERSONAL DOCENTE DE CECAP, POR SEXO, REGIÓN Y DEPARTAMENTO SEGÚN CARGA HORARIA SEMANAL (Todo el país, 2023)
+**2023** · hoja «II-8.2.1» · tipo A · 78 filas · PERSONAL DOCENTE DE CECAP, POR SEXO, REGIÓN Y DEPARTAMENTO SEGÚN CARGA HORARIA SEMANAL (Todo el país, 2023)
 
 - `TOTAL DOCENTES`
 - *Fuente: Procesamiento propio en base a datos proporcionados por el Área de Innovación Educativa, Dirección Nacional de Educación, MEC.*
 - *Nota: Debido a cambios en el sistema de relevamiento de CECAP para el 2021 no se cuenta con la desagregación de docentes titulados y no titulados ni personal no docente.*
 
-**2024** · hoja «II-8.2.1» · tipo B · 80 filas · PERSONAL DOCENTE DE CECAP, POR SEXO, REGIÓN Y DEPARTAMENTO SEGÚN CARGA HORARIA SEMANAL (Todo el país, 2024)
+**2024** · hoja «II-8.2.1» · tipo A · 80 filas · PERSONAL DOCENTE DE CECAP, POR SEXO, REGIÓN Y DEPARTAMENTO SEGÚN CARGA HORARIA SEMANAL (Todo el país, 2024)
 
 - `TOTAL DOCENTES`
 - *Fuente: Procesamiento propio en base a datos proporcionados por la Oficina de Desarrollo Humano de la Dirección Nacional de Educación, MEC.*
@@ -10864,17 +11024,17 @@ Título, tipo, filas, rutas de encabezado (celdas combinadas aplanadas) y pie co
 
 <details><summary><b>II-8.4.4</b></summary>
 
-**2024** · hoja «II-8.4.4» · tipo B · 3 filas · INGRESO, MATRÍCULA Y EGRESO DE LAS OFERTAS EDUCATIVAS DE LA ESCUELA MULTIDISCIPLINARIA DE ARTE DRAMÁTICO MARGARITA XIRGU, SEGÚN SEXO (Todo el país, 2024)
+**2024** · hoja «II-8.4.4» · tipo B · 4 filas · INGRESO, MATRÍCULA Y EGRESO DE LAS OFERTAS EDUCATIVAS DE LA ESCUELA MULTIDISCIPLINARIA DE ARTE DRAMÁTICO MARGARITA XIRGU, SEGÚN SEXO (Todo el país, 2024)
 
 - `TOTAL`
-- `INGRESO/SEXO/V/23`
+- `INGRESO/SEXO/V`
 - `INGRESO/SEXO/M`
 - `TOTAL`
 - `MATRÍCULA/SEXO/V`
 - `MATRÍCULA/SEXO/M`
-- `TOTAL/20`
-- `EGRESO/SEXO/V/5`
-- `EGRESO/SEXO/M/15`
+- `TOTAL`
+- `EGRESO/SEXO/V`
+- `EGRESO/SEXO/M`
 - *Fuente: Escuela Multidisciplinaria de Arte Dramático Margarita Xirgu*
 
 </details>

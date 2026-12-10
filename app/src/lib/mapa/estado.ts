@@ -2,6 +2,7 @@
 
 import type { Indicador } from '../datos.ts';
 import { numero } from '../formato.ts';
+import { ATRIBUCION_MAPA } from './colores.ts';
 
 /** Temas de la app, en orden (SYSTEM.md §8). */
 export const TEMAS = ['Población', 'Vivienda', 'Hogares', 'Trabajo', 'Ingresos', 'Educación'] as const;
@@ -23,6 +24,8 @@ export interface NivelCatalogo {
 	minzoom: number | null;
 	/** Dónde tiene sentido encuadrar el nivel (AC-V7). */
 	ambito: 'pais' | 'montevideo';
+	/** Versión de la geometría del nivel (D7): «INE-2023», «MI-2025». Arma el id de cada territorio (AC-C30). */
+	version_geo?: string;
 	/** Niveles que contienen enteros a sus territorios (AC-N7, #202). */
 	dentro_de: string[];
 }
@@ -72,6 +75,16 @@ export function encuadreNivel(catalogo: NivelCatalogo[], nivel: string): 'montev
 	const n = catalogo.find((c) => c.id === nivel);
 	if (n?.ambito === 'montevideo') return 'montevideo';
 	return n?.dentro_de.includes('departamento') ? 'departamento' : 'pais';
+}
+
+/** AC-C30 (#307): id de un territorio con la versión de geometría de su nivel («MI-2025/seccional_policial/1001»). */
+export function idTerritorio(catalogo: NivelCatalogo[], nivel: string, codigo: string): string {
+	return `${catalogo.find((n) => n.id === nivel)?.version_geo ?? 'INE-2023'}/${nivel}/${codigo}`;
+}
+
+/** AC-C3 (#307): la atribución del mapa nombra al MI cuando se ve la capa de seccionales. */
+export function atribucionMapa(nivel: string | null): string {
+	return nivel === 'seccional_policial' ? `${ATRIBUCION_MAPA} · Seccionales: Ministerio del Interior` : ATRIBUCION_MAPA;
 }
 
 /** Zoom desde el que se dibuja el nivel (0 si no tiene mínimo). Reemplaza la constante de los segmentos. */
@@ -444,6 +457,20 @@ export function tituloPanel(ind: IndicadorMapa | undefined, indicadores: Indicad
 }
 
 const cifra = new Intl.NumberFormat('es-UY', { maximumFractionDigits: 1 });
+
+/** F3.9c2a (AC-I32): el margen de error al 95 % de un valor calculado, «± 2.197» (con un decimal si es menor que 100). */
+export function textoMargen(margen: number | null | undefined): string | null {
+	if (margen === null || margen === undefined || Number.isNaN(margen)) return null;
+	return `± ${numero(margen, Math.abs(margen) < 100 ? 1 : 0)}`;
+}
+
+/**
+ * F3.9c2a (AC-I32): el indicador del INE del que un calculado es la misma variante («ing_hogar_medio_sagu_svl_calc» →
+ * «ing_hogar_medio_sagu_svl»). Donde el INE lo publica (Montevideo), su cifra va como referencia; null si no es calculado.
+ */
+export function codigoReferenciaIne(ind: Pick<IndicadorMapa, 'codigo' | 'es_calculado'> | undefined): string | null {
+	return ind?.es_calculado && ind.codigo.endsWith('_calc') ? ind.codigo.slice(0, -'_calc'.length) : null;
+}
 
 /**
  * AC-V44: el cambio contra el período anterior, escrito. En porcentajes, en puntos («+0,2 puntos respecto a 2023»); en

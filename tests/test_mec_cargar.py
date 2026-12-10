@@ -192,7 +192,8 @@ def test_ac_e16_tasas_derivadas(cargado):
     assert fila.es_derivado and fila.unidad == "%" and "promovidos" in fila.formula
     assert round(valor(o, "edu_ii_2_2_1_pct_privada"), 2) == round(47559 / 284944 * 100, 2)
     publicados = i[~i.es_derivado]
-    assert (publicados.formula == "").all() and set(publicados.unidad) <= {"estudiantes", "establecimientos", "docentes", "grupos", "alumnos por grupo", "horas docentes"}  # #225, #233
+    assert (publicados.formula == "").all() and set(publicados.unidad) <= {"estudiantes", "establecimientos", "docentes", "grupos", "alumnos por grupo", "horas docentes",
+                                                                         "cursos", "horas", "funcionarios"}  # #225, #233, #300 (COCAP)
 
 
 def test_resto_del_pais_va_a_la_region_interior(cargado):
@@ -256,6 +257,9 @@ def test_ac_e24_la_seccion_tiene_controles_cuadros_y_ultimos_valores(cargado):
         assert texto in reporte, texto
     # una excepción de la fuente va como advertencia, con su motivo
     assert "II-4.2.13 2023" in reporte and "no es la suma de los departamentos" in reporte
+    # #301 (AC-E24/E33): II-7.2.8 se carga aparte (serie por institución), no figura como «sin carga»
+    assert "+ 1 aparte (II-7.2.8)" in reporte and "Listados sin carga: 0." in reporte
+    assert "II-7.2.8 2024" not in reporte
 
 
 def test_ac_e17_un_departamento_que_no_cierra_frena_la_carga(entorno):
@@ -686,3 +690,27 @@ def test_257_sexo_de_la_udelar_y_del_total_y_filas_en_cero_no_se_cargan():
     assert sorted(zip(quedan.indicador, quedan.periodo)) == [
         (f"{base}_19_y_sexo_v__ucu", "2021"), (f"{base}_19_y_total__udelar", "2021"),
         (f"{base}_total__inst_univ_asociacion_cristiana_de_jovenes", "2021")]
+
+
+def test_298_ii_8_1_1_lleva_la_nota_del_sexo_invertido(cargado):
+    """#298 (mantenedor, opción c): los indicadores de II-8.1.1 dicen que en 2024 el sexo se cargó invertido."""
+    crudo, salida = cargado
+    i = pd.read_parquet(salida / "indicadores.parquet").set_index("codigo")
+    for codigo in ("edu_ii_8_1_1_total_sexo_varon__ascensos_m_mercante", "edu_ii_8_1_1_total_sexo_total__total"):
+        assert "las carga invertidas (mantenedor, #298)" in i.at[codigo, "nota"]
+    assert i.at["edu_ii_8_1_3_total", "unidad"] == "estudiantes"
+
+
+def test_300_lo_que_repite_otro_anio_no_se_carga_y_las_unidades_de_cocap(cargado):
+    """#300 (revisión, D4): en II-8.1.7 la UdE 2024 y el Crandon 2023 repiten el dato del año anterior (pie): no se
+    cargan. II-8.3.1 tiene cursos, horas, estudiantes, docentes y funcionarios, cada uno con su unidad."""
+    crudo, salida = cargado
+    o = pd.read_parquet(salida / "observaciones.parquet")
+    o717 = o[o.indicador.str.startswith("edu_ii_8_1_7_")]
+    assert not ((o717.periodo == "2024") & o717.indicador.str.endswith("__universidad_de_la_empresa")).any()
+    assert not ((o717.periodo == "2023") & o717.indicador.str.endswith("__instituto_metodista_universitario_crandon")).any()
+    assert ((o717.periodo == "2023") & o717.indicador.str.endswith("__universidad_de_la_empresa")).any()
+    u = pd.read_parquet(salida / "indicadores.parquet").set_index("codigo").unidad
+    assert u["edu_ii_8_3_1_cursos_cantidad__total"] == "cursos"
+    assert u["edu_ii_8_3_1_estudiantes_matriculados_total__total"] == "estudiantes"
+    assert u["edu_ii_8_3_1_recursos_humanos_docentes_total__total"] == "docentes"

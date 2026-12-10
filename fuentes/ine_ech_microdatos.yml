@@ -1,0 +1,39 @@
+# Registro de fuente (AC-P9). F3.9b2 (#335): ingresos por departamento calculados por el observatorio con los
+# microdatos de la ECH (regla 7 de docs/SYSTEM.md §4, aprobada el 2026-12-06).
+id: ine_ech_microdatos
+nombre: Ingresos por departamento calculados con los microdatos de la ECH
+organismo: Instituto Nacional de Estadística (INE)
+pagina: https://www4.ine.gub.uy/anda/index.php/catalog/779
+# El catálogo pide iniciar sesión: los microdatos se bajan a mano, una vez por año (AC-I31). Esta URL es la de la
+# base 2025; cada año tiene su catálogo, y cada archivo agregado guarda la URL de su base.
+url_descarga: https://www4.ine.gub.uy/anda/index.php/catalog/779
+formato: >-
+  El observatorio no publica los microdatos (las condiciones de uso del INE no permiten redistribuirlos). Publica
+  un archivo agregado por año, `fuentes/calculados/ech_ingresos_departamentos_<año>.csv`, generado en local con
+  `scripts/ech_microdatos_calcular.py` a partir de la base anual de la ECH (archivo de implantación). Tiene una
+  fila por departamento e indicador, con el valor, el margen de error al 95 %, el CV, los hogares de la muestra, el
+  efecto de diseño, el método, y la URL, el sha256 y la fecha de bajada de los microdatos.
+licencia: "No publicada por el INE. Los microdatos se usan según las condiciones de uso del catálogo del INE."
+cita: "Calculado por el observatorio a partir de los microdatos de la Encuesta Continua de Hogares (INE)."
+frecuencia: anual (una base por año; se calcula a mano cuando el INE publica la base anual)
+# Activa desde F3.9c2b (#344): el mapa (#343) y las fichas muestran los valores calculados con su etiqueta, su
+# margen de error y el enlace a esta página (decisión del mantenedor del 2026-12-07, #161).
+estado: activa     # activa | en preparación | a relevar
+cargar: true
+# Originales versionados en el repo, no en el release crudos (decisión del mantenedor del 2026-12-06, #160):
+# conseguir_originales.py no los baja ni los sube.
+carpeta_en_repo: fuentes/calculados
+script: pipeline/ech_microdatos.py
+temas: [Ingresos]
+niveles_publicados: [departamento]
+nivel_mas_detallado: departamento
+
+notas:
+  - "Valores calculados por el observatorio a partir de los microdatos de la ECH, no publicados por el INE. Para País, Montevideo y el Interior, la referencia son las cifras del INE."
+  - "Ingreso medio de los hogares y per cápita, sin aguinaldo y sin valor locativo, a precios corrientes, con el peso anual de la base anual de la ECH, para los 19 departamentos."
+  - "Margen de error al 95 %: aproximación con la varianza de muestreo simple y el efecto de diseño de Kish de los pesos de cada departamento. Es una cota inferior: la base pública no trae la unidad primaria de muestreo."
+  - "Antes de calcular un año, el cálculo tiene que reproducir el total del país y Montevideo publicados por el INE dentro de ±1 %. Solo se calculan años con el ingreso disponible ajustado (YDA, desde 2025). No se publican valores con un coeficiente de variación mayor a 15 %."
+
+notas_internas:
+  - "Decisiones del mantenedor: 2026-11-21 (docs/PLAN_ingresos.md → F3.9) y 2026-12-06 (#160: archivo agregado en el repo, tabla calculos, CV > 15 % no se publica, dos indicadores, efecto de diseño de Kish)."
+  - "La copia de las publicaciones al INE la envía el mantenedor (condiciones de uso del catálogo)."

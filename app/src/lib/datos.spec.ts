@@ -2,10 +2,10 @@ import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('$app/paths', () => ({
 	asset: (p: string) => `/observatorio${p}`,
-	resolve: (_id: string, p: { nivel: string; codigo: string }) => `/observatorio/territorio/${p.nivel}/${p.codigo}`
+	resolve: (ruta: string, p: Record<string, string>) => `/observatorio${ruta.replace(/\[(\w+)\]/g, (_, k) => p[k])}`
 }));
 
-const { NIVELES, esNivel, hrefFicha, partesId, rutaFicha, urlDatos, leerJson, ErrorDatos } = await import('./datos');
+const { NIVELES, esNivel, hrefFicha, hrefMetodo, partesId, rotuloCodigo, rutaFicha, urlDatos, leerJson, ErrorDatos } = await import('./datos');
 
 describe('datos', () => {
 	it('arma las URL de datos con el base path', () => {
@@ -19,11 +19,17 @@ describe('datos', () => {
 		expect(partesId('INE-2023/seccion/0701')).toEqual({ nivel: 'seccion', codigo: '0701' });
 		expect(esNivel('segmento')).toBe(true);
 		expect(esNivel('zona')).toBe(false);
-		expect(NIVELES).toHaveLength(10);
+		expect(NIVELES).toHaveLength(11); // F5.3a (#320): seccional_policial
 		expect(NIVELES.slice(0, 2)).toEqual(['pais', 'region']); // F3.2: las regiones, después del país
 		expect(esNivel('region')).toBe(true);
 		expect(esNivel('pais') && esNivel('municipio_mvd')).toBe(true);
 		expect(partesId('INE-2023/municipio_mvd/CH')).toEqual({ nivel: 'municipio_mvd', codigo: 'CH' });
+	});
+
+	it('F3.9c2a (AC-I32): el enlace al método de un calculado, con el base path', () => {
+		expect(hrefMetodo({ metodo_url: '/fuentes/ine_ech_microdatos' })).toBe('/observatorio/fuentes/ine_ech_microdatos');
+		expect(hrefMetodo({})).toBeNull();
+		expect(hrefMetodo({ metodo_url: 'https://otro.sitio/x' })).toBeNull(); // solo páginas de fuentes del sitio
 	});
 
 	it('leerJson usa el fetch recibido y falla con ErrorDatos si no hay archivo', async () => {
@@ -61,5 +67,17 @@ describe('unirEducacion (#227)', () => {
 		expect(Object.keys(u.fuentes)).toEqual(['ine', 'mec']);
 		expect(u.educacion).toBe(false); // nada pendiente
 		expect(unirEducacion(f, null)).toBe(f);
+	});
+});
+
+describe('AC-C30 (#307): el nivel de las seccionales y el rótulo de su código', () => {
+	it('«seccional_policial» es un nivel (su ficha carga y se prerenderiza)', () => {
+		expect(esNivel('seccional_policial')).toBe(true);
+		expect(NIVELES).toContain('seccional_policial');
+	});
+	it('«Código MI» en las seccionales; «Código INE» en el resto', () => {
+		expect(rotuloCodigo('seccional_policial')).toBe('Código MI');
+		expect(rotuloCodigo('seccion')).toBe('Código INE');
+		expect(partesId('MI-2025/seccional_policial/0110')).toEqual({ nivel: 'seccional_policial', codigo: '0110' });
 	});
 });

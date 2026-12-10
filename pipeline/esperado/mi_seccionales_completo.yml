@@ -1,0 +1,5 @@
+# Valores esperados de la capa completa de seccionales policiales (KML del MI, last_modified 2025-01-17).
+# F5.1 (#304) midió 174.521 km² en PROYECCION_AREAS; AC-C2 pide 175.300 ± 2 %.
+seccionales: 280
+area_km2: 175300
+tolerancia_area: 0.02

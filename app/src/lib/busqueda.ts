@@ -22,10 +22,12 @@ export const NIVEL_POR_LARGO: Record<number, Nivel> = {
 };
 
 /** Niveles que se buscan por nombre; secciones y segmentos solo por código ("Sección 05" se repite). */
-const POR_NOMBRE = new Set<Nivel>(['departamento', 'region', 'localidad', 'barrio_mvd', 'ccz_mvd']);
+const POR_NOMBRE = new Set<Nivel>(['departamento', 'region', 'localidad', 'barrio_mvd', 'ccz_mvd', 'seccional_policial']);
 
 /** Orden de los niveles cuando empatan. */
-const ORDEN_NIVEL: Nivel[] = ['departamento', 'region', 'localidad', 'barrio_mvd', 'ccz_mvd', 'seccion', 'segmento', 'area_especial'];
+const ORDEN_NIVEL: Nivel[] = ['departamento', 'region', 'localidad', 'barrio_mvd', 'ccz_mvd', 'seccion', 'seccional_policial', 'segmento', 'area_especial'];
+/** Lugar del nivel en los resultados; un nivel que no está en la lista va al final, nunca primero (#307). */
+const rango = (n: Nivel) => (ORDEN_NIVEL.indexOf(n) + 1 || ORDEN_NIVEL.length + 1);
 
 export interface Resultado {
 	t: EntradaIndice;
@@ -51,12 +53,19 @@ const ETIQUETA: Record<Nivel, string> = {
 	municipio_mvd: 'Municipio',
 	ccz_mvd: 'CCZ',
 	area_especial: 'Área especial',
-	region: 'Región'
+	region: 'Región',
+	seccional_policial: 'Seccional policial'
 };
 
 export function crearBuscador(indice: EntradaIndice[]): Buscador {
 	const porId = new Map(indice.map((t) => [t.id, t]));
 	const porNivelCodigo = new Map(indice.map((t) => [`${t.nivel}/${t.codigo}`, t]));
+	// AC-C3 (#307): cada departamento tiene su «Seccional 10»; se buscan con el departamento («Seccional 10 Montevideo»)
+	const textoBusqueda = new Map(
+		indice
+			.filter((t) => t.nivel === 'seccional_policial' && t.padre_id && porId.has(t.padre_id))
+			.map((t) => [t.id, `${t.nombre_busqueda} ${porId.get(t.padre_id!)!.nombre_busqueda}`])
+	);
 
 	function contexto(t: EntradaIndice): string {
 		const padres: string[] = [];
@@ -81,7 +90,7 @@ export function crearBuscador(indice: EntradaIndice[]): Buscador {
 			return null;
 		}
 		if (!POR_NOMBRE.has(t.nivel)) return null;
-		const n = t.nombre_busqueda;
+		const n = textoBusqueda.get(t.id) ?? t.nombre_busqueda;
 		if (n === q) return 1;
 		if (n.startsWith(q)) return 2;
 		if (n.split(/[\s,.()-]+/).some((p) => p.startsWith(q))) return 3;
@@ -101,7 +110,7 @@ export function crearBuscador(indice: EntradaIndice[]): Buscador {
 		encontrados.sort(
 			(a, b) =>
 				a.puntaje - b.puntaje ||
-				ORDEN_NIVEL.indexOf(a.t.nivel) - ORDEN_NIVEL.indexOf(b.t.nivel) ||
+				rango(a.t.nivel) - rango(b.t.nivel) ||
 				a.t.codigo.length - b.t.codigo.length ||
 				a.t.nombre.localeCompare(b.t.nombre, 'es') ||
 				a.t.codigo.localeCompare(b.t.codigo)

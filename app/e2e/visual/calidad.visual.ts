@@ -226,7 +226,10 @@ test('AC-V17: la fuente y el período de la leyenda no repiten un año', async (
 	}
 });
 
-test(`AC-V18: «Fuentes de esta ficha» muestra una entrada por fuente (${DEPTO.nombre})`, async ({ page }) => {
+test(`AC-V18: «Fuentes de esta ficha» muestra una entrada por fuente (${DEPTO.nombre})`, async ({ page, browserName }) => {
+	// #384 (mantenedor): con los datos completos, en WebKit recorrer las fuentes pasa los 30 s (en Chromium ~2 s); no es
+	// una aserción que falla. Triple de tiempo solo en WebKit.
+	test.slow(browserName === 'webkit', 'WebKit tarda más de 30 s con los datos completos (#384)');
 	await page.goto(`territorio/departamento/${DEPTO.codigo}`);
 	const entradas = page.locator('#fuentes ul.fuentes > li');
 	await expect(entradas).toHaveCount(fuentesDepto.size);
@@ -548,7 +551,13 @@ test('AC-V43…AC-V46: título con apertura y año, barras con el total del paí
 	const lineas = await p.locator('.principal .etiqueta').evaluate((e) => Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight)));
 	expect(lineas).toBeLessThanOrEqual(2);
 	// AC-V43: nada desborda en el panel (330 px) ni en la hoja de celular
-	const desbordes = await p.evaluate((a) => [...a.querySelectorAll<HTMLElement>('*')].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.className));
+	// un elemento en línea (span) no tiene ancho propio: clientWidth es 0 por definición y Firefox igual le da scrollWidth;
+	// si su texto desborda, lo marca la caja que lo contiene (#352)
+	const desbordes = await p.evaluate((a) =>
+		[...a.querySelectorAll<HTMLElement>('*')]
+			.filter((e) => getComputedStyle(e).display !== 'inline' && e.scrollWidth > e.clientWidth + 1)
+			.map((e) => e.className)
+	);
 	expect(desbordes).toEqual([]);
 	expect(await p.evaluate((a) => a.scrollWidth - a.clientWidth)).toBeLessThanOrEqual(0);
 	// AC-V44: el total del país del MEC para 2024, en barras con sus números, y el cambio escrito

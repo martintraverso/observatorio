@@ -1,0 +1,66 @@
+# Registro de fuente: una entrada por dataset (AC-P9, AC-C5). Relevado en F5.1 (#304), 2026-12-02.
+# Dataset de delitos del Ministerio del Interior en el Catálogo Nacional de Datos Abiertos. La capa de seccionales
+# (geometría del nivel seccional_policial) tiene su propio registro: fuentes/mi_seccionales.yml (#320). Las URL de
+# descarga se leen en cada corrida de la API CKAN (package_show); las de abajo son solo el registro de lo relevado,
+# nunca se arman a mano (AC-C5).
+id: mi_delitos
+nombre: Delitos denunciados en el Uruguay
+organismo: Ministerio del Interior (MI)
+pagina: https://catalogodatos.gub.uy/dataset/ministerio-del-interior-delitos_denunciados_en_el_uruguay
+url_descarga: https://catalogodatos.gub.uy/api/3/action/package_show?id=ministerio-del-interior-delitos_denunciados_en_el_uruguay
+formato: >-
+  Microdatos del Sistema de Gestión de Seguridad Pública (SGSP). Homicidios dolosos consumados: CSV UTF-8 sin BOM,
+  separador «,», campos entre comillas, una fila por víctima (22 columnas: ID_VICTIMA, FECHA «DD.MM.AAAA», AÑO, MES,
+  TRIMESTRE, DIA_SEMANA, HORA, DEPARTAMENTO, JURISDICCION «SECCIONAL n», …). Otros delitos: CSV UTF-8 con BOM,
+  separador «;», sin comillas, una fila por hecho (15 columnas: ID_EVENTO, DELITO, VICT_RAP, VICT_HUR, TENTATIVA,
+  FECHA, AÑO, MES, SEMESTRE, TRIMESTRE, DIA_SEMANA, HORA, DEPTO, JURISDICCION, BARRIO_MONTEVIDEO). Seccionales: KML
+  (EPSG:4326, MultiPolygon con Z) con los atributos en una tabla HTML dentro de cada <description>.
+licencia: Licencia de Datos Abiertos del Gobierno de Uruguay (Licencia DAG)
+cita: "Fuente: Ministerio del Interior, Delitos denunciados en el Uruguay (datos abiertos, catalogodatos.gub.uy)."
+frecuencia: trimestral (cada actualización reemplaza el archivo entero y revisa años anteriores)
+estado: en preparación     # activa | en preparación | a relevar
+temas: [Seguridad]
+# Los niveles se cargan en F5.5/F5.6: país y departamento (todos los delitos) y barrio de Montevideo (todos menos
+# homicidios, que no traen barrio). seccional_policial se agrega acá (y pasa a ser el nivel más detallado) cuando
+# F5.3 cree el nivel: antes, la app no lo conoce y /fuentes mostraría su código interno.
+niveles_publicados: [pais, departamento, barrio_mvd]
+nivel_mas_detallado: barrio_mvd
+
+ckan:
+  delitos:
+    dataset: ministerio-del-interior-delitos_denunciados_en_el_uruguay
+    dataset_id: 999f2edc-5ef5-4d41-bed7-824a5635ea8d
+    metadata_modified: "2026-10-20T18:17:22"
+    recursos:
+      - {id: 5ed98add-f127-4377-b529-aa8ad35b77e3, nombre: Homicidios dolosos consumados, formato: CSV, bytes: 1668050, last_modified: "2026-10-19T19:03:01"}
+      - {id: 4d76b716-a06a-45dd-ba1c-01fc6d88ee99, nombre: Denuncias de otros delitos, formato: CSV, bytes: 383200773, last_modified: "2026-10-20T18:05:19"}
+      - {id: 8b2dc3c2-b029-46b6-9f9b-7115bc0b8cda, nombre: Metadatos de homicidios dolosos consumados, formato: JSON, bytes: 9428, last_modified: "2026-10-19T19:03:10"}
+      - {id: 13285391-71b7-4cf3-bec8-26031275aca4, nombre: Metadatos de denuncias de otros delitos, formato: JSON, bytes: 6195, last_modified: "2025-10-14T00:25:44"}
+    # Mismos homicidios en otros formatos (no se usan): XLSX 3d59e7df-1823-4ec0-b5ac-38d39f31acaa, XML
+    # 7976b0c4-bc46-4e8f-8f19-b156ca4f3900. Nota metodológica (enlace a gub.uy): b73f0b7a-43f3-421f-ae44-8a8ebc0eb440.
+  # La capa de seccionales es otra fuente: fuentes/mi_seccionales.yml (F5.3a, #320).
+
+# Cifras oficiales nacionales para el control de AC-C21 (solo comparación, nunca se cargan). Anuario AECA 2025,
+# Tabla 1.1 «Indicadores de violencia y criminalidad, por año» (p. 15), con cierre de datos el 23/01/2026.
+# «Violencia doméstica y asociados» del AECA es un concepto más amplio que VIOLENCIA DOMÉSTICA de los datos
+# abiertos: se compara solo como referencia.
+cifras_oficiales:
+  - fuente: "Anuario AECA 2025: Evolución anual 2013-2025 (MI, abril de 2026)"
+    pagina: https://www.gub.uy/ministerio-interior/comunicacion/publicaciones/anuario-aeca-2025-evolucion-anual-2013-2025
+    url: https://www.gub.uy/ministerio-interior/sites/ministerio-interior/files/documentos/publicaciones/Aeca%20Anuario%20FC.pdf
+    cuadro: "Tabla 1.1 (p. 15)"
+    valores:
+      crim_homicidios: {2015: 293, 2020: 341, 2024: 383, 2025: 371}
+      crim_lesiones: {2015: 10689, 2020: 11409, 2024: 11821, 2025: 11689}
+      crim_rapinas: {2015: 21197, 2020: 28759, 2024: 17490, 2025: 15656}
+      crim_hurtos: {2015: 109381, 2020: 118803, 2024: 109413, 2025: 100337}
+      crim_abigeatos: {2015: 1568, 2020: 2207, 2024: 867, 2025: 970}
+      violencia_domestica_y_asociados: {2015: 36024, 2020: 39816, 2024: 43027, 2025: 43445}
+
+notas:
+  - "Los conteos los agrupa el observatorio por año de FECHA a partir de los registros del MI (D5): «agregado por el observatorio»."
+  - "Solo años completos (D1). Mes, trimestre, semestre, día de la semana y hora no se guardan."
+  - "El MI revisa años anteriores en cada actualización: los valores pueden cambiar de una versión a otra."
+  - "Las rapiñas, hurtos, lesiones, violencia doméstica y abigeatos incluyen tentativas, como las cifras oficiales."
+notas_internas:
+  - "Relevamiento completo, controles y preguntas abiertas: docs/investigacion/mi_delitos.md (F5.1, #304)."

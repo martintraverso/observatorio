@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
+	atribucionMapa,
+	idTerritorio,
+	codigoReferenciaIne,
+	textoMargen,
 	avisoSinMapa,
 	filasComparacion,
 	clase,
@@ -477,5 +481,36 @@ describe('panel del territorio (M12.3, #251)', () => {
 		expect(masDelTema([TOT, { ...PRIV, tema: 'Trabajo', grupo: '' } as IndicadorMapa], TOT, todos)).toEqual([]); // otro tema: no
 		expect(masDelTema([TOT, { ...PRIV, mapa: false }], TOT, todos)).toEqual([]); // fuera del mapa: no
 		expect(masDelTema(TODOS, TOT, todos).some((i) => i.codigo === 'priv_m')).toBe(false); // apertura de otra familia: no
+	});
+});
+
+describe('F3.9c2a (AC-I32): ingresos calculados con microdatos', () => {
+	it('el margen de error al 95 %, en es-UY', () => {
+		expect(textoMargen(2197.18)).toBe('± 2.197');
+		expect(textoMargen(0.84)).toBe('± 0,8');
+		expect(textoMargen(null)).toBeNull();
+		expect(textoMargen(undefined)).toBeNull();
+	});
+
+	it('la referencia del INE es la misma variante sin «_calc», solo para los calculados', () => {
+		expect(codigoReferenciaIne({ codigo: 'ing_hogar_medio_sagu_svl_calc', es_calculado: true })).toBe('ing_hogar_medio_sagu_svl');
+		expect(codigoReferenciaIne({ codigo: 'ing_hogar_medio_sagu_svl', es_calculado: false })).toBeNull();
+		expect(codigoReferenciaIne({ codigo: 'x_calc' })).toBeNull();
+		expect(codigoReferenciaIne(undefined)).toBeNull();
+	});
+});
+
+describe('AC-C30 y AC-C3 (#307): ids con la versión de geometría del nivel y atribución del MI', () => {
+	const cat = [
+		{ id: 'seccion', version_geo: 'INE-2023' },
+		{ id: 'seccional_policial', version_geo: 'MI-2025' }
+	] as NivelCatalogo[];
+	it('el id sale de `version_geo` del catálogo, no de un prefijo INE-2023 fijo', () => {
+		expect(idTerritorio(cat, 'seccional_policial', '0110')).toBe('MI-2025/seccional_policial/0110');
+		expect(idTerritorio(cat, 'seccion', '0110')).toBe('INE-2023/seccion/0110');
+	});
+	it('la atribución nombra al MI solo con la capa de seccionales', () => {
+		expect(atribucionMapa('seccional_policial')).toBe('Límites: INE, unidades geoestadísticas 2023 · Seccionales: Ministerio del Interior');
+		expect(atribucionMapa('departamento')).toBe('Límites: INE, unidades geoestadísticas 2023');
 	});
 });

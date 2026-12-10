@@ -337,7 +337,9 @@ def test_mcp10_solo_fuentes_activas(base, tmp_path):
                                              "where f.estado = 'activa'").fetchall()}
     s = crear_servidor(Base(copia, "datos-prueba"))
     r = llamar(s, "buscar_indicadores", {"limite": 100})
-    assert {i["codigo"] for i in r["indicadores"]} == activos and r["total"] == len(activos)
+    # #350: con los datos completos hay miles de activos; la página trae los primeros y el total los cuenta a todos
+    assert {i["codigo"] for i in r["indicadores"]} <= activos and r["total"] == len(activos)
+    assert r["devueltos"] == len(activos) or r["hay_mas"]
     assert "viviendas_total" not in activos and llamar(s, "buscar_indicadores", {"texto": "viviendas"})["total"] == 0
 
 
@@ -360,7 +362,8 @@ def test_mcp11_limite_por_defecto_20_y_como_mucho_100(servidor):
         assert lim["default"] == 20 and lim["maximum"] == 100 and lim["minimum"] == 1
         assert conversar(servidor, lambda c, n=nombre: c.call_tool(n, {"nivel": "segmento", "limite": 101})).is_error
     r = llamar(servidor, "buscar_territorios", {"nivel": "segmento", "limite": 100})
-    assert r["devueltos"] == min(100, r["total"])
+    # #350: con los datos completos, el tope de ~25 kB corta antes de 100 filas, y lo dice
+    assert r["devueltos"] == min(100, r["total"]) or (0 < r["devueltos"] < 100 and r["hay_mas"])
 
 
 def test_mcp11_ningun_resultado_pasa_de_100_filas_ni_25_kb():
@@ -474,6 +477,28 @@ def test_mcp13_pertenece_a_cuenta_como_contenedor(base, tmp_path):
     assert loc in [t["id"] for t in sd["alternativas"]["territorios_que_lo_contienen"]]
 
 
+MUESTRA_TERRITORIOS = 1000
+
+
+def muestra(con, indicadores: list[str], territorios: list[str], n_ind: int, donde: str):
+    """#350: con los datos completos, todos los indicadores en todos los territorios son millones de llamadas. Si la base
+    es grande, una muestra fija: los territorios de `donde` y hasta `n_ind` indicadores publicados (de fuentes activas)
+    con valores ahí (pob_total y los calculados con microdatos, siempre). Con el fixture, todo."""
+    from observatorio_mcp.busqueda import tiene
+    if len(territorios) <= MUESTRA_TERRITORIOS:
+        return indicadores, territorios
+    territorios = [t for (t,) in con.execute(f"select id from territorios where {donde} order by id").fetchall()]
+    con_valor = [c for (c,) in con.execute(
+        "select distinct indicador from v_publicadas where territorio_id in (select unnest(?)) order by indicador",
+        [territorios]).fetchall()]
+    # siempre pob_total y los calculados con microdatos (regla 7 de §4), si la base los tiene
+    calculados = {c for (c,) in con.execute(
+        "select i.codigo from indicadores i where i.codigo in (select unnest(?)) and "
+        + ("coalesce(i.es_calculado, false)" if tiene(con, "indicadores", "es_calculado") else "false"),
+        [con_valor]).fetchall()}
+    return sorted(set(con_valor[::max(1, len(con_valor) // n_ind)]) | {"pob_total"} | calculados), territorios
+
+
 def test_mcp14_todo_valor_devuelto_esta_en_observaciones(servidor, base):
     """AC-MCP14 (§4.1): cada valor que devuelve obtener_valores sobre el fixture —todos los indicadores en todos los
     territorios— existe tal cual en `observaciones`; la población de un departamento es la publicada, nunca la suma de
@@ -481,18 +506,26 @@ def test_mcp14_todo_valor_devuelto_esta_en_observaciones(servidor, base):
     con = duckdb.connect(str(base.ruta), read_only=True)
     publicadas = {(i, t, p): v for i, t, p, v in con.execute(
         "select indicador, territorio_id, periodo, valor from observaciones").fetchall()}
-    indicadores = [c for (c,) in con.execute("select codigo from indicadores").fetchall()]
+    indicadores = [c for (c,) in con.execute("select codigo from indicadores order by codigo").fetchall()]
     territorios = [t for (t,) in con.execute("select id from territorios order by id").fetchall()]
+    indicadores, territorios = muestra(con, indicadores, territorios, 60, "depto = '07' or nivel = 'departamento'")
     devueltos = []
 
     async def todos(c):
+        async def pedir(ind, ts):
+            r = await c.call_tool("obtener_valores", {"indicador": ind, "territorios": ts})
+            if r.is_error and "pasa de 25 kB" in r.content[0].text and len(ts) > 1:  # AC-MCP11: pedir menos (#350)
+                await pedir(ind, ts[: len(ts) // 2])
+                await pedir(ind, ts[len(ts) // 2:])
+                return
+            assert not r.is_error, r.content[0].text
+            d = json.loads(r.content[0].text)
+            devueltos.extend((ind, v["territorio"]["id"], v["periodo"]["etiqueta"], v["valor"]) for v in d["valores"])
+            assert len(d["valores"]) + len(d["sin_dato"]) == len(ts)
+
         for ind in indicadores:
             for i in range(0, len(territorios), 20):
-                r = await c.call_tool("obtener_valores", {"indicador": ind, "territorios": territorios[i:i + 20]})
-                assert not r.is_error, r.content[0].text
-                d = json.loads(r.content[0].text)
-                devueltos.extend((ind, v["territorio"]["id"], v["periodo"]["etiqueta"], v["valor"]) for v in d["valores"])
-                assert len(d["valores"]) + len(d["sin_dato"]) == len(territorios[i:i + 20])
+                await pedir(ind, territorios[i:i + 20])
     conversar(servidor, todos)
     assert devueltos
     for ind, t, p, v in devueltos:
@@ -596,21 +629,27 @@ def test_mcp14_todo_valor_de_una_serie_esta_en_observaciones(servidor, base):
         "select indicador, territorio_id, periodo, valor from observaciones").fetchall()}
     indicadores = [c for (c,) in con.execute("select codigo from indicadores").fetchall()]
     territorios = [t for (t,) in con.execute("select id from territorios order by id").fetchall()]
-    devueltos, sin = [], 0
+    indicadores, territorios = muestra(con, indicadores, territorios, 30,
+                                       "nivel = 'departamento' or id = 'INE-2023/seccion/0701' or nivel = 'region'")
+    devueltos, sin, omitidos = [], 0, 0
 
     async def todas(c):
-        nonlocal sin
+        nonlocal sin, omitidos
         for ind in indicadores:
             for t in territorios:
                 r = await c.call_tool("obtener_serie", {"indicador": ind, "territorio": t})
                 assert not r.is_error, r.content[0].text
                 d = json.loads(r.content[0].text)
                 sin += bool(d.get("sin_dato"))
+                omitidos += d.get("omitidos_anteriores", 0)  # AC-MCP11: las series largas traen los más recientes
                 devueltos.extend((ind, d["territorio"]["id"], p["periodo"], p["valor"]) for tr in d["tramos"] for p in tr["puntos"])
     conversar(servidor, todas)
     assert devueltos and sin
     assert all(publicadas.get((i, t, p)) == v for i, t, p, v in devueltos)
-    assert len(devueltos) == sum(1 for (i, t, _p) in publicadas if t in territorios and i in indicadores)
+    # cada valor publicado (de fuentes activas) está devuelto u omitido por el tope; nada de más
+    en_vista = con.execute("select count(*) from v_publicadas where indicador in (select unnest(?)) "
+                           "and territorio_id in (select unnest(?))", [indicadores, territorios]).fetchone()[0]
+    assert len(devueltos) + omitidos == en_vista
 
 
 def test_mcp15_la_serie_marca_estimados_y_calculados(base, tmp_path):
@@ -622,6 +661,81 @@ def test_mcp15_la_serie_marca_estimados_y_calculados(base, tmp_path):
     r = llamar(s, "obtener_serie", {"indicador": "pob_mujeres", "territorio": "seccion/0701"})
     assert r["indicador"]["calculado"] is True and r["indicador"]["formula"] == "pob_mujeres / pob_total × 100"
     assert [p["es_estimado"] for p in r["tramos"][0]["puntos"]] == [True]
+
+
+# #348 (regla 7 de §4): los valores calculados con microdatos llevan la etiqueta, el margen de error y el método
+
+METODO = "Media ponderada, Kish. " + "x" * 680  # el método real ronda los 700 caracteres
+CALC = ("update indicadores set es_calculado = true where codigo = 'pob_mujeres'",
+        "insert into calculos (indicador, territorio_id, periodo, metodo, margen_error_95, cv, n_hogares, efecto_diseno, "
+        f"microdatos_sha256) values ('pob_mujeres', 'INE-2023/seccion/0701', '2023', '{METODO}', 123.4, 0.02, 500, 1.3, 'abc')")
+
+
+def test_mcp_calculados_con_microdatos_llevan_etiqueta_margen_y_metodo(base, tmp_path):
+    """#348: en una copia del fixture, `pob_mujeres` como calculado con microdatos y con su fila en `calculos`."""
+    from observatorio_mcp.busqueda import ETIQUETA_CALCULO, SITIO
+    s = crear_servidor(copia_de_base(base, tmp_path, *CALC))
+    r = llamar(s, "obtener_valores", {"indicador": "pob_mujeres", "territorios": ["seccion/0701", "seccion/0702"]})
+    ind = r["indicador"]
+    assert ind["calculado"] is True and ind["etiqueta_calculo"] == ETIQUETA_CALCULO and "formula" not in ind
+    with duckdb.connect(str(base.ruta), read_only=True) as con:
+        fuente = con.execute("select fuente_id from indicadores where codigo = 'pob_mujeres'").fetchone()[0]
+    assert ind["metodo"] == METODO and ind["metodo_url"] == f"{SITIO}/fuentes/{fuente}"
+    v = {x["territorio"]["id"]: x for x in r["valores"]}
+    assert v["INE-2023/seccion/0701"]["margen_error_95"] == 123.4 and "metodo" not in v["INE-2023/seccion/0701"]
+    assert "margen_error_95" not in v["INE-2023/seccion/0702"]  # sin fila en calculos: sin margen inventado
+    serie = llamar(s, "obtener_serie", {"indicador": "pob_mujeres", "territorio": "seccion/0701"})
+    assert serie["indicador"]["etiqueta_calculo"] == ETIQUETA_CALCULO and serie["indicador"]["metodo"] == METODO
+    punto = serie["tramos"][0]["puntos"][0]
+    assert punto["margen_error_95"] == 123.4 and "metodo" not in punto and "formula" not in serie["indicador"]
+    fila = next(i for i in llamar(s, "buscar_indicadores", {"texto": "mujeres"})["indicadores"] if i["codigo"] == "pob_mujeres")
+    assert fila["calculado"] is True and fila["etiqueta_calculo"] == ETIQUETA_CALCULO
+
+
+def test_mcp_calculados_con_metodos_distintos_lo_dicen_en_cada_valor(base, tmp_path):
+    otro = CALC[1].replace("0701", "0702").replace(METODO, "Otro método").replace("123.4", "50.0")
+    s = crear_servidor(copia_de_base(base, tmp_path, *CALC, otro))
+    r = llamar(s, "obtener_valores", {"indicador": "pob_mujeres", "territorios": ["seccion/0701", "seccion/0702"]})
+    assert "metodo" not in r["indicador"]
+    assert {x["metodo"] for x in r["valores"]} == {METODO, "Otro método"}
+
+
+def test_mcp11_diecinueve_calculados_entran_en_una_respuesta(base, tmp_path):
+    """AC-MCP11 con #348: los 19 departamentos de un ingreso calculado en una llamada. En el fixture, 19 secciones y
+    segmentos de Flores con su fila en `calculos` y un método del largo real (va una vez, no en cada valor)."""
+    from observatorio_mcp.busqueda import MAX_BYTES, bytes_resultado
+    con = duckdb.connect(str(base.ruta), read_only=True)
+    ids = [t for (t,) in con.execute("select distinct territorio_id from observaciones where indicador = 'pob_mujeres' "
+                                     "and periodo = '2023' order by territorio_id limit 19").fetchall()]
+    con.close()
+    assert len(ids) == 19
+    filas = ", ".join(f"('pob_mujeres', '{t}', '2023', '{METODO}', 12345.6, 0.02, 500, 1.3, 'abc')" for t in ids)
+    s = crear_servidor(copia_de_base(base, tmp_path, CALC[0], "insert into calculos (indicador, territorio_id, periodo, "
+                                     f"metodo, margen_error_95, cv, n_hogares, efecto_diseno, microdatos_sha256) values {filas}"))
+    r = llamar(s, "obtener_valores", {"indicador": "pob_mujeres", "territorios": ids})
+    assert len(r["valores"]) == 19 and all("margen_error_95" in v for v in r["valores"])
+    assert bytes_resultado(r) <= MAX_BYTES
+
+
+def test_mcp_una_base_sin_calculos_sigue_andando(base, tmp_path):
+    """Un release anterior a F3.9b (#335): sin la tabla `calculos` ni `indicadores.es_calculado`."""
+    s = crear_servidor(copia_de_base(base, tmp_path, "drop table if exists calculos",
+                                     "alter table indicadores drop column es_calculado"))
+    r = llamar(s, "obtener_valores", {"indicador": "pob_mujeres", "territorios": ["seccion/0701"]})
+    assert r["indicador"]["calculado"] is False and "margen_error_95" not in r["valores"][0]
+    serie = llamar(s, "obtener_serie", {"indicador": "pob_mujeres", "territorio": "seccion/0701"})
+    assert "margen_error_95" not in serie["tramos"][0]["puntos"][0]
+    # sin la columna, `calculado` es solo el de las tasas derivadas (F4.2), y ninguno trae la etiqueta de microdatos
+    with duckdb.connect(str(base.ruta), read_only=True) as con:
+        derivado = dict(con.execute("select codigo, es_derivado from indicadores").fetchall())
+    filas = llamar(s, "buscar_indicadores", {"limite": 100})["indicadores"]
+    assert filas and all(i["calculado"] is bool(derivado[i["codigo"]]) and "etiqueta_calculo" not in i for i in filas)
+
+
+def test_mcp_la_etiqueta_del_calculo_es_la_de_la_app():
+    import web
+    from observatorio_mcp.busqueda import ETIQUETA_CALCULO
+    assert ETIQUETA_CALCULO == web.ETIQUETA_CALCULO
 
 
 def test_mcp13_serie_sin_datos_dice_por_que_y_donde_si(servidor):
@@ -668,10 +782,12 @@ def test_mcp16_lista_todos_los_otros_indicadores_del_cuadro_sin_recortar(base, t
     dejaba afuera la continuación); entra todo indicador del cuadro con algún año que a este le falta. Con el
     territorio sin datos, el aviso del corte sigue."""
     con = duckdb.connect(str(base.ruta), read_only=True)
-    otros = sorted(c for (c,) in con.execute("select codigo from indicadores_web where codigo <> 'pob_mujeres'").fetchall())
+    # #350: con los datos completos, 30 (todos los indicadores en un cuadro no entran en 25 kB, ni existe ese cuadro)
+    otros = sorted(c for (c,) in con.execute("select codigo from indicadores_web where codigo <> 'pob_mujeres'").fetchall())[:30]
+    lista = ", ".join(f"'{c}'" for c in otros)
     s = crear_servidor(copia_de_base(
         base, tmp_path,
-        "update indicadores_web set cuadro = 'II-9.9.9', periodos = ['2023', '2024'] where codigo <> 'pob_mujeres'",
+        f"update indicadores_web set cuadro = 'II-9.9.9', periodos = ['2023', '2024'] where codigo in ({lista})",
         "update indicadores_web set cuadro = 'II-9.9.9', corte = 'en 2024 cambia el concepto' where codigo = 'pob_mujeres'"))
     for territorio in ("departamento/07", "pais/UY"):
         r = llamar(s, "obtener_serie", {"indicador": "pob_mujeres", "territorio": territorio})

@@ -2,10 +2,10 @@
 	// Mapa de MapLibre GL sobre territorios.pmtiles (M6, AC-M1). Sin mapa base: los límites del INE sobre el fondo.
 	import 'maplibre-gl/dist/maplibre-gl.css';
 	import { onMount, untrack } from 'svelte';
-	import type { Map as MapaLibre, MapLayerMouseEvent } from 'maplibre-gl';
+	import type { AttributionControl, Map as MapaLibre, MapLayerMouseEvent } from 'maplibre-gl';
 	import { urlDatos } from '../datos.ts';
-	import { ATRIBUCION_MAPA, COLOR_SIN_DATO, coloresClases } from './colores.ts';
-	import { clase, nivelesDibujables, type Clases, type NivelCatalogo, type NivelMapa } from './estado.ts';
+	import { COLOR_SIN_DATO, coloresClases } from './colores.ts';
+	import { atribucionMapa, clase, idTerritorio, nivelesDibujables, type Clases, type NivelCatalogo, type NivelMapa } from './estado.ts';
 	import MiniMapa from './MiniMapa.svelte';
 	import { LOCALE_MAPA } from './idioma.ts';
 	import { cargarMapLibre } from './cargar.ts';
@@ -27,7 +27,7 @@
 		/** codigo -> valor del indicador y período elegidos, en el nivel elegido. */
 		valores: Record<string, number | null>;
 		clases: Clases | null;
-		/** id del territorio seleccionado ("INE-2023/seccion/1605"), o null. */
+		/** id del territorio seleccionado («INE-2023/seccion/1605», «MI-2025/seccional_policial/0110»), o null. */
 		seleccionado: string | null;
 		onseleccionar: (id: string) => void;
 		onzoom?: (zoom: number) => void;
@@ -72,7 +72,7 @@
 						})
 						.map((d) => ({
 							type: 'Feature',
-							properties: { id: `INE-2023/departamento/${d.codigo}` },
+							properties: { id: idTerritorio(catalogo, 'departamento', d.codigo) },
 							geometry: { type: 'Point', coordinates: [(d.bbox[0] + d.bbox[2]) / 2, (d.bbox[1] + d.bbox[3]) / 2] }
 						}));
 		fuente.setData({ type: 'FeatureCollection', features });
@@ -111,6 +111,19 @@
 	let esperandoToque = $state(false);
 	let iniciarMapa: (() => void) | null = null;
 	let pintado: { nivel: string; ids: string[] } = { nivel: '', ids: [] };
+	let ControlAtribucion: typeof AttributionControl | null = null;
+	let atribucion: { control: AttributionControl; texto: string } | null = null;
+
+	// AC-C3 (#307): «Límites: INE…», y el MI cuando se ve la capa de seccionales. MapLibre no cambia el texto de un
+	// control ya puesto: se cambia el control.
+	$effect(() => {
+		const m = mapa;
+		const texto = atribucionMapa(nivel);
+		if (!m || !ControlAtribucion || atribucion?.texto === texto) return;
+		if (atribucion) m.removeControl(atribucion.control);
+		atribucion = { control: new ControlAtribucion({ compact: false, customAttribution: texto }), texto };
+		m.addControl(atribucion.control);
+	});
 
 	let pendiente: { bbox: [number, number, number, number]; zoomMinimo: number } | null = null;
 
@@ -151,6 +164,7 @@
 			const maplibregl = await cargarMapLibre();
 			if (destruido) return;
 			const pmtiles = new URL(urlDatos('territorios.pmtiles'), location.href).href;
+			ControlAtribucion = maplibregl.AttributionControl;
 			let m: MapaLibre;
 			try {
 				m = new maplibregl.Map({
@@ -165,7 +179,8 @@
 					],
 					dragRotate: false,
 					pitchWithRotate: false,
-					attributionControl: { compact: false, customAttribution: ATRIBUCION_MAPA },
+					// la atribución depende de la capa visible (AC-C3): la pone el $effect de «atribucion»
+					attributionControl: false,
 					locale: LOCALE_MAPA,
 					style: {
 						version: 8,
@@ -318,7 +333,7 @@
 		const ids: string[] = [];
 		for (const [codigo, valor] of Object.entries(valores)) {
 			if (valor === null || !clases) continue;
-			const id = `INE-2023/${nivel}/${codigo}`;
+			const id = idTerritorio(catalogo, nivel, codigo);
 			m.setFeatureState({ source: FUENTE, sourceLayer: nivel, id }, { clase: clase(valor, clases) });
 			ids.push(id);
 		}

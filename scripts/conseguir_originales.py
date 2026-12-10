@@ -74,6 +74,9 @@ def main(argv=None):
 
     lineas, fallas = ["### Originales", "", "| Fuente | Archivo | Origen | sha256 |", "|---|---|---|---|"], []
     for f in a_procesar(cargar_fuentes(args.fuentes)):
+        if f.get("carpeta_en_repo"):  # ya está en el repo: no se baja ni se sube a crudos (F3.9b2, #335)
+            lineas.append(f"| {f['id']} | `{f['carpeta_en_repo']}/` | repositorio | — |")
+            continue
         if f.get("carpeta_original"):
             carpeta = f["carpeta_original"]
             try:

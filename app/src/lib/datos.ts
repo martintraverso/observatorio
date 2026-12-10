@@ -21,7 +21,9 @@ export type Nivel =
 	| 'municipio_mvd'
 	| 'ccz_mvd'
 	| 'area_especial'
-	| 'region';
+	| 'region'
+	// F5.3a (#320) y F5.3b (#307): seccionales policiales del MI (MI-2025)
+	| 'seccional_policial';
 
 export interface EntradaIndice {
 	id: string;
@@ -46,6 +48,9 @@ export interface Observacion {
 	valor: number | null;
 	es_estimado: boolean;
 	captura_id: string;
+	/** F3.9 (AC-I27, AC-I33): solo en los valores calculados con microdatos. */
+	margen_error_95?: number | null;
+	metodo?: string;
 }
 
 export interface Resumen {
@@ -83,6 +88,14 @@ export interface Indicador {
 	formula?: string;
 	/** Código del cuadro del anuario del MEC («II-2.2.1»); vacío en las demás fuentes (F4.7a). */
 	cuadro?: string;
+	/** F3.9c1 (AC-I32): calculado por el observatorio con microdatos; solo esos traen la etiqueta y el enlace al método. */
+	es_calculado?: boolean;
+	/** #381: `false` si la sección de la ficha no lo muestra (sigue en el CSV, el catálogo y las descargas, con su nota). */
+	en_seccion?: boolean;
+	/** #381: por qué no se muestra; va al pie de su cuadro. */
+	aviso_seccion?: string;
+	etiqueta_calculo?: string;
+	metodo_url?: string;
 }
 
 export interface Captura {
@@ -205,6 +218,7 @@ export const NOMBRE_NIVEL: Record<Nivel, string> = {
 	// F3.2 (#126): regiones de la ECH de ingresos (Interior y sus partes), sin geometría
 	region: 'Región',
 	departamento: 'Departamento',
+	seccional_policial: 'Seccional policial',
 	seccion: 'Sección censal',
 	segmento: 'Segmento censal',
 	localidad: 'Localidad censal',
@@ -219,6 +233,11 @@ export const NIVELES: Nivel[] = Object.keys(NOMBRE_NIVEL) as Nivel[];
 /** Nombre para mostrar de cualquier nivel (nunca el código interno). */
 export function etiquetaNivel(nivel: string): string {
 	return NOMBRE_NIVEL[nivel as Nivel] ?? nivel;
+}
+
+/** AC-C30 (#307): el código se rotula con quien lo publica: el MI en las seccionales, el INE en el resto. */
+export function rotuloCodigo(nivel: string): string {
+	return nivel === 'seccional_policial' ? 'Código MI' : 'Código INE';
 }
 
 export function esNivel(x: string): x is Nivel {
@@ -288,4 +307,10 @@ export function partesId(id: string): { nivel: string; codigo: string } {
 /** href de la ficha de un territorio, con el base path del sitio. */
 export function hrefFicha(t: { nivel: string; codigo: string }): string {
 	return resolve('/territorio/[nivel]/[codigo]', { nivel: t.nivel, codigo: t.codigo });
+}
+
+/** F3.9c2a (AC-I32): href del método de un indicador calculado (`metodo_url`, «/fuentes/<id>»), con el base path. */
+export function hrefMetodo(ind: Pick<Indicador, 'metodo_url'> | undefined): string | null {
+	const id = ind?.metodo_url?.match(/^\/fuentes\/([\w-]+)$/)?.[1];
+	return id ? resolve('/fuentes/[id]', { id }) : null;
 }

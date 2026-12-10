@@ -2,9 +2,19 @@
 	// Panel del territorio seleccionado (AC-M3, AC-M4, AC-G2).
 	import { tick } from 'svelte';
 	import { descargarCsvCompleto } from '../csv.ts';
-	import { hrefFicha, NOMBRE_NIVEL, type Ficha, type Observacion } from '../datos.ts';
+	import { hrefFicha, hrefMetodo, NOMBRE_NIVEL, rotuloCodigo, type Ficha, type Observacion } from '../datos.ts';
 	import { numero, publicado } from '../formato.ts';
-	import { cambioRespecto, etiquetaPeriodo, fuenteCorta, masDelTema, minuscula, tituloPanel, type IndicadorMapa } from './estado.ts';
+	import {
+		cambioRespecto,
+		codigoReferenciaIne,
+		etiquetaPeriodo,
+		fuenteCorta,
+		masDelTema,
+		minuscula,
+		textoMargen,
+		tituloPanel,
+		type IndicadorMapa
+	} from './estado.ts';
 	import AdvertenciasFuente from '../AdvertenciasFuente.svelte';
 	import MiniMapa from './MiniMapa.svelte';
 
@@ -77,13 +87,22 @@
 		tituloValor?.focus();
 	}
 	let mas = $derived(masDelTema(indicadores, actual, (c) => !!valorDe(c, periodo)));
+	// F3.9c2a (AC-I32): un valor calculado con microdatos lleva su margen, la etiqueta y el método; donde el INE publica
+	// la misma variante (Montevideo), su cifra va como referencia.
+	let margen = $derived(textoMargen(principal?.margen_error_95));
+	let calculo = $derived(principal ? ind(principal) : undefined);
+	let metodo = $derived(hrefMetodo(calculo));
+	let referencia = $derived.by(() => {
+		const codigo = codigoReferenciaIne(calculo);
+		return codigo ? valorDe(codigo, periodo) : null;
+	});
 </script>
 
 <article class="panel" aria-labelledby="panel-titulo">
 	<header>
 		<div>
 			<h2 id="panel-titulo">{ficha.nombre}</h2>
-			<p class="suave">{NOMBRE_NIVEL[ficha.nivel]} · Código INE {ficha.codigo}</p>
+			<p class="suave">{NOMBRE_NIVEL[ficha.nivel]} · {rotuloCodigo(ficha.nivel)} {ficha.codigo}</p>
 		</div>
 		<button type="button" class="cerrar" onclick={oncerrar} aria-label="Cerrar el panel de {ficha.nombre}">✕</button>
 	</header>
@@ -98,9 +117,23 @@
 		<div class="principal">
 			<p class="etiqueta" tabindex="-1" bind:this={tituloValor}>{titulo} · {etiquetaPeriodo(principal.periodo)}</p>
 			<p class="valor">
-				{publicado(principal.valor)} <span class="unidad">{ind(principal)?.unidad}</span>
+				<!-- F3.9c2b: un valor calculado, en enteros (su margen es de miles de pesos) -->
+				{calculo?.es_calculado ? numero(principal.valor) : publicado(principal.valor)} <span class="unidad">{ind(principal)?.unidad}</span>
 				{#if principal.es_estimado}<span class="estimado">estimado</span>{/if}
 			</p>
+			{#if margen}<p class="margen">{margen} <span class="suave">de margen de error (95 %)</span></p>{/if}
+			{#if calculo?.es_calculado}
+				<p class="suave fuente">
+					Valor {calculo.etiqueta_calculo}.{#if metodo}{' '}<a href={metodo}>Cómo se calcula</a>{/if}
+				</p>
+			{/if}
+			{#if referencia && referencia.valor !== null}
+				<p class="suave fuente referencia">
+					Referencia: el INE publica {publicado(referencia.valor)} {ind(referencia)?.unidad} para {ficha.nombre} en {etiquetaPeriodo(
+						referencia.periodo
+					)}.
+				</p>
+			{/if}
 			{#if totalPais === 'periodo' && valorPais !== null && principal.valor !== null}
 				<!-- AC-V44: el territorio y el total del país que publica la fuente, en la misma escala, con los números -->
 				<div class="barras">
@@ -146,7 +179,8 @@
 					<li>
 						<button type="button" class="fila" onclick={() => elegirFila(m.codigo)}>
 							<span class="nombre-fila">{tituloPanel(m, indicadores)}</span>
-							<span class="valor-fila">{publicado(o?.valor)} {m.unidad}{#if o?.es_estimado}<span class="estimado">estimado</span>{/if}</span>
+							<!-- R4: la cifra en una línea; una unidad larga («pesos corrientes por mes») baja debajo, no aplasta el nombre -->
+							<span class="valor-fila"><span class="cifra">{publicado(o?.valor)}</span> {m.unidad}{#if o?.es_estimado}<span class="estimado">estimado</span>{/if}</span>
 						</button>
 					</li>
 				{/each}
@@ -228,6 +262,7 @@
 		font-family: var(--fuente-titulos);
 		font-size: var(--texto-xl);
 		font-weight: 700;
+		line-height: 1.15; /* una unidad larga que baja de línea no deja un hueco */
 	}
 
 	.unidad {
@@ -239,6 +274,12 @@
 	.fuente {
 		font-size: var(--texto-xs);
 		margin-top: var(--espacio-1) !important;
+	}
+
+	.margen {
+		margin: 0;
+		font-size: var(--texto-s);
+		font-variant-numeric: tabular-nums;
 	}
 
 
@@ -338,8 +379,13 @@
 	}
 
 	.valor-fila {
-		white-space: nowrap;
+		max-width: 11rem;
+		text-align: right;
 		font-weight: 600;
+	}
+
+	.cifra {
+		white-space: nowrap;
 	}
 
 	.pie-bloque {

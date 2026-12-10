@@ -3,7 +3,7 @@
 	import { onMount, tick, untrack } from 'svelte';
 	import { replaceState } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { cargarEducacion, cargarFicha, esNivel, hrefFicha, leerJson, unirEducacion, type Ficha } from '#lib/datos.ts';
+	import { cargarEducacion, cargarFicha, esNivel, hrefFicha, hrefMetodo, leerJson, unirEducacion, type Ficha } from '#lib/datos.ts';
 	import { NOMBRE_SITIO } from '#lib/sitio.ts';
 	import Mapa from '#lib/mapa/Mapa.svelte';
 	import Leyenda from '#lib/mapa/Leyenda.svelte';
@@ -25,6 +25,7 @@
 		fuenteCorta,
 		gruposDelTema,
 		indicadorInicialDelTema,
+		idTerritorio,
 		indicadoresDelGrupo,
 		minuscula,
 		nivelAlCambiar,
@@ -46,6 +47,8 @@
 		nivel: string;
 		indicadores: Record<string, Record<string, Record<string, number | null>>>;
 		estimados: Record<string, Record<string, string[]>>;
+		/** F3.9c1: margen de error (95 %) de los valores calculados con microdatos, por indicador, período y código. */
+		margenes?: Record<string, Record<string, Record<string, number>>>;
 	}
 
 	// Valor inicial para el prerender; en el navegador se lee de la URL al montar.
@@ -87,7 +90,11 @@
 	// Total del país publicado por la fuente (valores/pais.json), para la nota del panel (F2.8b).
 	let valoresPais = $state<ValoresNivel | null>(null);
 	let totalPais = $derived(totalDelPais(valoresPais, estado.indicador, estado.periodo));
-	let seleccionadoId = $derived(estado.territorio ? `INE-2023/${estado.territorio}` : null);
+	// AC-C30 (#307): el id con la versión de geometría del nivel («MI-2025/seccional_policial/…»), no INE-2023 fijo
+	let seleccionadoId = $derived.by(() => {
+		const [n, c] = estado.territorio?.split('/') ?? [];
+		return n && c ? idTerritorio(data.catalogo, n, c) : null;
+	});
 	// AC-V13: en celular y tableta los controles van en una hoja que se abre desde una barra compacta.
 	let opcionesAbiertas = $state(false);
 	let resumenOpciones = $derived(
@@ -238,7 +245,7 @@
 
 	/** La ficha cargada, solo si es la del territorio elegido (mientras carga otra, la anterior no vale). */
 	function fichaVigente(): Ficha | null {
-		return ficha && estado.territorio && ficha.id === `INE-2023/${estado.territorio}` ? ficha : null;
+		return ficha && estado.territorio && `${ficha.nivel}/${ficha.codigo}` === estado.territorio ? ficha : null;
 	}
 
 	/** Departamento del territorio elegido, si hay uno. */
@@ -345,6 +352,8 @@
 			periodo={etiquetaPeriodo(estado.periodo)}
 			{hayEstimados}
 			calculado={indicador.es_derivado ? siglas(data.fuentes.find((f) => f.id === indicador?.fuente_id)?.organismo ?? '') : null}
+			etiquetaCalculo={indicador.es_calculado ? (indicador.etiqueta_calculo ?? null) : null}
+			hrefMetodo={hrefMetodo(indicador)}
 		/>
 	{/if}
 {/snippet}

@@ -41,7 +41,13 @@ def escribir_duckdb(salida: Path, tablas: list[str], geometria: dict[str, str] |
 
 COLUMNAS_OBSERVACION = ["indicador", "territorio_id", "periodo", "periodo_inicio", "periodo_fin", "tipo_periodo",
                         "valor", "es_estimado", "captura_id"]
-COLUMNAS_INDICADOR = ["codigo", "nombre", "unidad", "tema", "columna_origen", "fuente_id", "nota", "es_derivado", "formula"]
+COLUMNAS_INDICADOR = ["codigo", "nombre", "unidad", "tema", "columna_origen", "fuente_id", "nota", "es_derivado", "formula",
+                      "es_calculado"]
+# F3.9b2 (#335, regla 7 de §4): cada valor calculado por el observatorio a partir de microdatos, con su método, su
+# margen de error, su CV, la muestra y el sha256 de los microdatos. Una fila por observación de un indicador
+# con `es_calculado`; `observaciones` no cambia (decisión del mantenedor del 2026-12-06, #160).
+COLUMNAS_CALCULO = ["indicador", "territorio_id", "periodo", "metodo", "margen_error_95", "cv", "n_hogares",
+                    "efecto_diseno", "microdatos_sha256"]
 VISTA_OBSERVACIONES = """
     SELECT o.*, t.nivel, t.codigo, t.nombre AS territorio, t.depto,
            i.nombre AS indicador_nombre, i.unidad, c.fuente_id, c.fecha_proceso
@@ -79,6 +85,11 @@ def completar_indicadores(indicadores):
     if raros:  # «false» como texto sería True con astype(bool)
         raise ErrorCombinar(f"es_derivado tiene que ser bool, no {sorted(map(repr, raros))[:3]}")
     ind["es_derivado"] = ind["es_derivado"].astype(bool)
+    ind["es_calculado"] = (ind["es_calculado"] if "es_calculado" in ind.columns else False)
+    ind["es_calculado"] = ind["es_calculado"].fillna(False)
+    if not all(isinstance(v, (bool, np.bool_)) for v in ind["es_calculado"]):
+        raise ErrorCombinar("es_calculado tiene que ser bool")
+    ind["es_calculado"] = ind["es_calculado"].astype(bool)
     ind["formula"] = ind["formula"].fillna("").astype(str)
     incoherentes = ind.codigo[ind.es_derivado != (ind.formula.str.strip() != "")].tolist()
     if incoherentes:
@@ -90,8 +101,8 @@ def carpeta_fuente(salida: Path, fuente_id: str) -> Path:
     return Path(salida) / "fuentes" / fuente_id
 
 
-def escribir_fuente(salida: Path, fuente_id: str, observaciones, capturas, indicadores) -> Path:
-    """Guarda las tablas de una fuente en <salida>/fuentes/<fuente_id>/."""
+def escribir_fuente(salida: Path, fuente_id: str, observaciones, capturas, indicadores, calculos=None) -> Path:
+    """Guarda las tablas de una fuente en <salida>/fuentes/<fuente_id>/ (`calculos`, solo si calcula valores)."""
     from comun.capturas import tabla_capturas
 
     d = carpeta_fuente(salida, fuente_id)
@@ -102,7 +113,20 @@ def escribir_fuente(salida: Path, fuente_id: str, observaciones, capturas, indic
     observaciones[COLUMNAS_OBSERVACION].to_parquet(d / "observaciones.parquet", index=False)
     tabla_capturas(capturas).to_parquet(d / "capturas.parquet", index=False)
     completar_indicadores(indicadores)[COLUMNAS_INDICADOR].to_parquet(d / "indicadores.parquet", index=False)
+    if calculos is not None:
+        calculos[COLUMNAS_CALCULO].to_parquet(d / "calculos.parquet", index=False)
     return d
+
+
+def leer_calculos(carpetas: list[Path]):
+    """La tabla `calculos` de las fuentes que la tienen (vacía, con sus columnas, si ninguna)."""
+    import pandas as pd
+
+    partes = [pd.read_parquet(p / "calculos.parquet") for p in carpetas if (p / "calculos.parquet").exists()]
+    if partes:
+        return pd.concat(partes, ignore_index=True)
+    tipos = {"margen_error_95": "float64", "cv": "float64", "n_hogares": "int64", "efecto_diseno": "float64"}
+    return pd.DataFrame({c: pd.Series(dtype=tipos.get(c, "string")) for c in COLUMNAS_CALCULO})
 
 
 def reconstruir_carpetas(salida: Path) -> list[str]:
@@ -116,12 +140,26 @@ def reconstruir_carpetas(salida: Path) -> list[str]:
     cap = pd.read_parquet(salida / "capturas.parquet")
     obs = pd.read_parquet(salida / "observaciones.parquet")
     ind = pd.read_parquet(salida / "indicadores.parquet")
+    calc = None
+    if (salida / "calculos.parquet").exists():
+        calc = pd.read_parquet(salida / "calculos.parquet")
+    elif (salida / "observatorio.duckdb").exists():  # en Actions se baja el DuckDB, no calculos.parquet (#335)
+        import duckdb
+
+        con = duckdb.connect(str(salida / "observatorio.duckdb"), read_only=True)
+        try:
+            if con.sql("SELECT count(*) FROM information_schema.tables WHERE table_name = 'calculos'").fetchall()[0][0]:
+                calc = con.sql("SELECT * FROM calculos").df()
+        finally:
+            con.close()
     hechas = []
     for fuente_id, caps in cap.groupby("fuente_id"):
         if carpeta_fuente(salida, fuente_id).exists():
             continue
-        escribir_fuente(salida, fuente_id, obs[obs.captura_id.isin(caps.id)], caps.to_dict("records"),
-                        ind[ind.fuente_id == fuente_id])
+        propios = completar_indicadores(ind[ind.fuente_id == fuente_id])
+        suyos = None if calc is None else calc[calc.indicador.isin(propios.codigo[propios.es_calculado])]
+        escribir_fuente(salida, fuente_id, obs[obs.captura_id.isin(caps.id)], caps.to_dict("records"), propios,
+                        suyos if suyos is not None and len(suyos) else None)
         hechas.append(fuente_id)
     return hechas
 
@@ -143,7 +181,8 @@ def combinar(salida: Path, fuentes: dict[str, dict]) -> dict:
     tablas = {t: pd.concat([pd.read_parquet(p / f"{t}.parquet") for p in carpetas], ignore_index=True)
               for t in ("observaciones", "capturas", "indicadores")}
     tablas["indicadores"] = completar_indicadores(tablas["indicadores"])
-    obs, cap, ind = tablas["observaciones"], tablas["capturas"], tablas["indicadores"]
+    tablas["calculos"] = leer_calculos(carpetas)
+    obs, cap, ind, calc = tablas["observaciones"], tablas["capturas"], tablas["indicadores"], tablas["calculos"]
     territorios = pd.read_parquet(salida / "territorios.parquet", columns=["id"])
 
     errores = []
@@ -163,6 +202,16 @@ def combinar(salida: Path, fuentes: dict[str, dict]) -> dict:
     repetidas = obs.duplicated(["indicador", "territorio_id", "periodo"])
     if repetidas.any():
         errores.append(f"{int(repetidas.sum())} observaciones repetidas (mismo indicador, territorio y período)")
+    # AC-I27: cada valor de un indicador calculado tiene su fila en `calculos`, y cada fila de `calculos` es un valor
+    # de un indicador calculado.
+    clave = ["indicador", "territorio_id", "periodo"]
+    calculados = obs[obs.indicador.isin(ind.codigo[ind.es_calculado])]
+    sin_calculo = calculados.merge(calc[clave], on=clave, how="left", indicator=True).query("_merge == 'left_only'")
+    if len(sin_calculo):
+        errores.append(f"{len(sin_calculo)} valores calculados sin método ni margen en calculos")
+    sueltos = calc.merge(calculados[clave], on=clave, how="left", indicator=True).query("_merge == 'left_only'")
+    if len(sueltos):
+        errores.append(f"{len(sueltos)} filas de calculos sin un valor de un indicador calculado")
     if errores:
         raise ErrorCombinar("Las salidas de las fuentes no encajan:\n  " + "\n  ".join(errores))
 
@@ -175,7 +224,7 @@ def combinar(salida: Path, fuentes: dict[str, dict]) -> dict:
     territorios_nivel = pd.read_parquet(salida / "territorios.parquet", columns=["id", "nivel"])
     metadatos_indicadores(ind, territorios_nivel, obs).to_parquet(salida / "indicadores_web.parquet", index=False)
     escribir_duckdb(salida, ["territorios", "observaciones", "correspondencias", "indicadores", "indicadores_web",
-                             "capturas", "fuentes"],
+                             "capturas", "fuentes", "calculos"],
                     geometria={"territorios": "geom_wkb"},
                     vistas={"v_observaciones": VISTA_OBSERVACIONES, "v_publicadas": VISTA_PUBLICADAS})
     return {"fuentes": [p.name for p in carpetas], "observaciones": len(obs), "capturas": len(cap)}

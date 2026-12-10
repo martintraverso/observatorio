@@ -20,16 +20,18 @@ def uno(con, sql, params=None):
 
 # AC-T1
 def test_cantidades_por_nivel(con, esperado):
-    conteo = dict(con.execute("select nivel, count(*) from territorios group by nivel").fetchall())
+    # Los niveles esperados son los del Censo: otra geografía (MI-2025, seccionales) no cuenta acá (AC-C4b)
+    conteo = dict(con.execute("select nivel, count(*) from territorios where version_geo = 'INE-2023' "
+                              "group by nivel").fetchall())
     assert conteo == esperado["territorios_por_nivel"]
 
 
 # AC-T2
 def test_ids_unicos_y_con_formato(con):
     assert uno(con, "select count(*) - count(distinct id) from territorios") == 0
-    filas = con.execute("select id, nivel, codigo from territorios").fetchall()
-    patron = re.compile(r"^INE-2023/[a-z_]+/[0-9A-Za-z-]+$")
-    malos = [i for i, nivel, codigo in filas if i != f"INE-2023/{nivel}/{codigo}" or not patron.match(i)]
+    filas = con.execute("select id, nivel, codigo, version_geo from territorios").fetchall()
+    patron = re.compile(r"^(INE-2023|MI-2025)/[a-z_]+/[0-9A-Za-z-]+$")
+    malos = [i for i, nivel, codigo, v in filas if i != f"{v}/{nivel}/{codigo}" or not patron.match(i)]
     assert malos == []
 
 
