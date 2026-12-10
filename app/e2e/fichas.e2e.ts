@@ -772,7 +772,7 @@ test('AC-V58 (M14.4b, #372): el total del país punteado y con leyenda en una ta
 	await s.getByRole('button', { name: 'Detalle del cuadro II-2.2.13' }).click();
 	const t = s.locator('table.serie-tabla');
 	await expect(t.locator('thead th')).toHaveText(['Año', 'Flores', 'Total del país']);
-	await expect(t.locator('tbody tr', { hasText: '2021' }).locator('td').nth(1)).toHaveText(/^—/);
+	await expect(t.locator('tbody tr', { hasText: '2021' }).locator('td').nth(1)).toHaveText('—');
 	await expect(t.locator('tbody tr', { hasText: '2020' }).locator('td').nth(1)).toHaveText(/^95,1/);
 });
 

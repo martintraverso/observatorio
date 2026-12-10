@@ -175,8 +175,8 @@
 							{#each filasSerie as fila (fila.anio)}
 								<tr>
 									<th scope="row">{fila.anio}</th>
-									<td class="num">{publicado(fila.valor)} <span class="unidad">{c.principal?.unidad ?? ''}</span></td>
-									{#if conPais}<td class="num">{publicado(fila.pais)} <span class="unidad">{c.principal?.unidad ?? ''}</span></td>{/if}
+									<td class="num">{publicado(fila.valor)}{#if fila.valor !== null} <span class="unidad">{c.principal?.unidad ?? ''}</span>{/if}</td>
+									{#if conPais}<td class="num">{publicado(fila.pais)}{#if fila.pais !== null} <span class="unidad">{c.principal?.unidad ?? ''}</span>{/if}</td>{/if}
 								</tr>
 							{/each}
 						</tbody>

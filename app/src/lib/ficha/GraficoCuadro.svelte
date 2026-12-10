@@ -40,7 +40,7 @@
 			.map((t) => t.map((p) => `${p.anio}: ${publicado(p.valor)}${unidad ? ` ${unidad}` : ''}`).join('; '))
 			.join(' — serie cortada — ');
 	let etiqueta = $derived(
-		conPais ? `Evolución de ${nombre || 'el territorio'}: ${texto(tramos)}. Total del país: ${texto(pais)}` : `Evolución: ${texto(tramos)}`
+		conPais ? `Evolución${nombre ? ` de ${nombre}` : ''}: ${texto(tramos)}. Total del país: ${texto(pais)}` : `Evolución: ${texto(tramos)}`
 	);
 </script>
 
