@@ -6,6 +6,9 @@ import {
 	consultaMapa,
 	CORTE_SIN_MOTIVO,
 	cuadrosEducacion,
+	cuadroConValores,
+	opcionesEducacion,
+	NIVELES_EDUCATIVOS,
 	datosEnPadre,
 	datosEnRegion,
 	indicadorIngreso,
@@ -511,6 +514,38 @@ describe('F4.7b1: educación en la ficha (AC-E27, AC-E28, AC-E29)', () => {
 	it('AC-E28: las fichas más chicas dicen «Educación: datos por departamento»', () => {
 		expect(textoEnPadre(['Educación'], 'departamento')).toBe('Educación: datos por departamento');
 		expect(textoEnPadre(['Trabajo'], 'departamento')).toBe('Trabajo: se publica por departamento');
+	});
+});
+
+describe('M14.4a (#371, AC-V54): opciones de «Nivel» y «Cuadro»', () => {
+	const cuadro = (codigo: string, extra: Record<string, unknown> = {}) =>
+		({ cuadro: codigo, principal: null, tramos: [], tabla: [], tituloCorto: codigo, ...extra }) as never;
+	const conValor = cuadro('II-2.2.1', { tramos: [[{ anio: '2024', valor: 1, indicador: 'a' }]] });
+	const soloApertura = cuadro('II-2.2.5', { tabla: [{ indicador: 'b', etiqueta: 'b', unidad: '', calculado: false, anterior: null, ultimo: 3 }] });
+	const vacio = cuadro('II-2.3.1', { tabla: [{ indicador: 'c', etiqueta: 'c', unidad: '', calculado: false, anterior: null, ultimo: null }] });
+	const niveles = [
+		{ nivel: 'Primaria', grupos: [{ grupo: 'Estudiantes', cuadros: [conValor, soloApertura] }, { grupo: 'Docentes', cuadros: [vacio] }] },
+		{ nivel: 'Media básica', grupos: [{ grupo: 'Centros', cuadros: [vacio] }] }
+	];
+
+	it('un cuadro sin ningún valor no se ofrece (R1), ni su grupo ni su nivel si quedan vacíos', () => {
+		expect([conValor, soloApertura, vacio].map(cuadroConValores)).toEqual([true, true, false]);
+		const r = opcionesEducacion(niveles);
+		expect(r.map((n) => n.nivel)).toEqual(['Primaria']);
+		expect(r[0].grupos.map((g) => g.grupo)).toEqual(['Estudiantes']);
+		expect(r[0].grupos[0].cuadros.map((c) => c.cuadro)).toEqual(['II-2.2.1', 'II-2.2.5']);
+	});
+
+	it('cada capítulo del anuario (II-1 a II-8) tiene nombre: nunca «Nivel 5»', () => {
+		expect(Object.keys(NIVELES_EDUCATIVOS)).toEqual(['1', '2', '3', '4', '5', '6', '7', '8']);
+		expect(Object.values(NIVELES_EDUCATIVOS).every((n) => !/^Nivel \d/.test(n) && n.length <= 48)).toBe(true);
+	});
+
+	it('conserva el orden del anuario de niveles, grupos y cuadros', () => {
+		const media = { nivel: 'Media básica', grupos: [{ grupo: 'Centros', cuadros: [cuadro('II-3.1.1', { tramos: [[{ anio: '2024', valor: 2, indicador: 'm' }]] })] }] };
+		const r = opcionesEducacion([niveles[0], media]);
+		expect(r.map((n) => n.nivel)).toEqual(['Primaria', 'Media básica']);
+		expect(r.flatMap((n) => n.grupos.flatMap((g) => g.cuadros.map((c) => c.cuadro)))).toEqual(['II-2.2.1', 'II-2.2.5', 'II-3.1.1']);
 	});
 });
 

@@ -263,7 +263,12 @@ export const NIVELES_EDUCATIVOS: Record<string, string> = {
 	'1': 'Primera infancia e inicial',
 	'2': 'Primaria',
 	'3': 'Media básica',
-	'4': 'Media superior'
+	'4': 'Media superior',
+	// M14.4a (#371): los capítulos del anuario que el select «Nivel» mostraba como «Nivel 5»…«Nivel 8» (R3)
+	'5': 'Terciaria no universitaria',
+	'6': 'Formación en educación',
+	'7': 'Universitaria',
+	'8': 'Otras ofertas educativas'
 };
 /** Grupo de AC-E27 según el segundo número del código: .1 centros, .2 estudiantes, .3 docentes. */
 export const GRUPOS_EDUCACION: Record<string, string> = { '1': 'Centros', '2': 'Estudiantes', '3': 'Docentes' };
@@ -571,6 +576,30 @@ export function cuadrosEducacion(
 		g.cuadros.push(c);
 	}
 	return salida;
+}
+
+/** M14.4a (AC-V54, R1): un cuadro con al menos un valor publicado (el resumen, su serie o una apertura). */
+export function cuadroConValores(c: CuadroEducacion): boolean {
+	return (
+		(c.principal !== null && c.principal.observacion.valor !== null) ||
+		c.tramos.some((t) => t.length > 0) ||
+		c.tabla.some((f) => f.ultimo !== null || f.anterior !== null)
+	);
+}
+
+/**
+ * M14.4a (#371, AC-V54): las opciones de los selects «Nivel» y «Cuadro» de la sección Educación: los niveles y grupos
+ * en el orden del anuario, solo con los cuadros que tienen valores (R1); un nivel sin ninguno no se ofrece.
+ */
+export function opcionesEducacion(
+	niveles: { nivel: string; grupos: { grupo: string; cuadros: CuadroEducacion[] }[] }[]
+): { nivel: string; grupos: { grupo: string; cuadros: CuadroEducacion[] }[] }[] {
+	return niveles
+		.map((n) => ({
+			nivel: n.nivel,
+			grupos: n.grupos.map((g) => ({ grupo: g.grupo, cuadros: g.cuadros.filter(cuadroConValores) })).filter((g) => g.cuadros.length)
+		}))
+		.filter((n) => n.grupos.length);
 }
 
 /** AC-E28: lo que dice una ficha sin datos propios de un tema que se publica en un nivel que la contiene. */

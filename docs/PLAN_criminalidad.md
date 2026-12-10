@@ -280,7 +280,7 @@ Criteria: AC-C24, AC-C28 (map part).
 ### F5.10 — Fichas, labels and downloads
 Criteria: AC-C25, AC-C26, AC-C27, AC-C28 (fichas), AC-C29, AC-C32.
 - **Section:** add a "Seguridad" section to `app/src/lib/ficha/logica.ts` (`{ id: 'seguridad', titulo: 'Seguridad', temas: ['Seguridad'] }`) for país, departamento, seccional and barrio.
-  - It follows D-M12.4: cards with the value, the written change from the previous year and the país total, then the detail chart and table. Today those cards exist only for education (`EducacionFicha.svelte`, MEC-specific); reuse `cambioCuadro` and `GraficoCuadro.svelte` and write the six-crime table (AC-C25) as new code.
+  - It follows D-M12.4: cards with the value, the written change from the previous year and the país total, then the detail chart and table. Those cards existed only for education (`EducacionFicha.svelte`, replaced in M14.4a, #371, by one chart with selects); reuse `cambioCuadro` and `GraficoCuadro.svelte` and write the six-crime table (AC-C25) as new code.
   - The país ficha shows homicides in prisons as a separate line.
   - "Más datos en los niveles que contienen" lists every parent value of period `2023`; limit it to census values so crime does not appear there (AC-C32).
   - The seccional ficha links to its department.
