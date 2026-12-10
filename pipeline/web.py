@@ -519,6 +519,14 @@ def leer_registro_mapa(registro: Path | None = None) -> tuple[dict[str, dict], d
     return entradas, fuera
 
 
+def fuera_de_la_seccion(registro: Path | None = None) -> dict[str, str]:
+    """#381: {código: motivo} de los indicadores que la sección de la ficha no muestra (fuentes/mapa/indicadores.yml)."""
+    import yaml
+
+    r = yaml.safe_load((registro or REGISTRO_MAPA).read_text(encoding="utf-8")) or {}
+    return r.get("fuera_de_la_seccion") or {}
+
+
 def con_nombres_del_mapa(filas: list[dict], registro: Path | None = None) -> list[dict]:
     """AC-V34/AC-V35 (#248): a cada indicador con `mapa: true` le pone `nombre_corto`, `familia` y `apertura` del
     registro. Los de `fuera_del_mapa` pasan a `mapa: false` (siguen en fichas y descargas), y también una apertura cuyo
@@ -644,6 +652,9 @@ def construir_fichas(territorios, obs, indicadores, capturas, fuentes, correspon
                 "nombre": t.at[rel["destino_id"], "nombre"] if existe else None, "existe": existe}
 
     ind = {r["codigo"]: marcar_calculo(r) for r in registros(indicadores)}
+    for codigo in fuera_de_la_seccion():  # #381: en la ficha y su CSV, pero no en la sección
+        if codigo in ind:
+            ind[codigo]["en_seccion"] = False
     cap = {r["id"]: r for r in registros(capturas)}
     advertencias = advertencias or {}
     resumenes = resumenes or {}

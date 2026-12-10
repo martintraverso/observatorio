@@ -469,8 +469,9 @@ export function cuadrosEducacion(
 ): { nivel: string; grupos: { grupo: string; cuadros: CuadroEducacion[] }[] }[] {
 	const porCuadro = new Map<string, Observacion[]>();
 	for (const o of f.observaciones) {
-		const c = f.indicadores[o.indicador]?.cuadro;
-		if (c && f.indicadores[o.indicador]?.tema === 'Educación') porCuadro.set(c, [...(porCuadro.get(c) ?? []), o]);
+		const i = f.indicadores[o.indicador];
+		// #381: un indicador con `en_seccion: false` no se muestra (sigue en el CSV de la ficha)
+		if (i?.cuadro && i.tema === 'Educación' && i.en_seccion !== false) porCuadro.set(i.cuadro, [...(porCuadro.get(i.cuadro) ?? []), o]);
 	}
 	const cuadros: (CuadroEducacion & { nivel: string; grupo: string })[] = [];
 	for (const [cuadro, lista] of porCuadro) {

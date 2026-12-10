@@ -90,6 +90,8 @@ export interface Indicador {
 	cuadro?: string;
 	/** F3.9c1 (AC-I32): calculado por el observatorio con microdatos; solo esos traen la etiqueta y el enlace al método. */
 	es_calculado?: boolean;
+	/** #381: `false` si la sección de la ficha no lo muestra (sigue en el CSV, el catálogo y las descargas, con su nota). */
+	en_seccion?: boolean;
 	etiqueta_calculo?: string;
 	metodo_url?: string;
 }

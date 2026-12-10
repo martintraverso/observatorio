@@ -372,6 +372,21 @@ describe('F4.7b1: educación en la ficha (AC-E27, AC-E28, AC-E29)', () => {
 		expect(rendimiento.principal?.unidad).toBe('%');
 	});
 
+	it('#381: un indicador con en_seccion false no aparece en la sección', () => {
+		const g = {
+			capturas: { c24: { archivo: 'mec_anuario/2024.xlsx' } },
+			indicadores: {
+				t: ind('t', 'II-2.2.17', 'TOTAL'),
+				m: ind('m', 'II-2.2.17', 'PÚBLICA/SEXO/M', { en_seccion: false }),
+				solo: ind('solo', 'II-2.2.18', 'TOTAL', { en_seccion: false })
+			},
+			observaciones: [o('t', '2024', 100), o('m', '2024', 6560), o('solo', '2024', 5)]
+		} as never;
+		const cs = cuadrosEducacion(g).flatMap((n) => n.grupos.flatMap((x) => x.cuadros));
+		expect(cs.map((c) => c.cuadro)).toEqual(['II-2.2.17']);
+		expect(cs[0].aperturas).toEqual([]);
+	});
+
 	it('la apertura se lee sin mayúsculas sostenidas ni barras, sin cambiar sus palabras', () => {
 		expect(rutaLegible('FORMA DE ADMINISTRACIÓN/PRIVADA/SEXO/M')).toBe('Forma de administración · Privada · Sexo · M');
 		expect(rutaLegible('TIPO DE CURSO/Articulación/RENDIMIENTO/Promovido')).toBe('Tipo de curso · Articulación · Rendimiento · Promovido');

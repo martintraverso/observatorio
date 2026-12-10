@@ -13,7 +13,7 @@ import geopandas as gpd
 import pytest
 import shapely
 from pmtiles.reader import MmapSource, Reader, all_tiles
-from web import GEOJSON, GRUPOS_COBERTURA, PMTILES_MINZOOM, SIN_GEOMETRIA, agujeros, plegar
+from web import GEOJSON, GRUPOS_COBERTURA, PMTILES_MINZOOM, SIN_GEOMETRIA, agujeros, fuera_de_la_seccion, plegar
 
 from comun.huella import sha256_archivo
 
@@ -810,3 +810,23 @@ def test_279_el_registro_de_titulos_rechaza_uno_invalido(tmp_path):
         p.write_text(malo + "\n", encoding="utf-8")
         with pytest.raises(ErrorRegistroMapa):
             titulos_de_cuadros(p)
+
+
+def test_381_fuera_de_la_seccion(web, modo, tmp_path):
+    """#381 (mantenedor): un indicador de `fuera_de_la_seccion` sigue en la ficha (y su CSV) con `en_seccion: false`,
+    y con su nota; los demás no llevan la clave."""
+    reg = tmp_path / "reg.yml"
+    reg.write_text("fuera_de_la_seccion:\n  x: motivo\n", encoding="utf-8")
+    assert fuera_de_la_seccion(reg) == {"x": "motivo"}
+    ocultos = fuera_de_la_seccion()
+    assert ocultos and all(len(m) > 20 for m in ocultos.values())
+    vistos = 0
+    for path in (web / "fichas").glob("*/*/educacion.json"):
+        ind = json.loads(path.read_text(encoding="utf-8"))["indicadores"]
+        for codigo, i in ind.items():
+            assert ("en_seccion" in i) == (codigo in ocultos), f"{path}: {codigo}"
+            if codigo in ocultos:
+                vistos += 1
+                assert i["en_seccion"] is False and "#381" in i["nota"]
+    if modo == "completo":
+        assert vistos >= 19  # la columna «M» de II-2.2.17 está en cada departamento
