@@ -482,6 +482,9 @@ async function floresConEducacion(page: import('@playwright/test').Page) {
 }
 
 test('AC-E27 y AC-E29: la sección «Educación» de un departamento, por nivel, grupo y cuadro, con fuente y notas', async ({ page, browserName }) => {
+	// #384 (mantenedor): con los datos completos, en WebKit axe sobre la sección pasa los 30 s (en Chromium tarda ~3 s);
+	// no es una aserción que falla. Triple de tiempo solo en WebKit.
+	test.slow(browserName === 'webkit', 'WebKit tarda más de 30 s en axe con los datos completos (#384)');
 	await floresConEducacion(page);
 	const s = page.locator('#educacion');
 	await expect(s.getByRole('heading', { name: 'Primaria', level: 3 })).toBeVisible();
