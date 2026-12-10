@@ -7,6 +7,9 @@ import {
 	CORTE_SIN_MOTIVO,
 	cuadrosEducacion,
 	comparableConPais,
+	cuadroDelFragmento,
+	elegirCuadro,
+	fragmentoEducacion,
 	seriePaisEducacion,
 	cuadroConValores,
 	opcionesEducacion,
@@ -657,5 +660,24 @@ describe('M14.4b: el total del país en el gráfico de educación (AC-V58, #372)
 		expect(de('II-2.2.13').seriePais).toEqual([[{ anio: '2022', valor: 94 }, { anio: '2023', valor: 95.5 }, { anio: '2024', valor: 96.2 }]]);
 		expect(de('II-2.2.1').seriePais).toEqual([]);
 		expect(de('II-2.2.1').pais).toBe(9100); // el resumen sigue con «País: …»
+	});
+});
+
+describe('M14.4c: el cuadro de educación en la URL (AC-V65, #373)', () => {
+	it('el fragmento va y vuelve; otro fragmento no es un cuadro', () => {
+		expect(fragmentoEducacion('II-2.2.13')).toBe('#educacion?cuadro=II-2.2.13');
+		expect(cuadroDelFragmento('#educacion?cuadro=II-2.2.13')).toBe('II-2.2.13');
+		expect(cuadroDelFragmento('#educacion%3Fcuadro=II-2.2.13')).toBe('II-2.2.13');
+		for (const h of ['', '#educacion', '#fuentes', '#educacion?cuadro=', '#educacion?cuadro=<x>', '#educacion?cuadro=II%']) expect(cuadroDelFragmento(h)).toBeNull();
+	});
+
+	it('el código elige su nivel; un código que no está en la ficha cae al primer cuadro (null)', () => {
+		const niveles = [
+			{ nivel: 'Primaria', grupos: [{ cuadros: [{ cuadro: 'II-2.2.1' }, { cuadro: 'II-2.2.13' }] }] },
+			{ nivel: 'Media básica', grupos: [{ cuadros: [{ cuadro: 'II-3.1.1' }] }] }
+		];
+		expect(elegirCuadro(niveles, 'II-3.1.1')).toEqual({ nivel: 'Media básica', cuadro: 'II-3.1.1' });
+		expect(elegirCuadro(niveles, 'II-9.9.9')).toBeNull();
+		expect(elegirCuadro(niveles, null)).toBeNull();
 	});
 });

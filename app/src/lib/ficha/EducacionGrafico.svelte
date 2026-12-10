@@ -2,10 +2,13 @@
 	// M14.4a (#371, D-M14.1/D-M14.2): la educación de la ficha en un solo gráfico grande, como «Trabajo e ingresos»:
 	// selects «Nivel» y «Cuadro» (AC-V54/AC-V55), una línea de resumen (cifra, cambio en palabras, país y «calculado»),
 	// el gráfico con ejes (AC-V56, AC-V59) y el detalle del cuadro plegado (AC-V60). Reemplaza la grilla de tarjetas.
+	import { untrack } from 'svelte';
+	import { replaceState } from '$app/navigation';
+	import { page } from '$app/state';
 	import { publicado } from '../formato.ts';
 	import TablaDesplazable from '../TablaDesplazable.svelte';
 	import GraficoCuadro from './GraficoCuadro.svelte';
-	import { cambioCuadro, opcionesEducacion, type cuadrosEducacion } from './logica.ts';
+	import { cambioCuadro, cuadroDelFragmento, elegirCuadro, fragmentoEducacion, opcionesEducacion, type cuadrosEducacion } from './logica.ts';
 
 	// M14.4b (#372, AC-V58): `territorio` nombra la serie en la leyenda; en la ficha del país no hay línea del país
 	let {
@@ -21,8 +24,11 @@
 	} = $props();
 
 	let niveles = $derived(opcionesEducacion(todos));
-	let nivel = $state('');
-	let codigo = $state('');
+	// AC-V65 (#373, D-M14.6): `#educacion?cuadro=<código>` abre ese cuadro (y su nivel); un código desconocido, el primero
+	// (solo al crear el componente: la página lo vuelve a crear con cada ficha)
+	const desdeUrl = untrack(() => elegirCuadro(opcionesEducacion(todos), cuadroDelFragmento(page.url.hash)));
+	let nivel = $state(desdeUrl?.nivel ?? '');
+	let codigo = $state(desdeUrl?.cuadro ?? '');
 	let abierto = $state(false);
 	let ancho = $state(0);
 
@@ -62,11 +68,18 @@
 		abierto = false;
 		// AC-V55: el cuadro cambió solo; se anuncia en la región viva de la página
 		if (primero) anunciar(`Cuadro: ${primero.tituloCorto}`);
+		if (codigo) enLaUrl(codigo);
 	}
 
 	function cambiarCuadro(e: Event) {
 		codigo = (e.currentTarget as HTMLSelectElement).value;
 		abierto = false;
+		enLaUrl(codigo);
+	}
+
+	/** AC-V65: el cuadro elegido queda en el fragmento, sin entradas nuevas en el historial (se comparte el enlace). */
+	function enLaUrl(cuadro: string) {
+		replaceState(fragmentoEducacion(cuadro), page.state);
 	}
 </script>
 

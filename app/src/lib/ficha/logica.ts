@@ -698,3 +698,29 @@ export function ingresosCalculados(f: Ficha): IngresoCalculado[] {
 		})
 		.sort((a, b) => a.medida.localeCompare(b.medida) * -1);
 }
+
+/** M14.4c (#373, D-M14.6): el fragmento que nombra el cuadro elegido de la sección Educación. */
+export function fragmentoEducacion(cuadro: string): string {
+	return `#educacion?cuadro=${cuadro}`;
+}
+
+/** El código de cuadro de un fragmento `#educacion?cuadro=<código>`, o null si el fragmento no es ese. */
+export function cuadroDelFragmento(hash: string): string | null {
+	let texto = hash;
+	try {
+		texto = decodeURIComponent(hash);
+	} catch {
+		return null; // un «%» suelto (un enlace cortado): no es un cuadro
+	}
+	return /^#educacion\?cuadro=([\w.-]+)$/.exec(texto)?.[1] ?? null;
+}
+
+/** AC-V65: el nivel y el cuadro que abre un código; null si el código no está en la ficha (cae al primer cuadro). */
+export function elegirCuadro(
+	niveles: { nivel: string; grupos: { cuadros: { cuadro: string }[] }[] }[],
+	codigo: string | null
+): { nivel: string; cuadro: string } | null {
+	if (!codigo) return null;
+	const n = niveles.find((x) => x.grupos.some((g) => g.cuadros.some((c) => c.cuadro === codigo)));
+	return n ? { nivel: n.nivel, cuadro: codigo } : null;
+}
