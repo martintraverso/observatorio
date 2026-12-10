@@ -468,9 +468,14 @@ export function cuadrosEducacion(
 	f: Pick<Ficha, 'observaciones' | 'indicadores' | 'capturas' | 'cuadrosEducacion' | 'paisEducacion'>
 ): { nivel: string; grupos: { grupo: string; cuadros: CuadroEducacion[] }[] }[] {
 	const porCuadro = new Map<string, Observacion[]>();
+	const avisos = new Map<string, Set<string>>();
 	for (const o of f.observaciones) {
-		const c = f.indicadores[o.indicador]?.cuadro;
-		if (c && f.indicadores[o.indicador]?.tema === 'Educación') porCuadro.set(c, [...(porCuadro.get(c) ?? []), o]);
+		const oculto = f.indicadores[o.indicador];
+		if (oculto?.cuadro && oculto.en_seccion === false && oculto.aviso_seccion)
+			avisos.set(oculto.cuadro, (avisos.get(oculto.cuadro) ?? new Set()).add(oculto.aviso_seccion));
+		const i = f.indicadores[o.indicador];
+		// #381: un indicador con `en_seccion: false` no se muestra (sigue en el CSV de la ficha)
+		if (i?.cuadro && i.tema === 'Educación' && i.en_seccion !== false) porCuadro.set(i.cuadro, [...(porCuadro.get(i.cuadro) ?? []), o]);
 	}
 	const cuadros: (CuadroEducacion & { nivel: string; grupo: string })[] = [];
 	for (const [cuadro, lista] of porCuadro) {
@@ -542,7 +547,8 @@ export function cuadrosEducacion(
 				return p ? { anio: p.anio, valor: p.valor } : null;
 			})(),
 			pais: principal ? (f.paisEducacion?.[principal.observacion.indicador]?.[anio] ?? null) : null,
-			nota: (base && f.indicadores[base].nota) || '',
+			// #381: lo que el cuadro no muestra se dice al pie, con su motivo
+			nota: [(base && f.indicadores[base].nota) || '', ...(avisos.get(cuadro) ?? [])].filter(Boolean).join(' '),
 			fuente: `Fuente: MEC, Anuario Estadístico de Educación ${anioAnuario}, cuadro ${cuadro}`,
 			tramos,
 			cortes: [...cortes],
