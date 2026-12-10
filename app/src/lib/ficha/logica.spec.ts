@@ -668,7 +668,7 @@ describe('M14.4c: el cuadro de educación en la URL (AC-V65, #373)', () => {
 		expect(fragmentoEducacion('II-2.2.13')).toBe('#educacion?cuadro=II-2.2.13');
 		expect(cuadroDelFragmento('#educacion?cuadro=II-2.2.13')).toBe('II-2.2.13');
 		expect(cuadroDelFragmento('#educacion%3Fcuadro=II-2.2.13')).toBe('II-2.2.13');
-		for (const h of ['', '#educacion', '#fuentes', '#educacion?cuadro=', '#educacion?cuadro=<x>']) expect(cuadroDelFragmento(h)).toBeNull();
+		for (const h of ['', '#educacion', '#fuentes', '#educacion?cuadro=', '#educacion?cuadro=<x>', '#educacion?cuadro=II%']) expect(cuadroDelFragmento(h)).toBeNull();
 	});
 
 	it('el código elige su nivel; un código que no está en la ficha cae al primer cuadro (null)', () => {

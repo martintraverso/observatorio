@@ -147,9 +147,9 @@
 	});
 
 	// AC-V65 (#373): `#educacion?cuadro=…` no es el id de un elemento, así que el navegador no baja solo: se baja a la
-	// sección (eso además pide su educación, #227)
-	afterNavigate(() => {
-		if (cuadroDelFragmento(location.hash)) document.getElementById('educacion')?.scrollIntoView();
+	// sección (eso además pide su educación, #227). Al volver atrás no: ahí manda el scroll que restaura el router.
+	afterNavigate(({ type }) => {
+		if (type !== 'popstate' && cuadroDelFragmento(location.hash)) document.getElementById('educacion')?.scrollIntoView();
 	});
 
 	const valor = (codigo: string) => f.observaciones.find((o) => o.indicador === codigo && o.periodo === PERIODO)?.valor ?? null;
@@ -256,7 +256,7 @@
 		<div class="acciones">
 			{#if f.bbox}<a class="boton primario" href={hrefMapa(f)}>Ver en el mapa</a>{/if}
 			<button type="button" class="boton" onclick={bajarCsv}>Descargar CSV</button>
-			<button type="button" class="boton" onclick={() => copiar(url, 'Enlace copiado.')}>Copiar enlace</button>
+			<button type="button" class="boton" onclick={() => copiar(location.href, 'Enlace copiado.')}>Copiar enlace</button>
 			<a class="boton" href="#citar">Cómo citar</a>
 		</div>
 		<!-- también lo que cambia solo en la sección Educación (AC-V55: «Cuadro: …» al cambiar de nivel) -->

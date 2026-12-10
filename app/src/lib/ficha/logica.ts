@@ -706,7 +706,13 @@ export function fragmentoEducacion(cuadro: string): string {
 
 /** El código de cuadro de un fragmento `#educacion?cuadro=<código>`, o null si el fragmento no es ese. */
 export function cuadroDelFragmento(hash: string): string | null {
-	return /^#educacion\?cuadro=([\w.-]+)$/.exec(decodeURIComponent(hash))?.[1] ?? null;
+	let texto = hash;
+	try {
+		texto = decodeURIComponent(hash);
+	} catch {
+		return null; // un «%» suelto (un enlace cortado): no es un cuadro
+	}
+	return /^#educacion\?cuadro=([\w.-]+)$/.exec(texto)?.[1] ?? null;
 }
 
 /** AC-V65: el nivel y el cuadro que abre un código; null si el código no está en la ficha (cae al primer cuadro). */
