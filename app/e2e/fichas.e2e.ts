@@ -778,6 +778,12 @@ test('AC-V58 (M14.4b, #372): el total del país punteado y con leyenda en una ta
 
 test('AC-V65 (M14.4c, #373): #educacion?cuadro= abre ese cuadro y su nivel, elegir otro cambia el fragmento sin historial, y uno desconocido cae al primero', async ({ page }) => {
 	await conEducacion(page, 'departamento/07', EDUCACION);
+	// lo que copia «Copiar enlace», sin permisos del portapapeles (Firefox y WebKit no los dan)
+	await page.addInitScript(() => {
+		Object.defineProperty(navigator, 'clipboard', {
+			value: { writeText: async (t: string) => void ((window as unknown as { copiado: string }).copiado = t) }
+		});
+	});
 	const s = page.locator('#educacion');
 	const nivel = s.getByLabel('Nivel', { exact: true });
 	const cuadro = s.getByLabel('Cuadro', { exact: true });
@@ -806,16 +812,18 @@ test('AC-V65 (M14.4c, #373): #educacion?cuadro= abre ese cuadro y su nivel, eleg
 	await expect(page).toHaveURL(/#educacion\?cuadro=II-2\.2\.13$/);
 	expect(await page.evaluate(() => history.length)).toBe(largo);
 	// «Copiar enlace» copia el cuadro que se ve
-	await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
 	await page.getByRole('button', { name: 'Copiar enlace' }).click();
-	expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/#educacion\?cuadro=II-2\.2\.13$/);
-	// al volver atrás manda el scroll que se tenía, no la sección (revisión del PR)
-	await page.evaluate(() => window.scrollTo(0, 0));
+	await expect.poll(() => page.evaluate(() => (window as unknown as { copiado?: string }).copiado)).toMatch(/#educacion\?cuadro=II-2\.2\.13$/);
+	// al volver atrás manda el scroll que se tenía, no la sección (revisión del PR): una posición del medio
+	await page.evaluate(() => window.scrollTo(0, 400));
+	const antes = await page.evaluate(() => window.scrollY);
 	await page.getByRole('link', { name: /Catálogo de educación/ }).evaluate((a: HTMLAnchorElement) => a.click());
 	await expect(page).toHaveURL(/\/educacion$/);
 	await page.goBack();
-	await expect(page).toHaveURL(/#educacion\?cuadro=II-2\.2\.13$/);
-	await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(50);
+	// la ficha de nuevo montada (el scroll se restaura y afterNavigate corre justo después)
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Flores');
+	await page.waitForTimeout(500);
+	expect(Math.abs((await page.evaluate(() => window.scrollY)) - antes)).toBeLessThan(50);
 	// un código que la ficha no tiene: el primer cuadro
 	await ir('#educacion?cuadro=II-9.9.9', 'II-2.2.1');
 	await expect(nivel).toHaveValue('Primaria');
