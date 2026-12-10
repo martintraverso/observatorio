@@ -1,0 +1,219 @@
+"""F5.6b (#366): carga de los conteos del MI en el pipeline y revisiones (AC-C7), y el Censo que no borra las seccionales."""
+
+import hashlib
+import json
+import shutil
+from pathlib import Path
+
+import geopandas as gpd
+import mi_delitos_cargar as mc
+import pandas as pd
+import pytest
+import territorios_2023 as tp
+import yaml
+from conftest import MODO
+from mi_delitos import INDICADORES
+from test_ech_cargar import completar_departamentos
+from test_mi_seccionales import ESPERADO, KML
+
+from comun.capturas import Historial
+from comun.registro import RAIZ
+
+FIX = RAIZ / "tests" / "fixtures" / "mi_delitos"
+HOM, OTROS = "Homicidios dolosos consumados", "Denuncias de otros delitos"
+
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def capturar(crudo, nombre, origen, last_modified, texto=None):
+    """Como mi_delitos_captura: copia el archivo y deja su captura vigente (las anteriores del recurso, no)."""
+    carpeta = crudo / "mi_delitos"
+    carpeta.mkdir(parents=True, exist_ok=True)
+    reg_path = carpeta / "capturas.json"
+    reg = json.loads(reg_path.read_text(encoding="utf-8")) if reg_path.exists() else {"fuente_id": "mi_delitos",
+                                                                                         "capturas": []}
+    contenido = origen.read_text(encoding="utf-8-sig" if nombre == OTROS else "utf-8") if texto is None else texto
+    datos = ("﻿" if nombre == OTROS else "") + contenido
+    h = hashlib.sha256(datos.encode("utf-8")).hexdigest()
+    destino = carpeta / f"{origen.stem}-{h[:8]}{origen.suffix}"
+    destino.write_text(datos, encoding="utf-8")
+    for c in reg["capturas"]:
+        if c["nombre"] == nombre:
+            c["vigente"] = False
+    reg["capturas"].append({"id": f"mi_delitos:{h[:12]}", "fuente_id": "mi_delitos", "nombre": nombre,
+                            "url": "https://catalogodatos.gub.uy/x", "archivo": f"mi_delitos/{destino.name}",
+                            "sha256": h, "sha256_original": h, "comprimido": False, "last_modified": last_modified,
+                            "descargado": "2026-12-09", "vigente": True})
+    reg_path.write_text(json.dumps(reg, ensure_ascii=False), encoding="utf-8")
+    return f"mi_delitos:{h[:12]}"
+
+
+@pytest.fixture
+def censo(salida, tmp_path):
+    """Copia de la salida del Censo (solo tablas y carpetas de fuentes), con los 19 departamentos."""
+    copia = tmp_path / "salida"
+
+    def ignorar(carpeta, nombres):
+        return [] if Path(carpeta) != Path(salida) else [n for n in nombres if (Path(carpeta) / n).is_dir()
+                                                          and n != "fuentes" or n.endswith(".pmtiles")]
+    shutil.copytree(salida, copia, ignore=ignorar)
+    (copia / "reporte_validacion.md").write_text("# Reporte\n", encoding="utf-8")
+    completar_departamentos(copia)
+    return copia
+
+
+@pytest.fixture
+def entorno(censo, tmp_path):
+    """(crudo, salida): la salida del Censo con las seccionales del fixture, y los dos archivos del MI capturados."""
+    import mi_seccionales as ms
+
+    assert ms.main([str(KML), "--salida", str(censo), "--esperado", str(ESPERADO)]) == 0
+    crudo = tmp_path / "crudo"
+    capturar(crudo, HOM, FIX / "homicidios_dolosos_consumados.csv", "2026-10-19T19:03:01")
+    capturar(crudo, OTROS, FIX / "otros-delitos-2.csv", "2026-10-20T18:05:19")
+    return crudo, censo
+
+
+def correr(crudo, salida, *extra):
+    return mc.main([str(crudo / "mi_delitos"), "--salida", str(salida), *extra])
+
+
+def obs_mi(salida):
+    o = pd.read_parquet(salida / "observaciones.parquet")
+    cap = pd.read_parquet(salida / "capturas.parquet")
+    return o[o.captura_id.isin(cap[cap.fuente_id == "mi_delitos"].id)], cap[cap.fuente_id == "mi_delitos"]
+
+
+def valor(o, indicador, territorio, anio):
+    return o[(o.indicador == indicador) & (o.territorio_id == territorio) & (o.periodo == str(anio))].valor.item()
+
+
+def test_carga_los_conteos_con_la_captura_de_cada_archivo(entorno, capsys):
+    crudo, salida = entorno
+    assert correr(crudo, salida) == 0
+    assert json.loads(capsys.readouterr().out.strip().splitlines()[-1])["resultado"] == "nuevo"
+    o, cap = obs_mi(salida)
+    reg = {c["nombre"]: c["id"] for c in json.loads((crudo / "mi_delitos" / "capturas.json").read_text())["capturas"]}
+    # cada valor lleva la captura del archivo del que salió
+    assert set(o[o.indicador == "crim_homicidios"].captura_id) == {reg[HOM]}
+    assert set(o[o.indicador != "crim_homicidios"].captura_id) == {reg[OTROS]}
+    assert sorted(cap.id) == sorted(reg.values()) and cap.vigente.all()
+    # país, departamento, seccional y barrio, en territorios que existen (combinar lo controla)
+    niveles = set(o.territorio_id.str.split("/").str[1])
+    assert niveles == {"pais", "departamento", "seccional_policial", "barrio_mvd"}
+    # los mismos conteos que F5.5 sobre el mismo archivo: la carga no cambia ningún valor
+    import datetime as dt
+
+    import mi_delitos as md
+    secc = {i.rsplit("/", 1)[1] for i in o.territorio_id if i.startswith("MI-2025/")}
+    f5 = md.contar_archivo(md.Archivo(FIX / "homicidios_dolosos_consumados.csv", dt.datetime(2026, 10, 19, 19, 3, 1)),
+                           True, secc, md.barrios_ine()).obs
+    m = f5.merge(o, on=["indicador", "territorio_id", "periodo"], suffixes=("_f5", ""))
+    assert len(m) == len(f5) and (m.valor == m.valor_f5).all()
+    ind = pd.read_parquet(salida / "indicadores.parquet")
+    assert set(ind[ind.fuente_id == "mi_delitos"].codigo) == set(INDICADORES)
+    assert Historial(salida).ultima_procesada("mi_delitos")["resultado"] == "nuevo"
+    # el reporte tiene la sección del MI
+    reporte = (salida / "reporte_validacion.md").read_text(encoding="utf-8")
+    assert "Delitos denunciados (MI)" in reporte and "Primera carga" in reporte
+
+
+def test_sin_cambios_no_vuelve_a_contar(entorno, capsys, monkeypatch):
+    crudo, salida = entorno
+    assert correr(crudo, salida) == 0
+    monkeypatch.setattr(mc, "contar_archivo", lambda *a, **k: pytest.fail("no tenía que contar"))
+    assert correr(crudo, salida) == 0
+    assert json.loads(capsys.readouterr().out.strip().splitlines()[-1])["resultado"] == "sin cambios"
+
+
+# AC-C7
+def test_archivo_revisado_reemplaza_todos_los_anios_y_el_reporte_resume_los_cambios(entorno, capsys):
+    crudo, salida = entorno
+    assert correr(crudo, salida) == 0
+    antes, _ = obs_mi(salida)
+    texto = (FIX / "otros-delitos-2.csv").read_text(encoding="utf-8-sig")
+    lineas = texto.splitlines(keepends=True)
+    # el MI revisó 2013: una violencia doméstica de Montevideo pasa a ser una rapiña
+    i = next(i for i, x in enumerate(lineas) if ";VIOLENCIA DOMÉSTICA;" in x and ";01.01.2013;" in x)
+    lineas[i] = lineas[i].replace(";VIOLENCIA DOMÉSTICA;", ";RAPIÑA;")
+    nueva = capturar(crudo, OTROS, FIX / "otros-delitos-2.csv", "2026-12-01T10:00:00", "".join(lineas))
+    capsys.readouterr()
+    assert correr(crudo, salida) == 0
+    assert json.loads(capsys.readouterr().out.strip().splitlines()[-1])["resultado"] == "nuevo"
+    o, cap = obs_mi(salida)
+    # todos los años de los otros delitos vienen de la captura nueva; la anterior queda, no vigente
+    assert set(o[o.indicador != "crim_homicidios"].captura_id) == {nueva}
+    assert set(o[o.indicador != "crim_homicidios"].periodo) == set(antes[antes.indicador != "crim_homicidios"].periodo)
+    assert cap.set_index("id").vigente.to_dict()[nueva] and (~cap.vigente).sum() == 1
+    mvd = "INE-2023/departamento/01"
+    assert valor(o, "crim_rapinas", mvd, 2013) == valor(antes, "crim_rapinas", mvd, 2013) + 1
+    assert valor(o, "crim_violencia_domestica", mvd, 2013) == valor(antes, "crim_violencia_domestica", mvd, 2013) - 1
+    # el reporte lista, por indicador y año, cuántos valores cambiaron y el cambio más grande
+    reporte = (salida / "reporte_validacion.md").read_text(encoding="utf-8")
+    assert "| crim_rapinas | 2013 |" in reporte and "| crim_violencia_domestica | 2013 |" in reporte
+    assert "| crim_hurtos |" not in reporte  # sin cambios: no se lista
+
+
+def test_resumen_de_revisiones_por_indicador_y_anio():
+    clave = ["indicador", "territorio_id", "periodo"]
+    antes = pd.DataFrame([["a", "t1", "2013", 5.0], ["a", "t2", "2013", 3.0], ["a", "t1", "2014", 1.0],
+                          ["b", "t1", "2013", 2.0]], columns=[*clave, "valor"])
+    ahora = antes.assign(valor=[6.0, 0.0, 1.0, 2.0])
+    r = mc.revisiones(antes, ahora)
+    assert r.to_dict("records") == [{"indicador": "a", "periodo": "2013", "cambiaron": 2, "territorio_id": "t2",
+                                     "antes": 3.0, "ahora": 0.0}]
+    assert mc.revisiones(None, ahora).empty
+
+
+def test_sin_la_capa_de_seccionales_frena(censo, tmp_path):
+    crudo = tmp_path / "crudo"
+    capturar(crudo, HOM, FIX / "homicidios_dolosos_consumados.csv", "2026-10-19T19:03:01")
+    capturar(crudo, OTROS, FIX / "otros-delitos-2.csv", "2026-10-20T18:05:19")
+    with pytest.raises(mc.ErrorCarga, match="seccionales"):
+        correr(crudo, censo)
+
+
+def test_un_archivo_cambiado_en_el_disco_frena(entorno):
+    crudo, salida = entorno
+    archivo = next((crudo / "mi_delitos").glob("homicidios*"))
+    archivo.write_text(archivo.read_text(encoding="utf-8") + "\n", encoding="utf-8")
+    with pytest.raises(mc.ErrorCarga, match="sha256"):
+        correr(crudo, salida)
+
+
+# Riesgo de #325: el Censo reprocesado no borra las seccionales de las que dependen las observaciones del MI
+@pytest.mark.skipif(MODO == "completo", reason="reprocesa el Censo del fixture: con los datos completos, no")
+def test_censo_reprocesado_conserva_las_seccionales(entorno):
+    crudo, salida = entorno
+    assert correr(crudo, salida) == 0
+    o, _ = obs_mi(salida)
+    zip_censo = RAIZ / "tests" / "fixtures" / "ine_2023_mini.zip"
+    # solo las seccionales: el fixture del Censo trae 4 departamentos y el MI publica los 19 (eso no es de este test)
+    carpeta = salida / "fuentes" / "mi_delitos"
+    solo = o[o.territorio_id.str.startswith("MI-2025/")]
+    solo.to_parquet(carpeta / "observaciones.parquet", index=False)
+    assert tp.main([str(zip_censo), "--salida", str(salida), "--esperado",
+                    str(RAIZ / "tests" / "fixtures" / "esperado.yml"), "--forzar"]) == 0
+    t = gpd.read_parquet(salida / "territorios.parquet")
+    assert (t.nivel == "seccional_policial").sum() == 6
+    assert set(solo.territorio_id) <= set(t.id)
+    obs = pd.read_parquet(salida / "observaciones.parquet")
+    assert len(obs[obs.territorio_id.str.startswith("MI-2025/")]) == len(solo)
+
+
+def test_conservar_otras_geografias():
+    nuevos = gpd.GeoDataFrame({"id": ["INE-2023/pais/UY"], "version_geo": ["INE-2023"]}, geometry=[None], crs=4326)
+    previos = gpd.GeoDataFrame({"id": ["INE-2023/pais/UY", "INE-2023/viejo/1", "MI-2025/seccional_policial/0101"],
+                                "version_geo": ["INE-2023", "INE-2023", "MI-2025"]}, geometry=[None] * 3, crs=4326)
+    assert list(tp.conservar_otras_geografias(nuevos, previos).id) == ["INE-2023/pais/UY",
+                                                                       "MI-2025/seccional_policial/0101"]
+    assert list(tp.conservar_otras_geografias(nuevos, None).id) == ["INE-2023/pais/UY"]
+
+
+def test_registro_con_script_y_carpeta_sin_cargar_todavia():
+    r = yaml.safe_load((RAIZ / "fuentes" / "mi_delitos.yml").read_text(encoding="utf-8"))
+    assert r["script"] == "pipeline/mi_delitos_cargar.py" and r["carpeta_original"] == "mi_delitos"
+    assert not r.get("cargar") and r["estado"] == "en preparación"  # como mi_seccionales (#320)
+    assert "seccional_policial" in r["niveles_publicados"]
