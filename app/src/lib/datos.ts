@@ -22,7 +22,7 @@ export type Nivel =
 	| 'ccz_mvd'
 	| 'area_especial'
 	| 'region'
-	// F5.3a (#320): seccionales policiales del MI (MI-2025). Por ahora solo la etiqueta; el resto es #307 (AC-C30)
+	// F5.3a (#320) y F5.3b (#307): seccionales policiales del MI (MI-2025)
 	| 'seccional_policial';
 
 export interface EntradaIndice {
@@ -90,6 +90,10 @@ export interface Indicador {
 	cuadro?: string;
 	/** F3.9c1 (AC-I32): calculado por el observatorio con microdatos; solo esos traen la etiqueta y el enlace al método. */
 	es_calculado?: boolean;
+	/** #381: `false` si la sección de la ficha no lo muestra (sigue en el CSV, el catálogo y las descargas, con su nota). */
+	en_seccion?: boolean;
+	/** #381: por qué no se muestra; va al pie de su cuadro. */
+	aviso_seccion?: string;
 	etiqueta_calculo?: string;
 	metodo_url?: string;
 }
@@ -229,6 +233,11 @@ export const NIVELES: Nivel[] = Object.keys(NOMBRE_NIVEL) as Nivel[];
 /** Nombre para mostrar de cualquier nivel (nunca el código interno). */
 export function etiquetaNivel(nivel: string): string {
 	return NOMBRE_NIVEL[nivel as Nivel] ?? nivel;
+}
+
+/** AC-C30 (#307): el código se rotula con quien lo publica: el MI en las seccionales, el INE en el resto. */
+export function rotuloCodigo(nivel: string): string {
+	return nivel === 'seccional_policial' ? 'Código MI' : 'Código INE';
 }
 
 export function esNivel(x: string): x is Nivel {

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+	atribucionMapa,
+	idTerritorio,
 	codigoReferenciaIne,
 	textoMargen,
 	avisoSinMapa,
@@ -495,5 +497,20 @@ describe('F3.9c2a (AC-I32): ingresos calculados con microdatos', () => {
 		expect(codigoReferenciaIne({ codigo: 'ing_hogar_medio_sagu_svl', es_calculado: false })).toBeNull();
 		expect(codigoReferenciaIne({ codigo: 'x_calc' })).toBeNull();
 		expect(codigoReferenciaIne(undefined)).toBeNull();
+	});
+});
+
+describe('AC-C30 y AC-C3 (#307): ids con la versión de geometría del nivel y atribución del MI', () => {
+	const cat = [
+		{ id: 'seccion', version_geo: 'INE-2023' },
+		{ id: 'seccional_policial', version_geo: 'MI-2025' }
+	] as NivelCatalogo[];
+	it('el id sale de `version_geo` del catálogo, no de un prefijo INE-2023 fijo', () => {
+		expect(idTerritorio(cat, 'seccional_policial', '0110')).toBe('MI-2025/seccional_policial/0110');
+		expect(idTerritorio(cat, 'seccion', '0110')).toBe('INE-2023/seccion/0110');
+	});
+	it('la atribución nombra al MI solo con la capa de seccionales', () => {
+		expect(atribucionMapa('seccional_policial')).toBe('Límites: INE, unidades geoestadísticas 2023 · Seccionales: Ministerio del Interior');
+		expect(atribucionMapa('departamento')).toBe('Límites: INE, unidades geoestadísticas 2023');
 	});
 });

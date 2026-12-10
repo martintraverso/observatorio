@@ -13,6 +13,7 @@
 		cargarEducacion,
 		hrefFicha,
 		NOMBRE_NIVEL,
+		rotuloCodigo,
 		NIVELES,
 		partesId,
 		unirEducacion,
@@ -179,7 +180,7 @@
 
 <svelte:head>
 	<title>{f.nombre} · {NOMBRE_NIVEL[f.nivel]} · {NOMBRE_SITIO}</title>
-	<meta name="description" content="Datos de {f.nombre} ({NOMBRE_NIVEL[f.nivel].toLowerCase()}, código INE {f.codigo}) con su fuente." />
+	<meta name="description" content="Datos de {f.nombre} ({NOMBRE_NIVEL[f.nivel].toLowerCase()}, {rotuloCodigo(f.nivel).replace('Código', 'código')} {f.codigo}) con su fuente." />
 </svelte:head>
 
 <nav aria-label="Ubicación" class="migas">
@@ -199,7 +200,7 @@
 		<p class="chips">
 			<span class="chip">{NOMBRE_NIVEL[f.nivel]}</span>
 			<!-- el código de las regiones lo pone el observatorio: no es un código del INE -->
-			{#if f.nivel !== 'region'}<span class="chip">Código INE {f.codigo}</span>{/if}
+			{#if f.nivel !== 'region'}<span class="chip">{rotuloCodigo(f.nivel)} {f.codigo}</span>{/if}
 			{#if f.codigo_iso}<span class="chip">ISO {f.codigo_iso}</span>{/if}
 		</p>
 		{#if f.nivel === 'region'}
@@ -240,7 +241,7 @@
 		<!-- AC-V27: de dónde sale cada cifra destacada -->
 		<p class="suave notas-kpi">
 			{#if fuenteKpi}Personas y viviendas: {fuenteKpi}.{/if}
-			{#if f.area_km2 !== null}Superficie{f.contenidos.localidad?.length ? ' y localidades' : ''}: a partir de la geometría del INE (Unidades geoestadísticas Censo 2023).{/if}
+			{#if f.area_km2 !== null}Superficie{f.contenidos.localidad?.length ? ' y localidades' : ''}: a partir de la geometría {f.nivel === 'seccional_policial' ? 'del Ministerio del Interior (seccionales policiales)' : 'del INE (Unidades geoestadísticas Censo 2023)'}.{/if}
 			{#if densidadDepto !== null}Densidad: calculada por el observatorio, personas (Censo {PERIODO}) ÷ superficie (geometría del INE); no la publica el INE.{/if}
 		</p>
 
@@ -290,7 +291,7 @@
 	{@const calculados = s.id === 'trabajo' ? ingresosCalculados(f) : []}
 	<!-- F4.7b1 (#210): la educación va por cuadro del anuario, no como serie de un selector -->
 	{@const educacion = s.id === 'educacion' ? cuadrosEducacion(f) : []}
-	{@const series = new Map([...todas].filter(([c]) => !c.startsWith('ing_') && !esCalculado(f, c) && !(educacion.length && f.indicadores[c]?.cuadro)))}
+	{@const series = new Map([...todas].filter(([c]) => !c.startsWith('ing_') && !esCalculado(f, c) && !(educacion.length && f.indicadores[c]?.cuadro) && f.indicadores[c]?.en_seccion !== false))}
 	{@const enRegion = datosEnRegion(f, s.temas)}
 	<section id={s.id} class="tarjeta seccion" aria-labelledby="titulo-{s.id}" use:alVer={s.id === 'educacion' ? data.ficha.id : ''}>
 		<h2 id="titulo-{s.id}" tabindex="-1">{s.titulo}</h2>
@@ -468,7 +469,7 @@
 			{#each [...f.padres].reverse() as p (p.id)}
 				<article class="tarjeta">
 					<h3><a href={hrefFicha(p)}>{p.nombre}</a></h3>
-					<p class="suave">{NOMBRE_NIVEL[p.nivel]} · Código INE {p.codigo}</p>
+					<p class="suave">{NOMBRE_NIVEL[p.nivel]} · {rotuloCodigo(p.nivel)} {p.codigo}</p>
 					<dl class="valores">
 						<!-- solo los valores del Censo 2023; las series (p. ej. la ECH) están en la ficha del padre -->
 						{#each Object.entries(p.valores).filter(([, v]) => v[PERIODO] != null) as [codigo, porPeriodo] (codigo)}
@@ -526,7 +527,7 @@
 	</ul>
 
 	<h3 id="citar">Cómo citar</h3>
-	<blockquote class="cita">{textoCita || `Observatorio Uruguay. «${f.nombre}» (${NOMBRE_NIVEL[f.nivel].toLowerCase()}, código INE ${f.codigo}).`}</blockquote>
+	<blockquote class="cita">{textoCita || `Observatorio Uruguay. «${f.nombre}» (${NOMBRE_NIVEL[f.nivel].toLowerCase()}, ${rotuloCodigo(f.nivel).replace('Código', 'código')} ${f.codigo}).`}</blockquote>
 	<button type="button" class="boton" onclick={() => copiar(textoCita, 'Cita copiada.')} disabled={!textoCita}>
 		Copiar cita
 	</button>

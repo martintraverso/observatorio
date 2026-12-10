@@ -1,6 +1,6 @@
 // Lógica de las fichas (M7) sin DOM: secciones por tema, nota de suma no aditiva y cita.
 
-import { NOMBRE_NIVEL, type Captura, type Ficha, type FuenteRef, type Indicador, type Observacion, type Resumen } from '../datos.ts';
+import { NOMBRE_NIVEL, rotuloCodigo, type Captura, type Ficha, type FuenteRef, type Indicador, type Observacion, type Resumen } from '../datos.ts';
 import { fecha, numero, porcentaje } from '../formato.ts';
 import { codigoReferenciaIne } from '../mapa/estado.ts';
 
@@ -109,7 +109,7 @@ export function notaNoAditiva(f: Ficha, indicador = 'pob_total', periodo = '2023
 export function cita(f: Ficha, url: string, accedido: Date): string {
 	const fuentes = [...new Set(Object.values(f.fuentes).map((x) => `${x.organismo}, ${x.nombre}`))].join('; ');
 	return (
-		`Observatorio Uruguay. «${f.nombre}» (${NOMBRE_NIVEL[f.nivel].toLowerCase()}, código INE ${f.codigo}). ` +
+		`Observatorio Uruguay. «${f.nombre}» (${NOMBRE_NIVEL[f.nivel].toLowerCase()}, ${rotuloCodigo(f.nivel).replace('Código', 'código')} ${f.codigo}). ` +
 		`Datos: ${fuentes}. ${url}. Consultado el ${fecha(accedido.toISOString())}.`
 	);
 }
@@ -473,9 +473,14 @@ export function cuadrosEducacion(
 	f: Pick<Ficha, 'observaciones' | 'indicadores' | 'capturas' | 'cuadrosEducacion' | 'paisEducacion'>
 ): { nivel: string; grupos: { grupo: string; cuadros: CuadroEducacion[] }[] }[] {
 	const porCuadro = new Map<string, Observacion[]>();
+	const avisos = new Map<string, Set<string>>();
 	for (const o of f.observaciones) {
-		const c = f.indicadores[o.indicador]?.cuadro;
-		if (c && f.indicadores[o.indicador]?.tema === 'Educación') porCuadro.set(c, [...(porCuadro.get(c) ?? []), o]);
+		const oculto = f.indicadores[o.indicador];
+		if (oculto?.cuadro && oculto.en_seccion === false && oculto.aviso_seccion)
+			avisos.set(oculto.cuadro, (avisos.get(oculto.cuadro) ?? new Set()).add(oculto.aviso_seccion));
+		const i = f.indicadores[o.indicador];
+		// #381: un indicador con `en_seccion: false` no se muestra (sigue en el CSV de la ficha)
+		if (i?.cuadro && i.tema === 'Educación' && i.en_seccion !== false) porCuadro.set(i.cuadro, [...(porCuadro.get(i.cuadro) ?? []), o]);
 	}
 	const cuadros: (CuadroEducacion & { nivel: string; grupo: string })[] = [];
 	for (const [cuadro, lista] of porCuadro) {
@@ -547,7 +552,8 @@ export function cuadrosEducacion(
 				return p ? { anio: p.anio, valor: p.valor } : null;
 			})(),
 			pais: principal ? (f.paisEducacion?.[principal.observacion.indicador]?.[anio] ?? null) : null,
-			nota: (base && f.indicadores[base].nota) || '',
+			// #381: lo que el cuadro no muestra se dice al pie, con su motivo
+			nota: [(base && f.indicadores[base].nota) || '', ...(avisos.get(cuadro) ?? [])].filter(Boolean).join(' '),
 			fuente: `Fuente: MEC, Anuario Estadístico de Educación ${anioAnuario}, cuadro ${cuadro}`,
 			tramos,
 			cortes: [...cortes],

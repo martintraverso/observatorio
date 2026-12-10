@@ -5,7 +5,7 @@ vi.mock('$app/paths', () => ({
 	resolve: (ruta: string, p: Record<string, string>) => `/observatorio${ruta.replace(/\[(\w+)\]/g, (_, k) => p[k])}`
 }));
 
-const { NIVELES, esNivel, hrefFicha, hrefMetodo, partesId, rutaFicha, urlDatos, leerJson, ErrorDatos } = await import('./datos');
+const { NIVELES, esNivel, hrefFicha, hrefMetodo, partesId, rotuloCodigo, rutaFicha, urlDatos, leerJson, ErrorDatos } = await import('./datos');
 
 describe('datos', () => {
 	it('arma las URL de datos con el base path', () => {
@@ -67,5 +67,17 @@ describe('unirEducacion (#227)', () => {
 		expect(Object.keys(u.fuentes)).toEqual(['ine', 'mec']);
 		expect(u.educacion).toBe(false); // nada pendiente
 		expect(unirEducacion(f, null)).toBe(f);
+	});
+});
+
+describe('AC-C30 (#307): el nivel de las seccionales y el rótulo de su código', () => {
+	it('«seccional_policial» es un nivel (su ficha carga y se prerenderiza)', () => {
+		expect(esNivel('seccional_policial')).toBe(true);
+		expect(NIVELES).toContain('seccional_policial');
+	});
+	it('«Código MI» en las seccionales; «Código INE» en el resto', () => {
+		expect(rotuloCodigo('seccional_policial')).toBe('Código MI');
+		expect(rotuloCodigo('seccion')).toBe('Código INE');
+		expect(partesId('MI-2025/seccional_policial/0110')).toEqual({ nivel: 'seccional_policial', codigo: '0110' });
 	});
 });

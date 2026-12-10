@@ -482,6 +482,9 @@ async function floresConEducacion(page: import('@playwright/test').Page) {
 }
 
 test('AC-E27 y AC-E29: la sección «Educación» de un departamento, por nivel y cuadro, con fuente y notas', async ({ page, browserName }) => {
+	// #384 (mantenedor): con los datos completos, en WebKit axe sobre la sección pasa los 30 s (en Chromium tarda ~3 s);
+	// no es una aserción que falla. Triple de tiempo solo en WebKit.
+	test.slow(browserName === 'webkit', 'WebKit tarda más de 30 s en axe con los datos completos (#384)');
 	await floresConEducacion(page);
 	const s = page.locator('#educacion');
 	// M14.4a (#371, AC-V54): «Nivel» (en el orden del anuario) y «Cuadro» (por grupo, con el título corto)
@@ -673,6 +676,35 @@ test('#227: la página prerenderizada de una ficha no incrusta la educación', a
 		const html = (await (await request.get(ruta)).text());
 		expect(html, ruta).not.toMatch(/edu_ii_\d/);
 	}
+});
+
+test('AC-C30 y AC-C31 (#307): la pestaña de seccionales de Flores lleva a la ficha de la seccional, con «Código MI»', async ({ page }) => {
+	// el fixture no trae seccionales (la captura del MI es #365): se agrega una a Flores y su ficha, como las publica web.py
+	const SEC = { id: 'MI-2025/seccional_policial/0701', nivel: 'seccional_policial', codigo: '0701', nombre: 'Seccional 1' };
+	await page.route('**/datos-web/fichas/departamento/07.json', async (route) => {
+		const r = await route.fetch();
+		const f = await r.json();
+		await route.fulfill({ response: r, json: { ...f, contenidos: { ...f.contenidos, seccional_policial: [{ ...SEC, valores: {} }] } } });
+	});
+	await page.route('**/datos-web/fichas/seccional_policial/0701.json', async (route) => {
+		const r = await route.fetch({ url: route.request().url().replace('seccional_policial/0701', 'seccion/0701') });
+		const f = await r.json();
+		// sin población: nunca se suma hacia arriba ni se reparte (SYSTEM.md §4)
+		await route.fulfill({ response: r, json: { ...f, ...SEC, version_geo: 'MI-2025', contenidos: {}, relaciones: [], observaciones: [], indicadores: {}, capturas: {}, fuentes: {} } });
+	});
+	await irAFlores(page);
+	const pestana = page.getByRole('tab', { name: 'Seccional policial (1)' });
+	await pestana.click();
+	await expect(pestana).toHaveAttribute('aria-selected', 'true');
+	await page.getByRole('tabpanel').getByRole('link', { name: 'Seccional 1', exact: true }).click();
+	await expect(page).toHaveURL(/territorio\/seccional_policial\/0701$/);
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Seccional 1');
+	await expect(page.locator('.chip').filter({ hasText: /^Código / })).toHaveText('Código MI 0701');
+	await expect(page.getByRole('navigation', { name: 'Ubicación' })).toContainText('Flores');
+	// ni en el chip, ni en la cita prerenderizada, ni en la meta descripción
+	await expect(page.getByText(/c[oó]digo INE 0701/i)).toHaveCount(0);
+	await expect(page.locator('meta[name="description"]').last()).toHaveAttribute('content', /código MI 0701/);
+	await expect(page.getByText(/Superficie: a partir de la geometría del Ministerio del Interior/)).toBeVisible();
 });
 
 test('#227 y AC-F6: la cita y «Fuentes de esta ficha» nombran al MEC sin bajar a la educación', async ({ page }) => {

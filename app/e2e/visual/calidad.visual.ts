@@ -226,7 +226,10 @@ test('AC-V17: la fuente y el período de la leyenda no repiten un año', async (
 	}
 });
 
-test(`AC-V18: «Fuentes de esta ficha» muestra una entrada por fuente (${DEPTO.nombre})`, async ({ page }) => {
+test(`AC-V18: «Fuentes de esta ficha» muestra una entrada por fuente (${DEPTO.nombre})`, async ({ page, browserName }) => {
+	// #384 (mantenedor): con los datos completos, en WebKit recorrer las fuentes pasa los 30 s (en Chromium ~2 s); no es
+	// una aserción que falla. Triple de tiempo solo en WebKit.
+	test.slow(browserName === 'webkit', 'WebKit tarda más de 30 s con los datos completos (#384)');
 	await page.goto(`territorio/departamento/${DEPTO.codigo}`);
 	const entradas = page.locator('#fuentes ul.fuentes > li');
 	await expect(entradas).toHaveCount(fuentesDepto.size);
