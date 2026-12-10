@@ -830,3 +830,5 @@ def test_381_fuera_de_la_seccion(web, modo, tmp_path):
                 assert i["en_seccion"] is False and i["aviso_seccion"] == ocultos[codigo] and "#" not in i["aviso_seccion"]
     if modo == "completo":
         assert vistos >= 19  # la columna «M» de II-2.2.17 está en cada departamento
+        catalogo = {i["codigo"] for i in json.loads((web / "indicadores.json").read_text(encoding="utf-8"))}
+        assert set(ocultos) <= catalogo, "fuera_de_la_seccion nombra indicadores que no existen"
