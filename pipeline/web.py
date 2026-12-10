@@ -652,9 +652,11 @@ def construir_fichas(territorios, obs, indicadores, capturas, fuentes, correspon
                 "nombre": t.at[rel["destino_id"], "nombre"] if existe else None, "existe": existe}
 
     ind = {r["codigo"]: marcar_calculo(r) for r in registros(indicadores)}
-    for codigo in fuera_de_la_seccion():  # #381: en la ficha y su CSV, pero no en la sección
-        if codigo in ind:
-            ind[codigo]["en_seccion"] = False
+    ocultos = fuera_de_la_seccion()  # #381: en la ficha y su CSV, pero no en la sección; el aviso, al pie del cuadro
+    if faltan := sorted(set(ocultos) - set(ind)):
+        raise ErrorRegistroMapa(f"fuera_de_la_seccion: indicadores que no existen {faltan[:5]}")
+    for codigo, aviso in ocultos.items():
+        ind[codigo] = {**ind[codigo], "en_seccion": False, "aviso_seccion": aviso}
     cap = {r["id"]: r for r in registros(capturas)}
     advertencias = advertencias or {}
     resumenes = resumenes or {}

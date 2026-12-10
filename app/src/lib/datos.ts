@@ -92,6 +92,8 @@ export interface Indicador {
 	es_calculado?: boolean;
 	/** #381: `false` si la sección de la ficha no lo muestra (sigue en el CSV, el catálogo y las descargas, con su nota). */
 	en_seccion?: boolean;
+	/** #381: por qué no se muestra; va al pie de su cuadro. */
+	aviso_seccion?: string;
 	etiqueta_calculo?: string;
 	metodo_url?: string;
 }

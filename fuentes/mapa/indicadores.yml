@@ -151,10 +151,11 @@ familias:
       edu_ii_4_2_14_forma_de_administracion_privada_tasa_promocion_total: {nombre_corto: "Media superior general (2024): privada", apertura: {"Administración": "Privada"}}
       edu_ii_4_2_14_forma_de_administracion_privada_tasa_promocion_sexo_mujer: {nombre_corto: "Media superior general (2024): privada, mujeres", apertura: {"Administración": "Privada", "Sexo": "Mujeres"}}
       edu_ii_4_2_14_forma_de_administracion_privada_tasa_promocion_sexo_varon: {nombre_corto: "Media superior general (2024): privada, varones", apertura: {"Administración": "Privada", "Sexo": "Varones"}}
-# #381 (mantenedor, 2026-12-09): se cargan, están en el catálogo y en las descargas con su nota, pero la sección de la
-# ficha no los muestra (`en_seccion: false` en la ficha). {código: motivo}
+# #381 (mantenedor, 2026-12-09): se cargan y están en el CSV de la ficha y en las descargas, con su nota, pero la
+# sección de la ficha no los muestra. {código: aviso}: el aviso se ve al pie de su cuadro (texto para el público)
 fuera_de_la_seccion:
-  edu_ii_2_2_17_publica_sexo_m: "columna «M» bajo SEXO sin rótulo claro en el anuario: repite los mismos valores los cinco años y no tiene total (#381)"
+  # #381: columna sin total y con los mismos valores en las cinco ediciones
+  edu_ii_2_2_17_publica_sexo_m: "No se muestra la columna «M» bajo «Sexo» del anuario: no se sabe qué mide, no tiene total y repite los mismos valores todos los años. Está en el CSV."
 fuera_del_mapa:
   edu_ii_2_2_14_rendimiento_escolar_tasa_promocion_total: "repite el total de II-2.2.13 (mismos valores); la familia usa ese (mantenedor, #248 P1)"
   edu_ii_3_2_12_rendimiento_tasa_promocion_sexo_mujer: "apertura sin total publicado en su familia (mantenedor, #248 P3)"

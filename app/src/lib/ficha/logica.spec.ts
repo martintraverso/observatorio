@@ -377,7 +377,7 @@ describe('F4.7b1: educación en la ficha (AC-E27, AC-E28, AC-E29)', () => {
 			capturas: { c24: { archivo: 'mec_anuario/2024.xlsx' } },
 			indicadores: {
 				t: ind('t', 'II-2.2.17', 'TOTAL'),
-				m: ind('m', 'II-2.2.17', 'PÚBLICA/SEXO/M', { en_seccion: false }),
+				m: ind('m', 'II-2.2.17', 'PÚBLICA/SEXO/M', { en_seccion: false, aviso_seccion: 'No se muestra la columna «M».' }),
 				solo: ind('solo', 'II-2.2.18', 'TOTAL', { en_seccion: false })
 			},
 			observaciones: [o('t', '2024', 100), o('m', '2024', 6560), o('solo', '2024', 5)]
@@ -385,6 +385,7 @@ describe('F4.7b1: educación en la ficha (AC-E27, AC-E28, AC-E29)', () => {
 		const cs = cuadrosEducacion(g).flatMap((n) => n.grupos.flatMap((x) => x.cuadros));
 		expect(cs.map((c) => c.cuadro)).toEqual(['II-2.2.17']);
 		expect(cs[0].aperturas).toEqual([]);
+		expect(cs[0].nota).toBe('Fuente: DIEE. No se muestra la columna «M».');
 	});
 
 	it('la apertura se lee sin mayúsculas sostenidas ni barras, sin cambiar sus palabras', () => {

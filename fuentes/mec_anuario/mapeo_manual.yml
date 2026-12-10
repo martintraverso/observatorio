@@ -616,7 +616,7 @@ observaciones_sin_cargar:
 # notas_indicador (#241, mantenedor): una nota que se agrega a la de un indicador (id base; vale para sus categorías).
 notas_indicador:
   # #381 (mantenedor, 2026-12-09): se carga tal como se publica, fuera del mapa y de la sección de la ficha
-  edu_ii_2_2_17_publica_sexo_m: "Columna «M» bajo SEXO sin rótulo claro en el anuario del MEC: repite los mismos valores en las cinco ediciones (2020–2024), no tiene total y no coincide con «Mujer». Se carga tal como se publica; no se muestra en la ficha (#381)."
+  edu_ii_2_2_17_publica_sexo_m: "Columna «M» bajo SEXO sin rótulo claro en el anuario del MEC: repite los mismos valores en las cinco ediciones (2020–2024), no tiene total y no coincide con «Mujer». Se carga tal como se publica; no se muestra en la sección de educación de la ficha (#381)."
   # #283 (mantenedor): el TOTAL de 2021–2023 suma la privada de 2020 (pie); el de 2024 es solo la pública y va a otro id
   edu_ii_2_2_17_total: "En 2021–2023 la privada es la de 2020 (pie del anuario: no estaba el dato del año al cierre), así que el TOTAL de esos años suma la pública del año y la privada de 2020. En 2024 la privada es «s/d» y el total, solo la pública, va como otro indicador (mantenedor, #283)."
   edu_ii_2_2_17_solo_publica_total: "En 2024 la privada es «s/d» y el anuario publica como TOTAL solo la pública: otro alcance que el TOTAL de 2020–2023, otro indicador (AC-E13, mantenedor, #283)."

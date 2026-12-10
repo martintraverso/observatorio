@@ -827,6 +827,6 @@ def test_381_fuera_de_la_seccion(web, modo, tmp_path):
             assert ("en_seccion" in i) == (codigo in ocultos), f"{path}: {codigo}"
             if codigo in ocultos:
                 vistos += 1
-                assert i["en_seccion"] is False and "#381" in i["nota"]
+                assert i["en_seccion"] is False and i["aviso_seccion"] == ocultos[codigo] and "#" not in i["aviso_seccion"]
     if modo == "completo":
         assert vistos >= 19  # la columna «M» de II-2.2.17 está en cada departamento
