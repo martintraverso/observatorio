@@ -310,6 +310,11 @@ export interface CuadroEducacion {
 	anterior: { anio: string; valor: number } | null;
 	/** AC-V48: el total del país que publica la fuente para el valor principal en ese año; null si no se publica. */
 	pais: number | null;
+	/**
+	 * M14.4b (#372, AC-V58): la serie del total del país que publica el MEC para los mismos indicadores, en los mismos
+	 * tramos que `tramos` (el tramo i cubre desde su primer año hasta el anterior al primero del siguiente). Nunca se suma.
+	 */
+	seriePais: { anio: string; valor: number }[][];
 }
 
 /**
@@ -420,6 +425,28 @@ export function geometriaDetalle(
 		etiquetasX: [...new Set(etiquetas)].map((a) => ({ anio: String(a), x: x(a) })),
 		empiezaEnCero: y0 <= 0
 	};
+}
+
+/**
+ * M14.4b (#372, AC-V58): el total del país de cada tramo, con el indicador del tramo (el que publica el MEC para el
+ * país; nunca una suma). El primer tramo toma también los años anteriores y cada uno llega hasta el año antes del
+ * siguiente: un año en el que solo el país tiene valor queda como un punto suelto.
+ */
+export function seriePaisEducacion(
+	tramos: { anio: string; indicador: string }[][],
+	pais: Record<string, Record<string, number>>
+): { anio: string; valor: number }[][] {
+	const inicios = tramos.map((t) => Number(t[0]?.anio ?? Infinity));
+	return tramos.map((t, i) => {
+		const ind = t[0]?.indicador;
+		const serie = (ind && pais[ind]) || {};
+		const desde = i === 0 ? -Infinity : inicios[i];
+		const hasta = i + 1 < inicios.length ? inicios[i + 1] : Infinity;
+		return Object.keys(serie)
+			.filter((a) => Number(a) >= desde && Number(a) < hasta && Number.isFinite(serie[a]))
+			.sort()
+			.map((a) => ({ anio: a, valor: serie[a] }));
+	});
 }
 
 /** La ruta de la columna de origen de un indicador del anuario («FORMA DE ADMINISTRACIÓN/PÚBLICA/TOTAL»). */
@@ -556,6 +583,7 @@ export function cuadrosEducacion(
 			nota: [(base && f.indicadores[base].nota) || '', ...(avisos.get(cuadro) ?? [])].filter(Boolean).join(' '),
 			fuente: `Fuente: MEC, Anuario Estadístico de Educación ${anioAnuario}, cuadro ${cuadro}`,
 			tramos,
+			seriePais: seriePaisEducacion(tramos, f.paisEducacion ?? {}),
 			cortes: [...cortes],
 			nivel: NIVELES_EDUCATIVOS[m[1]] ?? `Nivel ${m[1]}`,
 			grupo: GRUPOS_EDUCACION[m[2]] ?? 'Otros'

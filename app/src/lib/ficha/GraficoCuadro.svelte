@@ -6,30 +6,51 @@
 	import { decimalesComunes, geometriaDetalle } from './logica.ts';
 
 	// M14.4a (#371, AC-V56): `maximo` y `alto` para el gráfico grande de la sección (todo el ancho, 320 px de alto)
+	// M14.4b (#372, AC-V58): `pais`, el total del país en los mismos tramos, punteado y con leyenda («nombre» y «Total
+	// del país»); un año con valor en una sola de las dos series queda como un punto suelto
+	type Punto = { anio: string; valor: number };
 	let {
 		tramos,
 		unidad,
 		cortes = [],
 		maximo = 720,
-		alto = 220
-	}: { tramos: { anio: string; valor: number }[][]; unidad: string; cortes?: string[]; maximo?: number; alto?: number } = $props();
+		alto = 220,
+		pais = [],
+		nombre = ''
+	}: { tramos: Punto[][]; unidad: string; cortes?: string[]; maximo?: number; alto?: number; pais?: Punto[][]; nombre?: string } =
+		$props();
 
 	// se dibuja a su ancho real (entre 280 px y `maximo`): el texto no se agranda ni se achica con el lienzo
 	let ancho = $state(560);
 	let W = $derived(Math.max(280, Math.min(maximo, ancho)));
 	let H = $derived(alto);
 	const MARGEN = { izq: 56, der: 28, arriba: 26, abajo: 30 };
-	let g = $derived(geometriaDetalle(tramos, W, H, MARGEN));
-	let puntos = $derived(g.series.flatMap((s) => s.puntos));
+	let conPais = $derived(pais.some((t) => t.length > 0));
+	// una sola escala para las dos series (un eje, nunca dos)
+	let g = $derived(geometriaDetalle(conPais ? [...tramos, ...pais] : tramos, W, H, MARGEN));
+	let propias = $derived(g.series.filter((s) => s.tramo < tramos.length));
+	let delPais = $derived(g.series.filter((s) => s.tramo >= tramos.length));
+	let puntos = $derived(propias.flatMap((s) => s.puntos));
 	let dec = $derived(decimalesComunes(puntos.map((p) => p.valor)));
 	let primero = $derived(puntos[0]);
 	let ultimo = $derived(puntos.at(-1));
+	const texto = (ts: Punto[][]) =>
+		ts
+			.filter((t) => t.length)
+			.map((t) => t.map((p) => `${p.anio}: ${publicado(p.valor)}${unidad ? ` ${unidad}` : ''}`).join('; '))
+			.join(' — serie cortada — ');
 	let etiqueta = $derived(
-		`Evolución: ${tramos.map((t) => t.map((p) => `${p.anio}: ${publicado(p.valor)}${unidad ? ` ${unidad}` : ''}`).join('; ')).join(' — serie cortada — ')}`
+		conPais ? `Evolución de ${nombre || 'el territorio'}: ${texto(tramos)}. Total del país: ${texto(pais)}` : `Evolución: ${texto(tramos)}`
 	);
 </script>
 
 <figure class="grafico" bind:clientWidth={ancho}>
+	{#if conPais}
+		<ul class="leyenda">
+			<li><svg width="28" height="10" aria-hidden="true"><line class="serie" x1="1" x2="27" y1="5" y2="5" /></svg>{nombre}</li>
+			<li><svg width="28" height="10" aria-hidden="true"><line class="serie pais" x1="1" x2="27" y1="5" y2="5" /></svg>Total del país</li>
+		</ul>
+	{/if}
 	<svg viewBox="0 0 {W} {H}" width={W} height={H} role="img" aria-label={etiqueta}>
 		{#each g.marcasY as m (m.valor)}
 			<line class="guia" x1={MARGEN.izq} x2={W - MARGEN.der} y1={m.y} y2={m.y} />
@@ -39,7 +60,11 @@
 		{#each g.etiquetasX as e (e.anio)}
 			<text class="eje" x={e.x} y={H - MARGEN.abajo + 18} text-anchor="middle">{e.anio}</text>
 		{/each}
-		{#each g.series as s, i (i)}
+		{#each delPais as s, i (i)}
+			<polyline class="serie pais" points={s.puntos.map((p) => `${p.cx},${p.cy}`).join(' ')} />
+			{#each s.puntos as p (p.anio)}<circle class="punto pais" cx={p.cx} cy={p.cy} r="3.5" />{/each}
+		{/each}
+		{#each propias as s, i (i)}
 			<polyline class="serie" class:otro={s.tramo % 2 === 1} points={s.puntos.map((p) => `${p.cx},${p.cy}`).join(' ')} />
 			{#each s.puntos as p (p.anio)}<circle class="punto" class:otro={s.tramo % 2 === 1} cx={p.cx} cy={p.cy} r="3.5" />{/each}
 		{/each}
@@ -93,6 +118,40 @@
 
 	.punto.otro {
 		fill: var(--azul-3);
+	}
+
+	/* AC-V58: el país, gris y punteado (la forma lo distingue, no solo el color), debajo del territorio */
+	.serie.pais {
+		stroke: var(--texto-suave);
+		stroke-width: 2;
+		stroke-dasharray: 2 4;
+		stroke-linecap: round;
+	}
+
+	.punto.pais {
+		fill: var(--tarjeta);
+		stroke: var(--texto-suave);
+		stroke-width: 2;
+	}
+
+	.leyenda {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--espacio-1) var(--espacio-3);
+		margin: 0 0 var(--espacio-1);
+		padding: 0;
+		list-style: none;
+		font-size: var(--texto-s);
+	}
+
+	.leyenda li {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+	}
+
+	.leyenda svg {
+		display: inline;
 	}
 
 	/* el valor escrito no queda tapado por la línea: un halo del color del fondo */
