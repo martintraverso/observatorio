@@ -1,0 +1,233 @@
+"""F5.6b (#366): carga de los conteos de delitos del MI (F5.5) en el pipeline.
+
+Lee las capturas vigentes de `<crudo>/mi_delitos/capturas.json` (las arma `mi_delitos_captura.py`): un archivo de
+homicidios y uno de otros delitos. Cada conteo lleva el `captura_id` del archivo del que salió. Escribe lo de la fuente
+en `<salida>/fuentes/mi_delitos/` y arma las tablas compartidas con `comun.salida.combinar`.
+
+- **Revisiones (AC-C7):** el MI revisa años anteriores, así que un archivo nuevo (otro sha256) es una captura vigente
+  que reemplaza los valores de **todos** los años de sus indicadores. Las capturas anteriores quedan en `capturas`, no
+  vigentes. El reporte dice, por indicador y año, cuántos valores cambiaron y el cambio más grande.
+- **Seccionales:** los conteos por seccional van a los códigos de la capa del MI (`mi_seccionales.py`, que corre
+  antes). Sin esa capa en `territorios.parquet`, la carga frena: los conteos por seccional se perderían sin aviso.
+- **Sin cambios:** si las capturas y las seccionales son las mismas que las publicadas, no se vuelven a contar los
+  archivos (el de otros delitos pesa 383 MB).
+
+Uso:
+  python pipeline/mi_delitos_cargar.py datos/crudo/mi_delitos [--salida datos/salida] [--forzar]
+"""
+
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import json
+import sys
+from pathlib import Path
+
+import pandas as pd
+from mi_delitos import FUENTE_ID, VERSION_GEO_MI, Archivo, barrios_ine, contar_archivo, indicadores
+from mi_delitos_captura import leer_registro, sha256_archivo
+
+from comun.capturas import Historial, ahora, nueva_captura
+from comun.registro import RAIZ, cargar_fuentes
+from comun.salida import carpeta_fuente, combinar, escribir_fuente
+
+ARCHIVOS = {"Homicidios dolosos consumados": True, "Denuncias de otros delitos": False}  # nombre → homicidios
+CLAVE = ["indicador", "territorio_id", "periodo"]
+MARCA, FIN = "<!-- mi_delitos -->", "<!-- /mi_delitos -->"
+PREFIJO_SECC = f"{VERSION_GEO_MI}/seccional_policial/"
+
+class ErrorCarga(ValueError):
+    pass
+
+
+def vigentes(crudo: Path) -> dict[str, dict]:
+    """La captura vigente de cada uno de los dos archivos, con su sha256 comprobado."""
+    registro = leer_registro(crudo)["capturas"]
+    elegidas = {}
+    for nombre in ARCHIVOS:
+        v = [c for c in registro if c["nombre"] == nombre and c["vigente"]]
+        if len(v) != 1:
+            raise ErrorCarga(f"«{nombre}»: {len(v)} capturas vigentes en {crudo / 'mi_delitos' / 'capturas.json'}")
+        path = crudo / v[0]["archivo"]
+        if not path.exists() or sha256_archivo(path) != v[0]["sha256"]:
+            raise ErrorCarga(f"{path}: falta o su sha256 no es el del registro")
+        elegidas[nombre] = v[0]
+    return elegidas
+
+
+def seccionales(salida: Path) -> set[str]:
+    """Los CODIGOSECC de la capa cargada por mi_seccionales.py."""
+    t = pd.read_parquet(salida / "territorios.parquet", columns=["id"])
+    codigos = {i.removeprefix(PREFIJO_SECC) for i in t.id if i.startswith(PREFIJO_SECC)}
+    if not codigos:
+        raise ErrorCarga(f"No hay seccionales ({VERSION_GEO_MI}) en territorios.parquet: correr antes "
+                         "pipeline/mi_seccionales.py")
+    return codigos
+
+
+def anteriores(salida: Path) -> tuple[pd.DataFrame | None, pd.DataFrame | None]:
+    """Lo último publicado de la fuente, según las tablas compartidas."""
+    if not ((salida / "capturas.parquet").exists() and (salida / "observaciones.parquet").exists()):
+        return None, None
+    cap = pd.read_parquet(salida / "capturas.parquet")
+    cap = cap[cap.fuente_id == FUENTE_ID]
+    if cap.empty:
+        return None, None
+    obs = pd.read_parquet(salida / "observaciones.parquet")
+    return obs[obs.captura_id.isin(cap.id)], cap
+
+
+def revisiones(antes: pd.DataFrame | None, ahora_: pd.DataFrame) -> pd.DataFrame:
+    """AC-C7: por indicador y año, cuántos valores cambiaron y el cambio más grande (territorio, antes, ahora)."""
+    columnas = ["indicador", "periodo", "cambiaron", "territorio_id", "antes", "ahora"]
+    if antes is None or antes.empty:
+        return pd.DataFrame(columns=columnas)
+    m = ahora_[[*CLAVE, "valor"]].merge(antes[[*CLAVE, "valor"]], on=CLAVE, suffixes=("", "_antes"))
+    m = m[m.valor != m.valor_antes].assign(dif=lambda d: (d.valor - d.valor_antes).abs())
+    if m.empty:
+        return pd.DataFrame(columns=columnas)
+    mayor = m.sort_values(["dif", "territorio_id"], ascending=[False, True]).groupby(["indicador", "periodo"]).head(1)
+    n = m.groupby(["indicador", "periodo"]).size().rename("cambiaron").reset_index()
+    r = n.merge(mayor[["indicador", "periodo", "territorio_id", "valor_antes", "valor"]], on=["indicador", "periodo"])
+    return r.rename(columns={"valor_antes": "antes", "valor": "ahora"})[columnas].sort_values(
+        ["indicador", "periodo"]).reset_index(drop=True)
+
+
+def publicar(salida: Path, fuentes: dict, obs: pd.DataFrame, capturas: list[dict]) -> None:
+    """Escribe la carpeta de la fuente y arma las tablas compartidas; si no encajan, deja la carpeta como estaba."""
+    d = carpeta_fuente(salida, FUENTE_ID)
+    antes = {p.name: p.read_bytes() for p in d.glob("*.parquet")} if d.exists() else {}
+    escribir_fuente(salida, FUENTE_ID, obs, capturas, indicadores())
+    try:
+        combinar(salida, fuentes)
+    except Exception:
+        for p in d.glob("*.parquet"):
+            if p.name in antes:
+                p.write_bytes(antes[p.name])
+            else:
+                p.unlink()
+        if not antes:
+            d.rmdir()
+        raise
+
+
+def cargar(crudo: Path, salida: Path, fuentes: dict, forzar: bool = False) -> dict:
+    crudo, salida = Path(crudo), Path(salida)
+    elegidas = vigentes(crudo)
+    secc = seccionales(salida)
+    obs_prev, cap_prev = anteriores(salida)
+    registro = [c for c in leer_registro(crudo)["capturas"] if c["nombre"] in ARCHIVOS]
+    publicadas = set() if cap_prev is None else set(zip(cap_prev.id, cap_prev.vigente))
+    secc_prev = set() if obs_prev is None else {
+        i.removeprefix(PREFIJO_SECC) for i in obs_prev.territorio_id.unique() if i.startswith(PREFIJO_SECC)}
+    resumen = {"capturas": {n: c["id"] for n, c in elegidas.items()}}
+    if not forzar and publicadas == {(c["id"], c["vigente"]) for c in registro} and secc_prev == secc:
+        return {**resumen, "resultado": "sin cambios", "_procesadas": []}
+
+    barrios = barrios_ine()
+    partes, anios, advertencias, sin_secc, sin_barrio = [], {}, [], {}, {}
+    for nombre, c in elegidas.items():
+        lm = dt.datetime.fromisoformat(c["last_modified"])
+        conteos = contar_archivo(Archivo(crudo / c["archivo"], lm), ARCHIVOS[nombre], secc, barrios)
+        partes.append(conteos.obs.assign(captura_id=c["id"]))
+        anios[nombre] = conteos.anios
+        advertencias += conteos.advertencias
+        for k, v in conteos.sin_seccional.items():
+            sin_secc[k] = sin_secc.get(k, 0) + v
+        sin_barrio.update(conteos.sin_barrio)
+    obs = pd.concat(partes, ignore_index=True)
+    if obs.duplicated(CLAVE).any():
+        raise ErrorCarga("Valores repetidos para el mismo indicador, territorio y período")
+    nivel = set(obs.territorio_id.str.split("/").str[1])
+    fuera = sorted(nivel - set(fuentes[FUENTE_ID]["niveles_publicados"]))
+    if fuera:
+        raise ErrorCarga(f"Observaciones en niveles que la fuente no publica: {fuera}")
+
+    hoy = ahora()
+    fecha_prev = {} if cap_prev is None else dict(zip(cap_prev.id, cap_prev.fecha_proceso))
+    procesadas = [c["id"] for c in elegidas.values()]
+    capturas = [nueva_captura(FUENTE_ID, c["archivo"], c["sha256"], hoy if c["id"] in procesadas
+                              else fecha_prev.get(c["id"], hoy), url=c["url"], descargado=c.get("descargado"),
+                              vigente=c["vigente"]) for c in registro]
+    cambios = revisiones(obs_prev, obs)
+    publicar(salida, fuentes, obs, capturas)
+    return {**resumen, "resultado": "reprocesado" if forzar else "nuevo", "observaciones": len(obs),
+            "valores_revisados": int(cambios.cambiaron.sum()) if not cambios.empty else 0,
+            "_procesadas": [c for c in capturas if c["id"] in procesadas], "_elegidas": elegidas, "_anios": anios,
+            "_cambios": cambios, "_primera": obs_prev is None or obs_prev.empty, "_advertencias": advertencias, "_sin_seccional": sin_secc, "_sin_barrio": sin_barrio}
+
+
+def _num(v: float) -> str:
+    return f"{v:,.0f}".replace(",", ".")
+
+
+def seccion_reporte(r: dict) -> list[str]:
+    lineas = ["## Delitos denunciados (MI)", "", "| Archivo | last_modified | Captura | Años cargados |", "|---|---|---|---|"]
+    for nombre, c in r["_elegidas"].items():
+        a = r["_anios"][nombre]
+        lineas.append(f"| {nombre} | {c['last_modified']} | `{c['id']}` | {f'{a[0]}–{a[-1]}' if a else '—'} |")
+    cambios = r["_cambios"]
+    lineas += ["", "### Revisiones (AC-C7)", ""]
+    if r["_primera"]:
+        lineas.append("Primera carga: no hay valores anteriores con qué comparar.")
+    elif cambios.empty:
+        lineas.append("Ningún valor publicado cambió.")
+    else:
+        lineas += ["| Indicador | Año | Valores que cambiaron | Cambio más grande |", "|---|---|---|---|"]
+        lineas += [f"| {f.indicador} | {f.periodo} | {f.cambiaron} | {f.territorio_id}: {_num(f.antes)} → "
+                   f"{_num(f.ahora)} |" for f in cambios.itertuples()]
+    if r["_sin_seccional"]:
+        lineas += ["", "Filas sin seccional, por tipo: " + "; ".join(
+            f"{k}: {_num(v)}" for k, v in sorted(r["_sin_seccional"].items())) + "."]
+    if r["_sin_barrio"]:
+        lineas += ["", "Filas de Montevideo sin barrio: " + "; ".join(
+            f"{k}: {_num(v)}" for k, v in sorted(r["_sin_barrio"].items())) + "."]
+    lineas += ["", *(f"- Advertencia: {a}" for a in r["_advertencias"])] if r["_advertencias"] else []
+    return lineas
+
+
+def escribir_reporte(salida: Path, seccion: list[str]) -> None:
+    path = salida / "reporte_validacion.md"
+    if not path.exists():
+        return
+    bloque = "\n".join([MARCA, *seccion, FIN])
+    texto = path.read_text(encoding="utf-8")
+    if MARCA in texto and FIN in texto:
+        texto = texto[:texto.index(MARCA)] + bloque + texto[texto.index(FIN) + len(FIN):]
+    else:
+        texto = texto.rstrip("\n") + "\n\n" + bloque + "\n"
+    path.write_text(texto, encoding="utf-8")
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("entrada", type=Path, help="carpeta mi_delitos de los originales (con capturas.json)")
+    ap.add_argument("--salida", type=Path, default=Path("datos/salida"))
+    ap.add_argument("--fuentes", type=Path, default=RAIZ / "fuentes")
+    ap.add_argument("--forzar", action="store_true", help="contar de nuevo aunque las capturas no hayan cambiado")
+    args = ap.parse_args(argv)
+    args.salida.mkdir(parents=True, exist_ok=True)
+    historial = Historial(args.salida)
+    crudo = args.entrada.parent
+    try:
+        r = cargar(crudo, args.salida, cargar_fuentes(args.fuentes), args.forzar)
+    except Exception as e:
+        for c in (c for c in leer_registro(crudo)["capturas"] if c["nombre"] in ARCHIVOS and c["vigente"]):
+            historial.agregar(nueva_captura(FUENTE_ID, c["archivo"], c["sha256"], ahora()), "error",
+                              f"{type(e).__name__}: {e}")
+        raise
+    if r["resultado"] == "sin cambios":
+        for c in vigentes(crudo).values():
+            historial.agregar(nueva_captura(FUENTE_ID, c["archivo"], c["sha256"], ahora()), "sin cambios",
+                              "mismas capturas y seccionales que lo publicado")
+    else:
+        for c in r["_procesadas"]:
+            historial.agregar({**c, "fecha_proceso": ahora()}, r["resultado"])
+        escribir_reporte(args.salida, seccion_reporte(r))
+    print(json.dumps({k: v for k, v in r.items() if not k.startswith("_")}, ensure_ascii=False, default=str))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

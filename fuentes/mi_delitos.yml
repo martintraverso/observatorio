@@ -23,7 +23,9 @@ temas: [Seguridad]
 # Los niveles se cargan en F5.5/F5.6: país y departamento (todos los delitos) y barrio de Montevideo (todos menos
 # homicidios, que no traen barrio). seccional_policial se agrega acá (y pasa a ser el nivel más detallado) cuando
 # F5.3 cree el nivel: antes, la app no lo conoce y /fuentes mostraría su código interno.
-niveles_publicados: [pais, departamento, barrio_mvd]
+niveles_publicados: [pais, departamento, seccional_policial, barrio_mvd]  # seccional: la capa de mi_seccionales
+carpeta_original: mi_delitos   # capturas.json y los archivos de mi_delitos_captura.py
+script: pipeline/mi_delitos_cargar.py   # sin `cargar: true` todavía, como mi_seccionales (#320)
 nivel_mas_detallado: barrio_mvd
 
 ckan:
