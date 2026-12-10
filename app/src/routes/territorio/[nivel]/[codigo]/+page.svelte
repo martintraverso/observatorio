@@ -39,7 +39,6 @@
 		cuadrosEducacion,
 		cuadroDelFragmento,
 		observacionesDeSeccion,
-		ordenSerieEducacion,
 		partes,
 		SECCIONES_FICHA,
 		textoEnPadre,
@@ -332,20 +331,9 @@
 				<a href="{hrefFicha(enRegion.region)}#{s.id}">ver {enRegion.region.nombre}</a>
 			</p>
 		{/if}
-		{#if series.size}
-			{#if s.id === 'educacion'}
-				<!-- F4.7b3 (#212): la serie nacional de matrícula 2002–2024 (ficha del país), con el total del sistema primero -->
-				<SerieFicha
-					ficha={f}
-					{series}
-					pais={data.pais}
-					{fuenteDe}
-					titulo="Matrícula del sistema educativo"
-					ordenar={(c) => ordenSerieEducacion(c, f.indicadores)}
-				/>
-			{:else}
-				<SerieFicha ficha={f} {series} pais={data.pais} fuenteDe={fuenteDe} titulo={s.titulo} />
-			{/if}
+		<!-- M14.4d (#374, AC-V66): la serie nacional de matrícula va en el gráfico de educación, no en un gráfico aparte -->
+		{#if series.size && s.id !== 'educacion'}
+			<SerieFicha ficha={f} {series} pais={data.pais} fuenteDe={fuenteDe} titulo={s.titulo} />
 		{/if}
 		{#if educacion.length}
 			<!-- otra ficha, otra sección: el nivel, el cuadro y el detalle abierto no pasan de una ficha a otra -->

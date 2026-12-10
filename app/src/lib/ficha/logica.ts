@@ -605,6 +605,9 @@ export function cuadrosEducacion(
 		return 0;
 	});
 	const salida: { nivel: string; grupos: { grupo: string; cuadros: CuadroEducacion[] }[] }[] = [];
+	// M14.4d (#374, D-M14.5): en la ficha del país, la serie nacional de matrícula es la primera entrada del gráfico
+	const matricula = matriculaDelSistema(f);
+	if (matricula) salida.push({ nivel: matricula.nivel, grupos: [{ grupo: matricula.grupo, cuadros: [matricula] }] });
 	for (const c of cuadros) {
 		let n = salida.find((x) => x.nivel === c.nivel);
 		if (!n) salida.push((n = { nivel: c.nivel, grupos: [] }));
@@ -644,6 +647,70 @@ export function textoEnPadre(temas: string[], nivelPadre: string): string {
 	// Educación se publica solo por departamento (y país e Interior): el texto lo dice así (AC-E28).
 	if (temas.length === 1 && temas[0] === 'Educación' && nivelPadre === 'departamento') return 'Educación: datos por departamento';
 	return `${temas.join(' e ')}: se publica por ${(NOMBRE_NIVEL[nivelPadre as keyof typeof NOMBRE_NIVEL] ?? nivelPadre).toLowerCase()}`;
+}
+
+/** El código con el que la serie nacional de matrícula va en el select y en la URL (`#educacion?cuadro=matricula`). */
+export const CUADRO_MATRICULA = 'matricula';
+const HOJA_MATRICULA = /^Hoja MATRÍCULA DEL SISTEMA · /;
+
+/**
+ * M14.4d (#374, AC-V66): la serie nacional de matrícula 2002–2024 (hoja «MATRÍCULA DEL SISTEMA», sin número de cuadro;
+ * solo la ficha del país la trae) como un cuadro más: nivel «Sistema educativo», cuadro «Matrícula». Resume el total
+ * del sistema, con su serie en el gráfico; las demás series (por nivel, en el orden de `ordenSerieEducacion`) van en el
+ * detalle con sus dos últimos años. null si la ficha no trae la serie.
+ */
+export function matriculaDelSistema(
+	f: Pick<Ficha, 'observaciones' | 'indicadores' | 'capturas'>
+): (CuadroEducacion & { nivel: string; grupo: string }) | null {
+	const codigos = Object.keys(f.indicadores).filter(
+		(c) => !f.indicadores[c].cuadro && f.indicadores[c].tema === 'Educación' && HOJA_MATRICULA.test(f.indicadores[c].columna_origen)
+	);
+	if (!codigos.length) return null;
+	const orden = ordenSerieEducacion(codigos, f.indicadores);
+	const total = orden[0];
+	const obs = (c: string) =>
+		f.observaciones.filter((o) => o.indicador === c && o.valor !== null).sort((a, b) => a.periodo.localeCompare(b.periodo));
+	const serie = obs(total);
+	if (!serie.length) return null;
+	const ind = f.indicadores[total];
+	const valor = (o: Observacion): ValorEducacion => ({
+		observacion: o,
+		etiqueta: rutaEducacion(f.indicadores[o.indicador]),
+		unidad: f.indicadores[o.indicador].unidad,
+		calculado: false
+	});
+	const ultimo = serie.at(-1)!;
+	const anio = ultimo.periodo;
+	const previo = serie.at(-2) ?? null;
+	const anios = previo ? [previo.periodo, anio] : [anio];
+	const tabla = orden.slice(1).flatMap((c) => {
+		const os = obs(c);
+		const u = os.find((o) => o.periodo === anio);
+		if (!u) return [];
+		return [{ indicador: c, etiqueta: rutaEducacion(f.indicadores[c]), unidad: f.indicadores[c].unidad, calculado: false,
+			anterior: previo ? (os.find((o) => o.periodo === previo.periodo)?.valor ?? null) : null, ultimo: u.valor }];
+	});
+	const archivo = f.capturas[ultimo.captura_id]?.archivo ?? '';
+	const anioAnuario = /(\d{4})\.\w+$/.exec(archivo)?.[1] ?? anio;
+	return {
+		cuadro: CUADRO_MATRICULA,
+		titulo: ind.nombre.split(': ')[0],
+		anio,
+		principal: { ...valor(ultimo), etiqueta: 'Total del sistema' }, // R3: no «TOTAL SISTEMA», como en el archivo
+		aperturas: orden.slice(1).flatMap((c) => obs(c).filter((o) => o.periodo === anio).map(valor)),
+		anios,
+		tabla,
+		tituloCorto: 'Matrícula',
+		anterior: previo ? { anio: previo.periodo, valor: previo.valor! } : null,
+		pais: null,
+		seriePais: [],
+		nota: ind.nota ?? '',
+		fuente: `Fuente: MEC, Anuario Estadístico de Educación ${anioAnuario}, hoja «Matrícula del sistema»`,
+		tramos: [serie.map((o) => ({ anio: o.periodo, valor: o.valor!, indicador: total }))],
+		cortes: [],
+		nivel: 'Sistema educativo',
+		grupo: 'Estudiantes'
+	};
 }
 
 /** Niveles de la serie nacional de matrícula del anuario (hoja «MATRÍCULA DEL SISTEMA»), en orden (F4.7b3). */

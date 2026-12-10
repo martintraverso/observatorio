@@ -24,10 +24,19 @@
 	let ancho = $state(560);
 	let W = $derived(Math.max(280, Math.min(maximo, ancho)));
 	let H = $derived(alto);
-	const MARGEN = { izq: 56, der: 28, arriba: 26, abajo: 30 };
 	let conPais = $derived(pais.some((t) => t.length > 0));
+	let todas = $derived(conPais ? [...tramos, ...pais] : tramos);
+	// #374: el margen izquierdo toma el largo de la marca más larga del eje (13 px: ~8 px por cifra), para que
+	// «1.100.000» no quede cortado; las marcas no dependen del margen
+	let marcas = $derived(geometriaDetalle(todas, 560, alto, { izq: 56, der: 28, arriba: 26, abajo: 30 }).marcasY);
+	let MARGEN = $derived({
+		izq: Math.max(56, 14 + 8 * Math.max(0, ...marcas.map((m) => numero(m.valor, decimalesComunes(marcas.map((x) => x.valor))).length))),
+		der: 28,
+		arriba: 26,
+		abajo: 30
+	});
 	// una sola escala para las dos series (un eje, nunca dos)
-	let g = $derived(geometriaDetalle(conPais ? [...tramos, ...pais] : tramos, W, H, MARGEN));
+	let g = $derived(geometriaDetalle(todas, W, H, MARGEN));
 	let propias = $derived(g.series.filter((s) => s.tramo < tramos.length));
 	let delPais = $derived(g.series.filter((s) => s.tramo >= tramos.length));
 	let puntos = $derived(propias.flatMap((s) => s.puntos));

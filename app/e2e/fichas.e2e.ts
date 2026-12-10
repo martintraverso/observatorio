@@ -574,7 +574,7 @@ test('AC-E27, AC-E30 y AC-V59: el gráfico del cuadro con su serie 2020–2024; 
 	for (const svg of await s.locator('svg').all()) expect((await svg.boundingBox())!.width).toBeGreaterThanOrEqual(280);
 });
 
-test('AC-E27 (país): la serie de matrícula 2002–2024 empieza por el total del sistema, y los cuadros B y C van por nivel', async ({ page }) => {
+test('AC-E27 (país) y AC-V66 (#374): la serie de matrícula 2002–2024 es la primera entrada del gráfico, con el total del sistema, y los cuadros B y C van por nivel', async ({ page }) => {
 	// La ficha del país con tres series nacionales y un cuadro de tipo B (II-3.2.1), reales, de la vista previa.
 	const E = JSON.parse(readFileSync('e2e/fixtures/ficha-educacion-pais.json', 'utf-8'));
 	await conEducacion(page, 'pais/UY', E);
@@ -585,19 +585,30 @@ test('AC-E27 (país): la serie de matrícula 2002–2024 empieza por el total de
 	await expect(page).toHaveURL(/territorio\/pais\/UY$/);
 	const s = page.locator('#educacion');
 	await s.scrollIntoViewIfNeeded(); // #227: la educación se pide al ver la sección
-	const selector = s.getByRole('combobox').first();
-	await expect(selector.locator('option:checked')).toHaveText('Matrícula del sistema educativo: TOTAL SISTEMA');
-	await expect(selector.locator('option')).toHaveText([
-		'Matrícula del sistema educativo: TOTAL SISTEMA',
-		'Matrícula del sistema educativo: Total Educación Primaria',
-		'Matrícula del sistema educativo: CENFORES - INAU'
-	]);
-	// la tabla de la serie va de 2002 a 2024 con el total del sistema
-	await expect(s.locator('table')).toContainText('2002');
-	await expect(s.locator('table')).toContainText('1.042.564');
+	// M14.4d (#374, AC-V66): «Sistema educativo» → «Matrícula» es la primera entrada del mismo gráfico; no hay otro
+	const nivel = s.getByLabel('Nivel', { exact: true });
+	const cuadro = s.getByLabel('Cuadro', { exact: true });
+	await expect(nivel.locator('option').first()).toHaveText('Sistema educativo');
+	await expect(nivel.locator('option:checked')).toHaveText('Sistema educativo');
+	await expect(cuadro.locator('option')).toHaveText(['Matrícula']);
+	await expect(s.locator('figure.grafico')).toHaveCount(1);
+	await expect(s.locator('.resumen .titulo')).toHaveText('Matrícula · 2024');
+	// la serie 2002–2024 del total del sistema, en el gráfico y en su tabla (AC-V60)
+	await expect(s.locator('figure.grafico svg[role="img"]')).toHaveAttribute('aria-label', /^Evolución: 2002: .*2024: 1\.042\.564 estudiantes$/);
+	// el detalle se nombra por la hoja, nunca por el código interno
+	await s.getByRole('button', { name: 'Detalle de la hoja «Matrícula del sistema»' }).click();
+	await expect(s.getByText(/matricula/)).toHaveCount(0);
+	await expect(s.locator('table.serie-tabla tbody tr')).toHaveCount(23);
+	await expect(s.locator('table.serie-tabla tbody tr').first().locator('th')).toHaveText('2002');
+	// las otras series en el detalle, el total del sistema primero en el gráfico y después los niveles (ordenSerieEducacion)
+	await expect(s.locator('#detalle-matricula table').first().locator('tbody th')).toHaveText(['Total Educación Primaria', 'CENFORES - INAU']);
+	// las marcas del eje (millones) entran enteras: ninguna empieza antes del borde del gráfico
+	const izq = await s.locator('figure.grafico svg[role="img"] text.eje').evaluateAll((ts) => Math.min(...ts.map((t) => (t as SVGTextElement).getBBox().x)));
+	expect(izq).toBeGreaterThanOrEqual(0);
+	await expect(s.locator('.pie-educacion')).toContainText('hoja «Matrícula del sistema» y cuadro');
 	// el cuadro de tipo B (media básica, estudiantes), bajo su nivel educativo (M14.4a: en los selects)
-	await expect(s.getByLabel('Nivel', { exact: true }).locator('option:checked')).toHaveText('Media básica');
-	await expect(s.getByLabel('Cuadro', { exact: true }).locator('option:checked')).toHaveAttribute('value', 'II-3.2.1');
+	await nivel.selectOption('Media básica');
+	await expect(cuadro.locator('option:checked')).toHaveAttribute('value', 'II-3.2.1');
 });
 
 test('AC-E32: el catálogo de educación lista cada cuadro con código, título, tipo, años y dónde se ve', async ({ page }) => {
@@ -893,17 +904,17 @@ test('AC-V55: después de «Copiar enlace», cambiar de nivel se sigue anunciand
 
 test('#281 (AC-G4, R4): la ficha del país con su educación no desborda a lo ancho, aunque un indicador tenga un nombre largo', async ({ page }) => {
 	const E = JSON.parse(readFileSync('e2e/fixtures/ficha-educacion-pais.json', 'utf-8'));
-	// el selector de la serie nacional toma el ancho de su opción más larga: un nombre del MEC de ~200 caracteres
-	const largo = 'edu_serie_cenfores_inau'; // una de las series nacionales del selector
-	E.indicadores[largo] = { ...E.indicadores[largo], nombre: 'Estudiantes matriculados en el sistema educativo por nivel, forma de administración, modalidad, área demográfica y sexo según departamento y localidad, con apertura por grado y edades simples' };
+	// un select toma el ancho de su opción más larga: un título del MEC de ~200 caracteres en «Cuadro» (desde M14.4d,
+	// #374, la serie nacional va en el mismo gráfico y su selector aparte ya no existe)
+	E.cuadros = { ...E.cuadros, 'II-3.2.1': 'Estudiantes matriculados en el sistema educativo por nivel, forma de administración, modalidad, área demográfica y sexo según departamento y localidad, con apertura por grado y edades simples' };
 	await conEducacion(page, 'pais/UY', E);
 	await page.goto('fichas');
 	await page.getByRole('link', { name: 'Uruguay', exact: true }).last().click();
 	await expect(page).toHaveURL(/territorio\/pais\/UY$/);
 	const s = page.locator('#educacion');
 	await s.scrollIntoViewIfNeeded();
-	await expect(s.getByRole('combobox').first()).toBeVisible();
-	await expect(s.getByRole('combobox').first().locator('option', { hasText: 'con apertura por grado y edades simples' })).toHaveCount(1);
+	await s.getByLabel('Nivel', { exact: true }).selectOption('Media básica');
+	await expect(s.getByLabel('Cuadro', { exact: true }).locator('option', { hasText: 'con apertura por grado y edades simples' })).toHaveCount(1);
 	const desborde = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 	expect(desborde).toBeLessThanOrEqual(0);
 });

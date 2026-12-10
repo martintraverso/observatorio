@@ -7,6 +7,7 @@ import {
 	CORTE_SIN_MOTIVO,
 	cuadrosEducacion,
 	comparableConPais,
+	matriculaDelSistema,
 	cuadroDelFragmento,
 	elegirCuadro,
 	fragmentoEducacion,
@@ -679,5 +680,43 @@ describe('M14.4c: el cuadro de educación en la URL (AC-V65, #373)', () => {
 		expect(elegirCuadro(niveles, 'II-3.1.1')).toEqual({ nivel: 'Media básica', cuadro: 'II-3.1.1' });
 		expect(elegirCuadro(niveles, 'II-9.9.9')).toBeNull();
 		expect(elegirCuadro(niveles, null)).toBeNull();
+	});
+});
+
+describe('M14.4d: la matrícula del sistema como primera entrada (AC-V66, #374)', () => {
+	const ind = (codigo: string, ruta: string) => ({
+		codigo, nombre: `Matrícula del sistema educativo: ${ruta}`, unidad: 'estudiantes', tema: 'Educación',
+		columna_origen: `Hoja MATRÍCULA DEL SISTEMA · ${ruta}`, fuente_id: 'mec_anuario_educacion', nota: ''
+	});
+	const o = (indicador: string, periodo: string, valor: number) =>
+		({ indicador, periodo, valor, captura_id: 'c', tipo_periodo: 'anio', es_estimado: false }) as never;
+	const f = {
+		capturas: { c: { archivo: 'mec_anuario/2024.xlsx' } },
+		indicadores: {
+			cen: ind('cen', 'CENFORES - INAU'),
+			pri: ind('pri', 'Total Educación Primaria'),
+			tot: ind('tot', 'TOTAL SISTEMA'),
+			a_total: { codigo: 'a_total', nombre: 'X: TOTAL', unidad: 'estudiantes', tema: 'Educación', columna_origen: 'Cuadro II-2.2.1 · TOTAL', fuente_id: 'mec_anuario_educacion', nota: '', cuadro: 'II-2.2.1' }
+		},
+		observaciones: [o('tot', '2002', 900), o('tot', '2023', 1000), o('tot', '2024', 1010), o('pri', '2023', 300), o('pri', '2024', 310), o('cen', '2024', 5), o('a_total', '2024', 7)]
+	} as never;
+
+	it('nivel «Sistema educativo», cuadro «Matrícula»: el total del sistema con su serie; las demás, en el detalle y en orden', () => {
+		const m = matriculaDelSistema(f)!;
+		expect([m.nivel, m.grupo, m.cuadro, m.tituloCorto, m.anio]).toEqual(['Sistema educativo', 'Estudiantes', 'matricula', 'Matrícula', '2024']);
+		expect([m.principal?.observacion.indicador, m.principal?.etiqueta]).toEqual(['tot', 'Total del sistema']);
+		expect(m.tramos).toEqual([[{ anio: '2002', valor: 900, indicador: 'tot' }, { anio: '2023', valor: 1000, indicador: 'tot' }, { anio: '2024', valor: 1010, indicador: 'tot' }]]);
+		expect(m.anterior).toEqual({ anio: '2023', valor: 1000 });
+		expect(m.tabla.map((x) => [x.etiqueta, x.anterior, x.ultimo])).toEqual([['Total Educación Primaria', 300, 310], ['CENFORES - INAU', null, 5]]);
+		expect(m.fuente).toBe('Fuente: MEC, Anuario Estadístico de Educación 2024, hoja «Matrícula del sistema»');
+	});
+
+	it('es la primera entrada de cuadrosEducacion; sin la serie (una ficha de departamento), no está', () => {
+		const r = cuadrosEducacion(f);
+		expect(r[0].nivel).toBe('Sistema educativo');
+		expect(r[0].grupos[0].cuadros[0].cuadro).toBe('matricula');
+		expect(r[1].nivel).toBe('Primaria');
+		const sinSerie = { ...(f as object), observaciones: [o('a_total', '2024', 7)] } as never;
+		expect(cuadrosEducacion(sinSerie).map((n) => n.nivel)).toEqual(['Primaria']);
 	});
 });
