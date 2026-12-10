@@ -6,6 +6,8 @@ import {
 	consultaMapa,
 	CORTE_SIN_MOTIVO,
 	cuadrosEducacion,
+	comparableConPais,
+	seriePaisEducacion,
 	cuadroConValores,
 	opcionesEducacion,
 	NIVELES_EDUCATIVOS,
@@ -609,5 +611,51 @@ describe('F3.9c2b (AC-I32): ingresos calculados con microdatos en la ficha', () 
 
 	it('sin indicadores calculados, nada', () => {
 		expect(ingresosCalculados(ficha([obs('ing_hogar_medio_sagu_svl', '2025', 1)]))).toEqual([]);
+	});
+});
+
+describe('M14.4b: el total del país en el gráfico de educación (AC-V58, #372)', () => {
+	it('cada tramo con el país de su indicador: desde su primer año (el primero, también antes) hasta el anterior al siguiente', () => {
+		const tramos = [
+			[{ anio: '2021', indicador: 'a' }, { anio: '2022', indicador: 'a' }],
+			[{ anio: '2023', indicador: 'b' }]
+		];
+		const pais = { a: { '2020': 1, '2022': 2, '2023': 9 }, b: { '2022': 8, '2023': 3, '2024': 4 } };
+		expect(seriePaisEducacion(tramos, pais)).toEqual([
+			[{ anio: '2020', valor: 1 }, { anio: '2022', valor: 2 }],
+			[{ anio: '2023', valor: 3 }, { anio: '2024', valor: 4 }]
+		]);
+		// sin país publicado (p. ej. la ficha del país, que no trae `pais`), nada
+		expect(seriePaisEducacion(tramos, {})).toEqual([[], []]);
+	});
+
+	it('solo con unidades que se leen en un mismo eje (respuesta del mantenedor): porcentajes y promedios, no conteos', () => {
+		expect(comparableConPais('%')).toBe(true);
+		expect(comparableConPais('alumnos por grupo')).toBe(true);
+		for (const u of ['estudiantes', 'docentes', 'horas docentes', 'establecimientos']) expect(comparableConPais(u)).toBe(false);
+	});
+
+	it('cuadrosEducacion: la tasa lleva la serie del país; el conteo, no (el país queda en el resumen)', () => {
+		const ind = (codigo: string, cuadro: string, unidad: string, extra: Record<string, unknown> = {}) => ({
+			codigo, nombre: `X: ${codigo}`, unidad, tema: 'Educación', columna_origen: `Cuadro ${cuadro} · TOTAL`,
+			fuente_id: 'mec_anuario_educacion', nota: '', cuadro, ...extra
+		});
+		const tasa = 'edu_ii_2_2_13_rendimiento_escolar_tasa_promocion_total';
+		const o = (indicador: string, periodo: string, valor: number) =>
+			({ indicador, periodo, valor, captura_id: 'c', tipo_periodo: 'anio', es_estimado: false }) as never;
+		const f = {
+			capturas: { c: { archivo: 'mec_anuario/2024.xlsx' } },
+			indicadores: {
+				a_total: ind('a_total', 'II-2.2.1', 'estudiantes'),
+				[tasa]: ind(tasa, 'II-2.2.13', '%', { columna_origen: 'Cuadro II-2.2.13 (calculado)', es_derivado: true })
+			},
+			observaciones: [o('a_total', '2023', 90), o('a_total', '2024', 100), o(tasa, '2023', 95), o(tasa, '2024', 96)],
+			paisEducacion: { a_total: { '2023': 9000, '2024': 9100 }, [tasa]: { '2022': 94, '2023': 95.5, '2024': 96.2 } }
+		} as never;
+		const cs = cuadrosEducacion(f).flatMap((n) => n.grupos.flatMap((g) => g.cuadros));
+		const de = (c: string) => cs.find((x) => x.cuadro === c)!;
+		expect(de('II-2.2.13').seriePais).toEqual([[{ anio: '2022', valor: 94 }, { anio: '2023', valor: 95.5 }, { anio: '2024', valor: 96.2 }]]);
+		expect(de('II-2.2.1').seriePais).toEqual([]);
+		expect(de('II-2.2.1').pais).toBe(9100); // el resumen sigue con «País: …»
 	});
 });

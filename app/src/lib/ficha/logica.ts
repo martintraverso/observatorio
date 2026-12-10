@@ -428,6 +428,15 @@ export function geometriaDetalle(
 }
 
 /**
+ * M14.4b (#372, respuesta del mantenedor): la línea del país solo va cuando las dos series se leen en un mismo eje: un
+ * porcentaje, una tasa o un promedio («alumnos por grupo»). Con un conteo (estudiantes, docentes…) el país es cientos de
+ * veces el territorio y su línea dejaría plana la del territorio; ahí el país queda en la línea de resumen.
+ */
+export function comparableConPais(unidad: string): boolean {
+	return unidad === '%' || / por /.test(unidad);
+}
+
+/**
  * M14.4b (#372, AC-V58): el total del país de cada tramo, con el indicador del tramo (el que publica el MEC para el
  * país; nunca una suma). El primer tramo toma también los años anteriores y cada uno llega hasta el año antes del
  * siguiente: un año en el que solo el país tiene valor queda como un punto suelto.
@@ -583,7 +592,7 @@ export function cuadrosEducacion(
 			nota: [(base && f.indicadores[base].nota) || '', ...(avisos.get(cuadro) ?? [])].filter(Boolean).join(' '),
 			fuente: `Fuente: MEC, Anuario Estadístico de Educación ${anioAnuario}, cuadro ${cuadro}`,
 			tramos,
-			seriePais: seriePaisEducacion(tramos, f.paisEducacion ?? {}),
+			seriePais: principal && comparableConPais(principal.unidad) ? seriePaisEducacion(tramos, f.paisEducacion ?? {}) : [],
 			cortes: [...cortes],
 			nivel: NIVELES_EDUCATIVOS[m[1]] ?? `Nivel ${m[1]}`,
 			grupo: GRUPOS_EDUCACION[m[2]] ?? 'Otros'

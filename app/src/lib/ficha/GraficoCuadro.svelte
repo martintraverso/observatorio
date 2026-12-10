@@ -47,8 +47,8 @@
 <figure class="grafico" bind:clientWidth={ancho}>
 	{#if conPais}
 		<ul class="leyenda">
-			<li><svg width="28" height="10" aria-hidden="true"><line class="serie" x1="1" x2="27" y1="5" y2="5" /></svg>{nombre}</li>
-			<li><svg width="28" height="10" aria-hidden="true"><line class="serie pais" x1="1" x2="27" y1="5" y2="5" /></svg>Total del país</li>
+			<li><span class="muestra" aria-hidden="true"></span>{nombre}</li>
+			<li><span class="muestra pais" aria-hidden="true"></span>Total del país</li>
 		</ul>
 	{/if}
 	<svg viewBox="0 0 {W} {H}" width={W} height={H} role="img" aria-label={etiqueta}>
@@ -150,8 +150,15 @@
 		gap: 6px;
 	}
 
-	.leyenda svg {
-		display: inline;
+	/* la muestra repite el trazo de cada serie: sólido el territorio, punteado el país */
+	.muestra {
+		display: inline-block;
+		width: 28px;
+		border-top: 2.5px solid var(--primario);
+	}
+
+	.muestra.pais {
+		border-top: 2px dotted var(--texto-suave);
 	}
 
 	/* el valor escrito no queda tapado por la línea: un halo del color del fondo */

@@ -745,6 +745,37 @@ test('AC-V60 y AC-V50 (revisión de #278): abrir el detalle de II-2.2.12 en la f
 	await expect(s.getByRole('button', { name: /^Detalle del cuadro/ })).toBeVisible(); // la sección sigue
 });
 
+test('AC-V58 (M14.4b, #372): el total del país punteado y con leyenda en una tasa; en un conteo, solo el territorio', async ({ page }) => {
+	// la serie del país de la tasa de promoción, sin 2021 (un año en que solo el territorio tiene valor)
+	const tasa = 'edu_ii_2_2_13_rendimiento_escolar_tasa_promocion_total';
+	const pais = { ...EDUCACION.pais, [tasa]: { '2020': 95.1, '2022': 95.8, '2023': 96, ...EDUCACION.pais[tasa] } };
+	await conEducacion(page, 'departamento/07', { ...EDUCACION, pais });
+	await irAFlores(page);
+	const s = page.locator('#educacion');
+	await s.scrollIntoViewIfNeeded();
+	const cuadro = s.getByLabel('Cuadro', { exact: true });
+	// un conteo (matrícula): el país va en el resumen, no en el gráfico (respuesta del mantenedor en #372)
+	await expect(s.locator('.resumen .pais')).toHaveText('País: 284.944 estudiantes');
+	await expect(s.locator('figure.grafico .leyenda')).toHaveCount(0);
+	await expect(s.locator('figure.grafico .punto.pais')).toHaveCount(0);
+	// una tasa: el territorio sólido, el país punteado, con leyenda
+	await cuadro.selectOption('II-2.2.13');
+	const g = s.locator('figure.grafico');
+	await expect(g.locator('.leyenda li')).toHaveText(['Flores', 'Total del país']);
+	await expect(g.locator('.punto.pais')).toHaveCount(4); // 2020, 2022, 2023 y 2024
+	await expect(g.locator('polyline.pais')).toHaveCount(2); // 2021 falta: la línea se parte
+	const trazo = await g.locator('polyline.pais').first().evaluate((e) => getComputedStyle(e).strokeDasharray);
+	expect(trazo).not.toBe('none');
+	expect(await g.locator('polyline.serie:not(.pais)').first().evaluate((e) => getComputedStyle(e).strokeDasharray)).toBe('none');
+	await expect(g.locator('svg[role="img"]')).toHaveAttribute('aria-label', /Total del país: 2020: 95,1 %/);
+	// la tabla de la serie (AC-V60) suma la columna del país; 2021 sin valor del país
+	await s.getByRole('button', { name: 'Detalle del cuadro II-2.2.13' }).click();
+	const t = s.locator('table.serie-tabla');
+	await expect(t.locator('thead th')).toHaveText(['Año', 'Flores', 'Total del país']);
+	await expect(t.locator('tbody tr', { hasText: '2021' }).locator('td').nth(1)).toHaveText(/^—/);
+	await expect(t.locator('tbody tr', { hasText: '2020' }).locator('td').nth(1)).toHaveText(/^95,1/);
+});
+
 test('AC-V54, AC-V55, AC-V56 y AC-V64 (M14.4a): un gráfico grande y dos selects, sin tarjetas; resumen con cifra, cambio, país y «calculado»', async ({ page }) => {
 	await floresConEducacion(page);
 	const s = page.locator('#educacion');
