@@ -1,6 +1,7 @@
 <script lang="ts">
 	// Ficha de un territorio (M7, AC-F1…F7).
 	import { onMount } from 'svelte';
+	import { afterNavigate } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import TablaDesplazable from '#lib/TablaDesplazable.svelte';
 	import MiniMapa from '#lib/mapa/MiniMapa.svelte';
@@ -36,6 +37,7 @@
 		fuentesDeFicha,
 		notaNoAditiva,
 		cuadrosEducacion,
+		cuadroDelFragmento,
 		observacionesDeSeccion,
 		ordenSerieEducacion,
 		partes,
@@ -142,6 +144,12 @@
 
 	onMount(() => {
 		url = location.href;
+	});
+
+	// AC-V65 (#373): `#educacion?cuadro=…` no es el id de un elemento, así que el navegador no baja solo: se baja a la
+	// sección (eso además pide su educación, #227)
+	afterNavigate(() => {
+		if (cuadroDelFragmento(location.hash)) document.getElementById('educacion')?.scrollIntoView();
 	});
 
 	const valor = (codigo: string) => f.observaciones.find((o) => o.indicador === codigo && o.periodo === PERIODO)?.valor ?? null;

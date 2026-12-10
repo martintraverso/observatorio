@@ -589,6 +589,20 @@ test('AC-E26: el tema «Educación» abre en la tasa de promoción en primaria p
 	await expect(page.getByText('no se publica por')).toHaveCount(0);
 });
 
+test('AC-V65 (#373): con un indicador de educación, «Ver ficha completa» del panel abre su cuadro', async ({ page }) => {
+	const indicadores = JSON.parse(readFileSync('build/datos-web/indicadores.json', 'utf-8')) as { codigo: string; mapa?: boolean }[];
+	const D3 = 'edu_ii_2_2_13_rendimiento_escolar_tasa_promocion_total';
+	test.skip(!indicadores.some((i) => i.codigo === D3 && i.mapa !== false), 'el build no trae educación en el mapa');
+	await page.goto(`?indicador=${D3}&nivel=departamento&periodo=2024&territorio=departamento/07`);
+	await expect(panel(page).getByRole('link', { name: 'Ver ficha completa' })).toHaveAttribute(
+		'href',
+		/territorio\/departamento\/07#educacion\?cuadro=II-2\.2\.13$/
+	);
+	// otro tema: la ficha, sin cuadro
+	await page.goto('?indicador=pob_total&nivel=departamento&periodo=2023&territorio=departamento/07');
+	await expect(panel(page).getByRole('link', { name: 'Ver ficha completa' })).toHaveAttribute('href', /territorio\/departamento\/07$/);
+});
+
 test('#227 y AC-F5: el CSV del panel del mapa trae la educación del territorio, aunque el indicador no sea de educación', async ({ page }) => {
 	const E = JSON.parse(readFileSync('e2e/fixtures/ficha-educacion-flores.json', 'utf-8'));
 	await page.route('**/datos-web/fichas/departamento/07.json', async (route) => {

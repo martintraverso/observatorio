@@ -776,6 +776,39 @@ test('AC-V58 (M14.4b, #372): el total del país punteado y con leyenda en una ta
 	await expect(t.locator('tbody tr', { hasText: '2020' }).locator('td').nth(1)).toHaveText(/^95,1/);
 });
 
+test('AC-V65 (M14.4c, #373): #educacion?cuadro= abre ese cuadro y su nivel, elegir otro cambia el fragmento sin historial, y uno desconocido cae al primero', async ({ page }) => {
+	await conEducacion(page, 'departamento/07', EDUCACION);
+	await page.goto('fichas');
+	// navegación de la app (la carga directa viene prerenderizada, sin los datos inyectados), como un enlace del mapa
+	const ir = (fragmento: string) =>
+		page.evaluate((f) => {
+			const a = document.createElement('a');
+			a.href = new URL(`territorio/departamento/07${f}`, document.baseURI).href;
+			document.body.append(a);
+			a.click();
+		}, fragmento);
+	await ir('#educacion?cuadro=II-3.1.1');
+	await expect(page).toHaveURL(/territorio\/departamento\/07#educacion\?cuadro=II-3\.1\.1$/);
+	const s = page.locator('#educacion');
+	const nivel = s.getByLabel('Nivel', { exact: true });
+	const cuadro = s.getByLabel('Cuadro', { exact: true });
+	await expect(cuadro).toHaveValue('II-3.1.1');
+	await expect(nivel).toHaveValue('Media básica');
+	await expect(s).toBeInViewport(); // se bajó a la sección
+	// elegir otro cuadro reescribe el fragmento sin sumar entradas al historial
+	const largo = await page.evaluate(() => history.length);
+	await nivel.selectOption('Primaria');
+	await expect(page).toHaveURL(/#educacion\?cuadro=II-2\.2\.1$/);
+	await cuadro.selectOption('II-2.2.13');
+	await expect(page).toHaveURL(/#educacion\?cuadro=II-2\.2\.13$/);
+	expect(await page.evaluate(() => history.length)).toBe(largo);
+	// un código que la ficha no tiene: el primer cuadro
+	await page.goto('fichas');
+	await ir('#educacion?cuadro=II-9.9.9');
+	await expect(cuadro).toHaveValue('II-2.2.1');
+	await expect(nivel).toHaveValue('Primaria');
+});
+
 test('AC-V54, AC-V55, AC-V56 y AC-V64 (M14.4a): un gráfico grande y dos selects, sin tarjetas; resumen con cifra, cambio, país y «calculado»', async ({ page }) => {
 	await floresConEducacion(page);
 	const s = page.locator('#educacion');
