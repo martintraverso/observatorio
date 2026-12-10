@@ -344,6 +344,8 @@
 			{#key data.ficha.id}
 				<EducacionGrafico
 					niveles={educacion}
+					territorio={f.nombre}
+					esPais={f.nivel === 'pais'}
 					anunciar={(t) => {
 						mensaje = ''; // el último aviso es el que se lee (AC-V55): «Enlace copiado.» no lo tapa
 						anuncioEdu = { id: data.ficha.id, texto: t };

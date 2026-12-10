@@ -7,10 +7,18 @@
 	import GraficoCuadro from './GraficoCuadro.svelte';
 	import { cambioCuadro, opcionesEducacion, type cuadrosEducacion } from './logica.ts';
 
+	// M14.4b (#372, AC-V58): `territorio` nombra la serie en la leyenda; en la ficha del país no hay línea del país
 	let {
 		niveles: todos,
-		anunciar = () => {}
-	}: { niveles: ReturnType<typeof cuadrosEducacion>; anunciar?: (texto: string) => void } = $props();
+		anunciar = () => {},
+		territorio = '',
+		esPais = false
+	}: {
+		niveles: ReturnType<typeof cuadrosEducacion>;
+		anunciar?: (texto: string) => void;
+		territorio?: string;
+		esPais?: boolean;
+	} = $props();
 
 	let niveles = $derived(opcionesEducacion(todos));
 	let nivel = $state('');
@@ -25,6 +33,16 @@
 		c?.principal ? cambioCuadro(c.principal.observacion.valor, c.anterior, c.principal.unidad, c.tramos.length > 1) : null
 	);
 	let puntos = $derived(c?.tramos.flat() ?? []);
+	let seriePais = $derived(esPais ? [] : (c?.seriePais ?? []));
+	// AC-V60: la tabla de la serie, por año, con el país al lado cuando se dibuja
+	let filasSerie = $derived.by(() => {
+		const delPais = new Map(seriePais.flat().map((p) => [p.anio, p.valor]));
+		const propios = new Map(puntos.map((p) => [p.anio, p.valor]));
+		return [...new Set([...propios.keys(), ...delPais.keys()])]
+			.sort()
+			.map((anio) => ({ anio, valor: propios.get(anio) ?? null, pais: delPais.get(anio) ?? null }));
+	});
+	let conPais = $derived(seriePais.some((t) => t.length > 0));
 	// AC-V56: 320 px de alto con lugar (desde 1024 la sección tiene más de 600 px), 220 en el celular
 	let alto = $derived(ancho >= 600 ? 320 : 220);
 
@@ -93,7 +111,15 @@
 
 		<!-- AC-V56: con un solo año, la cifra de arriba alcanza (sin gráfico, R6) -->
 		{#if puntos.length > 1}
-			<GraficoCuadro tramos={c.tramos} unidad={c.principal?.unidad ?? ''} cortes={c.cortes} maximo={4000} {alto} />
+			<GraficoCuadro
+				tramos={c.tramos}
+				unidad={c.principal?.unidad ?? ''}
+				cortes={c.cortes}
+				maximo={4000}
+				{alto}
+				pais={seriePais}
+				nombre={territorio}
+			/>
 		{/if}
 
 		<button
@@ -139,16 +165,19 @@
 					<table class="serie-tabla">
 						<caption>Serie del gráfico{c.principal ? `: ${c.principal.etiqueta}` : ''}</caption>
 						<thead>
-							<tr><th scope="col">Año</th><th scope="col" class="num">Valor</th></tr>
+							<tr>
+								<th scope="col">Año</th>
+								<th scope="col" class="num">{conPais ? territorio || 'Valor' : 'Valor'}</th>
+								{#if conPais}<th scope="col" class="num">Total del país</th>{/if}
+							</tr>
 						</thead>
 						<tbody>
-							{#each c.tramos as t, i (i)}
-								{#each t as p (p.anio)}
-									<tr>
-										<th scope="row">{p.anio}</th>
-										<td class="num">{publicado(p.valor)} <span class="unidad">{c.principal?.unidad ?? ''}</span></td>
-									</tr>
-								{/each}
+							{#each filasSerie as fila (fila.anio)}
+								<tr>
+									<th scope="row">{fila.anio}</th>
+									<td class="num">{publicado(fila.valor)}{#if fila.valor !== null} <span class="unidad">{c.principal?.unidad ?? ''}</span>{/if}</td>
+									{#if conPais}<td class="num">{publicado(fila.pais)}{#if fila.pais !== null} <span class="unidad">{c.principal?.unidad ?? ''}</span>{/if}</td>{/if}
+								</tr>
 							{/each}
 						</tbody>
 					</table>
