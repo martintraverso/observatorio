@@ -287,7 +287,7 @@
 	{@const calculados = s.id === 'trabajo' ? ingresosCalculados(f) : []}
 	<!-- F4.7b1 (#210): la educación va por cuadro del anuario, no como serie de un selector -->
 	{@const educacion = s.id === 'educacion' ? cuadrosEducacion(f) : []}
-	{@const series = new Map([...todas].filter(([c]) => !c.startsWith('ing_') && !esCalculado(f, c) && !(educacion.length && f.indicadores[c]?.cuadro)))}
+	{@const series = new Map([...todas].filter(([c]) => !c.startsWith('ing_') && !esCalculado(f, c) && !(educacion.length && f.indicadores[c]?.cuadro) && f.indicadores[c]?.en_seccion !== false))}
 	{@const enRegion = datosEnRegion(f, s.temas)}
 	<section id={s.id} class="tarjeta seccion" aria-labelledby="titulo-{s.id}" use:alVer={s.id === 'educacion' ? data.ficha.id : ''}>
 		<h2 id="titulo-{s.id}" tabindex="-1">{s.titulo}</h2>
