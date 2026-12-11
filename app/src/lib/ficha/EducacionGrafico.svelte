@@ -8,7 +8,7 @@
 	import { publicado } from '../formato.ts';
 	import TablaDesplazable from '../TablaDesplazable.svelte';
 	import GraficoCuadro from './GraficoCuadro.svelte';
-	import { cambioCuadro, cuadroDelFragmento, elegirCuadro, fragmentoEducacion, opcionesEducacion, type cuadrosEducacion } from './logica.ts';
+	import { cambioCuadro, cuadroDelFragmento, esMatricula, elegirCuadro, fragmentoEducacion, opcionesEducacion, type cuadrosEducacion } from './logica.ts';
 
 	// M14.4b (#372, AC-V58): `territorio` nombra la serie en la leyenda; en la ficha del país no hay línea del país
 	let {
@@ -39,6 +39,8 @@
 		c?.principal ? cambioCuadro(c.principal.observacion.valor, c.anterior, c.principal.unidad, c.tramos.length > 1) : null
 	);
 	let puntos = $derived(c?.tramos.flat() ?? []);
+	// M14.4d (#374): la serie nacional no es un cuadro numerado: se nombra por su hoja (nunca por el código interno)
+	let deCuadro = $derived(esMatricula(c?.cuadro) ? 'de la hoja «Matrícula del sistema»' : `del cuadro ${c?.cuadro}`);
 	let seriePais = $derived(esPais ? [] : (c?.seriePais ?? []));
 	// AC-V60: la tabla de la serie, por año, con el país al lado cuando se dibuja
 	let filasSerie = $derived.by(() => {
@@ -53,12 +55,16 @@
 	let alto = $derived(ancho >= 600 ? 320 : 220);
 
 	// AC-V51: los años de los anuarios y los cuadros de la sección, para la fuente al pie
+	// M14.4d (#374): la serie nacional de matrícula no tiene número de cuadro: se nombra por su hoja
 	let pie = $derived.by(() => {
-		const cs = todos.flatMap((n) => n.grupos.flatMap((g) => g.cuadros));
-		if (!cs.length) return null;
-		const anios = [...new Set(cs.map((x) => /(\d{4}), cuadro/.exec(x.fuente)?.[1]).filter(Boolean))].sort();
+		const todosLos = todos.flatMap((n) => n.grupos.flatMap((g) => g.cuadros));
+		if (!todosLos.length) return null;
+		const anios = [...new Set(todosLos.map((x) => /Educación (\d{4}),/.exec(x.fuente)?.[1]).filter(Boolean))].sort();
 		const rango = anios.length > 1 ? `${anios[0]}–${anios.at(-1)}` : (anios[0] ?? '');
-		return { anios: rango, cuadros: cs.length > 1 ? `${cs[0].cuadro} a ${cs.at(-1)!.cuadro}` : cs[0].cuadro };
+		const cs = todosLos.filter((x) => !esMatricula(x.cuadro));
+		const cuadros = cs.length > 1 ? `cuadros ${cs[0].cuadro} a ${cs.at(-1)!.cuadro}` : cs.length ? `cuadro ${cs[0].cuadro}` : '';
+		const hoja = cs.length < todosLos.length ? 'hoja «Matrícula del sistema»' : '';
+		return { anios: rango, cuadros: [hoja, cuadros].filter(Boolean).join(' y ') };
 	});
 
 	function cambiarNivel(e: Event) {
@@ -142,15 +148,15 @@
 			aria-controls="detalle-{c.cuadro}"
 			onclick={() => (abierto = !abierto)}
 		>
-			Detalle del cuadro {c.cuadro}
+			Detalle {deCuadro}
 		</button>
 		<div class="detalle" id="detalle-{c.cuadro}" hidden={!abierto}>
 			{#if abierto}
-				<p class="titulo-mec suave">{c.titulo} (cuadro {c.cuadro})</p>
+				<p class="titulo-mec suave">{c.titulo} ({deCuadro.replace(/^del? (la )?/, '')})</p>
 				{#if c.tabla.length}
-					<TablaDesplazable etiqueta="Aperturas del cuadro {c.cuadro}" clase="tabla-apilada">
+					<TablaDesplazable etiqueta="Aperturas {deCuadro}" clase="tabla-apilada">
 						<table>
-							<caption class="visualmente-oculto">Aperturas del cuadro {c.cuadro}</caption>
+							<caption class="visualmente-oculto">Aperturas {deCuadro}</caption>
 							<thead>
 								<tr>
 									<th scope="col">Apertura</th>
@@ -204,7 +210,7 @@
 	<!-- AC-V51 (#279): la fuente, una vez por sección; el detalle conserva el código de su cuadro -->
 	<div class="pie-educacion">
 		<p class="suave">
-			Fuente de esta sección: MEC, Anuario Estadístico de Educación {pie.anios} (cuadros {pie.cuadros}).
+			Fuente de esta sección: MEC, Anuario Estadístico de Educación {pie.anios} ({pie.cuadros}).
 			«Calculado»: lo calcula el observatorio a partir de los valores que publica el MEC (una tasa o un porcentaje).
 		</p>
 	</div>

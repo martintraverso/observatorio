@@ -7,6 +7,9 @@ import {
 	CORTE_SIN_MOTIVO,
 	cuadrosEducacion,
 	comparableConPais,
+	matriculaDelSistema,
+	esMatricula,
+	rutaLegible,
 	cuadroDelFragmento,
 	elegirCuadro,
 	fragmentoEducacion,
@@ -32,7 +35,6 @@ import {
 	ordenSerieEducacion,
 	partes,
 	puntosSerie,
-	rutaLegible,
 	SECCIONES_FICHA,
 	separarSeries,
 	textoEnPadre
@@ -679,5 +681,71 @@ describe('M14.4c: el cuadro de educación en la URL (AC-V65, #373)', () => {
 		expect(elegirCuadro(niveles, 'II-3.1.1')).toEqual({ nivel: 'Media básica', cuadro: 'II-3.1.1' });
 		expect(elegirCuadro(niveles, 'II-9.9.9')).toBeNull();
 		expect(elegirCuadro(niveles, null)).toBeNull();
+	});
+});
+
+describe('M14.4d: la matrícula del sistema, una entrada por nivel (AC-V66, #374)', () => {
+	const ind = (codigo: string, ruta: string) => ({
+		codigo, nombre: `Matrícula del sistema educativo: ${ruta}`, unidad: 'estudiantes', tema: 'Educación',
+		columna_origen: `Hoja MATRÍCULA DEL SISTEMA · ${ruta}`, fuente_id: 'mec_anuario_educacion', nota: ''
+	});
+	const o = (indicador: string, periodo: string, valor: number | null) =>
+		({ indicador, periodo, valor, captura_id: 'c', tipo_periodo: 'anio', es_estimado: false }) as never;
+	const f = {
+		capturas: { c: { archivo: 'mec_anuario/2024.xlsx' } },
+		indicadores: {
+			cen: ind('cen', 'CENFORES - INAU'),
+			cenp: ind('cenp', 'CENFORES - INAU/Privada'),
+			pri: ind('pri', 'Total Educación Primaria'),
+			pric: ind('pric', 'Total Educación Primaria/Primaria Común'),
+			prij: ind('prij', 'Total Educación Primaria/Programa Jóvenes y Adultos ANEP'),
+			tot: ind('tot', 'TOTAL SISTEMA'),
+			a_total: { codigo: 'a_total', nombre: 'X: TOTAL', unidad: 'estudiantes', tema: 'Educación', columna_origen: 'Cuadro II-2.2.1 · TOTAL', fuente_id: 'mec_anuario_educacion', nota: '', cuadro: 'II-2.2.1' }
+		},
+		observaciones: [
+			o('tot', '2002', 900), o('tot', '2023', 1000), o('tot', '2024', 1010),
+			o('pri', '2002', 280), o('pri', '2023', 300), o('pri', '2024', 310), o('pric', '2023', 290), o('pric', '2024', 300),
+			o('prij', '2010', 4), o('prij', '2013', 6), o('prij', '2024', null),
+			o('cen', '2024', 5), o('cenp', '2002', 1), o('cenp', '2016', 2), o('a_total', '2024', 7)
+		]
+	} as never;
+
+	it('«Matrícula» es el total del sistema con su serie; su detalle, los totales por nivel y lo que no cuelga de ninguno', () => {
+		const [m] = matriculaDelSistema(f);
+		expect([m.nivel, m.grupo, m.cuadro, m.tituloCorto, m.anio]).toEqual(['Sistema educativo', 'Estudiantes', 'matricula', 'Matrícula', '2024']);
+		expect([m.principal?.observacion.indicador, m.principal?.etiqueta]).toEqual(['tot', 'Total del sistema']);
+		expect(m.tramos).toEqual([[{ anio: '2002', valor: 900, indicador: 'tot' }, { anio: '2023', valor: 1000, indicador: 'tot' }, { anio: '2024', valor: 1010, indicador: 'tot' }]]);
+		expect(m.anterior).toEqual({ anio: '2023', valor: 1000 });
+		expect(m.tabla.map((x) => [x.etiqueta, x.anterior, x.ultimo])).toEqual([['Total Educación Primaria', 300, 310], ['CENFORES - INAU', null, 5]]);
+		// la serie discontinua no se pierde: va en la nota con sus años
+		expect(m.nota).toBe('Series que el anuario dejó de publicar: CENFORES - INAU · Privada (2002–2016).');
+		expect(m.fuente).toBe('Fuente: MEC, Anuario Estadístico de Educación 2024, hoja «Matrícula del sistema»');
+	});
+
+	it('cada nivel con su total es una entrada con su serie 2002–2024; el detalle, sus aperturas sin repetir el nivel', () => {
+		const [, p] = matriculaDelSistema(f);
+		expect([p.cuadro, p.tituloCorto, p.principal?.etiqueta]).toEqual(['matricula-primaria', 'Matrícula en primaria', 'Total primaria']);
+		expect(p.tramos[0].map((x) => x.anio)).toEqual(['2002', '2023', '2024']);
+		expect(p.tabla.map((x) => [x.etiqueta, x.ultimo])).toEqual([['Primaria Común', 300]]);
+		expect(p.nota).toBe('Series que el anuario dejó de publicar: Programa Jóvenes y Adultos ANEP (2010–2013).');
+		expect(matriculaDelSistema(f)).toHaveLength(2); // sin inicial, media ni terciaria en estos datos
+	});
+
+	it('es la primera entrada de cuadrosEducacion; sin la hoja (una ficha de departamento), no está', () => {
+		const r = cuadrosEducacion(f);
+		expect(r[0].nivel).toBe('Sistema educativo');
+		expect(r[0].grupos[0].cuadros.map((c) => c.cuadro)).toEqual(['matricula', 'matricula-primaria']);
+		expect(r[1].nivel).toBe('Primaria');
+		const sinSerie = { ...(f as object), observaciones: [o('a_total', '2024', 7)] } as never;
+		expect(cuadrosEducacion(sinSerie).map((n) => n.nivel)).toEqual(['Primaria']);
+	});
+
+	it('rutaLegible no corta en una barra dentro de un paréntesis, y deja un tramo de siglas como está', () => {
+		expect(rutaLegible('Total Edu. Técnica (s/cont. educativa)')).toBe('Total Edu. Técnica (s/cont. educativa)');
+		expect(rutaLegible('CENFORES - INAU/Privada')).toBe('CENFORES - INAU · Privada');
+	});
+
+	it('esMatricula reconoce las entradas de la hoja, no los cuadros numerados', () => {
+		expect(['matricula', 'matricula-media', 'II-3.2.1', undefined].map(esMatricula)).toEqual([true, true, false, false]);
 	});
 });
