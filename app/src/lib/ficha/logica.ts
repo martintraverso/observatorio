@@ -464,14 +464,15 @@ function rutaEducacion(ind: { columna_origen: string }): string {
 }
 
 /** Siglas que aparecen en las aperturas del anuario: quedan en mayúsculas. */
-const SIGLAS = new Set(['ANEP', 'CAIF', 'CEIP', 'CES', 'CETP', 'DGEIP', 'DGES', 'DGETP', 'INAU', 'JICI', 'MEC', 'UTU']);
+const SIGLAS = new Set(['ANEP', 'CAIF', 'CEIP', 'CENFORES', 'CES', 'CETP', 'DGEIP', 'DGES', 'DGETP', 'INAU', 'JICI', 'MEC', 'UTU']);
 
 /** «FORMA DE ADMINISTRACIÓN/PÚBLICA/TOTAL» → «Forma de administración · Pública · Total»: legible, sin cambiar palabras. */
 export function rutaLegible(ruta: string): string {
 	return ruta
-		.split('/')
+		.split(/\/(?![^(]*\))/) // «(s/cont. educativa)»: la barra dentro de un paréntesis no separa tramos
 		.map((t) => t.trim())
-		.map((t) => (t === t.toUpperCase() && /\p{L}{2}/u.test(t) && !SIGLAS.has(t) ? t.charAt(0) + t.slice(1).toLowerCase() : t))
+		// «CENFORES - INAU»: un tramo hecho solo de siglas queda como está
+		.map((t) => (t === t.toUpperCase() && /\p{L}{2}/u.test(t) && !t.split(/[^\p{L}]+/u).filter(Boolean).every((w) => SIGLAS.has(w)) ? t.charAt(0) + t.slice(1).toLowerCase() : t))
 		.join(' · ');
 }
 
@@ -607,7 +608,7 @@ export function cuadrosEducacion(
 	const salida: { nivel: string; grupos: { grupo: string; cuadros: CuadroEducacion[] }[] }[] = [];
 	// M14.4d (#374, D-M14.5): en la ficha del país, la serie nacional de matrícula es la primera entrada del gráfico
 	const matricula = matriculaDelSistema(f);
-	if (matricula) salida.push({ nivel: matricula.nivel, grupos: [{ grupo: matricula.grupo, cuadros: [matricula] }] });
+	if (matricula.length) salida.push({ nivel: matricula[0].nivel, grupos: [{ grupo: matricula[0].grupo, cuadros: matricula }] });
 	for (const c of cuadros) {
 		let n = salida.find((x) => x.nivel === c.nivel);
 		if (!n) salida.push((n = { nivel: c.nivel, grupos: [] }));
@@ -651,6 +652,16 @@ export function textoEnPadre(temas: string[], nivelPadre: string): string {
 
 /** El código con el que la serie nacional de matrícula va en el select y en la URL (`#educacion?cuadro=matricula`). */
 export const CUADRO_MATRICULA = 'matricula';
+/** #374: una entrada por nivel de la hoja (respuesta del mantenedor), en el orden de NIVELES_SERIE. */
+const MATRICULA_POR_NIVEL = [
+	{ codigo: '', corto: 'Matrícula', total: 'Total del sistema' },
+	{ codigo: 'inicial', corto: 'Matrícula en primera infancia e inicial', total: 'Total primera infancia e inicial' },
+	{ codigo: 'primaria', corto: 'Matrícula en primaria', total: 'Total primaria' },
+	{ codigo: 'media', corto: 'Matrícula en media', total: 'Total media' },
+	{ codigo: 'terciaria', corto: 'Matrícula en terciaria', total: 'Total terciaria' }
+];
+/** Si un código de cuadro es una entrada de la hoja «Matrícula del sistema» (no un cuadro numerado del anuario). */
+export const esMatricula = (cuadro: string | undefined): boolean => cuadro === CUADRO_MATRICULA || !!cuadro?.startsWith(`${CUADRO_MATRICULA}-`);
 const HOJA_MATRICULA = /^Hoja MATRÍCULA DEL SISTEMA · /;
 
 /**
@@ -661,56 +672,63 @@ const HOJA_MATRICULA = /^Hoja MATRÍCULA DEL SISTEMA · /;
  */
 export function matriculaDelSistema(
 	f: Pick<Ficha, 'observaciones' | 'indicadores' | 'capturas'>
-): (CuadroEducacion & { nivel: string; grupo: string }) | null {
+): (CuadroEducacion & { nivel: string; grupo: string })[] {
 	const codigos = Object.keys(f.indicadores).filter(
 		(c) => !f.indicadores[c].cuadro && f.indicadores[c].tema === 'Educación' && HOJA_MATRICULA.test(f.indicadores[c].columna_origen)
 	);
-	if (!codigos.length) return null;
 	const orden = ordenSerieEducacion(codigos, f.indicadores);
-	const total = orden[0];
+	const ruta = (c: string) => rutaEducacion(f.indicadores[c]);
 	const obs = (c: string) =>
 		f.observaciones.filter((o) => o.indicador === c && o.valor !== null).sort((a, b) => a.periodo.localeCompare(b.periodo));
-	const serie = obs(total);
-	if (!serie.length) return null;
-	const ind = f.indicadores[total];
-	const valor = (o: Observacion): ValorEducacion => ({
-		observacion: o,
-		etiqueta: rutaEducacion(f.indicadores[o.indicador]),
-		unidad: f.indicadores[o.indicador].unidad,
-		calculado: false
-	});
-	const ultimo = serie.at(-1)!;
-	const anio = ultimo.periodo;
-	const previo = serie.at(-2) ?? null;
-	const anios = previo ? [previo.periodo, anio] : [anio];
-	const tabla = orden.slice(1).flatMap((c) => {
-		const os = obs(c);
-		const u = os.find((o) => o.periodo === anio);
-		if (!u) return [];
-		return [{ indicador: c, etiqueta: rutaEducacion(f.indicadores[c]), unidad: f.indicadores[c].unidad, calculado: false,
-			anterior: previo ? (os.find((o) => o.periodo === previo.periodo)?.valor ?? null) : null, ultimo: u.valor }];
-	});
-	const archivo = f.capturas[ultimo.captura_id]?.archivo ?? '';
-	const anioAnuario = /(\d{4})\.\w+$/.exec(archivo)?.[1] ?? anio;
-	return {
-		cuadro: CUADRO_MATRICULA,
-		titulo: ind.nombre.split(': ')[0],
-		anio,
-		principal: { ...valor(ultimo), etiqueta: 'Total del sistema' }, // R3: no «TOTAL SISTEMA», como en el archivo
-		aperturas: orden.slice(1).flatMap((c) => obs(c).filter((o) => o.periodo === anio).map(valor)),
-		anios,
-		tabla,
-		tituloCorto: 'Matrícula',
-		anterior: previo ? { anio: previo.periodo, valor: previo.valor! } : null,
-		pais: null,
-		seriePais: [],
-		nota: ind.nota ?? '',
-		fuente: `Fuente: MEC, Anuario Estadístico de Educación ${anioAnuario}, hoja «Matrícula del sistema»`,
-		tramos: [serie.map((o) => ({ anio: o.periodo, valor: o.valor!, indicador: total }))],
-		cortes: [],
-		nivel: 'Sistema educativo',
-		grupo: 'Estudiantes'
-	};
+	// la serie de cada nivel: su total y lo que abre (por ruta); lo que no cuelga de ningún nivel va con el total del sistema
+	const nivelDe = (c: string) => NIVELES_SERIE.slice(1).find((n) => ruta(c) === n || ruta(c).startsWith(`${n}/`)) ?? NIVELES_SERIE[0];
+	const salida: (CuadroEducacion & { nivel: string; grupo: string })[] = [];
+	for (const [k, n] of NIVELES_SERIE.entries()) {
+		const total = orden.find((c) => ruta(c) === n);
+		const serie = total ? obs(total) : [];
+		if (!total || !serie.length) continue;
+		// el total del sistema muestra en su detalle los totales de cada nivel (su composición) y lo que no cuelga de ninguno
+		const resto = orden.filter((c) => c !== total && (nivelDe(c) === n || (!k && NIVELES_SERIE.includes(ruta(c)))));
+		const etiqueta = (c: string) => rutaLegible(k ? ruta(c).slice(n.length + 1) : ruta(c));
+		const ultimo = serie.at(-1)!;
+		const anio = ultimo.periodo;
+		const previo = serie.at(-2) ?? null;
+		const valor = (o: Observacion): ValorEducacion => ({ observacion: o, etiqueta: etiqueta(o.indicador), unidad: f.indicadores[o.indicador].unidad, calculado: false });
+		const vigentes = resto.filter((c) => obs(c).some((o) => o.periodo === anio));
+		// #374: las series que el anuario dejó de publicar no se pierden: van en una nota, con sus años
+		const discontinuas = resto
+			.map((c) => ({ c, os: obs(c) }))
+			.filter((x) => x.os.length && !x.os.some((o) => o.periodo === anio))
+			.map((x) => `${etiqueta(x.c)} (${x.os[0].periodo}–${x.os.at(-1)!.periodo})`);
+		const ind = f.indicadores[total];
+		const archivo = f.capturas[ultimo.captura_id]?.archivo ?? '';
+		const nombre = MATRICULA_POR_NIVEL[k];
+		salida.push({
+			cuadro: k ? `${CUADRO_MATRICULA}-${nombre.codigo}` : CUADRO_MATRICULA,
+			titulo: ind.nombre.split(': ')[0],
+			anio,
+			principal: { ...valor(ultimo), etiqueta: nombre.total }, // R3: no «TOTAL SISTEMA», como en el archivo
+			aperturas: vigentes.flatMap((c) => obs(c).filter((o) => o.periodo === anio).map(valor)),
+			anios: previo ? [previo.periodo, anio] : [anio],
+			tabla: vigentes.map((c) => {
+				const os = obs(c);
+				return { indicador: c, etiqueta: etiqueta(c), unidad: f.indicadores[c].unidad, calculado: false,
+					anterior: previo ? (os.find((o) => o.periodo === previo.periodo)?.valor ?? null) : null,
+					ultimo: os.find((o) => o.periodo === anio)!.valor };
+			}),
+			tituloCorto: nombre.corto,
+			anterior: previo ? { anio: previo.periodo, valor: previo.valor! } : null,
+			pais: null,
+			seriePais: [],
+			nota: [ind.nota ?? '', discontinuas.length ? `Series que el anuario dejó de publicar: ${discontinuas.join('; ')}.` : ''].filter(Boolean).join(' '),
+			fuente: `Fuente: MEC, Anuario Estadístico de Educación ${/(\d{4})\.\w+$/.exec(archivo)?.[1] ?? anio}, hoja «Matrícula del sistema»`,
+			tramos: [serie.map((o) => ({ anio: o.periodo, valor: o.valor!, indicador: total }))],
+			cortes: [],
+			nivel: 'Sistema educativo',
+			grupo: 'Estudiantes'
+		});
+	}
+	return salida;
 }
 
 /** Niveles de la serie nacional de matrícula del anuario (hoja «MATRÍCULA DEL SISTEMA»), en orden (F4.7b3). */

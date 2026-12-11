@@ -8,7 +8,7 @@
 	import { publicado } from '../formato.ts';
 	import TablaDesplazable from '../TablaDesplazable.svelte';
 	import GraficoCuadro from './GraficoCuadro.svelte';
-	import { cambioCuadro, CUADRO_MATRICULA, cuadroDelFragmento, elegirCuadro, fragmentoEducacion, opcionesEducacion, type cuadrosEducacion } from './logica.ts';
+	import { cambioCuadro, cuadroDelFragmento, esMatricula, elegirCuadro, fragmentoEducacion, opcionesEducacion, type cuadrosEducacion } from './logica.ts';
 
 	// M14.4b (#372, AC-V58): `territorio` nombra la serie en la leyenda; en la ficha del país no hay línea del país
 	let {
@@ -40,7 +40,7 @@
 	);
 	let puntos = $derived(c?.tramos.flat() ?? []);
 	// M14.4d (#374): la serie nacional no es un cuadro numerado: se nombra por su hoja (nunca por el código interno)
-	let deCuadro = $derived(c?.cuadro === CUADRO_MATRICULA ? 'de la hoja «Matrícula del sistema»' : `del cuadro ${c?.cuadro}`);
+	let deCuadro = $derived(esMatricula(c?.cuadro) ? 'de la hoja «Matrícula del sistema»' : `del cuadro ${c?.cuadro}`);
 	let seriePais = $derived(esPais ? [] : (c?.seriePais ?? []));
 	// AC-V60: la tabla de la serie, por año, con el país al lado cuando se dibuja
 	let filasSerie = $derived.by(() => {
@@ -61,7 +61,7 @@
 		if (!todosLos.length) return null;
 		const anios = [...new Set(todosLos.map((x) => /Educación (\d{4}),/.exec(x.fuente)?.[1]).filter(Boolean))].sort();
 		const rango = anios.length > 1 ? `${anios[0]}–${anios.at(-1)}` : (anios[0] ?? '');
-		const cs = todosLos.filter((x) => x.cuadro !== CUADRO_MATRICULA);
+		const cs = todosLos.filter((x) => !esMatricula(x.cuadro));
 		const cuadros = cs.length > 1 ? `cuadros ${cs[0].cuadro} a ${cs.at(-1)!.cuadro}` : cs.length ? `cuadro ${cs[0].cuadro}` : '';
 		const hoja = cs.length < todosLos.length ? 'hoja «Matrícula del sistema»' : '';
 		return { anios: rango, cuadros: [hoja, cuadros].filter(Boolean).join(' y ') };
