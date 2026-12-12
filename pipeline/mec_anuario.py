@@ -27,7 +27,7 @@ import pandas as pd
 from territorios_2023 import NOMBRES_DEPTO, tid
 
 from comun.periodos import anio as periodo_anio
-from comun.xlsx import leer_hoja, nombres_de_hojas
+from comun.xlsx import leer_hoja, nombres_de_hojas, sangrias
 
 PAIS = tid("pais", "UY")
 INTERIOR = tid("region", "interior")
@@ -517,25 +517,27 @@ NIVEL_ADMIN = {"publica", "privada"}
 
 
 def _rotulo_serie(t: str) -> str:
-    """Sin espacios de más ni la llamada de nota final («Común pública 2», «Privada3»)."""
-    return re.sub(r"(?<=[^\d\s])\s*\d$", "", " ".join(str(t).split()))
+    """Sin espacios de más ni la llamada de nota final («Común pública 2», «Privada3», «(CIEP) 10»)."""
+    return re.sub(r"(?<=[^\d\s])\s*\d{1,2}$", "", " ".join(str(t).split()))
 
 
 def parsear_serie_matricula(xlsx: bytes) -> pd.DataFrame:
     """La hoja «MATRÍCULA DEL SISTEMA 2002-<año>» en `pais/UY` × año (AC-E14): una fila por año, nivel y forma de
-    administración. El rótulo puede estar en la columna 1, 2 o 3 (sangría = nivel); «Pública» y «Privada» desglosan
-    la fila anterior. El indicador es `edu_serie_<ruta>` (p. ej. `edu_serie_total_educacion_primaria_primaria_comun`)."""
+    administración. El rótulo puede estar en la columna 1, 2 o 3 (columna = nivel); «Pública» y «Privada» desglosan
+    la fila anterior. Un rótulo con sangría de celda (en la columna 1: DGETP, CFE, CIEP…) abre la última fila sin
+    sangría (#394). El indicador es `edu_serie_<ruta>` (p. ej. `edu_serie_total_educacion_primaria_primaria_comun`)."""
     hoja = next((h for h in nombres_de_hojas(xlsx) if h.strip().startswith(SERIE)), None)
     if hoja is None:
         raise ErrorAnuario("El archivo no tiene la hoja de la serie nacional")
     filas, _ = leer_hoja(xlsx, hoja)
+    sangria = sangrias(xlsx, hoja)
     fila_anios = next((r for r in sorted(filas) if sum(1 for v in filas[r].values()
                        if isinstance(v, float) and 2000 <= v <= 2100 and v.is_integer()) >= 5), None)
     if fila_anios is None:
         raise ErrorAnuario("La serie nacional no tiene la fila de años")
     anios = {c: int(v) for c, v in filas[fila_anios].items() if isinstance(v, float) and 2000 <= v <= 2100}
     ruta: dict[int, str] = {}
-    ultima = None
+    ultima = padre = None
     salida = []
     sin_dato = 0
     for r in sorted(x for x in filas if x > fila_anios):
@@ -544,12 +546,14 @@ def parsear_serie_matricula(xlsx: bytes) -> pd.DataFrame:
         if rot is None or not any(v is not None for v in valores.values()):
             continue
         nivel, texto = rot[0], _rotulo_serie(rot[1])
-        if plegar(texto) in NIVEL_ADMIN and ultima is not None:
-            camino = f"{ultima}/{texto}"
+        if sangria.get((r, nivel)) and padre is not None:
+            camino = f"{padre}/{texto}"  # #394: abre la última fila sin sangría
+        elif plegar(texto) in NIVEL_ADMIN and ultima is not None:
+            camino = padre = f"{ultima}/{texto}"
         else:
             ruta = {k: v for k, v in ruta.items() if k < nivel}
             ruta[nivel] = texto
-            camino = ultima = "/".join(ruta[k] for k in sorted(ruta))
+            camino = ultima = padre = "/".join(ruta[k] for k in sorted(ruta))
         for c, v in valores.items():
             if v is None:
                 bruto = filas[r].get(c)
