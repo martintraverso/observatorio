@@ -1,11 +1,24 @@
 {
  "indicadores": {
-  "edu_serie_cenfores_inau": {
-   "codigo": "edu_serie_cenfores_inau",
-   "nombre": "Matrícula del sistema educativo: CENFORES - INAU",
+  "edu_serie_total_educacion_terciaria_formacion_en_educacion_publica_cenfores_inau": {
+   "codigo": "edu_serie_total_educacion_terciaria_formacion_en_educacion_publica_cenfores_inau",
+   "nombre": "Matrícula del sistema educativo: Total Educación Terciaria/Formación en Educación/Publica/CENFORES - INAU",
    "unidad": "estudiantes",
    "tema": "Educación",
-   "columna_origen": "Hoja MATRÍCULA DEL SISTEMA · CENFORES - INAU",
+   "columna_origen": "Hoja MATRÍCULA DEL SISTEMA · Total Educación Terciaria/Formación en Educación/Publica/CENFORES - INAU",
+   "fuente_id": "mec_anuario_educacion",
+   "nota": "Serie del anuario más reciente.",
+   "es_derivado": false,
+   "formula": "",
+   "cuadro": "",
+   "corte": ""
+  },
+  "edu_serie_total_educacion_terciaria": {
+   "codigo": "edu_serie_total_educacion_terciaria",
+   "nombre": "Matrícula del sistema educativo: Total Educación Terciaria",
+   "unidad": "estudiantes",
+   "tema": "Educación",
+   "columna_origen": "Hoja MATRÍCULA DEL SISTEMA · Total Educación Terciaria",
    "fuente_id": "mec_anuario_educacion",
    "nota": "Serie del anuario más reciente.",
    "es_derivado": false,
@@ -502,216 +515,6 @@
    "captura_id": "mec_anuario_educacion:8eaceec78cc7"
   },
   {
-   "indicador": "edu_serie_cenfores_inau",
-   "periodo": "2004",
-   "periodo_inicio": "2004-01-01",
-   "periodo_fin": "2004-12-31",
-   "tipo_periodo": "anio",
-   "valor": 292,
-   "es_estimado": false,
-   "captura_id": "mec_anuario_educacion:8eaceec78cc7"
-  },
-  {
-   "indicador": "edu_serie_cenfores_inau",
-   "periodo": "2005",
-   "periodo_inicio": "2005-01-01",
-   "periodo_fin": "2005-12-31",
-   "tipo_periodo": "anio",
-   "valor": 196,
-   "es_estimado": false,
-   "captura_id": "mec_anuario_educacion:8eaceec78cc7"
-  },
-  {
-   "indicador": "edu_serie_cenfores_inau",
-   "periodo": "2006",
-   "periodo_inicio": "2006-01-01",
-   "periodo_fin": "2006-12-31",
-   "tipo_periodo": "anio",
-   "valor": 231,
-   "es_estimado": false,
-   "captura_id": "mec_anuario_educacion:8eaceec78cc7"
-  },
-  {
-   "indicador": "edu_serie_cenfores_inau",
-   "periodo": "2007",
-   "periodo_inicio": "2007-01-01",
-   "periodo_fin": "2007-12-31",
-   "tipo_periodo": "anio",
-   "valor": 464,
-   "es_estimado": false,
-   "captura_id": "mec_anuario_educacion:8eaceec78cc7"
-  },
-  {
-   "indicador": "edu_serie_cenfores_inau",
-   "periodo": "2008",
-   "periodo_inicio": "2008-01-01",
-   "periodo_fin": "2008-12-31",
-   "tipo_periodo": "anio",
-   "valor": 464,
-   "es_estimado": false,
-   "captura_id": "mec_anuario_educacion:8eaceec78cc7"
-  },
-  {
-   "indicador": "edu_serie_cenfores_inau",
-   "periodo": "2009",
-   "periodo_inicio": "2009-01-01",
-   "periodo_fin": "2009-12-31",
-   "tipo_periodo": "anio",
-   "valor": 464,
-   "es_estimado": false,
-   "captura_id": "mec_anuario_educacion:8eaceec78cc7"
-  },
-  {
-   "indicador": "edu_serie_cenfores_inau",
-   "periodo": "2010",
-   "periodo_inicio": "2010-01-01",
-   "periodo_fin": "2010-12-31",
-   "tipo_periodo": "anio",
-   "valor": 464,
-   "es_estimado": false,
-   "captura_id": "mec_anuario_educacion:8eaceec78cc7"
-  },
-  {
-   "indicador": "edu_serie_cenfores_inau",
-   "periodo": "2011",
-   "periodo_inicio": "2011-01-01",
-   "periodo_fin": "2011-12-31",
-   "tipo_periodo": "anio",
-   "valor": 230,
-   "es_estimado": false,
-   "captura_id": "mec_anuario_educacion:8eaceec78cc7"
-  },
-  {
-   "indicador": "edu_serie_cenfores_inau",
-   "periodo": "2012",
-   "periodo_inicio": "2012-01-01",
-   "periodo_fin": "2012-12-31",
-   "tipo_periodo": "anio",
-   "valor": 318,
-   "es_estimado": false,
-   "captura_id": "mec_anuario_educacion:8eaceec78cc7"
-  },
-  {
-   "indicador": "edu_serie_cenfores_inau",
-   "periodo": "2013",
-   "periodo_inicio": "2013-01-01",
-   "periodo_fin": "2013-12-31",
-   "tipo_periodo": "anio",
-   "valor": 53,
-   "es_estimado": false,
-   "captura_id": "mec_anuario_educacion:8eaceec78cc7"
-  },
-  {
-   "indicador": "edu_serie_cenfores_inau",
-   "periodo": "2014",
-   "periodo_inicio": "2014-01-01",
-   "periodo_fin": "2014-12-31",
-   "tipo_periodo": "anio",
-   "valor": 157,
-   "es_estimado": false,
-   "captura_id": "mec_anuario_educacion:8eaceec78cc7"
-  },
-  {
-   "indicador": "edu_serie_cenfores_inau",
-   "periodo": "2015",
-   "periodo_inicio": "2015-01-01",
-   "periodo_fin": "2015-12-31",
-   "tipo_periodo": "anio",
-   "valor": 168,
-   "es_estimado": false,
-   "captura_id": "mec_anuario_educacion:8eaceec78cc7"
-  },
-  {
-   "indicador": "edu_serie_cenfores_inau",
-   "periodo": "2016",
-   "periodo_inicio": "2016-01-01",
-   "periodo_fin": "2016-12-31",
-   "tipo_periodo": "anio",
-   "valor": 155,
-   "es_estimado": false,
-   "captura_id": "mec_anuario_educacion:8eaceec78cc7"
-  },
-  {
-   "indicador": "edu_serie_cenfores_inau",
-   "periodo": "2017",
-   "periodo_inicio": "2017-01-01",
-   "periodo_fin": "2017-12-31",
-   "tipo_periodo": "anio",
-   "valor": 228,
-   "es_estimado": false,
-   "captura_id": "mec_anuario_educacion:8eaceec78cc7"
-  },
-  {
-   "indicador": "edu_serie_cenfores_inau",
-   "periodo": "2018",
-   "periodo_inicio": "2018-01-01",
-   "periodo_fin": "2018-12-31",
-   "tipo_periodo": "anio",
-   "valor": 284,
-   "es_estimado": false,
-   "captura_id": "mec_anuario_educacion:8eaceec78cc7"
-  },
-  {
-   "indicador": "edu_serie_cenfores_inau",
-   "periodo": "2019",
-   "periodo_inicio": "2019-01-01",
-   "periodo_fin": "2019-12-31",
-   "tipo_periodo": "anio",
-   "valor": 290,
-   "es_estimado": false,
-   "captura_id": "mec_anuario_educacion:8eaceec78cc7"
-  },
-  {
-   "indicador": "edu_serie_cenfores_inau",
-   "periodo": "2020",
-   "periodo_inicio": "2020-01-01",
-   "periodo_fin": "2020-12-31",
-   "tipo_periodo": "anio",
-   "valor": 282,
-   "es_estimado": false,
-   "captura_id": "mec_anuario_educacion:8eaceec78cc7"
-  },
-  {
-   "indicador": "edu_serie_cenfores_inau",
-   "periodo": "2021",
-   "periodo_inicio": "2021-01-01",
-   "periodo_fin": "2021-12-31",
-   "tipo_periodo": "anio",
-   "valor": 232,
-   "es_estimado": false,
-   "captura_id": "mec_anuario_educacion:8eaceec78cc7"
-  },
-  {
-   "indicador": "edu_serie_cenfores_inau",
-   "periodo": "2022",
-   "periodo_inicio": "2022-01-01",
-   "periodo_fin": "2022-12-31",
-   "tipo_periodo": "anio",
-   "valor": 267,
-   "es_estimado": false,
-   "captura_id": "mec_anuario_educacion:8eaceec78cc7"
-  },
-  {
-   "indicador": "edu_serie_cenfores_inau",
-   "periodo": "2023",
-   "periodo_inicio": "2023-01-01",
-   "periodo_fin": "2023-12-31",
-   "tipo_periodo": "anio",
-   "valor": 166,
-   "es_estimado": false,
-   "captura_id": "mec_anuario_educacion:8eaceec78cc7"
-  },
-  {
-   "indicador": "edu_serie_cenfores_inau",
-   "periodo": "2024",
-   "periodo_inicio": "2024-01-01",
-   "periodo_fin": "2024-12-31",
-   "tipo_periodo": "anio",
-   "valor": 187,
-   "es_estimado": false,
-   "captura_id": "mec_anuario_educacion:8eaceec78cc7"
-  },
-  {
    "indicador": "edu_serie_total_educacion_primaria",
    "periodo": "2002",
    "periodo_inicio": "2002-01-01",
@@ -1168,6 +971,446 @@
    "periodo_fin": "2024-12-31",
    "tipo_periodo": "anio",
    "valor": 1042564,
+   "es_estimado": false,
+   "captura_id": "mec_anuario_educacion:8eaceec78cc7"
+  },
+  {
+   "indicador": "edu_serie_total_educacion_terciaria",
+   "periodo": "2002",
+   "periodo_inicio": "2002-01-01",
+   "periodo_fin": "2002-12-31",
+   "tipo_periodo": "anio",
+   "valor": 100946,
+   "es_estimado": false,
+   "captura_id": "mec_anuario_educacion:8eaceec78cc7"
+  },
+  {
+   "indicador": "edu_serie_total_educacion_terciaria",
+   "periodo": "2003",
+   "periodo_inicio": "2003-01-01",
+   "periodo_fin": "2003-12-31",
+   "tipo_periodo": "anio",
+   "valor": 105219,
+   "es_estimado": false,
+   "captura_id": "mec_anuario_educacion:8eaceec78cc7"
+  },
+  {
+   "indicador": "edu_serie_total_educacion_terciaria",
+   "periodo": "2004",
+   "periodo_inicio": "2004-01-01",
+   "periodo_fin": "2004-12-31",
+   "tipo_periodo": "anio",
+   "valor": 106382,
+   "es_estimado": false,
+   "captura_id": "mec_anuario_educacion:8eaceec78cc7"
+  },
+  {
+   "indicador": "edu_serie_total_educacion_terciaria",
+   "periodo": "2005",
+   "periodo_inicio": "2005-01-01",
+   "periodo_fin": "2005-12-31",
+   "tipo_periodo": "anio",
+   "valor": 108757,
+   "es_estimado": false,
+   "captura_id": "mec_anuario_educacion:8eaceec78cc7"
+  },
+  {
+   "indicador": "edu_serie_total_educacion_terciaria",
+   "periodo": "2006",
+   "periodo_inicio": "2006-01-01",
+   "periodo_fin": "2006-12-31",
+   "tipo_periodo": "anio",
+   "valor": 111012,
+   "es_estimado": false,
+   "captura_id": "mec_anuario_educacion:8eaceec78cc7"
+  },
+  {
+   "indicador": "edu_serie_total_educacion_terciaria",
+   "periodo": "2007",
+   "periodo_inicio": "2007-01-01",
+   "periodo_fin": "2007-12-31",
+   "tipo_periodo": "anio",
+   "valor": 124442,
+   "es_estimado": false,
+   "captura_id": "mec_anuario_educacion:8eaceec78cc7"
+  },
+  {
+   "indicador": "edu_serie_total_educacion_terciaria",
+   "periodo": "2008",
+   "periodo_inicio": "2008-01-01",
+   "periodo_fin": "2008-12-31",
+   "tipo_periodo": "anio",
+   "valor": 127301,
+   "es_estimado": false,
+   "captura_id": "mec_anuario_educacion:8eaceec78cc7"
+  },
+  {
+   "indicador": "edu_serie_total_educacion_terciaria",
+   "periodo": "2009",
+   "periodo_inicio": "2009-01-01",
+   "periodo_fin": "2009-12-31",
+   "tipo_periodo": "anio",
+   "valor": 126662,
+   "es_estimado": false,
+   "captura_id": "mec_anuario_educacion:8eaceec78cc7"
+  },
+  {
+   "indicador": "edu_serie_total_educacion_terciaria",
+   "periodo": "2010",
+   "periodo_inicio": "2010-01-01",
+   "periodo_fin": "2010-12-31",
+   "tipo_periodo": "anio",
+   "valor": 128159,
+   "es_estimado": false,
+   "captura_id": "mec_anuario_educacion:8eaceec78cc7"
+  },
+  {
+   "indicador": "edu_serie_total_educacion_terciaria",
+   "periodo": "2011",
+   "periodo_inicio": "2011-01-01",
+   "periodo_fin": "2011-12-31",
+   "tipo_periodo": "anio",
+   "valor": 129884,
+   "es_estimado": false,
+   "captura_id": "mec_anuario_educacion:8eaceec78cc7"
+  },
+  {
+   "indicador": "edu_serie_total_educacion_terciaria",
+   "periodo": "2012",
+   "periodo_inicio": "2012-01-01",
+   "periodo_fin": "2012-12-31",
+   "tipo_periodo": "anio",
+   "valor": 161410,
+   "es_estimado": false,
+   "captura_id": "mec_anuario_educacion:8eaceec78cc7"
+  },
+  {
+   "indicador": "edu_serie_total_educacion_terciaria",
+   "periodo": "2013",
+   "periodo_inicio": "2013-01-01",
+   "periodo_fin": "2013-12-31",
+   "tipo_periodo": "anio",
+   "valor": 170212,
+   "es_estimado": false,
+   "captura_id": "mec_anuario_educacion:8eaceec78cc7"
+  },
+  {
+   "indicador": "edu_serie_total_educacion_terciaria",
+   "periodo": "2014",
+   "periodo_inicio": "2014-01-01",
+   "periodo_fin": "2014-12-31",
+   "tipo_periodo": "anio",
+   "valor": 176647,
+   "es_estimado": false,
+   "captura_id": "mec_anuario_educacion:8eaceec78cc7"
+  },
+  {
+   "indicador": "edu_serie_total_educacion_terciaria",
+   "periodo": "2015",
+   "periodo_inicio": "2015-01-01",
+   "periodo_fin": "2015-12-31",
+   "tipo_periodo": "anio",
+   "valor": 175032,
+   "es_estimado": false,
+   "captura_id": "mec_anuario_educacion:8eaceec78cc7"
+  },
+  {
+   "indicador": "edu_serie_total_educacion_terciaria",
+   "periodo": "2016",
+   "periodo_inicio": "2016-01-01",
+   "periodo_fin": "2016-12-31",
+   "tipo_periodo": "anio",
+   "valor": 184231,
+   "es_estimado": false,
+   "captura_id": "mec_anuario_educacion:8eaceec78cc7"
+  },
+  {
+   "indicador": "edu_serie_total_educacion_terciaria",
+   "periodo": "2017",
+   "periodo_inicio": "2017-01-01",
+   "periodo_fin": "2017-12-31",
+   "tipo_periodo": "anio",
+   "valor": 188778,
+   "es_estimado": false,
+   "captura_id": "mec_anuario_educacion:8eaceec78cc7"
+  },
+  {
+   "indicador": "edu_serie_total_educacion_terciaria",
+   "periodo": "2018",
+   "periodo_inicio": "2018-01-01",
+   "periodo_fin": "2018-12-31",
+   "tipo_periodo": "anio",
+   "valor": 197908,
+   "es_estimado": false,
+   "captura_id": "mec_anuario_educacion:8eaceec78cc7"
+  },
+  {
+   "indicador": "edu_serie_total_educacion_terciaria",
+   "periodo": "2019",
+   "periodo_inicio": "2019-01-01",
+   "periodo_fin": "2019-12-31",
+   "tipo_periodo": "anio",
+   "valor": 204675,
+   "es_estimado": false,
+   "captura_id": "mec_anuario_educacion:8eaceec78cc7"
+  },
+  {
+   "indicador": "edu_serie_total_educacion_terciaria",
+   "periodo": "2020",
+   "periodo_inicio": "2020-01-01",
+   "periodo_fin": "2020-12-31",
+   "tipo_periodo": "anio",
+   "valor": 211952,
+   "es_estimado": false,
+   "captura_id": "mec_anuario_educacion:8eaceec78cc7"
+  },
+  {
+   "indicador": "edu_serie_total_educacion_terciaria",
+   "periodo": "2021",
+   "periodo_inicio": "2021-01-01",
+   "periodo_fin": "2021-12-31",
+   "tipo_periodo": "anio",
+   "valor": 221449,
+   "es_estimado": false,
+   "captura_id": "mec_anuario_educacion:8eaceec78cc7"
+  },
+  {
+   "indicador": "edu_serie_total_educacion_terciaria",
+   "periodo": "2022",
+   "periodo_inicio": "2022-01-01",
+   "periodo_fin": "2022-12-31",
+   "tipo_periodo": "anio",
+   "valor": 232470,
+   "es_estimado": false,
+   "captura_id": "mec_anuario_educacion:8eaceec78cc7"
+  },
+  {
+   "indicador": "edu_serie_total_educacion_terciaria",
+   "periodo": "2023",
+   "periodo_inicio": "2023-01-01",
+   "periodo_fin": "2023-12-31",
+   "tipo_periodo": "anio",
+   "valor": 237325,
+   "es_estimado": false,
+   "captura_id": "mec_anuario_educacion:8eaceec78cc7"
+  },
+  {
+   "indicador": "edu_serie_total_educacion_terciaria",
+   "periodo": "2024",
+   "periodo_inicio": "2024-01-01",
+   "periodo_fin": "2024-12-31",
+   "tipo_periodo": "anio",
+   "valor": 236188,
+   "es_estimado": false,
+   "captura_id": "mec_anuario_educacion:8eaceec78cc7"
+  },
+  {
+   "indicador": "edu_serie_total_educacion_terciaria_formacion_en_educacion_publica_cenfores_inau",
+   "periodo": "2004",
+   "periodo_inicio": "2004-01-01",
+   "periodo_fin": "2004-12-31",
+   "tipo_periodo": "anio",
+   "valor": 292,
+   "es_estimado": false,
+   "captura_id": "mec_anuario_educacion:8eaceec78cc7"
+  },
+  {
+   "indicador": "edu_serie_total_educacion_terciaria_formacion_en_educacion_publica_cenfores_inau",
+   "periodo": "2005",
+   "periodo_inicio": "2005-01-01",
+   "periodo_fin": "2005-12-31",
+   "tipo_periodo": "anio",
+   "valor": 196,
+   "es_estimado": false,
+   "captura_id": "mec_anuario_educacion:8eaceec78cc7"
+  },
+  {
+   "indicador": "edu_serie_total_educacion_terciaria_formacion_en_educacion_publica_cenfores_inau",
+   "periodo": "2006",
+   "periodo_inicio": "2006-01-01",
+   "periodo_fin": "2006-12-31",
+   "tipo_periodo": "anio",
+   "valor": 231,
+   "es_estimado": false,
+   "captura_id": "mec_anuario_educacion:8eaceec78cc7"
+  },
+  {
+   "indicador": "edu_serie_total_educacion_terciaria_formacion_en_educacion_publica_cenfores_inau",
+   "periodo": "2007",
+   "periodo_inicio": "2007-01-01",
+   "periodo_fin": "2007-12-31",
+   "tipo_periodo": "anio",
+   "valor": 464,
+   "es_estimado": false,
+   "captura_id": "mec_anuario_educacion:8eaceec78cc7"
+  },
+  {
+   "indicador": "edu_serie_total_educacion_terciaria_formacion_en_educacion_publica_cenfores_inau",
+   "periodo": "2008",
+   "periodo_inicio": "2008-01-01",
+   "periodo_fin": "2008-12-31",
+   "tipo_periodo": "anio",
+   "valor": 464,
+   "es_estimado": false,
+   "captura_id": "mec_anuario_educacion:8eaceec78cc7"
+  },
+  {
+   "indicador": "edu_serie_total_educacion_terciaria_formacion_en_educacion_publica_cenfores_inau",
+   "periodo": "2009",
+   "periodo_inicio": "2009-01-01",
+   "periodo_fin": "2009-12-31",
+   "tipo_periodo": "anio",
+   "valor": 464,
+   "es_estimado": false,
+   "captura_id": "mec_anuario_educacion:8eaceec78cc7"
+  },
+  {
+   "indicador": "edu_serie_total_educacion_terciaria_formacion_en_educacion_publica_cenfores_inau",
+   "periodo": "2010",
+   "periodo_inicio": "2010-01-01",
+   "periodo_fin": "2010-12-31",
+   "tipo_periodo": "anio",
+   "valor": 464,
+   "es_estimado": false,
+   "captura_id": "mec_anuario_educacion:8eaceec78cc7"
+  },
+  {
+   "indicador": "edu_serie_total_educacion_terciaria_formacion_en_educacion_publica_cenfores_inau",
+   "periodo": "2011",
+   "periodo_inicio": "2011-01-01",
+   "periodo_fin": "2011-12-31",
+   "tipo_periodo": "anio",
+   "valor": 230,
+   "es_estimado": false,
+   "captura_id": "mec_anuario_educacion:8eaceec78cc7"
+  },
+  {
+   "indicador": "edu_serie_total_educacion_terciaria_formacion_en_educacion_publica_cenfores_inau",
+   "periodo": "2012",
+   "periodo_inicio": "2012-01-01",
+   "periodo_fin": "2012-12-31",
+   "tipo_periodo": "anio",
+   "valor": 318,
+   "es_estimado": false,
+   "captura_id": "mec_anuario_educacion:8eaceec78cc7"
+  },
+  {
+   "indicador": "edu_serie_total_educacion_terciaria_formacion_en_educacion_publica_cenfores_inau",
+   "periodo": "2013",
+   "periodo_inicio": "2013-01-01",
+   "periodo_fin": "2013-12-31",
+   "tipo_periodo": "anio",
+   "valor": 53,
+   "es_estimado": false,
+   "captura_id": "mec_anuario_educacion:8eaceec78cc7"
+  },
+  {
+   "indicador": "edu_serie_total_educacion_terciaria_formacion_en_educacion_publica_cenfores_inau",
+   "periodo": "2014",
+   "periodo_inicio": "2014-01-01",
+   "periodo_fin": "2014-12-31",
+   "tipo_periodo": "anio",
+   "valor": 157,
+   "es_estimado": false,
+   "captura_id": "mec_anuario_educacion:8eaceec78cc7"
+  },
+  {
+   "indicador": "edu_serie_total_educacion_terciaria_formacion_en_educacion_publica_cenfores_inau",
+   "periodo": "2015",
+   "periodo_inicio": "2015-01-01",
+   "periodo_fin": "2015-12-31",
+   "tipo_periodo": "anio",
+   "valor": 168,
+   "es_estimado": false,
+   "captura_id": "mec_anuario_educacion:8eaceec78cc7"
+  },
+  {
+   "indicador": "edu_serie_total_educacion_terciaria_formacion_en_educacion_publica_cenfores_inau",
+   "periodo": "2016",
+   "periodo_inicio": "2016-01-01",
+   "periodo_fin": "2016-12-31",
+   "tipo_periodo": "anio",
+   "valor": 155,
+   "es_estimado": false,
+   "captura_id": "mec_anuario_educacion:8eaceec78cc7"
+  },
+  {
+   "indicador": "edu_serie_total_educacion_terciaria_formacion_en_educacion_publica_cenfores_inau",
+   "periodo": "2017",
+   "periodo_inicio": "2017-01-01",
+   "periodo_fin": "2017-12-31",
+   "tipo_periodo": "anio",
+   "valor": 228,
+   "es_estimado": false,
+   "captura_id": "mec_anuario_educacion:8eaceec78cc7"
+  },
+  {
+   "indicador": "edu_serie_total_educacion_terciaria_formacion_en_educacion_publica_cenfores_inau",
+   "periodo": "2018",
+   "periodo_inicio": "2018-01-01",
+   "periodo_fin": "2018-12-31",
+   "tipo_periodo": "anio",
+   "valor": 284,
+   "es_estimado": false,
+   "captura_id": "mec_anuario_educacion:8eaceec78cc7"
+  },
+  {
+   "indicador": "edu_serie_total_educacion_terciaria_formacion_en_educacion_publica_cenfores_inau",
+   "periodo": "2019",
+   "periodo_inicio": "2019-01-01",
+   "periodo_fin": "2019-12-31",
+   "tipo_periodo": "anio",
+   "valor": 290,
+   "es_estimado": false,
+   "captura_id": "mec_anuario_educacion:8eaceec78cc7"
+  },
+  {
+   "indicador": "edu_serie_total_educacion_terciaria_formacion_en_educacion_publica_cenfores_inau",
+   "periodo": "2020",
+   "periodo_inicio": "2020-01-01",
+   "periodo_fin": "2020-12-31",
+   "tipo_periodo": "anio",
+   "valor": 282,
+   "es_estimado": false,
+   "captura_id": "mec_anuario_educacion:8eaceec78cc7"
+  },
+  {
+   "indicador": "edu_serie_total_educacion_terciaria_formacion_en_educacion_publica_cenfores_inau",
+   "periodo": "2021",
+   "periodo_inicio": "2021-01-01",
+   "periodo_fin": "2021-12-31",
+   "tipo_periodo": "anio",
+   "valor": 232,
+   "es_estimado": false,
+   "captura_id": "mec_anuario_educacion:8eaceec78cc7"
+  },
+  {
+   "indicador": "edu_serie_total_educacion_terciaria_formacion_en_educacion_publica_cenfores_inau",
+   "periodo": "2022",
+   "periodo_inicio": "2022-01-01",
+   "periodo_fin": "2022-12-31",
+   "tipo_periodo": "anio",
+   "valor": 267,
+   "es_estimado": false,
+   "captura_id": "mec_anuario_educacion:8eaceec78cc7"
+  },
+  {
+   "indicador": "edu_serie_total_educacion_terciaria_formacion_en_educacion_publica_cenfores_inau",
+   "periodo": "2023",
+   "periodo_inicio": "2023-01-01",
+   "periodo_fin": "2023-12-31",
+   "tipo_periodo": "anio",
+   "valor": 166,
+   "es_estimado": false,
+   "captura_id": "mec_anuario_educacion:8eaceec78cc7"
+  },
+  {
+   "indicador": "edu_serie_total_educacion_terciaria_formacion_en_educacion_publica_cenfores_inau",
+   "periodo": "2024",
+   "periodo_inicio": "2024-01-01",
+   "periodo_fin": "2024-12-31",
+   "tipo_periodo": "anio",
+   "valor": 187,
    "es_estimado": false,
    "captura_id": "mec_anuario_educacion:8eaceec78cc7"
   }

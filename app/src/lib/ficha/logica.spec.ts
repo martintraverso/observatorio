@@ -740,6 +740,33 @@ describe('M14.4d: la matrícula del sistema, una entrada por nivel (AC-V66, #374
 		expect(cuadrosEducacion(sinSerie).map((n) => n.nivel)).toEqual(['Primaria']);
 	});
 
+	it('#394: con la jerarquía de la hoja, terciaria lista la universitaria y la formación en educación; el total del sistema no lista el CIEP', () => {
+		const T = 'Total Educación Terciaria';
+		const g = {
+			capturas: { c: { archivo: 'mec_anuario/2024.xlsx' } },
+			indicadores: {
+				tot: ind('tot', 'TOTAL SISTEMA'),
+				ter: ind('ter', T),
+				tnu: ind('tnu', `${T}/Terciaria No Universitaria`),
+				fe: ind('fe', `${T}/Formación en Educación`),
+				uni: ind('uni', `${T}/Total Educación Universitaria`),
+				ciep: ind('ciep', `${T}/Formación en Educación/Privada/Centro de Inv. y Experim. Pedagógica (CIEP)`)
+			},
+			observaciones: [
+				o('tot', '2023', 1049780), o('tot', '2024', 1042564), o('ter', '2023', 237325), o('ter', '2024', 236188),
+				o('tnu', '2024', 17800), o('fe', '2024', 27761), o('uni', '2024', 190627), o('ciep', '2002', 125)
+			]
+		} as never;
+		const [m, t] = matriculaDelSistema(g);
+		expect(m.tabla.map((x) => x.etiqueta)).toEqual([T]);
+		expect(m.nota).toBe('');
+		expect([t.tituloCorto, t.principal?.observacion.valor]).toEqual(['Matrícula en terciaria', 236188]);
+		expect(t.tabla.map((x) => [x.etiqueta, x.ultimo])).toEqual([
+			['Formación en Educación', 27761], ['Terciaria No Universitaria', 17800], ['Total Educación Universitaria', 190627]
+		]);
+		expect(t.nota).toBe('Series que el anuario dejó de publicar: Formación en Educación · Privada · Centro de Inv. y Experim. Pedagógica (CIEP) (2002–2002).');
+	});
+
 	it('rutaLegible no corta en una barra dentro de un paréntesis, y deja un tramo de siglas como está', () => {
 		expect(rutaLegible('Total Edu. Técnica (s/cont. educativa)')).toBe('Total Edu. Técnica (s/cont. educativa)');
 		expect(rutaLegible('CENFORES - INAU/Privada')).toBe('CENFORES - INAU · Privada');

@@ -2,7 +2,7 @@
 
 Solo lo que necesitan las series del INE (la primera hoja de `xl/workbook.xml`) y los anuarios del MEC (una hoja
 por nombre, con sus celdas combinadas, F4.3a): los textos compartidos resueltos y, en las celdas con fórmula, el
-valor calculado que guardó la planilla. No evalúa fórmulas ni lee estilos. Una celda sin referencia (`r`) hace
+valor calculado que guardó la planilla. No evalúa fórmulas; de los estilos, solo la sangría (`sangrias`, #394). Una celda sin referencia (`r`) hace
 fallar la lectura: no se descarta nada en silencio.
 """
 
@@ -72,6 +72,27 @@ def leer_hoja(xlsx: bytes, nombre: str) -> tuple[dict[int, dict[int, str | float
         if nombre not in hojas:
             raise ValueError(f"La planilla no tiene la hoja {nombre!r}")
         return _leer(z, hojas[nombre])
+
+
+def sangrias(xlsx: bytes, nombre: str) -> dict[tuple[int, int], int]:
+    """{(fila, columna): sangría} de las celdas de la hoja `nombre` cuyo estilo tiene sangría (`alignment indent`).
+    La hoja del MEC «MATRÍCULA DEL SISTEMA» marca así lo que abre una fila en la misma columna (#394)."""
+    with zipfile.ZipFile(io.BytesIO(xlsx)) as z:
+        hojas = _hojas(z)
+        if nombre not in hojas:
+            raise ValueError(f"La planilla no tiene la hoja {nombre!r}")
+        estilos = []
+        if "xl/styles.xml" in z.namelist():
+            xfs = ET.fromstring(z.read("xl/styles.xml")).find("m:cellXfs", NS)
+            for xf in (xfs if xfs is not None else []):
+                al = xf.find("m:alignment", NS)
+                estilos.append(int(al.get("indent", 0)) if al is not None else 0)
+        salida = {}
+        for c in ET.fromstring(z.read(hojas[nombre])).iter(f"{_M}c"):
+            s = int(c.get("s", 0))
+            if s < len(estilos) and estilos[s]:
+                salida[_celda(c.get("r", ""))] = estilos[s]
+        return salida
 
 
 def _celda(ref: str) -> tuple[int, int]:
