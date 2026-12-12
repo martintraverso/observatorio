@@ -590,8 +590,8 @@ test('AC-E27 (país) y AC-V66 (#374): la serie de matrícula 2002–2024 es la p
 	const cuadro = s.getByLabel('Cuadro', { exact: true });
 	await expect(nivel.locator('option').first()).toHaveText('Sistema educativo');
 	await expect(nivel.locator('option:checked')).toHaveText('Sistema educativo');
-	// una entrada por nivel de la hoja (respuesta del mantenedor en #374): el fixture trae el total y primaria
-	await expect(cuadro.locator('option')).toHaveText(['Matrícula', 'Matrícula en primaria']);
+	// una entrada por nivel de la hoja (respuesta del mantenedor en #374): el fixture trae el total, primaria y terciaria
+	await expect(cuadro.locator('option')).toHaveText(['Matrícula', 'Matrícula en primaria', 'Matrícula en terciaria']);
 	await expect(s.locator('figure.grafico')).toHaveCount(1);
 	await expect(s.locator('.resumen .titulo')).toHaveText('Matrícula · 2024');
 	// la serie 2002–2024 del total del sistema, en el gráfico y en su tabla (AC-V60)
@@ -603,7 +603,8 @@ test('AC-E27 (país) y AC-V66 (#374): la serie de matrícula 2002–2024 es la p
 	await expect(s.locator('table.serie-tabla tbody tr').first().locator('th')).toHaveText('2002');
 	await expect(s.locator('table.serie-tabla caption')).toHaveText('Serie del gráfico: Total del sistema');
 	// las otras series en el detalle, el total del sistema primero en el gráfico y después los niveles (ordenSerieEducacion)
-	await expect(s.locator('#detalle-matricula table').first().locator('tbody th')).toHaveText(['Total Educación Primaria', 'CENFORES - INAU']);
+	// #394: CENFORES cuelga de terciaria (formación en educación pública), no del total del sistema
+	await expect(s.locator('#detalle-matricula table').first().locator('tbody th')).toHaveText(['Total Educación Primaria', 'Total Educación Terciaria']);
 	// las marcas del eje (millones) entran enteras: ninguna empieza antes del borde del gráfico
 	const izq = await s.locator('figure.grafico svg[role="img"] text.eje').evaluateAll((ts) => Math.min(...ts.map((t) => (t as SVGTextElement).getBBox().x)));
 	expect(izq).toBeGreaterThanOrEqual(0);
@@ -613,6 +614,11 @@ test('AC-E27 (país) y AC-V66 (#374): la serie de matrícula 2002–2024 es la p
 	await expect(s.locator('.resumen .titulo')).toHaveText('Matrícula en primaria · 2024');
 	await expect(s.locator('figure.grafico svg[role="img"]')).toHaveAttribute('aria-label', /^Evolución: 2002: /);
 	await expect(page).toHaveURL(/#educacion\?cuadro=matricula-primaria$/);
+	// #394 (AC-V66): terciaria lista en su detalle lo que abre, con la jerarquía de la hoja
+	await cuadro.selectOption('Matrícula en terciaria');
+	await expect(s.locator('.resumen .titulo')).toHaveText('Matrícula en terciaria · 2024');
+	await s.getByRole('button', { name: 'Detalle de la hoja «Matrícula del sistema»' }).click();
+	await expect(s.locator('#detalle-matricula-terciaria table').first().locator('tbody th')).toHaveText(['Formación en Educación · Publica · CENFORES - INAU']);
 	// el cuadro de tipo B (media básica, estudiantes), bajo su nivel educativo (M14.4a: en los selects)
 	await nivel.selectOption('Media básica');
 	await expect(cuadro.locator('option:checked')).toHaveAttribute('value', 'II-3.2.1');
