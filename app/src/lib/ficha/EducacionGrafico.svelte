@@ -180,7 +180,8 @@
 				{/if}
 				{#if c.nota}<p class="nota">{c.nota}</p>{/if}
 				{#if puntos.length > 1}
-					<!-- AC-V60: la serie del gráfico como tabla (equivalente accesible) -->
+					<!-- AC-V60: la serie del gráfico como tabla (equivalente accesible). #395: el espacio antes de la unidad va
+					     explícito ({' '}): Svelte quita el espacio con que empieza un bloque {#if} -->
 					<table class="serie-tabla">
 						<caption>Serie del gráfico{c.principal ? `: ${c.principal.etiqueta}` : ''}</caption>
 						<thead>
@@ -194,8 +195,8 @@
 							{#each filasSerie as fila (fila.anio)}
 								<tr>
 									<th scope="row">{fila.anio}</th>
-									<td class="num">{publicado(fila.valor)}{#if fila.valor !== null} <span class="unidad">{c.principal?.unidad ?? ''}</span>{/if}</td>
-									{#if conPais}<td class="num">{publicado(fila.pais)}{#if fila.pais !== null} <span class="unidad">{c.principal?.unidad ?? ''}</span>{/if}</td>{/if}
+									<td class="num">{publicado(fila.valor)}{#if fila.valor !== null}{' '}<span class="unidad">{c.principal?.unidad ?? ''}</span>{/if}</td>
+									{#if conPais}<td class="num">{publicado(fila.pais)}{#if fila.pais !== null}{' '}<span class="unidad">{c.principal?.unidad ?? ''}</span>{/if}</td>{/if}
 								</tr>
 							{/each}
 						</tbody>
