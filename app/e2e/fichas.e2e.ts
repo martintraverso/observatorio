@@ -601,6 +601,8 @@ test('AC-E27 (país) y AC-V66 (#374): la serie de matrícula 2002–2024 es la p
 	await expect(s.getByText(/matricula/)).toHaveCount(0);
 	await expect(s.locator('table.serie-tabla tbody tr')).toHaveCount(23);
 	await expect(s.locator('table.serie-tabla tbody tr').first().locator('th')).toHaveText('2002');
+	// #395: el valor y la unidad, separados por un espacio (como en el detalle)
+	await expect(s.locator('table.serie-tabla tbody tr').first().locator('td')).toHaveText('942.084 estudiantes');
 	await expect(s.locator('table.serie-tabla caption')).toHaveText('Serie del gráfico: Total del sistema');
 	// las otras series en el detalle, el total del sistema primero en el gráfico y después los niveles (ordenSerieEducacion)
 	// #394: CENFORES cuelga de terciaria (formación en educación pública), no del total del sistema
@@ -797,7 +799,7 @@ test('AC-V58 (M14.4b, #372): el total del país punteado y con leyenda en una ta
 	const t = s.locator('table.serie-tabla');
 	await expect(t.locator('thead th')).toHaveText(['Año', 'Flores', 'Total del país']);
 	await expect(t.locator('tbody tr', { hasText: '2021' }).locator('td').nth(1)).toHaveText('—');
-	await expect(t.locator('tbody tr', { hasText: '2020' }).locator('td').nth(1)).toHaveText(/^95,1/);
+	await expect(t.locator('tbody tr', { hasText: '2020' }).locator('td').nth(1)).toHaveText(/^95,1 \S/); // #395: con el espacio antes de la unidad
 });
 
 test('AC-V65 (M14.4c, #373): #educacion?cuadro= abre ese cuadro y su nivel, elegir otro cambia el fragmento sin historial, y uno desconocido cae al primero', async ({ page }) => {
