@@ -134,6 +134,45 @@ def test_ac_e15_y_e14_serie_nacional_2024():
     assert "Total Educación Media/Total Educación Media Básica/Total Media Básica General/Pública" in s24.index
 
 
+@pytest.mark.parametrize("anio", [2024, 2023])
+def test_394_la_serie_nacional_rehace_la_jerarquia_de_la_hoja(anio):
+    """#394 (AC-E14): las filas de la columna A con sangría (DGETP, CFE, CIEP…) cuelgan de la última fila sin sangría;
+    la universitaria y la formación en educación quedan bajo «Total Educación Terciaria», y cada total es la suma de
+    lo que abre."""
+    s = mec.parsear_serie_matricula(XLSX[anio])
+    ter = "Total Educación Terciaria"
+    if anio == 2024:
+        s24 = s[s.periodo == "2024"].set_index("ruta").valor
+        assert s24[f"{ter}/Total Educación Universitaria"] == 190627
+        assert s24[f"{ter}/Formación en Educación"] == 27761
+        assert s24[f"{ter}/Formación en Educación/Publica/Consejo de Formación en Educación (CFE)"] == 27574
+        assert s24[f"{ter}/Terciaria No Universitaria/Terciaria No Universitaria Pública/DGETP"] == 16839
+        s02 = s[s.periodo == "2002"].set_index("ruta").valor
+        assert s02[f"{ter}/Formación en Educación/Privada/Centro de Inv. y Experim. Pedagógica (CIEP)"] == 125
+    # solo los niveles (y el total del sistema) quedan en la raíz
+    raices = ("TOTAL SISTEMA", "Total Edu. en la Primera Infancia e Inicial", "Total Educación Primaria",
+              "Total Educación Media", "Total Edu. Técnica (s/cont. educativa)", ter)
+    assert all(r in raices or r.startswith(tuple(f"{x}/" for x in raices[1:])) for r in s.ruta)
+    # cada fila es la suma de sus hijas directas, en los años en que todas tienen dato
+    rutas = set(s.ruta) - {raices[4]}  # su «/» no es un nivel
+    directas = {p: {r for r in rutas if r.startswith(f"{p}/") and "/" not in r[len(p) + 1:]} for p in rutas}
+    sumas = 0
+    for periodo, g in s.groupby("periodo"):
+        v = g.set_index("ruta").valor
+        for padre, hijas in directas.items():
+            # la fuente: desde 2021, pública + privada de terciaria no universitaria pasa su total (2024: 17.585 + 386
+            # contra 17.800); se guarda como se publica
+            if padre == f"{ter}/Terciaria No Universitaria" and periodo >= "2021":
+                continue
+            if padre in v.index and hijas and hijas <= set(v.index):
+                assert sum(v[h] for h in hijas) == pytest.approx(v[padre]), (periodo, padre)
+                sumas += 1
+    assert sumas > 100
+    ter_hijas = sum(s[(s.periodo == str(anio)) & s.ruta.isin([f"{ter}/Terciaria No Universitaria",
+                    f"{ter}/Formación en Educación", f"{ter}/Total Educación Universitaria"])].valor)
+    assert ter_hijas == s[(s.periodo == str(anio)) & (s.ruta == ter)].valor.iloc[0]
+
+
 # ---------------------------------------------------------------- AC-E8: territorios
 
 def test_ac_e8_filas_a_territorios():
