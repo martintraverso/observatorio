@@ -276,6 +276,8 @@ def test_serie_sin_cuadro_cada_nivel_su_familia():
     assert err == []
     assert s == {"edu_serie_total": {"familia": "edu_serie_total", "apertura": []},
                  "edu_serie_inicial": {"familia": "edu_serie_inicial", "apertura": []}}
+    _, err = am.familias([fila("edu_otra", "TOTAL", cuadro="")], {})
+    assert err and "edu_otra" in err[0]  # otra columna sin cuadro no pasa sin control
 
 
 def test_el_registro_del_repo_cubre_los_capitulos_y_el_mapa_conserva_lo_suyo():

@@ -210,11 +210,14 @@ def familias(filas: list[dict], registro: dict) -> tuple[dict[str, dict], list[s
     («Tasa de promoción en educación primaria común»)."""
     origen = {f["codigo"]: (f.get("ruta") or "", fila_de(f.get("nombre") or "", f.get("ruta") or "")) for f in filas}
     grupos: dict[tuple[str, str], list[tuple[str, list[dict], bool]]] = defaultdict(list)
-    sin_fila = set()
+    sin_fila, sin_cuadro = set(), []
     salida: dict[str, dict] = {}
     for f in filas:
         if not f.get("cuadro"):  # la serie nacional de matrícula (hoja sin cuadro, AC-V66): cada nivel, su familia (#380)
-            salida[f["codigo"]] = {"familia": f["codigo"], "apertura": []}
+            if f["codigo"].startswith("edu_serie_"):
+                salida[f["codigo"]] = {"familia": f["codigo"], "apertura": []}
+            else:  # otra columna sin cuadro no pasa sin control (AC-V61)
+                sin_cuadro.append(f"{f['codigo']}: sin cuadro y no es de la serie de matrícula")
             continue
         reg = registro.get(f["cuadro"]) or {}
         (ruta, fila), derivado = origen[f["codigo"]], None
@@ -238,7 +241,7 @@ def familias(filas: list[dict], registro: dict) -> tuple[dict[str, dict], list[s
             sin_fila.add(f["cuadro"])
         medida, apertura, detalle = analizar(ruta, derivado, reg, fila)
         grupos[(f["cuadro"], medida)].append((f["codigo"], apertura, detalle))
-    errores = [f"{c}: tiene filas y falta `fila` (su dimensión) en el registro" for c in sorted(sin_fila)]
+    errores = sin_cuadro + [f"{c}: tiene filas y falta `fila` (su dimensión) en el registro" for c in sorted(sin_fila)]
     for (cuadro, medida), ind in grupos.items():
         # un par que tienen todos los de la medida no es una apertura: es la medida («% en privada» viene de la columna
         # PRIVADA y es su propia familia, como en el mapa)

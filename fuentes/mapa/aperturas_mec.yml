@@ -221,7 +221,6 @@ II-4.2.14:                       # rendimiento media superior general: en 2024 l
 # #380). Respuestas del mantenedor en #380: la jerarquía de la «Oferta» va en `valores` con « › » y un segmento que el
 # registro nombra entero gana sobre la regla «TOTAL…» (1); en una fila con «/», la parte que está en `medidas` es la
 # medida (2); `fila_total` es la fila que es el total del cuadro (3).
-#   fila_total: TEXTO la fila que es el total del cuadro (no un valor de `fila`)
 II-5.1.1:                        # matrícula y docentes de terciaria no universitaria, según institución
   fila: Institución
   valores: &siglas                # filas que son siglas: sin esto, la regla las escribe «Ucu», «Imes»
