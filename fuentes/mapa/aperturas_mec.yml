@@ -10,6 +10,7 @@
 #   valores: {TEXTO: "Dimensión: Valor"} valores que las reglas no conocen (también una fila); "Oferta: " vacío es
 #     un nivel que agrupa todo el cuadro (#379)
 #   totales: {ruta: SEGMENTO} el total de una medida, no del cuadro (#379)
+#   fila_total: TEXTO la fila que es el total del cuadro, no un valor de `fila` (#380)
 #   (en `dimensiones`, un encabezado puede abrir una lista de dimensiones, en orden: #379)
 
 # II-1: primera infancia e inicial
@@ -215,3 +216,186 @@ II-4.2.14:                       # rendimiento media superior general: en 2024 l
   grupos:                         # respuesta 4 en #379: la forma de 2024 (por administración y sexo) es otra familia
     "TOTAL/": "encabezado de 2024"
     "FORMA DE ADMINISTRACIÓN/": "encabezado de 2024"
+
+# II-5 a II-8: terciaria no universitaria, formación en educación, universitaria y educación no formal (M14.3c,
+# #380). Respuestas del mantenedor en #380: la jerarquía de la «Oferta» va en `valores` con « › » y un segmento que el
+# registro nombra entero gana sobre la regla «TOTAL…» (1); en una fila con «/», la parte que está en `medidas` es la
+# medida (2); `fila_total` es la fila que es el total del cuadro (3).
+#   fila_total: TEXTO la fila que es el total del cuadro (no un valor de `fila`)
+II-5.1.1:                        # matrícula y docentes de terciaria no universitaria, según institución
+  fila: Institución
+  valores: &siglas                # filas que son siglas: sin esto, la regla las escribe «Ucu», «Imes»
+    DGETP: "Institución: DGETP"
+    IMES: "Institución: IMES"
+    IPES: "Institución: IPES"
+    UCU: "Institución: UCU"
+    UTEC: "Institución: UTEC"
+    UDELAR: "Institución: UdelaR"
+    AUDEPP: "Institución: AUDEPP"
+    FLACSO: "Institución: FLACSO"
+    CEDIIAP: "Institución: CEDIIAP"
+    IUCEDDU: "Institución: IUCEDDU"
+    INAU – CENFORES: "Institución: INAU – CENFORES"
+  medidas: [DOCENTES, MATRÍCULA]
+  totales:
+    TOTAL DOCENTES: DOCENTES
+    TOTAL MATRÍCULA: MATRÍCULA
+II-5.2.1: &ime_institucion       # ingresados, matriculados y egresados, según institución
+  fila: Institución
+  valores: *siglas
+  medidas: [INGRESADOS, MATRICULADOS, EGRESADOS]
+II-5.2.2: *ime_institucion
+II-5.3.1: &horas_institucion     # personal académico por carga horaria y sexo, según institución
+  fila: Institución
+  valores: *siglas
+  dimensiones: {HORAS SEMANALES: Carga horaria}
+II-5.3.2: *horas_institucion
+II-6.1.1:                        # «TOTAL» es la matrícula; «DOCENTES», el personal docente: dos medidas
+  medidas: [TOTAL, DOCENTES]
+II-6.2.1:                        # ingresados, matriculados y egresados por carrera (sin sexo)
+  dimensiones: {CARRERA: Carrera}
+  medidas: [Ingr., Matr., Egr.]
+II-6.2.2: *ime_institucion
+II-6.2.3:
+  fila: Especialidad
+  medidas: [INGRESADOS, MATRICULADOS, EGRESADOS]
+II-6.3.1: {medidas: [Cantidad de Docentes, Cantidad de Horas]}
+II-6.3.2:                        # docentes de formación en educación por carga horaria y sexo, según formación
+  fila: Formación
+  fila_total: CENFORES -INAU     # respuesta 3 en #380: es la fila del total del cuadro
+  dimensiones: {HORAS SEMANALES: Carga horaria}
+II-6.3.3: {medidas: [ESTUDIANTES INGRESADOS, ESTUDIANTES MATRICULADOS]}
+II-7.1.1:                        # grado por sexo según forma de administración
+  fila: Administración
+  medidas: [INGRESO, MATRÍCULA, EGRESO]
+  valores: &adm_filas
+    PRIVADO: "Administración: Privada"
+    PÚBLICO: "Administración: Pública"
+  aparte:
+    "MATRÍCULA/TOTAL con sin sexo": "otra forma del total de la matrícula (incluye a quienes no declaran sexo)"
+II-7.1.2:                        # posgrado por sexo según forma de administración
+  fila: Administración
+  medidas: [INGRESO, MATRÍCULA, EGRESO]
+  valores: *adm_filas
+  aparte:
+    "MATRÍCULA/SEXO/M con UdelaR censo 2012": "otra forma de la matrícula: la UdelaR con su censo de 2012"
+    "MATRÍCULA/SEXO/V con UdelaR censo 2012": "otra forma de la matrícula: la UdelaR con su censo de 2012"
+    "MATRÍCULA/TOTAL con UdelaR censo 2012": "otra forma de la matrícula: la UdelaR con su censo de 2012"
+II-7.2.1: &ime_universidad       # ingresados, matriculados y egresados, según institución
+  fila: Institución
+  valores: *siglas
+  medidas: [INGRESO, MATRÍCULA, EGRESO]
+II-7.2.2: *ime_universidad
+II-7.2.3: *ime_universidad
+II-7.2.4:                        # respuesta 2 en #380: «UDELAR/Ingresados Grado» es institución y medida
+  fila: Institución
+  medidas: [Ingresados Grado, Matrícula Grado, Ingresados Posgrado, Matrícula Posgrado]
+  dimensiones: {ORIGEN DE LOS ESTUDIANTES: Origen}
+  valores:
+    <<: *siglas
+    Total Uruguay: "Origen: Uruguay"   # Montevideo más Interior: no es el total del cuadro
+II-7.2.5: *ime_universidad
+II-7.2.6: *ime_universidad
+II-7.2.7: *ime_universidad
+II-7.2.8:                        # respuesta 1 en #380: la jerarquía de instituciones, en la «Oferta»
+  valores:
+    Total Universidades: "Oferta: Universidades"
+    Universidades Públicas: "Oferta: Universidades › Públicas"
+    UdelaR: "Oferta: Universidades › Públicas › UdelaR"
+    UTEC: "Oferta: Universidades › Públicas › UTEC"
+    Universidades Privadas: "Oferta: Universidades › Privadas"
+    Univ Católica del Uruguay: "Oferta: Universidades › Privadas › Univ Católica del Uruguay"
+    Univ ORT Uruguay: "Oferta: Universidades › Privadas › Univ ORT Uruguay"
+    Univ de la Empresa: "Oferta: Universidades › Privadas › Univ de la Empresa"
+    Univ de Montevideo: "Oferta: Universidades › Privadas › Univ de Montevideo"
+    Univ CLAEH: "Oferta: Universidades › Privadas › Univ CLAEH"
+    Total Institutos Universitarios: "Oferta: Institutos universitarios"
+    IU Autónomo del Sur: "Oferta: Institutos universitarios › IU Autónomo del Sur"
+    IU Asoc Cristiana de Jóvenes: "Oferta: Institutos universitarios › IU Asoc Cristiana de Jóvenes"
+    IU CLAEH: "Oferta: Institutos universitarios › IU CLAEH"
+    IU Monseñor Mariano Soler: "Oferta: Institutos universitarios › IU Monseñor Mariano Soler"
+    IU Asoc Psico del Uruguay-APU: "Oferta: Institutos universitarios › IU Asoc Psico del Uruguay-APU"
+    IU Crandon: "Oferta: Institutos universitarios › IU Crandon"
+    IU San Francisco de Asis: "Oferta: Institutos universitarios › IU San Francisco de Asis"
+    IU Bios: "Oferta: Institutos universitarios › IU Bios"
+    IU Maldonado-Punta del Este: "Oferta: Institutos universitarios › IU Maldonado-Punta del Este"
+    Fundación Politécnico Punta del Este: "Oferta: Institutos universitarios › Fundación Politécnico Punta del Este"
+    IU CEDIIAP: "Oferta: Institutos universitarios › IU CEDIIAP"
+    IUCEDDU: "Oferta: Institutos universitarios › IUCEDDU"
+    IPES: "Oferta: Institutos universitarios › IPES"
+    Instituto Universitario Elbio Fernández: "Oferta: Institutos universitarios › Instituto Universitario Elbio Fernández"
+    Facultad Latinoamericana de Ciencias Sociales (FLACSO): "Oferta: Institutos universitarios › FLACSO"
+    Centro Uno: "Oferta: Institutos universitarios › Centro Uno"
+    AUDEPP: "Oferta: Institutos universitarios › AUDEPP"
+    Total Área Seguridad y Defensa: "Oferta: Área seguridad y defensa"
+    Escuela Nacional de Policía: "Oferta: Área seguridad y defensa › Escuela Nacional de Policía"
+    Instituto Militar de Estudios Superiores (IMES): "Oferta: Área seguridad y defensa › IMES"
+    Escuela Naval: "Oferta: Área seguridad y defensa › Escuela Naval"
+    CALEN: "Oferta: Área seguridad y defensa › CALEN"
+    Escuela de Guerra Naval: "Oferta: Área seguridad y defensa › Escuela de Guerra Naval"
+II-7.3.1:                        # docentes y no docentes por carga horaria y sexo, según institución
+  fila: Institución
+  dimensiones: {CARGA HORARIA SEMANAL: Carga horaria}
+  valores: *siglas
+II-8.1.1:                        # técnica para jóvenes y adultos por grandes áreas y sexo, según tipo de curso
+  fila: Tipo de curso
+  dimensiones: {GRANDES ÁREAS: Gran área}
+II-8.1.2:                        # técnica para jóvenes y adultos por edad, según tipo de curso
+  fila: Tipo de curso
+  valores:
+    11 años: "Edad: 11 años"
+    12 años: "Edad: 12 años"
+    13 años: "Edad: 13 años"
+    14 años: "Edad: 14 años"
+    15 años: "Edad: 15 años"
+    16 años: "Edad: 16 años"
+    17 años: "Edad: 17 años"
+    18 años: "Edad: 18 años"
+    19 años: "Edad: 19 años"
+    20 años: "Edad: 20 años"
+    21 años: "Edad: 21 años"
+    22 años: "Edad: 22 años"
+    23 años: "Edad: 23 años"
+    24 años: "Edad: 24 años"
+    20 a 24 años: "Edad: 20 a 24 años"
+    25 a 29 años: "Edad: 25 a 29 años"
+    30 y más años: "Edad: 30 y más años"
+II-8.1.4: {fila: Área de estudio}  # «… según áreas y sectores de estudio»
+II-8.1.5: {medidas: [INGRESADOS, MATRICULADOS, EGRESADOS]}   # CECAP, sin filas
+II-8.1.6: {medidas: [EGRESO ANTICIPADO, DESVINCULADOS]}
+II-8.1.7: *ime_institucion
+II-8.2.1:
+  medidas: [DOCENTES]
+  totales: {TOTAL DOCENTES: DOCENTES}
+II-8.3.1:                        # cursos, matrícula y docentes de COCAP según área de conocimiento
+  fila: Área de conocimiento
+  medidas: [CANTIDAD, HORAS, ESTUDIANTES MATRICULADOS, DOCENTES, FUNCIONARIOS]
+  valores:                        # «RECURSOS HUMANOS/DOCENTES/M»: el sexo va sin su encabezado
+    RECURSOS HUMANOS: "Oferta: "
+    M: "Sexo: Mujeres"
+    V: "Sexo: Varones"
+    SD: &sin_dato "Sexo: Sin dato"
+II-8.4.1:                        # matrícula de los cursos del Ministerio de Defensa Nacional según área de conocimiento
+  fila: Área de conocimiento
+  medidas: [MATRÍCULA, DOCENTES]
+  totales: {TOTAL: MATRÍCULA}     # «TOTAL» es el de la matrícula (2023–2024)
+  valores:
+    PRIVADO TOTAL: "Administración: Privada"   # filas de 2020–2022
+    PÚBLICO TOTAL: "Administración: Pública"
+    SD: *sin_dato
+  grupos:
+    "RELEVAMIENTO NO FORMAL/": "relevamiento no formal"
+II-8.4.2:
+  fila: Curso
+  medidas: [INGRESO, MATRÍCULA, EGRESO]
+  valores: {SD: *sin_dato}
+  grupos:
+    "RELEVAMIENTO NO FORMAL/": "relevamiento no formal"
+II-8.4.3:
+  fila: Área de conocimiento
+  medidas: [MATRÍCULA]
+  totales: {TOTAL: MATRÍCULA}
+  valores: {SD: *sin_dato}
+II-8.4.4:
+  fila: Curso
+  medidas: [INGRESO, MATRÍCULA, EGRESO]
