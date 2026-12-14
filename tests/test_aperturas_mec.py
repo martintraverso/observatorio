@@ -242,6 +242,16 @@ def test_el_registro_del_repo_cubre_los_capitulos_y_el_mapa_conserva_lo_suyo():
     entradas, _ = w.leer_registro_mapa()
     for codigo in set(f) & set(entradas):
         assert (f[codigo]["familia"], f[codigo]["apertura"]) == (entradas[codigo]["familia"], entradas[codigo]["apertura"])
+    # en una familia con indicadores del mapa, una dimensión que solo traen las reglas tiene más de un valor (si no,
+    # «Ver por» no la muestra y ese indicador queda inalcanzable: «Oferta» por «Tipo de curso», revisión de #379)
+    del_mapa = {e["familia"] for e in entradas.values()}
+    valores = defaultdict(set)
+    for codigo, e in f.items():
+        if e["familia"] in del_mapa:
+            for p in e["apertura"]:
+                valores[(e["familia"], p["dimension"])].add(p["valor"])
+    assert not [c for c, e in f.items() if c not in entradas and e["familia"] in del_mapa
+                and any(len(valores[(e["familia"], p["dimension"])]) == 1 for p in e["apertura"])]
 
 
 def test_ac_v61_en_cada_educacion_json(web, modo):

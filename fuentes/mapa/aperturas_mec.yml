@@ -5,8 +5,12 @@
 #   medidas: [SEGMENTO, …] segmentos sin encabezado que son una medida (una familia cada una)
 #   grupos: {prefijo de ruta: nombre} rutas con otra forma del encabezado (p. ej. la de un año): otra familia
 #     (sus códigos son otros; nunca se unen dos series)
-#   aparte: {ruta: motivo} columnas que no se sabe qué miden o que repiten otra: su propia familia, nunca una
-#     apertura (ninguna columna se descarta)
+#   aparte: {ruta o patrón de código «edu_…*»: motivo} columnas que no se sabe qué miden o que repiten otra: su
+#     propia familia, nunca una apertura (ninguna columna se descarta); por código conserva la apertura de su ruta
+#   valores: {TEXTO: "Dimensión: Valor"} valores que las reglas no conocen (también una fila); "Oferta: " vacío es
+#     un nivel que agrupa todo el cuadro (#379)
+#   totales: {ruta: SEGMENTO} el total de una medida, no del cuadro (#379)
+#   (en `dimensiones`, un encabezado puede abrir una lista de dimensiones, en orden: #379)
 
 # II-1: primera infancia e inicial
 II-1.2.5: {fila: Edad}           # «… por forma de administración según edad»
@@ -188,7 +192,20 @@ II-4.2.9:                        # sexto grado privada por opción
     TODOS LOS PLANES OPCIÓN SEXTO GRADO: Opción
     OTROS (*): Opción
 II-4.2.13:                       # rendimiento técnica media superior pública por tipo de curso y sexo
-  dimensiones: *dgetp_por_curso
+  # «Tipo de curso», con los valores del mapa (fuentes/mapa/indicadores.yml): sus tasas son de las mismas familias
+  dimensiones:
+    TIPO DE CURSO: Tipo de curso
+  valores:
+    BACHILLERATO FIGARI: "Tipo de curso: Bachillerato Figari"
+    BACHILLERATO PROFESIONAL: "Tipo de curso: Bachillerato profesional"
+    BACHILLERATO TÉCNICO PROFESIONAL: "Tipo de curso: Bachillerato técnico profesional"
+    BACHILLERATO TECNOLÓGICO PROFESIONAL: "Tipo de curso: Bachillerato tecnológico profesional"
+    BACHILLERATO TECNOLÓGICO: "Tipo de curso: Bachillerato tecnológico"
+    CURSO TÉCNICO: "Tipo de curso: Curso técnico"
+    E. M. P. ESPECIALIZACIÓN: "Tipo de curso: EMP especialización"
+    EDUCACIÓN MEDIA PROFESIONAL: "Tipo de curso: Educación media profesional"
+    EDUCACIÓN MEDIA TECNOLÓGICA FINEST: "Tipo de curso: EMT FINEST"
+    EDUCACIÓN MEDIA TECNOLÓGICA: "Tipo de curso: Educación media tecnológica"
   grupos:                         # respuesta 4 en #379: la forma de 2024 (con sexo) es otra familia
     "RENDIMIENTO/PROMOVIDO/": "encabezado de 2024"
     "RENDIMIENTO/NO PROMOVIDO/": "encabezado de 2024"
