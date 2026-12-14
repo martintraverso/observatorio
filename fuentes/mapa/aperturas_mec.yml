@@ -24,3 +24,177 @@ II-2.2.12:                       # «Rendimiento escolar … según grado»
 II-2.2.17:
   aparte:
     "PÚBLICA/SEXO/M": "no coincide con «Mujer» ningún año (en cada departamento repite el mismo valor los cinco años): #381"
+
+# II-3 y II-4: media básica y media superior (M14.3b, #379). Respuestas del mantenedor en #379: «TOTAL <valor>» es esa
+# apertura (regla); «Plan» es una dimensión del registro; `totales` ata un total a su medida; `grupos` por forma del
+# encabezado.
+#   valores: {TEXTO: "Dimensión: Valor"} textos de este cuadro que son un valor de una dimensión (con «Oferta: …», el
+#     segmento es «Oferta» aunque un encabezado corrido espere otro valor)
+#   totales: {ruta: SEGMENTO} el total de la medida SEGMENTO (que va en `medidas`)
+II-3.1.1: &establecimientos_media     # establecimientos por modalidad y forma de administración
+  valores: &modalidades
+    DGES: "Modalidad: DGES"
+    DGEIP: "Modalidad: DGEIP"
+    DGETP: "Modalidad: DGETP"
+    # bajo «DGETP/FORMA DE ADMINISTRACIÓN» el MEC pone la oferta, no la administración (pública desde 2023: «TOTAL
+    # PÚBLICOS/Escuelas…»)
+    ESCUELAS DE CBT Y TÉCNICA: "Oferta: Escuelas de CBT y Técnica"
+    REPARTICIONES: "Oferta: Reparticiones"
+  aparte:
+    "MODALIDAD/FORMA DE ADMINISTRACIÓN/TOTAL ESCUELAS DE CBT Y TÈCNICA": "total de la DGETP con el encabezado de 2020–2022, que lo deja fuera de DGETP"
+    "MODALIDAD/FORMA DE ADMINISTRACIÓN/Escuelas de CBT y Técnica": "2023: el encabezado la deja fuera de DGETP y no dice si es pública o privada"
+    edu_ii_3_1_1_total_general_sin_privados: "total general de 2020–2022, sin los privados de la DGETP (otro concepto que el de 2023–2024)"
+II-3.1.2: {valores: *modalidades}
+II-4.1.1:
+  <<: *establecimientos_media
+  aparte:
+    "MODALIDAD/TOTAL GENERAL": "total general con el encabezado de 2020–2022 (desde 2023, «TOTAL GENERAL»)"
+    "MODALIDAD/DGETP/FORMA DE ADMINISTRACIÓN/TOTAL ESCUELAS DE CBT Y TÉCNICA": "total de la DGETP con el encabezado de 2020–2022 (desde 2023, «MODALIDAD/DGETP/TOTAL ESCUELAS…»)"
+II-3.2.1: &matricula_por_grado_y_areas   # «… por grado según grandes áreas y forma de administración»
+  fila: Turno
+  valores:
+    MEDIA BÁSICA PÚBLICA: "Administración: Pública"
+    MEDIA BÁSICA PRIVADA: "Administración: Privada"
+    MEDIA SUPERIOR PÚBLICA: "Administración: Pública"
+    MEDIA SUPERIOR PRIVADA: "Administración: Privada"
+II-3.2.2:                        # DGETP media básica tecnológica por forma de administración, tipo de curso y sexo
+  dimensiones: &dgetp_por_curso
+    TOTAL POR SEXO: Sexo
+    TIPO DE CURSO: Oferta          # 2020–2022; desde 2023 el tipo de curso va sin encabezado, como «Oferta»
+  valores: &sexo_sin_encabezado
+    M: "Sexo: Mujeres"
+    V: "Sexo: Varones"
+    "FORMACIÓN PROFESIONAL BÁSICA PLAN: 2007": "Oferta: Formación profesional básica (plan 2007)"
+  aparte:
+    edu_ii_3_2_2_total_sin_privados: "total de 2020–2022, sin la privada (otro concepto que el de 2023–2024)"
+    "PRIVADA/TOTAL": "2023–2024: es el total de la educación básica integrada privada (la columna antes de «EDUCACION BASICA INTEGRADA»), igual a «TOTAL PRIVADA»"
+II-3.2.3: {valores: *sexo_sin_encabezado}   # «TOTAL/M»
+II-3.2.10: {valores: *sexo_sin_encabezado}  # rendimiento DGETP por tipo de curso: «FORMACIÓN PROFESIONAL BÁSICA Plan: 2007»
+II-3.2.7:                        # DGETP media básica por forma de administración, tipo de curso y sexo según edad
+  fila: Edad
+  dimensiones: *dgetp_por_curso
+  valores: *sexo_sin_encabezado
+  grupos:
+    "Sexo/": "encabezado de 2021–2022 (desde 2023, «TOTAL POR SEXO»)"
+  aparte:
+    "edu_ii_3_2_7_total_sin_privados__*": "total de 2020–2022, sin la privada (otro concepto que el de 2023–2024)"
+    "PRIVADA/TOTAL": "2023–2024: es el total de la educación básica integrada privada, igual a «TOTAL PRIVADA» (como en II-3.2.2)"
+    "TIPO DE CURSO/ARTICULACIÓN EDUCACIÓN MEDIA BÁSICA": "2020: el total del tipo de curso con el encabezado de ese año (2021–2022: «…/Total»)"
+    "TIPO DE CURSO/C.B.T. AGRARIO": "2020: el total del tipo de curso con el encabezado de ese año (2021–2022: «…/Total»)"
+    "TIPO DE CURSO/CICLO BÁSICO TECNOLÓGICO": "2020: el total del tipo de curso con el encabezado de ese año (2021–2022: «…/Total»)"
+    "TIPO DE CURSO/FORMACIÓN PROFESIONAL BÁSICA Plan: 2007": "2020: el total del tipo de curso con el encabezado de ese año (2021–2022: «…/Total»)"
+    "TIPO DE CURSO/PROGRAMA CENTROS EDUC. COMUNITARIOS": "2020: el total del tipo de curso con el encabezado de ese año (2021–2022: «…/Total»)"
+II-3.2.8:                        # DGETP media básica por forma de administración, tipo de curso y sexo según área
+  fila: Área de conocimiento
+  dimensiones: *dgetp_por_curso
+  valores: *sexo_sin_encabezado
+II-3.2.9: &matricula_general_por_edad   # media general por forma de administración, grado y sexo según edad
+  fila: Edad
+  valores:                        # el grado va sin su encabezado
+    PRIMERO: "Grado: 1.º"
+    SEGUNDO: "Grado: 2.º"
+    TERCERO: "Grado: 3.º"
+    CUARTO: "Grado: 4.º"
+    QUINTO: "Grado: 5.º"
+    SEXTO: "Grado: 6.º"
+II-3.3.2: &docentes_dgetp        # personal docente de la DGETP por tipo de curso según género
+  fila: Tipo de curso
+  dimensiones: {GÉNERO: Género}   # 2023–2024 (con «Trans»); 2020–2022, «SEXO»
+II-3.4.1: &grupos_media           # grupos comparados con el total de grupos (respuesta 3 en #379: tres medidas)
+  fila: Turno
+  valores:
+    MEDIA BÁSICA PÚBLICA: "Administración: Pública"
+    MEDIA BÁSICA PRIVADA: "Administración: Privada"
+    MEDIA SUPERIOR PÚBLICA: "Administración: Pública"
+    MEDIA SUPERIOR PRIVADA: "Administración: Privada"
+    EDUCACIÓN MEDIA SUPERIOR PÚBLICA: "Administración: Pública"
+    EDUCACIÓN MEDIA SUPERIOR PRIVADA: "Administración: Privada"
+  medidas:
+    - Grupos en Educación Media Básica General
+    - Promedio alumnos por grupo de Media Básica
+    - Total de grupos en Educación Media General
+    - Grupos en Educación Media Superior General
+    - Promedio de alumnos por grupo de Media Superior
+    - Total de Grupos en Educación Media General
+II-3.3.1: &docentes_dges          # personal docente y horas docentes de la DGES por titulación según asignatura
+  fila: Asignatura
+  medidas: [PERSONAL DOCENTE, HORAS DOCENTES]
+  totales:                        # respuesta 3 en #379
+    TOTAL DOCENTES: PERSONAL DOCENTE
+    TOTAL HORAS: HORAS DOCENTES
+  valores:
+    TITULADOS: "Titulación: Titulados"
+    NO TITULADOS: "Titulación: No titulados"
+II-4.3.1: *docentes_dges
+II-4.3.2: *docentes_dgetp
+II-4.4.1: *grupos_media
+II-4.2.1: *matricula_por_grado_y_areas
+II-4.2.12: *matricula_general_por_edad
+II-4.2.2:                        # DGETP media superior tecnológica por forma de administración, tipo de curso y sexo
+  dimensiones: *dgetp_por_curso
+  valores: *sexo_sin_encabezado
+  aparte:
+    "edu_ii_4_2_2_total*_sin_privados": "totales de 2020–2022 (y por sexo), sin la privada (otro concepto que el de 2023–2024)"
+II-4.2.3:                        # DGETP media superior por forma de administración, tipo de curso y sexo según edad
+  fila: Edad
+  dimensiones: *dgetp_por_curso
+  valores:
+    <<: *sexo_sin_encabezado
+    EDUCACIÓN MEDIA SUPERIOR TECNOLÓGICA: "Oferta: "   # 2020–2022: agrupa todo el cuadro
+  grupos:
+    "Sexo/": "encabezado de 2021–2022 (desde 2023, «TOTAL/MUJER»)"
+  aparte:
+    "edu_ii_4_2_3_total_sin_privados__*": "total de 2020–2022, sin la privada (otro concepto que el de 2023–2024)"
+    "TIPO DE CURSO/EDUCACIÓN MEDIA SUPERIOR TECNOLÓGICA/CURSO TÉCNICO": "2020: el total del tipo de curso con el encabezado de ese año (2021–2022: «…/Total»)"
+    "TIPO DE CURSO/EDUCACIÓN MEDIA SUPERIOR TECNOLÓGICA/E. M. P. ESPECIALIZACIÓN": "2020: el total del tipo de curso con el encabezado de ese año (2021–2022: «…/Total»)"
+    "TIPO DE CURSO/EDUCACIÓN MEDIA SUPERIOR TECNOLÓGICA/EDUCACIÓN MEDIA PROFESIONAL": "2020: el total del tipo de curso con el encabezado de ese año (2021–2022: «…/Total»)"
+    "TIPO DE CURSO/EDUCACIÓN MEDIA SUPERIOR TECNOLÓGICA/EDUCACIÓN MEDIA TECNOLÓGICA": "2020: el total del tipo de curso con el encabezado de ese año (2021–2022: «…/Total»)"
+II-4.2.4:                        # DGETP media superior tecnológica por forma de administración, tipo de curso y sexo según área
+  fila: Área de conocimiento
+  dimensiones: *dgetp_por_curso
+  valores:
+    <<: *sexo_sin_encabezado
+    EDUCACIÓN MEDIA SUPERIOR TECNOLÓGICA: "Oferta: "   # 2020–2022: agrupa todo el cuadro
+  aparte:
+    "edu_ii_4_2_4_total_sin_privados__*": "total de 2020–2022, sin la privada (otro concepto que el de 2023–2024)"
+II-4.2.6:                        # quinto grado pública por plan y orientación (respuesta 2 en #379: «Plan», una dimensión)
+  dimensiones:
+    ORIENTACIÓN PLAN: [Plan, Orientación]
+  valores: &planes
+    "94": "Plan: 1994"
+    REFORMULACIÓN 2006: "Plan: 2006"
+    R E F O R M U L A C I Ó N 2006: "Plan: 2006"
+    PLAN 94: "Plan: 1994"            # «TOTAL PLAN 94»: el total de ese plan
+    PLAN 06: "Plan: 2006"
+    PLAN REF. 06: "Plan: 2006"
+II-4.2.7:                        # quinto grado privada por orientación
+  dimensiones:
+    ORIENTACIÓN PLANES 94+2006: Orientación
+    ORIENTACIÓN PLANES 86+93+2006: Orientación
+    OTROS (*): Orientación
+  valores:
+    QUINTO GRADO DE EDUCACIÓN MEDIA GENERAL: "Oferta: "   # agrupa todo el cuadro
+  grupos:                         # respuesta 4 en #379: otra forma del encabezado, otra familia
+    "QUINTO GRADO DE EDUCACIÓN MEDIA GENERAL/ORIENTACIÓN Planes 86+93+2006/": "planes 86, 93 y 2006 (2020)"
+    "QUINTO GRADO DE EDUCACIÓN MEDIA GENERAL/OTROS (*)/": "planes 86, 93 y 2006 (2020)"
+II-4.2.8:                        # sexto grado pública por plan y opción
+  dimensiones:
+    O P C I Ó N P L A N: [Plan, Opción]
+  valores:
+    <<: *planes
+    SEXTO GRADO: "Oferta: "          # agrupa todo el cuadro
+II-4.2.9:                        # sexto grado privada por opción
+  dimensiones:
+    TODOS LOS PLANES OPCIÓN SEXTO GRADO: Opción
+    OTROS (*): Opción
+II-4.2.13:                       # rendimiento técnica media superior pública por tipo de curso y sexo
+  dimensiones: *dgetp_por_curso
+  grupos:                         # respuesta 4 en #379: la forma de 2024 (con sexo) es otra familia
+    "RENDIMIENTO/PROMOVIDO/": "encabezado de 2024"
+    "RENDIMIENTO/NO PROMOVIDO/": "encabezado de 2024"
+    "TIPO DE CURSO/": "encabezado de 2024"
+II-4.2.14:                       # rendimiento media superior general: en 2024 la medida va sin «RENDIMIENTO»
+  medidas: [PROMOVIDO, NO PROMOVIDO]
+  grupos:                         # respuesta 4 en #379: la forma de 2024 (por administración y sexo) es otra familia
+    "TOTAL/": "encabezado de 2024"
+    "FORMA DE ADMINISTRACIÓN/": "encabezado de 2024"

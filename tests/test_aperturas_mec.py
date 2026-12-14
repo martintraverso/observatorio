@@ -1,4 +1,4 @@
-"""M14.3a (#378, AC-V61; D-M14.7 a D-M14.9): familia y apertura de los indicadores de educación."""
+"""M14.3a (#378) y M14.3b (#379), AC-V61; D-M14.7 a D-M14.9: familia y apertura de los indicadores de educación."""
 
 import json
 import sys
@@ -138,7 +138,100 @@ def test_registro_aparte_nunca_descarta():
     assert s["m2"] == {"familia": "m2", "apertura": []} and s["m"]["familia"] == "t"
 
 
-def test_el_registro_del_repo_cubre_ii_1_y_ii_2_y_el_mapa_conserva_lo_suyo():
+# --- M14.3b (#379): las reglas y claves del registro que piden II-3 y II-4 ---
+
+@pytest.mark.parametrize("ruta, apertura", [
+    # respuesta 1 en #379: «TOTAL <valor conocido>» es esa apertura, no un total
+    ("TOTAL PRIVADOS", [par("Administración", "Privada")]),
+    ("TOTAL LICEOS PÚBLICOS", [par("Administración", "Pública")]),
+    # …salvo que esa dimensión ya esté en la ruta: entonces es el total de lo anterior
+    ("FORMA DE ADMINISTRACIÓN/PÚBLICA/Total Público", [par("Administración", "Pública")]),
+    # «SEXO/T»: el total de sexo; «RENDIMIENTO/<medida>» no deja par
+    ("SEXO/T", []),
+    ("RENDIMIENTO/Promovido/SEXO/Mujer", [par("Sexo", "Mujeres")]),
+    ("RURAL", [par("Área", "Rural")]),
+])
+def test_rutas_leidas_ii_3_y_ii_4(ruta, apertura):
+    assert am.analizar(ruta, None, {})[1] == apertura
+
+
+def test_rendimiento_separa_medidas_sin_importar_mayusculas():
+    assert am.analizar("RENDIMIENTO/No Promovido", None, {})[0] == am.analizar("RENDIMIENTO/No promovido", None, {})[0]
+    assert am.analizar("RENDIMIENTO/Promovido", None, {})[0] != am.analizar("RENDIMIENTO/No promovido", None, {})[0]
+
+
+def test_registro_plan_como_dimension_y_lista_de_dimensiones():
+    # respuesta 2 en #379: «Plan» es una dimensión; «TOTAL PLAN 94» es Plan: 1994; un encabezado abre dos dimensiones
+    reg = {"II-9.9.9": {"dimensiones": {"ORIENTACIÓN PLAN": ["Plan", "Orientación"]},
+                        "valores": {"94": "Plan: 1994", "PLAN 94": "Plan: 1994", "REFORMULACIÓN 2006": "Plan: 2006"}}}
+    s, err = am.familias([
+        fila("t", "TOTAL GENERAL"), fila("p94", "TOTAL PLAN 94"),
+        fila("b", "ORIENTACIÓN PLAN / 94/2º B"), fila("art", "ORIENTACIÓN PLAN / REFORMULACIÓN 2006/DivArt"),
+    ], reg)
+    assert err == []
+    assert s["p94"] == {"familia": "t", "apertura": [par("Plan", "1994")]}
+    assert s["b"]["apertura"] == [par("Plan", "1994"), par("Orientación", "2º B")]
+    assert s["art"]["apertura"] == [par("Plan", "2006"), par("Orientación", "DivArt")]
+
+
+def test_registro_valores_oferta_y_filas():
+    reg = {"fila": "Turno", "dimensiones": {"TIPO DE CURSO": "Oferta"}, "valores": {
+        "SEXTO GRADO": "Oferta: ",  # un nivel que agrupa todo el cuadro: no suma a la oferta
+        "MEDIA BÁSICA PÚBLICA": "Administración: Pública",
+        "FORMACIÓN PROFESIONAL BÁSICA PLAN: 2007": "Oferta: Formación profesional básica (plan 2007)"}}
+    _, a, _ = am.analizar("SEXTO GRADO/TOTAL Plan 94", None, reg)
+    assert a == []
+    _, a, _ = am.analizar("TOTAL", None, reg, fila="MEDIA BÁSICA PÚBLICA")
+    assert a == [par("Administración", "Pública")]  # la fila nombrada por el registro, no «Turno»
+    _, a, _ = am.analizar("TOTAL", None, reg, fila="Diurna")
+    assert a == [par("Turno", "Diurna")]
+    _, a, _ = am.analizar("TIPO DE CURSO/FORMACIÓN PROFESIONAL BÁSICA PLAN: 2007/Sexo/M", None, reg)
+    assert a == [par("Oferta", "Formación profesional básica (plan 2007)"), par("Sexo", "Mujeres")]
+
+
+def test_registro_valor_con_su_modalidad():
+    reg = {"valores": {"DGES": "Modalidad: DGES"}}
+    assert am.analizar("MODALIDAD/DGES/TOTAL PRIVADOS", None, reg)[1] == [
+        par("Modalidad", "DGES"), par("Administración", "Privada")]
+
+
+def test_tasa_con_periodo_en_el_nombre_es_la_misma_medida_que_sus_aperturas():
+    filas = [fila("edu_p", "RENDIMIENTO/Promovido"), fila("edu_pf", "FIGARI/RENDIMIENTO/Promovido"),
+             fila("edu_t", "", nombre="Tasa de promoción (2021–2023)", derivado=True, formula="edu_p / x"),
+             fila("edu_tf", "", nombre="Tasa de promoción — figari", derivado=True, formula="edu_pf / y")]
+    s, err = am.familias(filas, {})
+    assert err == [] and s["edu_tf"] == {"familia": "edu_t", "apertura": [par("Oferta", "Figari")]}
+
+
+def test_registro_totales_y_medidas():
+    # respuesta 3 en #379: «TOTAL DOCENTES» es el total de la medida «Personal docente», no de todo el cuadro
+    reg = {"II-9.9.9": {"medidas": ["PERSONAL DOCENTE", "HORAS DOCENTES"],
+                        "totales": {"TOTAL DOCENTES": "PERSONAL DOCENTE", "TOTAL HORAS": "HORAS DOCENTES"},
+                        "valores": {"TITULADOS": "Titulación: Titulados"}}}
+    s, err = am.familias([
+        fila("td", "TOTAL DOCENTES"), fila("pd_t", "PERSONAL DOCENTE/TITULADOS"),
+        fila("th", "TOTAL HORAS"), fila("hd_t", "HORAS DOCENTES/TITULADOS"),
+    ], reg)
+    assert err == []
+    assert s["pd_t"] == {"familia": "td", "apertura": [par("Titulación", "Titulados")]}
+    assert s["hd_t"] == {"familia": "th", "apertura": [par("Titulación", "Titulados")]}
+
+
+def test_registro_aparte_por_codigo_conserva_su_apertura():
+    # el total «sin privados» de 2020–2022 tiene la misma ruta que el de 2023–2024: aparte por patrón de código
+    reg = {"II-9.9.9": {"fila": "Edad", "aparte": {"edu_x_sin_privados__*": "otro concepto"}}}
+    filas = [fila("edu_x__10", "TOTAL", nombre="T: TOTAL — 10 años"),
+             fila("edu_x_sin_privados__10", "TOTAL", nombre="T: TOTAL — 10 años"),
+             fila("edu_x_sin_privados__11", "SEXO/M", nombre="T: SEXO/M — 11 años")]
+    s, err = am.familias(filas, reg)
+    assert err == []
+    assert s["edu_x_sin_privados__10"] == {"familia": "edu_x_sin_privados__10", "apertura": [par("Edad", "10 años")],
+                                           "sin_total": True}
+    assert s["edu_x_sin_privados__11"]["apertura"] == [par("Sexo", "Mujeres"), par("Edad", "11 años")]
+    assert s["edu_x__10"]["familia"] == "edu_x__10"
+
+
+def test_el_registro_del_repo_cubre_los_capitulos_y_el_mapa_conserva_lo_suyo():
     """Con el catálogo de indicadores del MEC (fixture o completo): ningún error en los capítulos cubiertos, y los
     indicadores del mapa con la familia y la apertura de fuentes/mapa/indicadores.yml."""
     salida = Path(__file__).resolve().parents[1] / "datos" / "salida" / "indicadores.parquet"

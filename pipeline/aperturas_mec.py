@@ -13,15 +13,22 @@ alcanzan (`fuentes/mapa/aperturas_mec.yml`), cada indicador recibe:
 
 Reglas:
 - un encabezado conocido seguido de su valor es un par (dimension, valor); «TOTAL…» como valor no agrega par;
-- un segmento que empieza con «TOTAL»/«Total» es el total de lo que viene antes: no agrega par;
-- «RENDIMIENTO ESCOLAR/<medida>» separa familias (una por medida: «Promovidos» y «No promovidos» son dos);
+- un segmento que empieza con «TOTAL»/«Total» es el total de lo que viene antes: no agrega par, salvo que lo que
+  sigue a «TOTAL» sea un valor conocido («TOTAL PRIVADOS», «TOTAL PLAN 94»): entonces es esa apertura, no un total
+  (#379, respuesta 1);
+- «RENDIMIENTO ESCOLAR/<medida>» o «RENDIMIENTO/<medida>» separa familias (una por medida: «Promovidos» y «No
+  promovidos» son dos);
 - una tasa calculada por el observatorio (`es_derivado`) es su propia medida;
 - los demás segmentos son la «Oferta».
 
-El registro, por cuadro, puede: nombrar dimensiones propias (`dimensiones: {ENCABEZADO: Dimensión}`), decir qué
+El registro, por cuadro, puede: nombrar dimensiones propias (`dimensiones: {ENCABEZADO: Dimensión}`, o una lista
+de dimensiones que el encabezado abre en orden), nombrar valores propios (`valores: {TEXTO: "Dimensión: Valor"}`,
+p. ej. «PLAN 94»: «Plan: 1994»; #379, respuesta 2), atar un total a su medida (`totales: {ruta: SEGMENTO}`, p. ej.
+«TOTAL DOCENTES»: «PERSONAL DOCENTE»; #379, respuesta 3), decir qué
 segmentos son medidas (`medidas: [SEGMENTO, …]`), la dimensión de las filas (`fila: Edad`), qué rutas forman
 otra familia por ser otra forma del encabezado (`grupos: {prefijo de ruta: nombre}`, p. ej. el de un solo año) y qué rutas quedan aparte, en su propia familia,
-porque no se sabe qué miden o repiten otra columna (`aparte: {ruta: motivo}`). Nunca se descarta una columna: una
+porque no se sabe qué miden o repiten otra columna (`aparte: {ruta o patrón de código: motivo}`; por código, la
+familia aparte conserva la apertura de la ruta). Nunca se descarta una columna: una
 repetida da «aperturas repetidas» hasta que el registro la deja aparte con su motivo.
 """
 
@@ -29,6 +36,7 @@ from __future__ import annotations
 
 import re
 from collections import defaultdict
+from fnmatch import fnmatchcase
 from pathlib import Path
 
 import yaml
@@ -38,7 +46,7 @@ from comun.registro import RAIZ
 REGISTRO = RAIZ / "fuentes" / "mapa" / "aperturas_mec.yml"
 # Capítulos del anuario ya revisados (M14.3a: II-1 y II-2; M14.3b, #379: II-3 y II-4; M14.3c, #380: II-5 a II-8). Los
 # indicadores de los demás todavía no llevan familia en la ficha (salvo los del mapa, que la traen de su registro).
-CUBIERTOS = ("II-1.", "II-2.")
+CUBIERTOS = ("II-1.", "II-2.", "II-3.", "II-4.")
 
 DIMENSIONES = {
     "FORMA DE ADMINISTRACIÓN": "Administración", "ADMINISTRACIÓN": "Administración", "SEXO": "Sexo",
@@ -47,7 +55,7 @@ DIMENSIONES = {
     "CATEGORÍA": "Categoría", "DISCAPACIDAD": "Discapacidad", "FUNCIÓN": "Función",
     "NIVEL EDUCATIVO ALCANZADO": "Nivel educativo alcanzado",
 }
-MEDIDAS = {"RENDIMIENTO ESCOLAR"}
+MEDIDAS = {"RENDIMIENTO ESCOLAR", "RENDIMIENTO"}  # «RENDIMIENTO/Promovido» en II-3 y II-4 (#379)
 VALORES = {"M": "Mujeres", "MUJER": "Mujeres", "MUJERES": "Mujeres", "V": "Varones", "VARÓN": "Varones",
            "VARONES": "Varones", "H": "Varones", "HOMBRE": "Varones", "HOMBRES": "Varones"}
 ORDINALES = {"primero": 1, "primer": 1, "segundo": 2, "tercero": 3, "tercer": 3, "cuarto": 4, "quinto": 5, "sexto": 6,
@@ -58,7 +66,13 @@ MEDIDAS_SUELTAS = {"PROMOVIDOS", "NO PROMOVIDOS"}
 # valores que dicen su dimensión aunque el MEC no ponga el encabezado
 VALOR_DIMENSION = {"PÚBLICA": "Administración", "PÚBLICO": "Administración", "PRIVADA": "Administración",
                    "PRIVADO": "Administración", "MUJER": "Sexo", "MUJERES": "Sexo", "VARÓN": "Sexo", "VARONES": "Sexo",
-                   "RURAL": "Área", "URBANA": "Área"}
+                   "RURAL": "Área", "URBANA": "Área",
+                   # #379: los subtotales «TOTAL PRIVADOS», «TOTAL LICEOS PÚBLICOS» (II-3.1.1, II-4.1.1)
+                   "PÚBLICOS": "Administración", "PRIVADOS": "Administración",
+                   "LICEOS PÚBLICOS": "Administración", "LICEOS PRIVADOS": "Administración"}
+# el valor de esos subtotales, como lo escribe el resto del anuario (y el mapa)
+VALOR_CANONICO = {"PÚBLICOS": "Pública", "PRIVADOS": "Privada", "LICEOS PÚBLICOS": "Pública",
+                  "LICEOS PRIVADOS": "Privada"}
 
 
 def es_total(seg: str) -> bool:
@@ -75,6 +89,19 @@ def valor(seg: str, dimension: str = "") -> str:
     if dimension == "Grado" and s.lower() in ORDINALES:
         return f"{ORDINALES[s.lower()]}.º"
     return s[:1] + s[1:].lower() if s.isupper() else s
+
+
+def _clave(seg: str) -> str:
+    """El segmento para comparar: sin espacios de más, sin el «*» de nota ni el punto final, en mayúsculas."""
+    return " ".join(seg.strip().rstrip("*.").split()).upper()
+
+
+def _par(conocido: tuple[str, str | None], clave: str, espera: list[str]) -> dict:
+    """El par de un valor conocido; si el encabezado esperaba esa dimensión, la consume."""
+    d, v = conocido
+    if espera and espera[0] == d:
+        espera.pop(0)
+    return {"dimension": d, "valor": v if v is not None else valor(clave, d)}
 
 
 def leer_registro(path: Path) -> dict:
@@ -94,33 +121,55 @@ def analizar(ruta: str, derivado: str | None, reg: dict, fila: str = "") -> tupl
     Los encabezados esperan su valor en orden: «FORMA DE ADMINISTRACIÓN/TIPO DE EDUCACIÓN/PÚBLICA/Común» cruza
     Administración: Pública y Tipo de educación: Común; un «TOTAL» consume el encabezado que espera."""
     dims = {**DIMENSIONES, **(reg.get("dimensiones") or {})}
-    medidas = MEDIDAS | set(reg.get("medidas") or [])
+    medidas = MEDIDAS | {_clave(m) for m in reg.get("medidas") or []}
+    # valores conocidos: {TEXTO: (dimensión, valor)}, los de siempre y los del registro («PLAN 94»: «Plan: 1994»)
+    conocidos = {k: (d, VALOR_CANONICO.get(k)) for k, d in VALOR_DIMENSION.items()}
+    del_registro = {_clave(k): tuple(v.split(": ", 1)) for k, v in (reg.get("valores") or {}).items()}
+    conocidos |= del_registro
     grupo = next((g for pre, g in (reg.get("grupos") or {}).items() if (ruta or "").startswith(pre)), "")
     # «Educador/a auxiliar», «Maestra/o»: la «/» del valor no separa segmentos
     ruta = re.sub(r"(?<=[a-záéíóúñ])/(?=(?:a|o|as|os)\b)", "\u2215", ruta or "")
     segs = [s.replace("\u2215", "/") for s in ruta.split("/") if s.strip()]
     pares, oferta, espera, medida, lugar = [], [], [], "", None
+    if total_de := (reg.get("totales") or {}).get(ruta.replace("\u2215", "/")):
+        medida, segs = valor(total_de), []  # «TOTAL DOCENTES» es el total de la medida «Personal docente»
     i = 0
     while i < len(segs):
-        seg, clave = segs[i], segs[i].strip().rstrip("*").strip().upper()
+        seg, clave = segs[i], _clave(segs[i])
+        resto = _clave(re.sub(r"^total\b", "", seg.strip(), flags=re.IGNORECASE)) if es_total(seg) else ""
         if clave in MEDIDAS and i + 1 < len(segs):  # «RENDIMIENTO ESCOLAR/PROMOVIDOS»
-            medida = "" if es_total(segs[i + 1]) else valor(segs[i + 1])
+            # «No Promovido» y «No promovido» son la misma medida
+            medida = "" if es_total(segs[i + 1]) else valor(segs[i + 1]).capitalize()
             i += 2
             continue
         if clave in medidas or clave in MEDIDAS_SUELTAS:  # el segmento mismo es la medida
             medida = valor(seg)
+        elif clave in dims and clave not in DIMENSIONES:  # del registro, aunque empiece con «TOTAL» («TOTAL POR SEXO»)
+            espera.extend([dims[clave]] if isinstance(dims[clave], str) else dims[clave])
+        elif clave == "T" and espera and espera[0] == "Sexo":  # «SEXO/T»: el total de sexo
+            espera.pop(0)
         elif es_total(seg) and (sexo := seg.strip().split(maxsplit=1)[-1].upper()) in VALORES:
             pares.append({"dimension": "Sexo", "valor": VALORES[sexo]})  # «TOTAL MUJERES»: no es un total
+        elif es_total(seg) and resto in conocidos and conocidos[resto][0] not in {"Oferta", *(p["dimension"] for p in pares)}:
+            # «TOTAL PRIVADOS», «TOTAL PLAN 94»: esa apertura (#379); «PÚBLICA/Total Público» sí es el total de lo anterior
+            pares.append(_par(conocidos[resto], resto, espera))
         elif es_total(seg):
             if espera:
                 espera.pop(0)
         elif clave in dims:
-            espera.append(dims[clave])
+            espera.extend([dims[clave]] if isinstance(dims[clave], str) else dims[clave])
+        elif clave in del_registro and del_registro[clave][0] == "Oferta":
+            # el registro dice que es «Oferta» aunque un encabezado espere su valor (un encabezado corrido del MEC)
+            if del_registro[clave][1]:  # «Oferta: » vacío: un nivel que agrupa todo el cuadro, no suma a la oferta
+                lugar = len(pares) if lugar is None else lugar
+                oferta.append(del_registro[clave][1])
+            if espera and espera[0] == "Oferta":
+                espera.pop(0)
+        elif clave in conocidos and (not espera or espera[0] == conocidos[clave][0] or clave in del_registro):
+            # «PRIVADA*/SEXO/Mujer», «TOTAL/Pública»: un valor conocido, con su encabezado o sin él
+            pares.append(_par(conocidos[clave], clave, espera))
         elif espera:
             d = espera.pop(0)
-            pares.append({"dimension": d, "valor": valor(seg, d)})
-        elif clave in VALOR_DIMENSION:  # «PRIVADA*/SEXO/Mujer», «TOTAL/Pública»: un valor conocido sin encabezado
-            d = VALOR_DIMENSION[clave]
             pares.append({"dimension": d, "valor": valor(seg, d)})
         else:
             lugar = len(pares) if lugar is None else lugar  # la «Oferta» va donde aparece en la ruta
@@ -128,7 +177,9 @@ def analizar(ruta: str, derivado: str | None, reg: dict, fila: str = "") -> tupl
         i += 1
     if oferta:
         pares.insert(lugar if lugar is not None else 0, {"dimension": "Oferta", "valor": SEPARADOR_OFERTA.join(oferta)})
-    if fila and not es_total(fila):
+    if fila and _clave(fila) in del_registro:  # una fila que el registro nombra («MEDIA BÁSICA PÚBLICA»)
+        pares.append(_par(del_registro[_clave(fila)], _clave(fila), []))
+    elif fila and not es_total(fila):
         dimension = reg.get("fila") or "Fila"
         pares.append({"dimension": dimension, "valor": valor(fila, dimension)})
     if derivado:
@@ -149,11 +200,19 @@ def familias(filas: list[dict], registro: dict) -> tuple[dict[str, dict], list[s
         (ruta, fila), derivado = origen[f["codigo"]], None
         if f.get("es_derivado") in (True, "True", "true"):
             # «Tasa de promoción … pública — área demográfica · rural» y su total «… pública (por área demográfica)»
-            derivado = re.sub(r"\s*\(por [^)]*\)$", "", (f.get("nombre") or f["codigo"]).split(" — ")[0])
+            # o «… pública (2021–2023)» (el período lo separa la forma del encabezado, `grupos`: #379)
+            derivado = re.sub(r"\s*\((?:por [^)]*|\d{4}(?:–\d{4})?)\)$", "",
+                              (f.get("nombre") or f["codigo"]).split(" — ")[0])
             numerador = re.search(r"\bedu_\w+", f.get("formula") or "")
             ruta, fila = origen.get(numerador.group(0) if numerador else "", (ruta, fila))
-        if ruta in (reg.get("aparte") or {}):  # una columna sin explicar: su propia familia, nunca una apertura
-            grupos[(f["cuadro"], f"aparte:{ruta}")].append((f["codigo"], [], False))
+        aparte = reg.get("aparte") or {}
+        # una columna sin explicar: su propia familia, nunca una apertura. Por ruta, o por código (patrón con «*»)
+        # cuando la ruta es la de otra serie («TOTAL» sin privados, de 2020–2022: #379)
+        por_codigo = next((k for k in aparte if k.startswith("edu_") and fnmatchcase(f["codigo"], k)), None)
+        if ruta in aparte or por_codigo:
+            # conserva su fila (la edad), y la apertura de su ruta si es otra serie con una ruta bien leída
+            _, apertura, _ = analizar(ruta if por_codigo else "", None, reg, fila)
+            grupos[(f["cuadro"], f"aparte:{por_codigo or ruta}")].append((f["codigo"], apertura, False))
             continue
         if fila and not reg.get("fila"):
             sin_fila.add(f["cuadro"])
