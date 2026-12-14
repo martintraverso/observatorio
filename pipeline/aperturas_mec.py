@@ -19,13 +19,17 @@ Reglas:
 - «RENDIMIENTO ESCOLAR/<medida>» o «RENDIMIENTO/<medida>» separa familias (una por medida: «Promovidos» y «No
   promovidos» son dos);
 - una tasa calculada por el observatorio (`es_derivado`) es su propia medida;
+- un segmento que el registro nombra entero en `valores` gana sobre la regla «TOTAL…» («Total Universidades»: «Oferta:
+  Universidades»), y un valor de «Oferta» puede traer su jerarquía con « › » (#380, respuesta 1);
+- en una fila con «/» («UDELAR/Ingresados Grado»), la parte que el registro lista en `medidas` es la medida (#380, 2);
+- un indicador sin cuadro (la serie nacional de matrícula, AC-V66) es su propia familia (#380, respuesta 4);
 - los demás segmentos son la «Oferta».
 
 El registro, por cuadro, puede: nombrar dimensiones propias (`dimensiones: {ENCABEZADO: Dimensión}`, o una lista
 de dimensiones que el encabezado abre en orden), nombrar valores propios (`valores: {TEXTO: "Dimensión: Valor"}`,
 p. ej. «PLAN 94»: «Plan: 1994»; #379, respuesta 2), atar un total a su medida (`totales: {ruta: SEGMENTO}`, p. ej.
 «TOTAL DOCENTES»: «PERSONAL DOCENTE»; #379, respuesta 3), decir qué
-segmentos son medidas (`medidas: [SEGMENTO, …]`), la dimensión de las filas (`fila: Edad`), qué rutas forman
+segmentos son medidas (`medidas: [SEGMENTO, …]`), la dimensión de las filas (`fila: Edad`), la fila que es el total del cuadro (`fila_total`; #380, 3.a), qué rutas forman
 otra familia por ser otra forma del encabezado (`grupos: {prefijo de ruta: nombre}`, p. ej. el de un solo año) y qué rutas quedan aparte, en su propia familia,
 porque no se sabe qué miden o repiten otra columna (`aparte: {ruta o patrón de código: motivo}`; por código, la
 familia aparte conserva la apertura de la ruta). Nunca se descarta una columna: una
@@ -44,9 +48,6 @@ import yaml
 from comun.registro import RAIZ
 
 REGISTRO = RAIZ / "fuentes" / "mapa" / "aperturas_mec.yml"
-# Capítulos del anuario ya revisados (M14.3a: II-1 y II-2; M14.3b, #379: II-3 y II-4; M14.3c, #380: II-5 a II-8). Los
-# indicadores de los demás todavía no llevan familia en la ficha (salvo los del mapa, que la traen de su registro).
-CUBIERTOS = ("II-1.", "II-2.", "II-3.", "II-4.")
 
 DIMENSIONES = {
     "FORMA DE ADMINISTRACIÓN": "Administración", "ADMINISTRACIÓN": "Administración", "SEXO": "Sexo",
@@ -144,6 +145,13 @@ def analizar(ruta: str, derivado: str | None, reg: dict, fila: str = "") -> tupl
             continue
         if clave in medidas or clave in MEDIDAS_SUELTAS:  # el segmento mismo es la medida
             medida = valor(seg)
+        elif es_total(seg) and clave in del_registro:
+            # «Total Universidades»: el registro nombra el segmento entero y gana sobre la regla «TOTAL…» (#380, 1.a)
+            if del_registro[clave][0] == "Oferta" and del_registro[clave][1]:
+                lugar = len(pares) if lugar is None else lugar
+                oferta.append(del_registro[clave][1])
+            elif del_registro[clave][0] != "Oferta":
+                pares.append(_par(del_registro[clave], clave, espera))
         elif clave in dims and clave not in DIMENSIONES:  # del registro, aunque empiece con «TOTAL» («TOTAL POR SEXO»)
             espera.extend([dims[clave]] if isinstance(dims[clave], str) else dims[clave])
         elif clave == "T" and espera and espera[0] == "Sexo":  # «SEXO/T»: el total de sexo
@@ -175,8 +183,16 @@ def analizar(ruta: str, derivado: str | None, reg: dict, fila: str = "") -> tupl
             lugar = len(pares) if lugar is None else lugar  # la «Oferta» va donde aparece en la ruta
             oferta.append(valor(seg))
         i += 1
+    oferta = SEPARADOR_OFERTA.join(o for o in oferta if o)
     if oferta:
-        pares.insert(lugar if lugar is not None else 0, {"dimension": "Oferta", "valor": SEPARADOR_OFERTA.join(oferta)})
+        pares.insert(lugar if lugar is not None else 0, {"dimension": "Oferta", "valor": oferta})
+    # «UDELAR/Ingresados Grado»: la parte de la fila que el registro lista en `medidas` es la medida (#380, 2.a)
+    del_reg_medidas = {_clave(m) for m in reg.get("medidas") or []}
+    if fila and "/" in fila and (en_fila := [p for p in fila.split("/") if _clave(p) in del_reg_medidas]):
+        medida = " · ".join(x for x in (medida, valor(en_fila[0])) if x)
+        fila = "/".join(p for p in fila.split("/") if p not in en_fila)
+    if fila and reg.get("fila_total") and _clave(fila) == _clave(reg["fila_total"]):
+        fila = ""  # «CENFORES - INAU»: la fila que es el total del cuadro (#380, 3.a)
     if fila and _clave(fila) in del_registro:  # una fila que el registro nombra («MEDIA BÁSICA PÚBLICA»)
         pares.append(_par(del_registro[_clave(fila)], _clave(fila), []))
     elif fila and not es_total(fila):
@@ -184,7 +200,7 @@ def analizar(ruta: str, derivado: str | None, reg: dict, fila: str = "") -> tupl
         pares.append({"dimension": dimension, "valor": valor(fila, dimension)})
     if derivado:
         medida = f"calculado:{derivado}"
-    return f"{medida} · {grupo}" if grupo else medida, pares, len(oferta) > 1
+    return f"{medida} · {grupo}" if grupo else medida, pares, SEPARADOR_OFERTA in oferta
 
 
 def familias(filas: list[dict], registro: dict) -> tuple[dict[str, dict], list[str]]:
@@ -194,8 +210,15 @@ def familias(filas: list[dict], registro: dict) -> tuple[dict[str, dict], list[s
     («Tasa de promoción en educación primaria común»)."""
     origen = {f["codigo"]: (f.get("ruta") or "", fila_de(f.get("nombre") or "", f.get("ruta") or "")) for f in filas}
     grupos: dict[tuple[str, str], list[tuple[str, list[dict], bool]]] = defaultdict(list)
-    sin_fila = set()
+    sin_fila, sin_cuadro = set(), []
+    salida: dict[str, dict] = {}
     for f in filas:
+        if not f.get("cuadro"):  # la serie nacional de matrícula (hoja sin cuadro, AC-V66): cada nivel, su familia (#380)
+            if f["codigo"].startswith("edu_serie_"):
+                salida[f["codigo"]] = {"familia": f["codigo"], "apertura": []}
+            else:  # otra columna sin cuadro no pasa sin control (AC-V61)
+                sin_cuadro.append(f"{f['codigo']}: sin cuadro y no es de la serie de matrícula")
+            continue
         reg = registro.get(f["cuadro"]) or {}
         (ruta, fila), derivado = origen[f["codigo"]], None
         if f.get("es_derivado") in (True, "True", "true"):
@@ -218,7 +241,7 @@ def familias(filas: list[dict], registro: dict) -> tuple[dict[str, dict], list[s
             sin_fila.add(f["cuadro"])
         medida, apertura, detalle = analizar(ruta, derivado, reg, fila)
         grupos[(f["cuadro"], medida)].append((f["codigo"], apertura, detalle))
-    salida, errores = {}, [f"{c}: tiene filas y falta `fila` (su dimensión) en el registro" for c in sorted(sin_fila)]
+    errores = sin_cuadro + [f"{c}: tiene filas y falta `fila` (su dimensión) en el registro" for c in sorted(sin_fila)]
     for (cuadro, medida), ind in grupos.items():
         # un par que tienen todos los de la medida no es una apertura: es la medida («% en privada» viene de la columna
         # PRIVADA y es su propia familia, como en el mapa)

@@ -554,12 +554,12 @@ def con_nombres_del_mapa(filas: list[dict], registro: Path | None = None) -> lis
 def familias_educacion(indicadores: pd.DataFrame, registro: Path | None = None,
                        registro_mapa: Path | None = None) -> dict[str, dict]:
     """M14.3a (#378, AC-V61): `familia`, `apertura` y, si corresponde, `sin_total` y `detalle` de cada indicador de
-    educación de los capítulos revisados (aperturas_mec.CUBIERTOS), con las reglas y fuentes/mapa/aperturas_mec.yml.
+    educación (todo el catálogo: #380), con las reglas y fuentes/mapa/aperturas_mec.yml.
     Los indicadores del mapa conservan su familia y apertura de fuentes/mapa/indicadores.yml. Un cuadro que no cumple
     AC-V61 (dos totales, una apertura repetida, filas sin dimensión) frena el build, como el registro del mapa."""
     ind = indicadores[indicadores.tema == "Educación"]
     cuadro = ind.columna_origen.fillna("").str.extract(r"^Cuadro (II-[\d.]+)")[0]
-    ind = ind.assign(cuadro=cuadro)[cuadro.fillna("").str.startswith(aperturas_mec.CUBIERTOS)]
+    ind = ind.assign(cuadro=cuadro.fillna(""))
     filas = [{"codigo": r.codigo, "cuadro": r.cuadro, "nombre": r.nombre,
               "ruta": r.columna_origen.split(" · ", 1)[1] if " · " in r.columna_origen else "",
               "es_derivado": bool(r.es_derivado) if pd.notna(r.es_derivado) else False,

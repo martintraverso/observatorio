@@ -1,4 +1,4 @@
-"""M14.3a (#378) y M14.3b (#379), AC-V61; D-M14.7 a D-M14.9: familia y apertura de los indicadores de educación."""
+"""M14.3a (#378), M14.3b (#379) y M14.3c (#380), AC-V61; D-M14.7 a D-M14.9: familia y apertura de los indicadores de educación."""
 
 import json
 import sys
@@ -231,8 +231,57 @@ def test_registro_aparte_por_codigo_conserva_su_apertura():
     assert s["edu_x__10"]["familia"] == "edu_x__10"
 
 
+def test_registro_jerarquia_de_la_oferta_gana_sobre_total():
+    # respuesta 1 en #380: «Total Universidades» lo nombra el registro (no es el total del cuadro) y la «Oferta» trae
+    # su jerarquía con « › »
+    reg = {"II-9.9.9": {"valores": {"Total Universidades": "Oferta: Universidades",
+                                    "UTEC": "Oferta: Universidades › Públicas › UTEC"}}}
+    s, err = am.familias([fila("t", "TOTAL"), fila("u", "Total Universidades"), fila("utec", "UTEC")], reg)
+    assert err == []
+    assert s["u"] == {"familia": "t", "apertura": [par("Oferta", "Universidades")]}
+    assert s["utec"] == {"familia": "t", "apertura": [par("Oferta", "Universidades › Públicas › UTEC")],
+                         "detalle": True}
+
+
+def test_registro_medida_en_la_fila():
+    # respuesta 2 en #380: en «UDELAR/Ingresados Grado», la parte que está en `medidas` es la medida
+    reg = {"II-9.9.9": {"fila": "Institución", "medidas": ["Ingresados Grado", "Matrícula Grado"],
+                        "dimensiones": {"ORIGEN": "Origen"}}}
+    filas = [fila(f"{m}_{i}_{r}", ruta, nombre=f"T: {ruta} — {inst}/{med}")
+             for m, med in (("ig", "Ingresados Grado"), ("mg", "Matrícula Grado"))
+             for i, inst in (("u", "UdelaR"), ("c", "Universidad ORT"))
+             for r, ruta in (("t", "TOTAL"), ("m", "ORIGEN/Montevideo"))]
+    s, err = am.familias(filas, reg)
+    assert err == []
+    assert s["ig_u_m"]["familia"] == s["ig_c_t"]["familia"] != s["mg_u_m"]["familia"]  # una familia por medida
+    assert s["ig_u_m"]["apertura"] == [par("Origen", "Montevideo"), par("Institución", "UdelaR")]
+    assert s["mg_c_t"]["apertura"] == [par("Institución", "Universidad ORT")]
+
+
+def test_registro_fila_total():
+    # respuesta 3 en #380: la fila «CENFORES -INAU» es el total del cuadro, las otras son la formación
+    reg = {"II-9.9.9": {"fila": "Formación", "fila_total": "CENFORES -INAU"}}
+    s, err = am.familias([fila("t", "TOTAL", nombre="T: TOTAL — CENFORES -INAU"),
+                          fila("d", "TOTAL", nombre="T: TOTAL — Con doctorado"),
+                          fila("m", "SEXO/M", nombre="T: SEXO/M — CENFORES -INAU")], reg)
+    assert err == []
+    assert s["t"] == {"familia": "t", "apertura": []}
+    assert s["d"] == {"familia": "t", "apertura": [par("Formación", "Con doctorado")]}
+    assert s["m"] == {"familia": "t", "apertura": [par("Sexo", "Mujeres")]}
+
+
+def test_serie_sin_cuadro_cada_nivel_su_familia():
+    # respuesta 4 en #380: la serie nacional de matrícula (sin cuadro) no se agrupa: cada nivel es su familia
+    s, err = am.familias([fila("edu_serie_total", "", cuadro=""), fila("edu_serie_inicial", "", cuadro="")], {})
+    assert err == []
+    assert s == {"edu_serie_total": {"familia": "edu_serie_total", "apertura": []},
+                 "edu_serie_inicial": {"familia": "edu_serie_inicial", "apertura": []}}
+    _, err = am.familias([fila("edu_otra", "TOTAL", cuadro="")], {})
+    assert err and "edu_otra" in err[0]  # otra columna sin cuadro no pasa sin control
+
+
 def test_el_registro_del_repo_cubre_los_capitulos_y_el_mapa_conserva_lo_suyo():
-    """Con el catálogo de indicadores del MEC (fixture o completo): ningún error en los capítulos cubiertos, y los
+    """Con el catálogo de indicadores del MEC (fixture o completo): ningún error en todo el catálogo (#380), y los
     indicadores del mapa con la familia y la apertura de fuentes/mapa/indicadores.yml."""
     salida = Path(__file__).resolve().parents[1] / "datos" / "salida" / "indicadores.parquet"
     if not salida.exists():
@@ -255,7 +304,8 @@ def test_el_registro_del_repo_cubre_los_capitulos_y_el_mapa_conserva_lo_suyo():
 
 
 def test_ac_v61_en_cada_educacion_json(web, modo):
-    """AC-V61 (data) sobre lo publicado: en los capítulos cubiertos, cada indicador tiene familia y apertura; cada
+    """AC-V61 (data) sobre lo publicado: todo indicador de educación (#380: todo el catálogo, también la serie de
+    matrícula sin cuadro) tiene familia y apertura; cada
     familia tiene un solo total o todos sus indicadores `sin_total`; ninguna apertura se repite en una familia."""
     archivos = sorted((web / "fichas").glob("*/*/educacion.json"))
     if not archivos:
@@ -265,8 +315,6 @@ def test_ac_v61_en_cada_educacion_json(web, modo):
         ind = json.loads(path.read_text(encoding="utf-8"))["indicadores"]
         fams = defaultdict(list)
         for codigo, i in ind.items():
-            if not (i.get("cuadro") or "").startswith(am.CUBIERTOS):
-                continue
             assert "familia" in i and isinstance(i.get("apertura"), list), f"{path}: {codigo} sin familia"
             fams[i["familia"]].append(i)
         for familia, miembros in fams.items():
