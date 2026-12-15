@@ -172,7 +172,7 @@ Para agregar otro original: `gh release upload crudos RUTA_AL_ARCHIVO` (sin `--c
 
 ## Servidor MCP (para usar los datos desde un LLM)
 
-`servidor_mcp/` es un servidor [MCP](https://modelcontextprotocol.io) local: le da a Claude Desktop o Claude Code los datos del último release, con su fuente. Se instala con `uvx --from "git+https://github.com/martintraverso/observatorio#subdirectory=servidor_mcp" observatorio-mcp`; ver [`servidor_mcp/README.md`](servidor_mcp/README.md).
+`servidor_mcp/` es un servidor [MCP](https://modelcontextprotocol.io) local: le da a Claude Desktop o Claude Code los datos del último release, con su fuente. Se instala con `uvx --from "git+https://github.com/martintraverso/observatorio#subdirectory=servidor_mcp" observatorio-mcp`. La guía para conectarlo a Claude Code, Claude Desktop u otro cliente está en [`servidor_mcp/README.md`](servidor_mcp/README.md), y hay preguntas de ejemplo en [`docs/investigacion/mcp_preguntas.md`](docs/investigacion/mcp_preguntas.md).
 
 ## Fuente y licencia de los datos
 
