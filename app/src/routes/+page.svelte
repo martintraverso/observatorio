@@ -184,14 +184,15 @@
 			errorFicha = 'No encontramos ese territorio.';
 			return;
 		}
+		// #354: el cuadro del indicador elegido (su educación va en su propio archivo); si cambia mientras llega, no se usa
+		const indicador = estado.indicador;
+		const cuadro = data.indicadores.find((i) => i.codigo === indicador)?.cuadro;
 		cargarFicha(nivel, codigo)
 			.then(async (f) => {
 				const parte = conEdu && f.educacion ? await cargarEducacion(nivel, codigo).catch(() => null) : null;
-				// #354: el cuadro del indicador elegido, en su propio archivo
-				const cuadro = data.indicadores.find((i) => i.codigo === estado.indicador)?.cuadro;
 				const delCuadro =
 					parte && cuadro && parte.lista?.[cuadro] ? await cargarCuadroEducacion(nivel, codigo, cuadro).catch(() => null) : null;
-				if (estado.territorio !== t) return;
+				if (estado.territorio !== t || estado.indicador !== indicador) return;
 				ficha = unirEducacion(unirEducacion(f, parte), delCuadro);
 				// las regiones (F3.2) no tienen geometría: no hay dónde encuadrar
 				if (enfocarAlCargar && f.bbox) mapa?.enfocar(f.bbox);

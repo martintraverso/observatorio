@@ -194,12 +194,16 @@ export function unirEducacion(f: Ficha, parte: ParteEducacion | null): Ficha {
 	};
 }
 
-/** #354: la ficha con su educación entera (el índice y todos sus cuadros), para el CSV (AC-F5). */
+/**
+ * #354: la ficha con su educación entera (el índice y todos sus cuadros), para el CSV (AC-F5). Sirve también para una
+ * ficha que ya trae el índice y algunos cuadros (el panel del mapa): pide solo los que faltan, sin repetir ninguno.
+ */
 export async function educacionCompleta(f: Ficha, fetcher?: Fetch): Promise<Ficha> {
-	if (!f.educacion) return f;
-	const indice = await cargarEducacion(f.nivel, f.codigo, fetcher);
-	const cuadros = await Promise.all(Object.keys(indice.lista ?? {}).map((c) => cargarCuadroEducacion(f.nivel, f.codigo, c, fetcher)));
-	return cuadros.reduce(unirEducacion, unirEducacion(f, indice));
+	const u = f.educacion ? unirEducacion(f, await cargarEducacion(f.nivel, f.codigo, fetcher)) : f;
+	const tiene = new Set(Object.values(u.indicadores).map((i) => i.cuadro));
+	const faltan = Object.keys(u.listaEducacion ?? {}).filter((c) => !tiene.has(c));
+	const cuadros = await Promise.all(faltan.map((c) => cargarCuadroEducacion(f.nivel, f.codigo, c, fetcher)));
+	return cuadros.reduce(unirEducacion, u);
 }
 
 export interface RegionRef {
