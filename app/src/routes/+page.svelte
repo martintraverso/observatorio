@@ -3,7 +3,7 @@
 	import { onMount, tick, untrack } from 'svelte';
 	import { replaceState } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { cargarEducacion, cargarFicha, esNivel, hrefFicha, hrefMetodo, leerJson, unirEducacion, type Ficha } from '#lib/datos.ts';
+	import { cargarCuadroEducacion, cargarEducacion, cargarFicha, esNivel, hrefFicha, hrefMetodo, leerJson, unirEducacion, type Ficha } from '#lib/datos.ts';
 	import { NOMBRE_SITIO } from '#lib/sitio.ts';
 	import Mapa from '#lib/mapa/Mapa.svelte';
 	import Leyenda from '#lib/mapa/Leyenda.svelte';
@@ -187,8 +187,12 @@
 		cargarFicha(nivel, codigo)
 			.then(async (f) => {
 				const parte = conEdu && f.educacion ? await cargarEducacion(nivel, codigo).catch(() => null) : null;
+				// #354: el cuadro del indicador elegido, en su propio archivo
+				const cuadro = data.indicadores.find((i) => i.codigo === estado.indicador)?.cuadro;
+				const delCuadro =
+					parte && cuadro && parte.lista?.[cuadro] ? await cargarCuadroEducacion(nivel, codigo, cuadro).catch(() => null) : null;
 				if (estado.territorio !== t) return;
-				ficha = unirEducacion(f, parte);
+				ficha = unirEducacion(unirEducacion(f, parte), delCuadro);
 				// las regiones (F3.2) no tienen geometría: no hay dónde encuadrar
 				if (enfocarAlCargar && f.bbox) mapa?.enfocar(f.bbox);
 				enfocarAlCargar = false;

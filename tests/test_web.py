@@ -761,7 +761,9 @@ def test_m14_1_la_serie_del_pais_es_la_publicada_y_pesa_poco(web, modo):
     if not del_pais.exists():
         assert modo != "completo", "con datos completos la ficha del país tiene educación"
         pytest.skip("el fixture no tiene educación en la salida de la sesión")
-    p = json.loads(del_pais.read_text(encoding="utf-8"))
+    from web import leer_educacion
+
+    p = leer_educacion(del_pais)  # #354: el índice y sus cuadros
     assert "pais" not in p
     serie: dict[str, dict[str, float]] = {}
     for o in p["observaciones"]:
@@ -770,8 +772,8 @@ def test_m14_1_la_serie_del_pais_es_la_publicada_y_pesa_poco(web, modo):
     revisados = 0
     for nivel in ("departamento", "region"):
         for archivo in sorted((web / "fichas" / nivel).glob("*/educacion.json")):
-            texto = archivo.read_text(encoding="utf-8")
-            d = json.loads(texto)
+            d = leer_educacion(archivo)
+            texto = json.dumps(d, ensure_ascii=False, separators=(",", ":"))
             propios = {o["indicador"] for o in d["observaciones"]}
             assert d.get("pais", {}) == {k: serie[k] for k in sorted(propios) if k in serie}, archivo
             sin_pais = len(json.dumps({k: v for k, v in d.items() if k != "pais"}, ensure_ascii=False,
@@ -779,6 +781,45 @@ def test_m14_1_la_serie_del_pais_es_la_publicada_y_pesa_poco(web, modo):
             assert len(texto) - sin_pais <= 0.25 * sin_pais, archivo
             revisados += 1
     assert revisados
+
+
+def test_354_la_educacion_se_parte_por_cuadro():
+    """#354 (mantenedor): el índice lleva lo que no tiene cuadro, las capturas, los títulos y la lista de cuadros (con
+    título del MEC y año del anuario); cada cuadro, sus observaciones, sus indicadores y la serie del país de ellos.
+    Índice + cuadros = la parte entera."""
+    from web import partir_por_cuadro
+
+    o = lambda i, p, v=1.0: {"indicador": i, "periodo": p, "valor": v, "captura_id": "c"}  # noqa: E731
+    ind = lambda c, **k: {"tema": "Educación", "cuadro": c, "nombre": f"Matrícula según departamento: {c}", **k}  # noqa: E731
+    parte = {"observaciones": [o("a", "2023"), o("a", "2024"), o("b", "2024"), o("s", "2024"), o("h", "2024"), o("n", "2024", None)],
+             "indicadores": {"a": ind("II-2.2.1"), "b": ind("II-2.2.1", es_derivado=True), "s": {"tema": "Educación", "cuadro": ""},
+                             "h": ind("II-2.2.2", en_seccion=False), "n": ind("II-2.2.3")},
+             "capturas": {"c": {"archivo": "mec_anuario/2024.xlsx"}}, "fuentes": {"mec": {}},
+             "cuadros": {"II-2.2.1": "Matrícula"}, "pais": {"a": {"2024": 9.0}, "s": {"2024": 8.0}}}
+    indice, cuadros = partir_por_cuadro(parte)
+    assert sorted(cuadros) == ["II-2.2.1", "II-2.2.2", "II-2.2.3"]
+    assert [x["indicador"] for x in indice["observaciones"]] == ["s"] and indice["pais"] == {"s": {"2024": 8.0}}
+    assert indice["cuadros"] == {"II-2.2.1": "Matrícula"} and indice["capturas"] == parte["capturas"]
+    assert indice["lista"] == {"II-2.2.1": {"titulo": "Matrícula", "anuario": "2024"},
+                               "II-2.2.2": {"titulo": "Matrícula", "anuario": "2024", "en_seccion": False},
+                               "II-2.2.3": {"titulo": "Matrícula", "anuario": "2024", "vacio": True}}
+    assert cuadros["II-2.2.1"] == {"observaciones": parte["observaciones"][:3], "pais": {"a": {"2024": 9.0}},
+                                   "indicadores": {"a": parte["indicadores"]["a"], "b": parte["indicadores"]["b"]}}
+    juntas = indice["observaciones"] + [x for d in cuadros.values() for x in d["observaciones"]]
+    assert sorted(map(str, juntas)) == sorted(map(str, parte["observaciones"]))
+
+
+def test_354_la_ficha_del_pais_abre_liviana(web, modo):
+    """#354: lo que la ficha del país baja al abrir la educación (el índice) y cada cuadro pesan poco; antes, un solo
+    archivo de 17,7 MB."""
+    indice = web / "fichas" / "pais" / "UY" / "educacion.json"
+    if not indice.exists():
+        assert modo != "completo", "con datos completos la ficha del país tiene educación"
+        pytest.skip("el fixture no tiene educación en la salida de la sesión")
+    assert indice.stat().st_size < 1_000_000
+    cuadros = list((indice.parent / "educacion").glob("*.json"))
+    assert cuadros and max(p.stat().st_size for p in cuadros) < 2_500_000
+    assert {p.stem for p in cuadros} == set(json.loads(indice.read_text(encoding="utf-8"))["lista"])
 
 
 def test_279_cada_cuadro_con_datos_tiene_titulo_corto(web):
@@ -821,8 +862,10 @@ def test_381_fuera_de_la_seccion(web, modo, tmp_path):
     ocultos = fuera_de_la_seccion()
     assert ocultos and all(len(m) > 20 for m in ocultos.values())
     vistos = 0
+    from web import leer_educacion
+
     for path in (web / "fichas").glob("*/*/educacion.json"):
-        ind = json.loads(path.read_text(encoding="utf-8"))["indicadores"]
+        ind = leer_educacion(path)["indicadores"]  # #354: el índice y sus cuadros
         for codigo, i in ind.items():
             assert ("en_seccion" in i) == (codigo in ocultos), f"{path}: {codigo}"
             if codigo in ocultos:

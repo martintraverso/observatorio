@@ -6,7 +6,9 @@ Lee las salidas del pipeline (datos/salida/*.parquet) y escribe datos/salida/web
   <nivel>.geojson              geometrías simplificadas por cobertura, salvo segmento (AC-W2)
   territorios_index.json       índice de búsqueda: id, nivel, codigo, nombre, nombre_busqueda, depto, padre_id, bbox
   fichas/<nivel>/<codigo>.json todo lo que necesita la ficha de cada territorio (AC-W4)
-  fichas/<nivel>/<codigo>/educacion.json  la educación de la ficha (MEC), aparte: la app la pide al ver la sección (#227)
+  fichas/<nivel>/<codigo>/educacion.json  la educación de la ficha (MEC), aparte: la app la pide al ver la sección (#227);
+                               es un índice (cuadros, capturas y la serie de matrícula sin cuadro, #354)
+  fichas/<nivel>/<codigo>/educacion/<cuadro>.json  los valores de un cuadro, que la app pide al abrirlo (#354)
   indicadores.json             catálogo de indicadores, con los niveles y períodos en que hay datos; los calculados con
                                microdatos, con `es_calculado`, `etiqueta_calculo` y `metodo_url` (F3.9c1)
   niveles.json                 catálogo de niveles: etiqueta, orden, si va al mapa, zoom mínimo, ámbito (M11) y
@@ -783,6 +785,61 @@ def separar_educacion(f: dict, edu: set[str], titulos: dict[str, str] | None = N
     return principal, parte
 
 
+def partir_por_cuadro(parte: dict) -> tuple[dict, dict[str, dict]]:
+    """#354 (mantenedor): la educación de la ficha del país pesaba 17,7 MB y en Safari móvil tardaba más de 30 s. La
+    parte se publica partida: `educacion.json` es un índice liviano (capturas, fuentes, títulos cortos, `lista` con el
+    título y el año del anuario de cada cuadro, y lo que no tiene cuadro: la serie de matrícula) y cada cuadro va en
+    `educacion/<cuadro>.json` con sus observaciones, sus indicadores y la serie del país de esos indicadores. Índice +
+    cuadros = la parte entera (sin repetidos ni faltantes)."""
+    ind = parte["indicadores"]
+    de = {k: ind[k].get("cuadro") or "" for k in ind}
+    cuadros: dict[str, dict] = {}
+    for c in sorted(set(de.values()) - {""}):
+        propios = {k for k, v in de.items() if v == c}
+        cuadros[c] = {"observaciones": [o for o in parte["observaciones"] if o["indicador"] in propios],
+                      "indicadores": {k: ind[k] for k in ind if k in propios}}
+        if "pais" in parte:
+            cuadros[c]["pais"] = {k: v for k, v in parte["pais"].items() if k in propios}
+    sueltos = {k for k, v in de.items() if not v}
+    indice = {k: v for k, v in parte.items() if k in ("capturas", "fuentes", "cuadros")}
+    indice["observaciones"] = [o for o in parte["observaciones"] if o["indicador"] in sueltos]
+    indice["indicadores"] = {k: ind[k] for k in ind if k in sueltos}
+    if "pais" in parte:
+        indice["pais"] = {k: v for k, v in parte["pais"].items() if k in sueltos}
+    # todos los cuadros, con lo que la app necesita para listarlo sin pedirlo (como `cuadrosEducacion`): el título del
+    # MEC (el del primer indicador publicado del cuadro) y el año del anuario de su último año
+    lista = {}
+    for c, d in cuadros.items():
+        base = next((i for i in d["indicadores"].values() if not i.get("es_derivado")), None)
+        titulo = re.sub(r" según departamento$", "", base["nombre"].split(": ")[0], flags=re.I) if base else c
+        anio = max(o["periodo"] for o in d["observaciones"])
+        archivos = [parte["capturas"].get(o["captura_id"], {}).get("archivo") or "" for o in d["observaciones"]
+                    if o["periodo"] == anio]
+        anios = [m.group(1) for a in archivos if (m := re.search(r"(\d{4})\.\w+$", a))]
+        lista[c] = {"titulo": titulo, "anuario": max(anios) if anios else anio}
+        # un cuadro con todos sus indicadores fuera de la sección (#381) no se lista, pero va en el CSV
+        if not any(i.get("tema") == "Educación" and i.get("en_seccion") is not False for i in d["indicadores"].values()):
+            lista[c]["en_seccion"] = False
+        # sin ningún valor publicado en la sección, la app no lo lista (como `cuadroConValores`)
+        elif not any(o["valor"] is not None and d["indicadores"][o["indicador"]].get("en_seccion") is not False
+                     for o in d["observaciones"]):
+            lista[c]["vacio"] = True
+    indice["lista"] = lista
+    return indice, cuadros
+
+
+def leer_educacion(path: Path) -> dict:
+    """#354: la parte de educación publicada entera (el índice `educacion.json` más sus `educacion/<cuadro>.json`)."""
+    parte = json.loads(path.read_text(encoding="utf-8"))
+    for c in parte.get("lista", {}):
+        d = json.loads((path.parent / "educacion" / f"{c}.json").read_text(encoding="utf-8"))
+        parte["observaciones"] += d["observaciones"]
+        parte["indicadores"].update(d["indicadores"])
+        if "pais" in d:
+            parte.setdefault("pais", {}).update(d["pais"])
+    return parte
+
+
 REGISTRO_CUADROS = RAIZ / "fuentes" / "mapa" / "cuadros.yml"
 
 
@@ -957,7 +1014,11 @@ def main(argv=None):
         principal, parte = separar_educacion(f, edu, titulos, pais_edu, familias_edu)  # F4.10a (#227): la educación, aparte
         escribir_json(web / "fichas" / f["nivel"] / f"{f['codigo']}.json", principal)
         if parte:
-            escribir_json(web / "fichas" / f["nivel"] / f["codigo"] / "educacion.json", parte)
+            indice_edu, cuadros = partir_por_cuadro(parte)  # #354: un archivo por cuadro
+            carpeta = web / "fichas" / f["nivel"] / f["codigo"]
+            escribir_json(carpeta / "educacion.json", indice_edu)
+            for c, d in cuadros.items():
+                escribir_json(carpeta / "educacion" / f"{c}.json", d)
     del_mapa = con_nombres_del_mapa(disponibilidad(indicadores, territorios, obs))
     escribir_json(web / "indicadores.json", del_mapa)
     escribir_json(web / "niveles.json", catalogo_niveles())
