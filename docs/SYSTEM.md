@@ -207,3 +207,17 @@ Next: Censo 2023 microdata (segment level), Marco Censal 2023 (may contain zones
 | captura | one download of a source file |
 | ECH | Encuesta Continua de Hogares (household survey) |
  
+
+## 11. MCP server (M13)
+
+`servidor_mcp/` is a local stdio [MCP](https://modelcontextprotocol.io) server (command `observatorio-mcp`, package `observatorio_mcp`, official MCP Python SDK; D-MCP.1…D-MCP.7 in `docs/ACCEPTANCE_CRITERIA_mcp.md`). It lets an LLM answer questions with the published data, citing each number. Install guide for Claude Code, Claude Desktop and other clients: [`servidor_mcp/README.md`](../servidor_mcp/README.md); sample questions with their expected answers: `docs/investigacion/mcp_preguntas.md`.
+
+- **Data source.** `observatorio.duckdb` of the latest `datos-*` release, downloaded on first start to the user cache (`$XDG_CACHE_HOME/observatorio-mcp/` or `~/.cache/observatorio-mcp/`) with its release tag, checked against GitHub's size and sha256, and checked for a newer release at most once every 24 h; offline it uses the cached copy and says so. `OBS_MCP_DB` points to a local file (tests use the fixture DuckDB). The database is opened read-only, and only `v_publicadas` (active sources, D-MCP.7) is read; the indicator metadata the app uses (`cuadro`, `corte`, levels and periods with data) comes from `indicadores_web` (MCP.1).
+- **Tools** (curated, Spanish names, no SQL; every list at most 100 rows and ~25 kB, with how many more there are):
+  - `listar_fuentes`: active sources, their latest capture and the citation text;
+  - `buscar_territorios`, `buscar_indicadores`: ids by name or code, folded like the app's search (`plegar`);
+  - `obtener_valores` (up to 20 territories) and `obtener_serie` (one territory, in date order; a concept change (`corte`) is flagged with the other indicators of the table, never joined);
+  - `comparar`: one indicator across the territories of a level, sorted with rank, without-value territories apart, `dentro_de` a department or the Interior, pages of 100;
+  - `resumen_territorio`: parents, topics, what the ficha shows first (personas, viviendas), topics published at a containing level ("Educación: datos por departamento") and the ficha link.
+  - Resource `observatorio://reglas`: the rules and a glossary.
+- **Rules (§4) in every tool.** Each value is returned as published in `observaciones`, never summed, averaged or substituted (rule 1; `comparar` shows a country or department total only if the source publishes it as its own observation). `es_estimado` and `calculado` (with the formula, or with `etiqueta_calculo`, `margen_error_95` and the method for microdata values, rule 7) mark every value (rule 2). Every value carries its citation: source, file, sha256, processing date and `captura_id` (rule 3). A missing value says `sin_dato` with the reason and the containing territories and other levels that have it, without their values (rule 4). The server `instructions` repeat the four rules and ask to cite source and period.

@@ -4,15 +4,71 @@ Un servidor [MCP](https://modelcontextprotocol.io) local (stdio) para preguntarl
 
 ## Instalar
 
+Hace falta [uv](https://docs.astral.sh/uv/getting-started/installation/), que trae `uvx` y baja Python si no lo
+tenés:
+
+```sh
+curl -LsSf https://astral.sh/uv/install.sh | sh        # macOS y Linux
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"   # Windows
+```
+
+No hay que clonar el repositorio: `uvx` instala el paquete desde GitHub la primera vez y lo deja en su caché. El
+comando del servidor es:
+
 ```sh
 uvx --from "git+https://github.com/martintraverso/observatorio#subdirectory=servidor_mcp" observatorio-mcp
 ```
 
-En Claude Desktop o Claude Code, como servidor stdio con el comando `observatorio-mcp`.
+Corrido así, en una terminal, se queda esperando un cliente MCP por stdio (se corta con Ctrl+C): no hace falta
+dejarlo abierto, el cliente lo arranca solo.
+
+### Claude Code
+
+```sh
+claude mcp add observatorio -- uvx --from "git+https://github.com/martintraverso/observatorio#subdirectory=servidor_mcp" observatorio-mcp
+```
+
+Con `--scope user` queda para todos tus proyectos; sin él, solo para la carpeta donde lo corriste. `claude mcp list`
+muestra si está conectado, y dentro de Claude Code `/mcp` lista sus herramientas.
+
+### Claude Desktop
+
+En *Configuración → Desarrollador → Editar configuración* se abre `claude_desktop_config.json` (en macOS,
+`~/Library/Application Support/Claude/`; en Windows, `%APPDATA%\Claude\`). Agregá el servidor y reiniciá Claude Desktop:
+
+```json
+{
+  "mcpServers": {
+    "observatorio": {
+      "command": "uvx",
+      "args": ["--from", "git+https://github.com/martintraverso/observatorio#subdirectory=servidor_mcp", "observatorio-mcp"]
+    }
+  }
+}
+```
+
+Si Claude Desktop no encuentra `uvx`, poné la ruta completa (`which uvx` en macOS y Linux, `where uvx` en Windows).
+
+### Otros clientes MCP
+
+Cualquier cliente que arranque servidores **stdio** sirve: el comando es `uvx` y los argumentos, los de arriba. No
+necesita claves ni variables de entorno.
+
+### Actualizar
+
+`uvx` reusa el paquete que ya bajó. Para traer la última versión del servidor:
+`uvx --refresh --from "git+https://github.com/martintraverso/observatorio#subdirectory=servidor_mcp" observatorio-mcp`.
+Los datos se actualizan solos (ver abajo).
+
+### Para probar
+
+Preguntas de ejemplo, con la respuesta esperada: [`docs/investigacion/mcp_preguntas.md`](../docs/investigacion/mcp_preguntas.md).
+Por ejemplo: «¿Cuántas personas viven en la sección 3 de Flores?» o «¿Qué departamento tiene la mayor tasa de promoción
+en primaria pública?».
 
 ## Datos
 
-- La primera vez baja `observatorio.duckdb` del último release (`releases/latest`) a la caché del usuario (`$XDG_CACHE_HOME/observatorio-mcp/`, o `~/.cache/observatorio-mcp/`), con la etiqueta del release.
+- La primera vez baja `observatorio.duckdb` (unos 70 MB) del último release (`releases/latest`) a la caché del usuario (`$XDG_CACHE_HOME/observatorio-mcp/`, o `~/.cache/observatorio-mcp/`; también en macOS, y en Windows `%USERPROFILE%\.cache\observatorio-mcp\`), con la etiqueta del release (`release.json`). Para empezar de cero, borrá esa carpeta.
 - Después usa esa copia y busca un release más nuevo como mucho una vez cada 24 horas.
 - Sin red, usa la copia que tiene y lo dice.
 - `OBS_MCP_DB=/ruta/observatorio.duckdb` usa una base local (desarrollo y tests). La base se abre en solo lectura.

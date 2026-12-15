@@ -78,6 +78,7 @@ def test_mcp4_las_instrucciones_dicen_datos_reglas_y_como_citar(servidor):
     for regla in ("nunca sumes territorios", "estimación", "captura", "nivel más cercano"):
         assert regla in texto, regla
     assert "Citá cada número con su fuente y su período" in texto
+    assert "no lo completes con cifras de memoria" in texto  # MCP.6 (#265): la pregunta 4 de mcp_preguntas.md
 
 
 def test_mcp6_la_base_se_abre_en_solo_lectura_y_ninguna_herramienta_acepta_sql(servidor):
