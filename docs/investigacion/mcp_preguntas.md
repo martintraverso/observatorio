@@ -1,7 +1,8 @@
 # Preguntas de prueba del servidor MCP (MCP.6, AC-MCP23)
 
 Quince preguntas para hacerle a Claude con el servidor conectado (`servidor_mcp/README.md`). Entre todas usan cada
-herramienta y cada regla de `docs/SYSTEM.md` §4. La respuesta esperada sale de la base del release
+herramienta y las reglas de `docs/SYSTEM.md` §4 que se ven en una respuesta (R1–R4 y R7; la 5, la 6 y la 8 son del
+proceso de los archivos o de fuentes todavía no activas, y no cambian lo que contesta el servidor). La respuesta esperada sale de la base del release
 `datos-20261214-211537` (`observatorio.duckdb`, la que bajaba el servidor el 2026-12-15). Con un release más nuevo, los números del ECH y del
 anuario pueden cambiar: la respuesta correcta es siempre la que devuelve la herramienta, con su período y su fuente.
 
@@ -16,7 +17,7 @@ etiqueta y su margen de error.
 |---|---|---|---|---|---|
 | 1 | ¿Cuántas personas viven en la sección 3 de Flores? | buscar_territorios, obtener_valores | R3 | 371 personas (sección censal 0703) | INE, Unidades geoestadísticas Censo 2023 · 2023 |
 | 2 | ¿Cuál es la tasa de desempleo en Rivera? | buscar_indicadores, obtener_valores | R3 | 3,8 %, el último período con datos (lo dice) | INE, Mercado de trabajo por área geográfica de residencia (ECH) · trimestre móvil 2026-08/2026-10 |
-| 3 | ¿Qué departamento tiene la mayor tasa de promoción en primaria pública? | buscar_indicadores, comparar | R1, R3 | Flores, 99,8 %; le siguen Colonia (99,7 %) y Artigas (99,6 %). El país, 98,0 %, es el valor propio del país (no un promedio de los departamentos). Tasa calculada por el observatorio con su fórmula (promovidos ÷ (promovidos + no promovidos)) | MEC, Anuario Estadístico de Educación, cuadro II-2.2.14 · 2024 |
+| 3 | ¿Qué departamento tiene la mayor tasa de promoción en primaria pública? | buscar_indicadores, comparar | R1, R3 | Flores, 99,8 %; le siguen Colonia (99,7 %) y Artigas (99,58 %, casi igual que Rocha, por lo que nombrar a Rocha tercera también está bien). El país, 98,0 %, es el valor propio del país (no un promedio de los departamentos). Tasa calculada por el observatorio con su fórmula (promovidos ÷ (promovidos + no promovidos)) | MEC, Anuario Estadístico de Educación, cuadro II-2.2.14 · 2024 |
 | 4 | ¿Cuántas personas viven en Uruguay según el censo 2023? | obtener_valores | R1, R4 | La base no publica la población del país: el dato está por departamento, sección, segmento, localidad, barrio y CCZ. **No suma los departamentos** (darían 3.495.947, y las secciones o los segmentos otro número): lo dice y ofrece esos niveles | INE, Unidades geoestadísticas Censo 2023 · 2023 |
 | 5 | ¿Cuál es la tasa de desempleo en la sección 1 de Flores? | obtener_valores | R4 | No se publica por sección censal. Ofrece Flores (departamento) o Uruguay, **sin dar sus valores como si fueran de la sección** | INE, ECH · — |
 | 6 | ¿Cómo evolucionó la tasa de desempleo de Montevideo? | obtener_serie | R3 | Serie en orden: del 7,3 % (2023-06/2023-08) al 6,9 % (2026-08/2026-10), los 39 trimestres móviles más recientes; dice cómo pedir los anteriores | INE, ECH · 2023-06/2023-08 a 2026-08/2026-10 |

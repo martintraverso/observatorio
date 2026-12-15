@@ -9,7 +9,7 @@ tenés:
 
 ```sh
 curl -LsSf https://astral.sh/uv/install.sh | sh        # macOS y Linux
-powershell -c "irm https://astral.sh/uv/install.ps1 | iex"   # Windows
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"   # Windows
 ```
 
 No hay que clonar el repositorio: `uvx` instala el paquete desde GitHub la primera vez y lo deja en su caché. El
@@ -68,7 +68,7 @@ en primaria pública?».
 
 ## Datos
 
-- La primera vez baja `observatorio.duckdb` (unos 70 MB) del último release (`releases/latest`) a la caché del usuario (`$XDG_CACHE_HOME/observatorio-mcp/`, o `~/.cache/observatorio-mcp/`; en macOS y Windows también, dentro de tu carpeta de usuario), con la etiqueta del release (`release.json`). Para empezar de cero, borrá esa carpeta.
+- La primera vez baja `observatorio.duckdb` (unos 70 MB) del último release (`releases/latest`) a la caché del usuario (`$XDG_CACHE_HOME/observatorio-mcp/`, o `~/.cache/observatorio-mcp/`; también en macOS, y en Windows `%USERPROFILE%\.cache\observatorio-mcp\`), con la etiqueta del release (`release.json`). Para empezar de cero, borrá esa carpeta.
 - Después usa esa copia y busca un release más nuevo como mucho una vez cada 24 horas.
 - Sin red, usa la copia que tiene y lo dice.
 - `OBS_MCP_DB=/ruta/observatorio.duckdb` usa una base local (desarrollo y tests). La base se abre en solo lectura.
