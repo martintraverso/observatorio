@@ -61,7 +61,7 @@ Both series come from the same revision, so the 2013–2025 rates are consistent
 - The topic default indicator is `INDICADOR_POR_DEFECTO` in `app/src/lib/mapa/estado.ts`; `indicadores.yml` has no `familia` field (the family is the parent key).
 - `pipeline/web.py` lists the per-level download levels by hand and labels every non-derived level "geometría completa del INE"; the map attribution names INE only.
 - There is no `slow` pytest marker. Tests gated on `OBS_DATOS=completo` already run in the data workflow.
-- The MCP server (`servidor_mcp/`) has `listar_fuentes`, `buscar_territorios`, `buscar_indicadores`, `obtener_valores` and `obtener_serie`; `comparar` and `resumen_territorio` (MCP.5, #264) are pending. It completes short ids only with `INE-2023/`, has fixed level labels and name-search levels, and reads only `pertenece_a` correspondences.
+- The MCP server (`servidor_mcp/`) has `listar_fuentes`, `buscar_territorios`, `buscar_indicadores`, `obtener_valores`, `obtener_serie`, `comparar` and `resumen_territorio` (MCP.5, #264). It completes short ids only with `INE-2023/`, has fixed level labels and name-search levels, and reads only `pertenece_a` correspondences.
 
 **Rules from the research** (`fuentes/05-criminalidad.md` in the claude.ai project):
 
