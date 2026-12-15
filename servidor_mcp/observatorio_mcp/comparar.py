@@ -53,6 +53,8 @@ class Comparar:
                                 "(nivel departamento o region) y usá su id.") from None
         if t["nivel"] == "departamento":
             return t, {i for i, x in por_id.items() if x["depto"] == t["depto"] and i != t["id"]}
+        if t["nivel"] == "pais":
+            raise ToolError("Para todo el país, no pases dentro_de.")
         if t["id"] == INTERIOR:
             return t, {i for i, x in por_id.items() if x["depto"] and x["depto"] != "01" and x["nivel"] != "region"}
         raise ToolError(f"dentro_de acepta un departamento o la región del Interior; «{t['nombre']}» ({t['nivel']}) no: "
@@ -101,7 +103,7 @@ class Comparar:
             return {**resultado, "periodo": periodo, "valores": [], "motivo": f"sin valores para {periodo}",
                     "sin_valor": {"cantidad": len(territorios)}}
         signo = -1 if orden == "mayor" else 1
-        filas.sort(key=lambda f: (signo * f[1], self.busqueda.por_id[f[0]]["_n"]))
+        filas.sort(key=lambda f: (signo * f[1], self.busqueda.por_id[f[0]]["_n"], f[0]))  # el id: páginas estables
         con_valor = {f[0] for f in filas}
         varias_capturas = len({f[3] for f in filas}) > 1
         metodos = {f[10] for f in filas if f[10]}  # #348: el método va una vez si es uno solo; si no, en cada valor
@@ -147,7 +149,7 @@ class Comparar:
         """AC-MCP19: el valor que la fuente publica para el país (o el departamento o región de dentro_de), si lo
         publica como su propia observación. Nunca la suma, el promedio ni una proporción de los listados."""
         id_ = contenedor["id"] if contenedor else "INE-2023/pais/UY"
-        fila = cur.execute("select valor from v_publicadas where indicador = ? and periodo = ? and territorio_id = ?",
+        fila = cur.execute("select valor, es_estimado from v_publicadas where indicador = ? and periodo = ? and territorio_id = ?",
                            [indicador, periodo, id_]).fetchone()
         if id_ not in self.busqueda.por_id:
             return None
@@ -155,9 +157,14 @@ class Comparar:
             return {"territorio": self.valores._ref(id_), "valor": None,
                     "nota": "La fuente no publica este indicador para este territorio en este período: no lo calcules "
                             "sumando ni promediando los territorios listados (regla 1)."}
-        return {"territorio": self.valores._ref(id_), "valor": fila[0],
-                "nota": "Lo publica la fuente como su propia observación; no es la suma de los territorios listados, que "
-                        "puede no coincidir (regla 1)."}
+        ind = self.valores.indicadores[indicador]
+        if ind["es_derivado"] or ind["es_calculado"]:
+            nota = ("Es el valor de este territorio, calculado por el observatorio como el de cada territorio (ver "
+                    "«indicador»); no sale de los territorios listados.")
+        else:
+            nota = ("Lo publica la fuente como su propia observación; no es la suma de los territorios listados, que "
+                    "puede no coincidir (regla 1).")
+        return {"territorio": self.valores._ref(id_), "valor": fila[0], "es_estimado": bool(fila[1]), "nota": nota}
 
     # ------------------------------------------------------------------ resumen_territorio (AC-MCP21)
 
@@ -195,14 +202,15 @@ class Comparar:
                     v = self.valores.obtener(codigo, [id_])
                 except ToolError:
                     continue
-                for x in v["valores"]:
+                for x in (x for x in v["valores"] if x["valor"] is not None):
                     destacados.append({"indicador": codigo, "nombre": v["indicador"]["nombre"], "valor": x["valor"],
                                        "unidad": x["unidad"], "periodo": x["periodo"]["etiqueta"],
                                        "es_estimado": x["es_estimado"], "calculado": x["calculado"],
                                        "cita": x["cita"]["texto"], "captura_id": x["cita"]["captura_id"]})
         return {**(cabecera or {}), "territorio": {**self.valores._ref(id_), "codigo": t["codigo"]},
                 "padres": [self.valores._ref(x["id"]) for x in padres],
-                "pertenece_a": [self.valores._ref(x) for x in self.valores.pertenece_a.get(id_, []) if x in self.busqueda.por_id],
+                "pertenece_a": [self.valores._ref(x) for x in self.valores.pertenece_a.get(id_, [])
+                                if x in self.busqueda.por_id and x not in {p["id"] for p in padres}],
                 "temas": sorted(propios), "temas_en_otro_nivel": en_otro_nivel, "destacados": destacados,
                 "enlace": enlace_ficha(t),
                 "como_seguir": "Los demás indicadores: buscar_indicadores (con nivel) y obtener_valores con este id."}

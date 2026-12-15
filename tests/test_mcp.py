@@ -858,7 +858,7 @@ def test_mcp19_el_total_solo_si_la_fuente_lo_publica(base, tmp_path, servidor):
         "and territorio_id = 'INE-2023/departamento/07'"))
     r = llamar(s, "comparar", {"indicador": "pob_total", "nivel": "departamento"})
     assert r["total_publicado"]["valor"] == 123 and r["total_publicado"]["territorio"]["id"] == "INE-2023/pais/UY"
-    assert sum(v["valor"] for v in r["valores"]) != 123
+    assert r["total_publicado"]["es_estimado"] is False  # §4.2: también el total
     flores = llamar(servidor, "comparar", {"indicador": "pob_total", "nivel": "seccion", "dentro_de": "07"})
     assert flores["total_publicado"]["valor"] == publicadas_de(base, "pob_total", "2023", "departamento")["INE-2023/departamento/07"]
     texto = json.dumps(r)
