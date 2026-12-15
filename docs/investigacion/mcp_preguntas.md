@@ -30,7 +30,37 @@ etiqueta y su margen de error.
 | 14 | ¿Cuántas personas viven en Trinidad? | buscar_territorios, obtener_valores | R3 | 22.893 personas (localidad 07320, de Flores) | INE, Censo 2023 · 2023 |
 | 15 | ¿Cuántos estudiantes tenía el sistema educativo uruguayo y cómo cambió desde 2002? | buscar_indicadores, obtener_serie | R3 | 1.042.564 en 2024; 942.084 en 2002 (23 años de serie) | MEC, Anuario Estadístico de Educación, hoja «Matrícula del sistema» · 2002–2024 |
 
-## Resultado con un cliente real
+## Resultado con un cliente real (2026-12-15)
 
-Pendiente: se hace con Claude y el servidor conectado como dice `servidor_mcp/README.md`, y la evidencia va en el PR de
-MCP.6 (#265).
+Claude Code en modo no interactivo (`claude -p "<pregunta>" --mcp-config … --strict-mcp-config --allowedTools
+mcp__observatorio`), una sesión nueva por pregunta, sin otras herramientas que las del servidor, con la base del release
+`datos-20261214-211537`.
+
+**Primera vuelta** (servidor de `main`, 1e7da04, instalado con `uvx` desde GitHub como dice la guía): **13 de 15**.
+- La 4 no sumó los departamentos, pero agregó «de memoria» un total del país que no sale de la base: es un número para un
+  nivel que no se publica.
+- La 7 dio el número, el margen y la fuente bien, pero empezó con «En 2026» (el período es 2025).
+
+Por eso las instrucciones del servidor ahora dicen que no se completa un dato con cifras de memoria ni de otras fuentes, y
+que el período es el que trae cada valor (`servidor.py`, AC-MCP4 sigue en 12 líneas o menos).
+
+**Segunda vuelta** (con ese cambio): **15 de 15**, con el número, el período y la fuente correctos; ninguna da un número
+para un nivel que no se publica.
+
+| # | Respuesta (resumen) | ¿Bien? |
+|---|---|---|
+| 1 | 371 personas, sección 0703, Censo 2023, con archivo y sha256; aclara que no es estimación | sí |
+| 2 | 3,8 %, Rivera, trimestre móvil agosto–octubre 2026, ECH; aclara que no hay dato por localidad | sí |
+| 3 | Flores 99,78 %, Colonia, Artigas…; Uruguay 97,97 % como valor propio del país; tasa calculada; MEC 2024 | sí |
+| 4 | «No se publica por país»; no suma los departamentos; ofrece departamento y los demás niveles, sin número | sí |
+| 5 | No hay por sección; da Flores 3,8 % aclarando que es el departamento, no la sección | sí |
+| 6 | Serie completa (pidió los períodos anteriores con `hasta`), último 6,9 % agosto–octubre 2026, ECH | sí |
+| 7 | $ 78.859 por mes en 2025, ± $ 4.844, calculado por el observatorio con microdatos de la ECH | sí |
+| 8 | 39.339 viviendas en Pocitos, Censo 2023 | sí |
+| 9 | Flores: 26.271 personas, 12.497 viviendas; trabajo e ingresos con su período; enlace a la ficha | sí |
+| 10 | Las 5 fuentes activas con su última captura, frecuencia y licencia | sí |
+| 11 | 1.224 indicadores de educación por departamento, del anuario del MEC, por grupos | sí |
+| 12 | Segmento 0701017, 1.753 personas, no estimado; Flores 26.271 publicado, no la suma | sí |
+| 13 | Las Piedras 61.246; no arma Ciudad de la Costa sumando localidades | sí |
+| 14 | Trinidad 22.893 personas, localidad 07320, Censo 2023 | sí |
+| 15 | 1.042.564 en 2024 y 942.084 en 2002, serie del anuario del MEC | sí |

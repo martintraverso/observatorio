@@ -61,7 +61,9 @@ def instrucciones(con: duckdb.DuckDBPyConnection, base: Base) -> str:
         "2. Un valor repartido hacia abajo es una estimación (es_estimado) y hay que decirlo.",
         "3. Cada valor tiene su captura: archivo de la fuente, sha256 y fecha de proceso.",
         "4. Si un indicador no existe en un nivel, decilo y ofrecé el nivel más cercano que lo tenga; no inventes ni sustituyas.",
-        "Citá cada número con su fuente y su período (las herramientas devuelven el texto en «cita»).",
+        "Si las herramientas no tienen un dato, no lo completes con cifras de memoria ni de otras fuentes: decí que no está.",
+        "Citá cada número con su fuente y su período (las herramientas devuelven el texto en «cita»); el período es el que "
+        "trae cada valor, no el año de hoy ni el de la fuente.",
         "Más detalle en el recurso observatorio://reglas.",
     ])
 
