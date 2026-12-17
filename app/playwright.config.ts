@@ -10,7 +10,7 @@ const OTROS_NAVEGADORES = !!process.env.CI || process.env.OBS_NAVEGADORES === 't
 // Controles de desbordes y textos en los tres navegadores; capturas de referencia solo en Chromium.
 const VISUAL = '**/visual/*.visual.ts';
 const VISUAL_SIN_CAPTURAS = '**/visual/{ayudas,calidad}.visual.ts';
-const SIN_MAPA = ['**/humo.e2e.ts', '**/busqueda.e2e.ts', '**/fichas.e2e.ts', '**/fuentes-datos.e2e.ts'];
+const SIN_MAPA = ['**/humo.e2e.ts', '**/antes-de-responder.e2e.ts', '**/busqueda.e2e.ts', '**/fichas.e2e.ts', '**/fuentes-datos.e2e.ts'];
 
 // En WebKit la traza va sin instantáneas del DOM: cada acción sobre una ficha grande tardaba 500–900 ms en sacarla, los
 // tests de Flores iban unas 10 veces más lento y con los datos completos pasaban los 30 s (deploy de #402). Se pierden el

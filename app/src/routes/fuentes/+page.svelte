@@ -1,5 +1,7 @@
 <script lang="ts">
 	// Catálogo de fuentes (M8, AC-SRC1, AC-SRC2).
+	import { onMount } from 'svelte';
+	import { browser } from '$app/env';
 	import { resolve } from '$app/paths';
 	import TablaDesplazable from '#lib/TablaDesplazable.svelte';
 	import { etiquetaNivel, NIVELES } from '#lib/datos.ts';
@@ -10,6 +12,13 @@
 	let { data } = $props();
 
 	let filtros = $state<Filtros>({ ...SIN_FILTROS });
+	// #407: la página se ve antes de responder. Lo escrito o elegido en ese rato se lee ahora, antes de que Svelte vuelva los
+	// campos a su valor inicial, y se aplica al montar. Al llegar desde otra página los campos todavía no existen.
+	const campo = (c: keyof Filtros) => (document.getElementById(`f-${c}`) as HTMLInputElement | HTMLSelectElement | null)?.value ?? '';
+	const anticipados: Filtros | null = browser ? { texto: campo('texto'), organismo: campo('organismo'), nivel: campo('nivel'), estado: campo('estado') } : null;
+	onMount(() => {
+		if (anticipados) filtros = anticipados;
+	});
 	let visibles = $derived(filtrar(data.fuentes, filtros));
 	let r = $derived(data.resumen);
 	let organismos = $derived([...new Set(data.fuentes.map((f) => f.organismo))].sort());
@@ -34,7 +43,8 @@
 	<div><dt>Última revisión</dt><dd>{fecha(r.ultimaRevision)}</dd></div>
 </dl>
 
-<form class="filtros tarjeta" role="search" aria-label="Filtrar fuentes" onsubmit={(e) => e.preventDefault()}>
+<!-- no es un <form>: sin JavaScript todavía, Enter recargaría la página y se perdería lo elegido (#407) -->
+<div class="filtros tarjeta" role="search" aria-label="Filtrar fuentes">
 	<div class="campo texto">
 		<label for="f-texto">Buscar</label>
 		<input id="f-texto" type="search" bind:value={filtros.texto} placeholder="Nombre, organismo o tema" />
@@ -63,7 +73,7 @@
 	{#if hayFiltros}
 		<button type="button" class="limpiar" onclick={() => (filtros = { ...SIN_FILTROS })}>Limpiar filtros</button>
 	{/if}
-</form>
+</div>
 
 <p class="suave" role="status" aria-live="polite">
 	{visibles.length === 1 ? '1 fuente' : `${numero(visibles.length)} fuentes`}{hayFiltros ? ' con estos filtros' : ''}.
