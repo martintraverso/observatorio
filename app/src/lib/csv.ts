@@ -1,7 +1,7 @@
 // CSV de los valores de un territorio (AC-F5): exactamente los valores que muestra, con su origen
 // y su período completo (AC-L27).
 
-import { cargarEducacion, unirEducacion, type Ficha } from './datos.ts';
+import { educacionCompleta, type Ficha } from './datos.ts';
 
 export const COLUMNAS_CSV = [
 	'territorio_id',
@@ -85,5 +85,5 @@ export function descargarCsv(f: Ficha): void {
  * Si no llega, falla sin bajar un CSV incompleto.
  */
 export async function descargarCsvCompleto(f: Ficha): Promise<void> {
-	descargarCsv(f.educacion ? unirEducacion(f, await cargarEducacion(f.nivel, f.codigo)) : f);
+	descargarCsv(await educacionCompleta(f));
 }

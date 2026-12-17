@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { existsSync, readFileSync } from 'node:fs';
 import { abrirOpciones } from './visual/ayudas';
+import { observacionesEducacion } from './educacion.ts';
 
 const indice = JSON.parse(readFileSync('build/datos-web/territorios_index.json', 'utf-8')) as {
 	nivel: string;
@@ -147,10 +148,23 @@ test('descargar CSV del territorio (columnas de AC-F5)', async ({ page }) => {
 	expect(cabecera).toBe('territorio_id,nivel,codigo,nombre,indicador,periodo,periodo_inicio,periodo_fin,tipo_periodo,valor,unidad,es_estimado,fuente,archivo_origen,sha256,cuadro,es_derivado,es_calculado,metodo,margen_error_95');
 	const ficha = JSON.parse(readFileSync('build/datos-web/fichas/departamento/07.json', 'utf-8')) as { observaciones: unknown[] };
 	// #227: la educación va aparte y el CSV la incluye
-	const parte = 'build/datos-web/fichas/departamento/07/educacion.json';
-	const edu = existsSync(parte) ? (JSON.parse(readFileSync(parte, 'utf-8')) as { observaciones: unknown[] }).observaciones.length : 0;
+	const edu = observacionesEducacion('build/datos-web/fichas/departamento/07/educacion.json'); // #354: con sus cuadros
 	expect(filas).toHaveLength(ficha.observaciones.length + edu); // el Censo, la ECH y el MEC
 	expect(filas.find((f) => f.includes(',pob_total,'))).toContain(',2023,2023-01-01,2023-01-01,censo,26271,personas,false,');
+});
+
+test('#354 (revisión): con un indicador de educación elegido, el CSV del panel trae todos los cuadros', async ({ page }) => {
+	const indice = 'build/datos-web/fichas/departamento/07/educacion.json';
+	const codigo = 'edu_ii_2_2_13_rendimiento_escolar_tasa_promocion_total';
+	test.skip(!existsSync(indice) || !readFileSync(indice, 'utf-8').includes('"II-2.2.13"'), 'estos datos no traen II-2.2.13 en Flores');
+	await page.goto(`?indicador=${codigo}&nivel=departamento&periodo=2024&territorio=departamento/07`);
+	const [descarga] = await Promise.all([
+		page.waitForEvent('download'),
+		panel(page).getByRole('button', { name: 'Descargar CSV' }).click()
+	]);
+	const filas = readFileSync((await descarga.path())!, 'utf-8').trim().split('\r\n').slice(1);
+	const ficha = JSON.parse(readFileSync('build/datos-web/fichas/departamento/07.json', 'utf-8')) as { observaciones: unknown[] };
+	expect(filas).toHaveLength(ficha.observaciones.length + observacionesEducacion(indice));
 });
 
 test('segmentos: pide acercar el mapa', async ({ page }) => {

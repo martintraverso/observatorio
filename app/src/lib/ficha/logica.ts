@@ -315,6 +315,8 @@ export interface CuadroEducacion {
 	 * tramos que `tramos` (el tramo i cubre desde su primer año hasta el anterior al primero del siguiente). Nunca se suma.
 	 */
 	seriePais: { anio: string; valor: number }[][];
+	/** #354: el cuadro está en el índice de la ficha pero sus valores no llegaron (se piden al abrirlo). */
+	pendiente?: boolean;
 }
 
 /**
@@ -507,7 +509,7 @@ const TASA_TOTAL = /^edu_ii_\d+_\d+_\d+_(total_)?(rendimiento(_escolar)?_)?tasa_
  * que resume cada cuadro en su último año, sus aperturas, la nota del cuadro y la fuente con el año del anuario.
  */
 export function cuadrosEducacion(
-	f: Pick<Ficha, 'observaciones' | 'indicadores' | 'capturas' | 'cuadrosEducacion' | 'paisEducacion'>
+	f: Pick<Ficha, 'observaciones' | 'indicadores' | 'capturas' | 'cuadrosEducacion' | 'paisEducacion' | 'listaEducacion'>
 ): { nivel: string; grupos: { grupo: string; cuadros: CuadroEducacion[] }[] }[] {
 	const porCuadro = new Map<string, Observacion[]>();
 	const avisos = new Map<string, Set<string>>();
@@ -517,7 +519,10 @@ export function cuadrosEducacion(
 			avisos.set(oculto.cuadro, (avisos.get(oculto.cuadro) ?? new Set()).add(oculto.aviso_seccion));
 		const i = f.indicadores[o.indicador];
 		// #381: un indicador con `en_seccion: false` no se muestra (sigue en el CSV de la ficha)
-		if (i?.cuadro && i.tema === 'Educación' && i.en_seccion !== false) porCuadro.set(i.cuadro, [...(porCuadro.get(i.cuadro) ?? []), o]);
+		if (i?.cuadro && i.tema === 'Educación' && i.en_seccion !== false) {
+			if (!porCuadro.has(i.cuadro)) porCuadro.set(i.cuadro, []);
+			porCuadro.get(i.cuadro)!.push(o); // #354: sin copiar la lista en cada valor (era cuadrático)
+		}
 	}
 	const cuadros: (CuadroEducacion & { nivel: string; grupo: string })[] = [];
 	for (const [cuadro, lista] of porCuadro) {
@@ -599,6 +604,31 @@ export function cuadrosEducacion(
 			grupo: GRUPOS_EDUCACION[m[2]] ?? 'Otros'
 		});
 	}
+	// #354: los cuadros del índice que todavía no llegaron van en la lista, para elegirlos (se piden al abrirlos)
+	for (const [cuadro, l] of Object.entries(f.listaEducacion ?? {})) {
+		const m = /^II-(\d+)\.(\d+)\./.exec(cuadro);
+		if (porCuadro.has(cuadro) || l.en_seccion === false || l.vacio || !m) continue;
+		cuadros.push({
+			cuadro,
+			titulo: l.titulo,
+			anio: '',
+			principal: null,
+			aperturas: [],
+			anios: [],
+			tabla: [],
+			tituloCorto: f.cuadrosEducacion?.[cuadro] ?? l.titulo,
+			anterior: null,
+			pais: null,
+			nota: '',
+			fuente: `Fuente: MEC, Anuario Estadístico de Educación ${l.anuario}, cuadro ${cuadro}`,
+			tramos: [],
+			seriePais: [],
+			cortes: [],
+			pendiente: true,
+			nivel: NIVELES_EDUCATIVOS[m[1]] ?? `Nivel ${m[1]}`,
+			grupo: GRUPOS_EDUCACION[m[2]] ?? 'Otros'
+		});
+	}
 	const orden = (c: string) => c.split(/[-.]/).slice(1).map(Number);
 	cuadros.sort((a, b) => {
 		const [x, y] = [orden(a.cuadro), orden(b.cuadro)];
@@ -622,6 +652,7 @@ export function cuadrosEducacion(
 /** M14.4a (AC-V54, R1): un cuadro con al menos un valor publicado (el resumen, su serie o una apertura). */
 export function cuadroConValores(c: CuadroEducacion): boolean {
 	return (
+		!!c.pendiente ||
 		(c.principal !== null && c.principal.observacion.valor !== null) ||
 		c.tramos.some((t) => t.length > 0) ||
 		c.tabla.some((f) => f.ultimo !== null || f.anterior !== null)

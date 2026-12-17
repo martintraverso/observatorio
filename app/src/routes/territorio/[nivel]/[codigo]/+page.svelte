@@ -11,7 +11,9 @@
 	import EducacionGrafico from '#lib/ficha/EducacionGrafico.svelte';
 	import { descargarCsv } from '#lib/csv.ts';
 	import {
+		cargarCuadroEducacion,
 		cargarEducacion,
+		educacionCompleta,
 		hrefFicha,
 		NOMBRE_NIVEL,
 		rotuloCodigo,
@@ -57,7 +59,23 @@
 	let falloEdu = $state<{ id: string; texto: string } | null>(null);
 	let errorEdu = $derived(falloEdu?.id === data.ficha.id ? falloEdu.texto : '');
 	let cargaEdu: { id: string; promesa: Promise<void> } | null = null;
-	let f = $derived(unirEducacion(data.ficha, parte?.id === data.ficha.id ? parte.datos : null));
+	// #354: los cuadros de educación que ya llegaron (cada uno en su archivo), con el id de su ficha
+	let cuadrosEdu = $state<{ id: string; datos: Record<string, ParteEducacion> }>({ id: '', datos: {} });
+	let f = $derived(
+		Object.values(cuadrosEdu.id === data.ficha.id ? cuadrosEdu.datos : {}).reduce(
+			unirEducacion,
+			unirEducacion(data.ficha, parte?.id === data.ficha.id ? parte.datos : null)
+		)
+	);
+
+	/** #354: pide los valores de un cuadro al abrirlo (una vez por ficha). */
+	async function pedirCuadro(cuadro: string): Promise<void> {
+		const ficha = data.ficha;
+		const datos = await cargarCuadroEducacion(ficha.nivel, ficha.codigo, cuadro);
+		if (data.ficha.id !== ficha.id) return;
+		const previos = cuadrosEdu.id === ficha.id ? cuadrosEdu.datos : {};
+		if (!previos[cuadro]) cuadrosEdu = { id: ficha.id, datos: { ...previos, [cuadro]: datos } };
+	}
 	let pendienteEdu = $derived(!!data.ficha.educacion && parte?.id !== data.ficha.id);
 
 	function cargarEdu(): Promise<void> {
@@ -120,7 +138,11 @@
 			mensaje = 'No se pudo cargar la educación: el CSV no se bajó. Probá de nuevo.';
 			return;
 		}
-		descargarCsv(f);
+		try {
+			descargarCsv(await educacionCompleta(data.ficha)); // #354: con todos los cuadros (AC-F5)
+		} catch {
+			mensaje = 'No se pudo cargar la educación: el CSV no se bajó. Probá de nuevo.';
+		}
 	}
 
 	const PERIODO = '2023';
@@ -312,7 +334,7 @@
 			{:else}
 				<p class="info vacio" role="status">Cargando…</p>
 			{/if}
-		{:else if lista.length === 0}
+		{:else if lista.length === 0 && !educacion.length}
 			{@const arriba = datosEnPadre(f, s.temas)}
 			{#if arriba}
 				<!-- AC-V24: el tema no se publica a este nivel, pero sí en uno que lo contiene -->
@@ -342,6 +364,7 @@
 					niveles={educacion}
 					territorio={f.nombre}
 					esPais={f.nivel === 'pais'}
+					pedir={pedirCuadro}
 					anunciar={(t) => {
 						mensaje = ''; // el último aviso es el que se lee (AC-V55): «Enlace copiado.» no lo tapa
 						anuncioEdu = { id: data.ficha.id, texto: t };

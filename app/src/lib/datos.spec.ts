@@ -70,6 +70,52 @@ describe('unirEducacion (#227)', () => {
 		expect(u.educacion).toBe(false); // nada pendiente
 		expect(unirEducacion(f, null)).toBe(f);
 	});
+
+	it('#354: el índice y cada cuadro se suman, sin perder los títulos ni la serie del país del índice', async () => {
+		const { unirEducacion } = await import('./datos.ts');
+		const f = { observaciones: [], indicadores: {}, capturas: {}, fuentes: {}, educacion: true } as never;
+		const indice = { observaciones: [], indicadores: {}, capturas: {}, fuentes: {}, cuadros: { a: 'A' }, pais: { x: { '2024': 1 } }, lista: { a: { titulo: 'A', anuario: '2024' } } } as never;
+		const cuadro = { observaciones: [], indicadores: {}, capturas: {}, fuentes: {}, pais: { y: { '2024': 2 } } } as never;
+		const u = unirEducacion(unirEducacion(f, indice), cuadro);
+		expect(u.cuadrosEducacion).toEqual({ a: 'A' });
+		expect(u.paisEducacion).toEqual({ x: { '2024': 1 }, y: { '2024': 2 } });
+		expect(Object.keys(u.listaEducacion ?? {})).toEqual(['a']);
+	});
+
+	it('#354: educacionCompleta pide el índice y todos sus cuadros (el CSV)', async () => {
+		const { educacionCompleta } = await import('./datos.ts');
+		const pedidos: string[] = [];
+		const archivos: Record<string, unknown> = {
+			'educacion.json': { observaciones: [], indicadores: {}, capturas: {}, fuentes: {}, lista: { 'II-1.1.1': { titulo: 'x', anuario: '2024' } } },
+			'II-1.1.1.json': { observaciones: [{ indicador: 'e', periodo: '2024' }], indicadores: { e: {} }, capturas: {}, fuentes: {} }
+		};
+		const fetcher = vi.fn(async (url: string) => {
+			pedidos.push(url);
+			return new Response(JSON.stringify(archivos[url.split('/').at(-1)!]));
+		});
+		const f = { nivel: 'departamento', codigo: '07', observaciones: [], indicadores: {}, capturas: {}, fuentes: {}, educacion: true } as never;
+		const u = await educacionCompleta(f, fetcher as unknown as typeof fetch);
+		expect(u.observaciones.map((o) => o.indicador)).toEqual(['e']);
+		expect(pedidos.map((p) => p.replace(/.*fichas\//, ''))).toEqual(['departamento/07/educacion.json', 'departamento/07/educacion/II-1.1.1.json']);
+	});
+
+	it('#354 (revisión): con el índice y un cuadro ya unidos (el panel del mapa), pide solo los cuadros que faltan', async () => {
+		const { educacionCompleta } = await import('./datos.ts');
+		const pedidos: string[] = [];
+		const fetcher = vi.fn(async (url: string) => {
+			pedidos.push(url);
+			return new Response(JSON.stringify({ observaciones: [{ indicador: 'b', periodo: '2024' }], indicadores: { b: { cuadro: 'II-1.1.2' } }, capturas: {}, fuentes: {} }));
+		});
+		const f = {
+			nivel: 'departamento', codigo: '07', educacion: false, capturas: {}, fuentes: {},
+			observaciones: [{ indicador: 'a', periodo: '2024' }],
+			indicadores: { a: { cuadro: 'II-1.1.1' } },
+			listaEducacion: { 'II-1.1.1': { titulo: 'x', anuario: '2024' }, 'II-1.1.2': { titulo: 'y', anuario: '2024' } }
+		} as never;
+		const u = await educacionCompleta(f, fetcher as unknown as typeof fetch);
+		expect(pedidos.map((p) => p.replace(/.*fichas\//, ''))).toEqual(['departamento/07/educacion/II-1.1.2.json']);
+		expect(u.observaciones.map((o) => o.indicador)).toEqual(['a', 'b']);
+	});
 });
 
 describe('AC-C30 (#307): el nivel de las seccionales y el rótulo de su código', () => {

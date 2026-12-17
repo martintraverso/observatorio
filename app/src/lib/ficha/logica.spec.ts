@@ -776,3 +776,30 @@ describe('M14.4d: la matrícula del sistema, una entrada por nivel (AC-V66, #374
 		expect(['matricula', 'matricula-media', 'II-3.2.1', undefined].map(esMatricula)).toEqual([true, true, false, false]);
 	});
 });
+
+describe('#354: la educación de la ficha, por cuadro', () => {
+	const ind = (cuadro: string) => ({ codigo: `edu_${cuadro}`, nombre: `Matrícula: TOTAL`, unidad: 'estudiantes', tema: 'Educación', columna_origen: 'TOTAL', cuadro }) as never;
+	const base = {
+		observaciones: [],
+		indicadores: {},
+		capturas: {},
+		cuadrosEducacion: { 'II-2.2.1': 'Matrícula en primaria común' },
+		listaEducacion: {
+			'II-2.2.1': { titulo: 'Matrícula de primaria común', anuario: '2024' },
+			'II-2.2.2': { titulo: 'Oculto', anuario: '2024', en_seccion: false as const },
+			'II-2.2.3': { titulo: 'Vacío', anuario: '2024', vacio: true as const }
+		}
+	};
+	it('un cuadro del índice que no llegó se lista pendiente, con su título corto y su fuente; los ocultos y vacíos, no', () => {
+		const cs = opcionesEducacion(cuadrosEducacion(base)).flatMap((n) => n.grupos.flatMap((g) => g.cuadros));
+		expect(cs.map((c) => [c.cuadro, c.tituloCorto, !!c.pendiente])).toEqual([['II-2.2.1', 'Matrícula en primaria común', true]]);
+		expect(cs[0].fuente).toBe('Fuente: MEC, Anuario Estadístico de Educación 2024, cuadro II-2.2.1');
+	});
+	it('cuando llega, el cuadro se arma con sus valores y deja de estar pendiente', () => {
+		const o = { indicador: 'edu_II-2.2.1', periodo: '2024', valor: 10, es_estimado: false, captura_id: 'c' } as Observacion;
+		const f = { ...base, observaciones: [o], indicadores: { 'edu_II-2.2.1': ind('II-2.2.1') }, capturas: { c: { archivo: 'mec_anuario/2024.xlsx' } } } as never;
+		const [c] = cuadrosEducacion(f).flatMap((n) => n.grupos.flatMap((g) => g.cuadros));
+		expect(c.pendiente).toBeUndefined();
+		expect([c.principal, ...c.aperturas].some((v) => v?.observacion.valor === 10)).toBe(true);
+	});
+});

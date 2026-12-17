@@ -15,12 +15,15 @@
 		niveles: todos,
 		anunciar = () => {},
 		territorio = '',
-		esPais = false
+		esPais = false,
+		pedir = () => Promise.resolve()
 	}: {
 		niveles: ReturnType<typeof cuadrosEducacion>;
 		anunciar?: (texto: string) => void;
 		territorio?: string;
 		esPais?: boolean;
+		/** #354: pide los valores de un cuadro del índice que todavía no llegó. */
+		pedir?: (cuadro: string) => Promise<void>;
 	} = $props();
 
 	let niveles = $derived(opcionesEducacion(todos));
@@ -53,6 +56,16 @@
 	let conPais = $derived(seriePais.some((t) => t.length > 0));
 	// AC-V56: 320 px de alto con lugar (desde 1024 la sección tiene más de 600 px), 220 en el celular
 	let alto = $derived(ancho >= 600 ? 320 : 220);
+
+	// #354: un cuadro que no llegó se pide al elegirlo; si falla, se dice y se puede reintentar
+	let fallo = $state('');
+	$effect(() => {
+		const x = c;
+		if (x?.pendiente && fallo !== x.cuadro) pedir(x.cuadro).catch(() => (fallo = x.cuadro));
+	});
+	function reintentar() {
+		fallo = '';
+	}
 
 	// AC-V51: los años de los anuarios y los cuadros de la sección, para la fuente al pie
 	// M14.4d (#374): la serie nacional de matrícula no tiene número de cuadro: se nombra por su hoja
@@ -110,6 +123,19 @@
 			</div>
 		</div>
 
+		{#if c.pendiente}
+			<div class="resumen" data-cuadro={c.cuadro} aria-busy={fallo !== c.cuadro}>
+				<p class="titulo">{c.tituloCorto}</p>
+				{#if fallo === c.cuadro}
+					<div class="error" role="alert">
+						<p>No se pudo cargar este cuadro.</p>
+						<button type="button" class="boton" onclick={reintentar}>Reintentar</button>
+					</div>
+				{:else}
+					<p class="info vacio" role="status">Cargando…</p>
+				{/if}
+			</div>
+		{:else}
 		<!-- D-M14.2: una línea de resumen sobre el gráfico, en lugar de la tarjeta -->
 		<div class="resumen" data-cuadro={c.cuadro}>
 			<p class="titulo">{c.tituloCorto} · {c.anio}</p>
@@ -204,6 +230,7 @@
 				{/if}
 			{/if}
 		</div>
+		{/if}
 	</div>
 {/if}
 

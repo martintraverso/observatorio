@@ -1,6 +1,5 @@
 """M14.3a (#378), M14.3b (#379) y M14.3c (#380), AC-V61; D-M14.7 a D-M14.9: familia y apertura de los indicadores de educación."""
 
-import json
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -311,8 +310,10 @@ def test_ac_v61_en_cada_educacion_json(web, modo):
     if not archivos:
         assert modo != "completo", "con datos completos hay educación en las fichas"
         pytest.skip("el fixture no tiene educación en la salida de la sesión")
+    from web import leer_educacion
+
     for path in archivos:
-        ind = json.loads(path.read_text(encoding="utf-8"))["indicadores"]
+        ind = leer_educacion(path)["indicadores"]  # #354: el índice y sus cuadros
         fams = defaultdict(list)
         for codigo, i in ind.items():
             assert "familia" in i and isinstance(i.get("apertura"), list), f"{path}: {codigo} sin familia"

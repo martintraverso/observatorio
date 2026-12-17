@@ -150,6 +150,18 @@ export interface Ficha {
 	/** #279: con la educación unida, el título corto de cada cuadro y el total del país de cada indicador. */
 	cuadrosEducacion?: Record<string, string>;
 	paisEducacion?: Record<string, Record<string, number>>;
+	/** #354: los cuadros de educación de la ficha (del índice); los que no llegaron todavía se piden al abrirlos. */
+	listaEducacion?: Record<string, CuadroListado>;
+}
+
+/** #354: un cuadro del índice de educación: el título del MEC y el año del anuario, para listarlo sin pedirlo. */
+export interface CuadroListado {
+	titulo: string;
+	anuario: string;
+	/** #381: todos sus indicadores están fuera de la sección (no se lista; sí va en el CSV). */
+	en_seccion?: false;
+	/** Sin ningún valor publicado en la sección (no se lista, como `cuadroConValores`). */
+	vacio?: true;
 }
 
 /** #227: la educación de una ficha, aparte (la app la pide al ver la sección). */
@@ -158,6 +170,8 @@ export type ParteEducacion = Pick<Ficha, 'observaciones' | 'indicadores' | 'capt
 	cuadros?: Record<string, string>;
 	/** #279: el total del país publicado de cada indicador en su último año en esta ficha. */
 	pais?: Record<string, Record<string, number>>;
+	/** #354: en el índice (`educacion.json`), todos los cuadros de la ficha; cada uno va en `educacion/<cuadro>.json`. */
+	lista?: Record<string, CuadroListado>;
 };
 
 /**
@@ -173,9 +187,23 @@ export function unirEducacion(f: Ficha, parte: ParteEducacion | null): Ficha {
 		indicadores: { ...f.indicadores, ...parte.indicadores },
 		capturas: { ...f.capturas, ...parte.capturas },
 		fuentes: { ...f.fuentes, ...parte.fuentes },
-		cuadrosEducacion: parte.cuadros ?? {},
-		paisEducacion: parte.pais ?? {}
+		// #354: el índice y cada cuadro se suman (un cuadro no borra lo que trajo el índice)
+		cuadrosEducacion: { ...f.cuadrosEducacion, ...parte.cuadros },
+		paisEducacion: { ...f.paisEducacion, ...parte.pais },
+		listaEducacion: { ...f.listaEducacion, ...parte.lista }
 	};
+}
+
+/**
+ * #354: la ficha con su educación entera (el índice y todos sus cuadros), para el CSV (AC-F5). Sirve también para una
+ * ficha que ya trae el índice y algunos cuadros (el panel del mapa): pide solo los que faltan, sin repetir ninguno.
+ */
+export async function educacionCompleta(f: Ficha, fetcher?: Fetch): Promise<Ficha> {
+	const u = f.educacion ? unirEducacion(f, await cargarEducacion(f.nivel, f.codigo, fetcher)) : f;
+	const tiene = new Set(Object.values(u.indicadores).map((i) => i.cuadro));
+	const faltan = Object.keys(u.listaEducacion ?? {}).filter((c) => !tiene.has(c));
+	const cuadros = await Promise.all(faltan.map((c) => cargarCuadroEducacion(f.nivel, f.codigo, c, fetcher)));
+	return cuadros.reduce(unirEducacion, u);
 }
 
 export interface RegionRef {
@@ -290,6 +318,9 @@ export const cargarFicha = (nivel: Nivel, codigo: string, f?: Fetch) =>
 	leerJson<Ficha>(`fichas/${nivel}/${encodeURIComponent(codigo)}.json`, f);
 export const cargarEducacion = (nivel: Nivel, codigo: string, f?: Fetch) =>
 	leerJson<ParteEducacion>(`fichas/${nivel}/${encodeURIComponent(codigo)}/educacion.json`, f);
+/** #354: los valores de un cuadro de educación de la ficha. */
+export const cargarCuadroEducacion = (nivel: Nivel, codigo: string, cuadro: string, f?: Fetch) =>
+	leerJson<ParteEducacion>(`fichas/${nivel}/${encodeURIComponent(codigo)}/educacion/${encodeURIComponent(cuadro)}.json`, f);
 
 // ---------------------------------------------------------------- utilidades
 
