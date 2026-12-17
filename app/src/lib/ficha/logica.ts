@@ -437,8 +437,8 @@ export function geometriaDetalle(
 /**
  * M14.6 (#362, AC-V20): la altura (línea de base) del valor escrito en el primer o el último punto: el lugar libre más
  * cercano, arriba o abajo, sin tapar ninguna línea, a menos de `TOPE_ROTULO` px del punto y sin pasar al otro lado de la
- * línea del país (`otras`): ahí se leería como un valor del país. Si no hay, queda pegado al punto, con su halo, donde no
- * tape al país. `hacia` es 1 si el texto va a la derecha del punto y -1 si va a la izquierda.
+ * línea del país (`otras`): ahí se leería como un valor del país. Si no hay, queda pegado al punto, con su halo: donde no
+ * tape al país y, si tampoco se puede, arriba. `hacia` es 1 si el texto va a la derecha del punto y -1 si va a la izquierda.
  */
 export function alturaRotulo(
 	p: { cx: number; cy: number },
