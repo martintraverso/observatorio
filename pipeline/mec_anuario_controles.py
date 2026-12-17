@@ -12,7 +12,8 @@ Sobre las observaciones cargadas por `mec_anuario_cargar.py`, antes de publicar.
 AC-E17  departamentos: Montevideo + los 18 = TOTAL en cada conteo de un cuadro tipo A.
 AC-E19  desgloses: en cada grupo del encabezado, varón + mujer (+ sin dato), pública + privada y urbana + rural
         suman su total; en los B y C, las categorías suman el total (`particiones` para filas jerárquicas). Las
-        partes que el encabezado no dice se declaran en `desgloses_extra`.
+        partes que el encabezado no dice se declaran en `desgloses_extra`; si una declaración no aplica a un año (falta
+        una columna) y su total queda sin probar, es una advertencia.
 AC-E20  conteos ≥ 0, tasas entre 0 y 100, nada por debajo de departamento, B y C solo en territorios que el
         cuadro nombra (país, o Montevideo y el Interior bajo «TOTAL MONTEVIDEO» / «TOTAL RESTO DEL PAÍS»).
 AC-E21  cada indicador de un cuadro tipo A tiene sus 21 territorios (país, Interior y los 19 departamentos) en cada
@@ -113,6 +114,18 @@ def _desgloses(por: dict[tuple, str], extras: list[dict]) -> list[tuple[tuple, l
     return salida
 
 
+def _sin_probar(por: dict[tuple, str], extras: list[dict], desgloses: list[tuple]) -> list[str]:
+    """#237: los totales de `desgloses_extra` que están en el encabezado y no se prueban, porque falta la columna de
+    alguna parte (p. ej. «GÉNERO» sin Trans) y tampoco se infieren."""
+    probados = {t for t, _ in desgloses}
+    faltan = {}
+    for x in extras:
+        total = _norm(x["total"])
+        if total in por and total not in probados:
+            faltan.setdefault(total, sorted({"/".join(p) for p in map(_norm, x["partes"]) if p not in por}))
+    return [f"«{'/'.join(t)}» sin probar: el encabezado no trae {', '.join(f'«{p}»' for p in ps)}" for t, ps in faltan.items()]
+
+
 def controles(obs: pd.DataFrame, fuente: dict, manual: dict, derivados: set[str], sin_dato: set | None = None,
               anios_parseados: set[str] | None = None, hay_interior: bool = True,
               no_corresponde: set | None = None) -> Resultado:
@@ -210,9 +223,13 @@ def controles(obs: pd.DataFrame, fuente: dict, manual: dict, derivados: set[str]
     for i in conteos.indicador[conteos.indicador.str.contains("__", regex=False)].unique():
         b, c = i.split("__", 1)
         cats[b].add("__" + c)
+    cargados = set(zip(conteos.cuadro, conteos.periodo))
     for (cod, per), por in por_cuadro.items():
         sufijos = [""] + sorted({c for i in por.values() for c in cats.get(i, ())})
-        for total, partes in _desgloses(por, extras.get(cod) or []):
+        desgloses = _desgloses(por, extras.get(cod) or [])
+        if (cod, per) in cargados:
+            res.advertencias += [f"AC-E19 {cod} {per}: {a}" for a in _sin_probar(por, extras.get(cod) or [], desgloses)]
+        for total, partes in desgloses:
             for suf in sufijos:
                 for terr in territorios:
                     kt, ks = (por[total] + suf, terr, per), [(por[x] + suf, terr, per) for x in partes]
