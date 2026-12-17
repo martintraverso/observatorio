@@ -140,7 +140,8 @@ def crear_servidor(base: Base) -> MCPServer:
         "sha256, fecha de proceso, captura_id). Sin período, usa el último con datos y lo dice. Si un territorio no "
         "tiene dato, lo dice en sin_dato con el motivo y los territorios que lo contienen y los niveles que sí lo "
         "tienen: nunca sumes ni sustituyas, pedí el valor de la alternativa si hace falta. En delitos también dice qué "
-        "seccionales policiales se superponen con el territorio: no lo contienen. Los ids salen de "
+        "seccionales policiales se superponen con el territorio: no lo contienen (cuantas_mas: las que no entraron; "
+        "vienen todas si pedís menos territorios). Los ids salen de "
         "buscar_indicadores y buscar_territorios."))
     def obtener_valores(indicador: Annotated[str, Field(description="Código del indicador (de buscar_indicadores).")],
                         territorios: Annotated[list[str], Field(min_length=1, max_length=MAX_TERRITORIOS,
@@ -186,7 +187,8 @@ def crear_servidor(base: Base) -> MCPServer:
     @servidor.tool(description=(
         "Resumen de un territorio: sus padres (departamento, país…), los territorios a los que pertenece, los temas con "
         "datos propios, los temas que se publican en un nivel que lo contiene (p. ej. «Educación: datos por "
-        "departamento», con ese territorio y su enlace), lo primero que muestra su ficha (personas y viviendas, el "
+        "departamento», con ese territorio y su enlace), las seccionales policiales que se superponen con una sección, un "
+        "segmento o un barrio (no lo contienen), lo primero que muestra su ficha (personas y viviendas, el "
         "último período, con su cita) y el enlace a su ficha en el sitio. El id sale de buscar_territorios."))
     def resumen_territorio(territorio: Annotated[str, Field(description="Id del territorio (de buscar_territorios).")]
                            ) -> dict:

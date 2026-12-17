@@ -999,6 +999,37 @@ def test_c33_las_seccionales_se_buscan_por_nombre_con_su_departamento(con_seguri
     assert r["valores"][0]["territorio"]["id"] == f"{SECC}0701"
 
 
+@pytest.fixture(scope="module")
+def con_choques(base, tmp_path_factory):
+    """Nombres reales que chocan: seccionales con el nombre de otro departamento o de una localidad."""
+    with duckdb.connect(str(base.ruta), read_only=True) as con:
+        deptos = {c for (c,) in con.execute("select codigo from territorios where nivel = 'departamento'").fetchall()}
+    nuevos = [f"insert into territorios by name select * replace ('INE-2023/departamento/{c}' as id, '{c}' as codigo, "
+              f"'{n}' as nombre, '{c}' as depto) from territorios where id = 'INE-2023/departamento/07'"
+              for c, n in (("01", "Montevideo"), ("02", "Artigas"), ("13", "Rivera")) if c not in deptos]
+    localidad = ("insert into territorios by name select * replace ('INE-2023/localidad/02999' as id, '02999' as codigo, "
+                 "'Bernabé Rivera' as nombre) from territorios where nivel = 'localidad' limit 1")
+    return crear_servidor(copia_de_base(
+        base, tmp_path_factory.mktemp("choques"), *SEGURIDAD, *nuevos, localidad,
+        _seccional("0204", "Seccional 4 — BERNABE RIVERA"), _seccional("1304", "Seccional 4"),
+        _seccional("0110", "Seccional 10")))
+
+
+def test_c33_una_seccional_nunca_es_la_de_otro_departamento(con_choques):
+    """Revisión de #412: el departamento pedido es el de la seccional, aunque otra lleve ese nombre en el suyo."""
+    def ids(**args):
+        return [t["id"] for t in llamar(con_choques, "buscar_territorios", args)["territorios"]]
+    assert ids(texto="Seccional 4 Rivera") == [f"{SECC}1304"]
+    assert ids(texto="seccional 4 artigas") == [f"{SECC}0204"]
+    for texto in ("seccional 10 de montevideo", "Seccional 10, Montevideo", "seccional policial 10 montevideo"):
+        assert ids(texto=texto) == [f"{SECC}0110"]
+    assert ids(texto="seccional 4 rivera", depto="Artigas") == []
+    # un número sin departamento son las de ese número, no los códigos que empiezan igual
+    assert ids(texto="10", nivel="seccional_policial") == ids(texto="seccional 10") == [f"{SECC}0110", f"{SECC}0710"]
+    # fuera de «seccional N», el orden es el de la app: la localidad antes que la seccional con la misma palabra
+    assert [i for i in ids(texto="bernabe") if i.startswith(SECC) or "02999" in i] == ["INE-2023/localidad/02999", f"{SECC}0204"]
+
+
 @pytest.mark.parametrize("herramienta, args", [
     ("obtener_valores", {"territorios": ["seccion/0703"]}), ("obtener_serie", {"territorio": "seccion/0703"})])
 def test_c34_un_delito_sin_dato_lista_las_seccionales_que_se_superponen(con_seguridad, herramienta, args):

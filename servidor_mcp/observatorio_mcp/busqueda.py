@@ -165,13 +165,25 @@ class Busqueda:
             return 1
         if n.startswith(q):
             return 2
-        if t["nivel"] == "seccional_policial" and set(q.split()) <= set(n.split()):
-            return 2  # «seccional 1 maldonado» es «Seccional 1 — MALDONADO», de Maldonado
         if any(p.startswith(q) for p in re.split(r"[\s,.()-]+", n)):
             return 3
         if q in n:
             return 4
         return None
+
+    def _seccional(self, q: str, nivel: str | None, depto: str | None) -> tuple[int, str | None] | None:
+        """AC-C33: «seccional 10 montevideo», «seccional policial 10, de Montevideo», «seccional 10» (o «10», si se pidió
+        ese nivel): el número y el departamento. El departamento se compara entero con los 19 nombres, nunca con el
+        nombre de la seccional: «Seccional 4 Rivera» no es «Seccional 4 — BERNABE RIVERA», de Artigas."""
+        if nivel not in (None, "seccional_policial"):
+            return None
+        m = re.fullmatch(r"(seccional (?:policial )?)?(?:n[°º]? ?)?(\d{1,2})(?:[ ,]+(?:del? )?(?:departamento de )?(.+))?", q)
+        if not m or not (m.group(1) or nivel):
+            return None
+        if m.group(3) is None:
+            return int(m.group(2)), depto
+        suyo = next((c for c, t in self.deptos.items() if t["_n"] == m.group(3)), None)
+        return (int(m.group(2)), suyo) if suyo and depto in (None, suyo) else None
 
     def buscar_territorios(self, texto: str = "", nivel: str | None = None, depto: str | None = None,
                            limite: int = LIMITE, cabecera: dict | None = None) -> dict:
@@ -182,14 +194,17 @@ class Busqueda:
         if depto and (m := re.fullmatch(r"seccion\s*(\d{1,2})" if nivel is None else r"(?:seccion\s*)?(\d{1,2})", q)) \
                 and nivel in (None, "seccion"):
             q = depto + m.group(1).zfill(2)
-        if depto and nivel == "seccional_policial" and (m := re.fullmatch(r"(?:seccional\s*)?(\d{1,2})", q)):
-            q = depto + m.group(1).zfill(2)
+        if secc := self._seccional(q, nivel, depto):
+            nivel, depto = "seccional_policial", secc[1]
         es_numero = q.isdigit()
         encontrados = []
         for t in self.territorios:
             if (nivel and t["nivel"] != nivel) or (depto and t["depto"] != depto):
                 continue
-            if not q:
+            if secc:
+                if int(t["codigo"][2:]) == secc[0]:
+                    encontrados.append((0, t))
+            elif not q:
                 encontrados.append((0, t))
             elif len(q) >= 2:  # como la app: menos de 2 caracteres no busca
                 if (p := self._puntuar_territorio(t, q, es_numero, nivel)) is not None:
