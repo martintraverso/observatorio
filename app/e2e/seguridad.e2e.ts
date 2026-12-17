@@ -46,7 +46,7 @@ async function conSeguridad(page: Page) {
 	});
 	await page.route('**/datos-web/fichas/seccional_policial/0701.json', async (route) => {
 		const r = await route.fetch({ url: route.request().url().replace('seccional_policial/0701', 'seccion/0701') });
-		await route.fulfill({ response: r, json: { ...(await r.json()), ...SEC, contenidos: {}, relaciones: [], ...ficha({ crim_hurtos: 38 }) } });
+		await route.fulfill({ response: r, json: { ...(await r.json()), ...SEC, contenidos: {}, relaciones: [], ...ficha({ crim_hurtos: 38, crim_homicidios: 0 }) } });
 	});
 	// la lista del mapa viene en los datos de la página: se suma al navegar dentro de la app
 	await page.route(/\/__data\.json/, async (route) => {
@@ -101,6 +101,7 @@ test('AC-C14 y AC-V45: el panel muestra la tasa con un decimal, el total del pa�
 	await abrirMapa(page, '?indicador=crim_homicidios_tasa&nivel=departamento&periodo=2025&territorio=departamento/07');
 	await expect(panel(page).locator('.valor')).toHaveText('3,8 por 100.000 habitantes');
 	await expect(panel(page).locator('.barras')).toContainText('10,8');
+	await expect(page.getByRole('region', { name: 'Leyenda' }).locator('visible=true')).toContainText('Sin dato'); // todos tienen tasa
 	await expect(panel(page).locator('.mas li')).toHaveText([/Homicidios: cantidad\s*1 víctima$/, /Tasa de hurtos\s*1\.327,6 por 100\.000 habitantes$/]);
 });
 
@@ -110,4 +111,7 @@ test('AC-C15: una seccional sin tasa muestra la cantidad y dice por qué', async
 	await expect(panel(page)).toContainText('Hurtos: cantidad · 2025');
 	await expect(panel(page)).toContainText('población muy chica para calcular una tasa');
 	await expect(panel(page).locator('.barras')).toHaveCount(0);
+	await expect(panel(page).locator('.mas li')).toHaveText([/Homicidios: cantidad\s*0 víctimas$/]);
+	const leyenda = page.getByRole('region', { name: 'Leyenda' }).locator('visible=true');
+	await expect(leyenda).toContainText('Sin tasa: menos de 1.000 habitantes');
 });

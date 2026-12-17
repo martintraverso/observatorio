@@ -78,10 +78,10 @@
 		if (!principal || principal.valor === null || i < 1) return null;
 		return cambioRespecto(principal.valor, valorDe(indicador, ps[i - 1])?.valor, ind(principal)?.unidad ?? '', ps[i - 1]);
 	});
-	// R6/AC-V20: los mismos decimales para el territorio y el país (hasta 2)
 	// AC-C15 (#313): con menos de 1.000 habitantes no hay tasa: va la cantidad, con el motivo
 	let indCantidad = $derived(principal ? null : cantidadDeLaTasa(actual, indicadores));
 	let cantidad = $derived(indCantidad && valorDe(indCantidad.codigo, periodo));
+	// R6/AC-V20: los mismos decimales para el territorio y el país (hasta 2)
 	const decimales = (v: number) => Math.min(2, (String(v).split('.')[1] ?? '').length);
 	let decBarras = $derived(principal && ind(principal)?.unidad === POR_100_MIL ? 1 : Math.max(decimales(principal?.valor ?? 0), decimales(valorPais ?? 0)));
 	let escala = $derived(Math.max(Math.abs(principal?.valor ?? 0), Math.abs(valorPais ?? 0)) || 1);

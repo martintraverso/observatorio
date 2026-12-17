@@ -12,6 +12,7 @@
 	import ComparacionRegional from '#lib/mapa/ComparacionRegional.svelte';
 	import {
 		avisoSinMapa,
+		cantidadDeLaTasa,
 		clasesCuantiles,
 		detalleLista,
 		encuadreNivel,
@@ -79,6 +80,11 @@
 	);
 	let clases = $derived(clasesCuantiles(Object.values(valores).filter((v): v is number => v !== null)));
 	let hayEstimados = $derived(!!valoresNivel?.estimados[estado.indicador]?.[estado.periodo]?.length);
+	let sinTasa = $derived.by(() => {
+		const cantidad = cantidadDeLaTasa(indicador, data.indicadores)?.codigo;
+		const v = (cantidad && valoresNivel?.nivel === estado.nivel && valoresNivel.indicadores[cantidad]?.[estado.periodo]) || {};
+		return Object.keys(v).some((c) => v[c] !== null && (valores[c] ?? null) === null);
+	});
 	let fuente = $derived.by(() => {
 		const f = data.fuentes.find((x) => x.id === indicador?.fuente_id);
 		return f ? fuenteCorta(f) : '';
@@ -358,6 +364,7 @@
 			{fuente}
 			periodo={etiquetaPeriodo(estado.periodo)}
 			{hayEstimados}
+			{sinTasa}
 			calculado={indicador.es_derivado ? siglas(data.fuentes.find((f) => f.id === indicador?.fuente_id)?.organismo ?? '') : null}
 			etiquetaCalculo={indicador.es_calculado ? (indicador.etiqueta_calculo ?? null) : null}
 			hrefMetodo={hrefMetodo(indicador)}

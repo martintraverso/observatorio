@@ -525,7 +525,7 @@ export function cambioRespecto(valor: number, anterior: number | null | undefine
 /**
  * AC-V45: «Más de <tema> en <territorio>»: hasta 3 indicadores del mapa del mismo tema (y nivel educativo), con valor
  * en este territorio y este período (`tieneValor`), sin el elegido; primero los de su familia, después las otras
- * familias (sus totales). Ninguno de otro tema o nivel, ni uno que no va al mapa.
+ * familias (sus totales; o la cantidad, si lo elegido es una cantidad y ahí no hay tasa, #313). Ninguno de otro tema o nivel, ni uno que no va al mapa.
  */
 export function masDelTema(indicadores: IndicadorMapa[], actual: IndicadorMapa | undefined, tieneValor: (codigo: string) => boolean): IndicadorMapa[] {
 	if (!actual) return [];
@@ -534,6 +534,9 @@ export function masDelTema(indicadores: IndicadorMapa[], actual: IndicadorMapa |
 	);
 	const familia = familiaDe(actual);
 	const deSuFamilia = mismo.filter((i) => familiaDe(i) === familia);
-	const otras = mismo.filter((i) => familiaDe(i) !== familia && familiaDe(i) === i.codigo);
+	const esMedida = (i: IndicadorMapa) => i.apertura?.length === 1 && i.apertura[0].dimension in TOTAL_CON_NOMBRE;
+	const otras = mismo.filter(
+		(i) => familiaDe(i) !== familia && (familiaDe(i) === i.codigo || (esMedida(actual) && esMedida(i) && !tieneValor(familiaDe(i)!)))
+	);
 	return [...deSuFamilia, ...otras].slice(0, 3);
 }

@@ -493,6 +493,8 @@ describe('tema Seguridad (F5.9, #313)', () => {
 	});
 	it('AC-V45: el panel suma la cantidad del mismo delito y después las tasas de los otros', () => {
 		expect(masDelTema(SEG, HOM, () => true)).toEqual([HOM_N, HUR]);
+		// donde no hay tasas (menos de 1.000 habitantes), las cantidades de los otros delitos
+		expect(masDelTema(SEG, HOM_N, (c) => !c.endsWith('_tasa'))).toEqual([HUR_N]);
 	});
 });
 
