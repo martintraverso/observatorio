@@ -68,12 +68,16 @@ describe('F5.10b (#415): la sección Seguridad', () => {
 		// los años viejos están como los registró el MI: la nota no puede decir que la serie es comparable
 		expect(sec).toContain('Cada hecho se cuenta en la seccional que registró el Ministerio del Interior en su momento');
 		expect(sec).toContain('un salto en la serie puede deberse a un cambio de límites');
-		expect(sec).toContain('seccionales que se suprimieron están solo en los datos del departamento');
+		expect(sec).toContain('seccionales que se suprimieron cuentan en el departamento y en el país, no en otra seccional');
 		expect(sec).toContain('la que vive dentro de los límites actuales');
 		expect(sec).toContain('el total del país incluye las víctimas en cárceles');
 		const depto = notasDeSeguridad('departamento', [{ ...ds[1], tasa: [{ anio: '2025', valor: 1, estimado: false }] }]).join(' ');
 		expect(depto).toContain('con población INE estimaciones y proyecciones (revisión 2025).');
 		expect(depto).not.toContain('suprimieron');
+		const carceles = 'incluye las víctimas en cárceles';
+		expect(depto).toContain(carceles);
+		for (const nivel of ['pais', 'barrio_mvd']) expect(notasDeSeguridad(nivel, ds).join(' ')).not.toContain(carceles);
+		expect(notasDeSeguridad('seccional_policial', [ds[0]]).join(' ')).not.toContain('límites actuales'); // sin tasa
 		expect(depto).toContain('corregir también los años anteriores');
 		expect(notasDeSeguridad('barrio_mvd', ds).join(' ')).toContain('no publica los homicidios por barrio');
 		expect(notasDeSeguridad('seccional_policial', [ds[0]]).join(' ')).toContain('menos de 1.000 habitantes');

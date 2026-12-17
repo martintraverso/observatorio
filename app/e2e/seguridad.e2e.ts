@@ -228,7 +228,7 @@ test('AC-C25: la ficha de una seccional enlaza a su departamento; sin tasa, mues
 	await expect(s).toContainText('Ningún caso registrado desde 2013.');
 	await expect(s.locator('figure')).toHaveCount(0);
 	await expect(s).toContainText('Sin tasa: el territorio tiene menos de 1.000 habitantes.');
-	await expect(s).toContainText('seccionales que se suprimieron están solo en los datos del departamento');
+	await expect(s).toContainText('seccionales que se suprimieron cuentan en el departamento y en el país, no en otra seccional');
 	await s.getByLabel('Delito', { exact: true }).selectOption('crim_hurtos');
 	await expect(s.locator('figure svg')).toBeVisible();
 });
