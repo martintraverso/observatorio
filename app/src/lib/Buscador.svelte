@@ -2,7 +2,7 @@
 	// Buscador de territorios (M5): combobox ARIA 1.2 con lista de sugerencias.
 	// El índice (1,25 MB) se carga recién al usar el buscador, no al abrir la página (AC-G6).
 	import { onMount } from 'svelte';
-	import { goto } from '$app/navigation';
+	import { beforeNavigate, goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { crearBuscador, type Buscador, type Resultado } from './busqueda.ts';
 	import { cargarIndice, hrefFicha, type EntradaIndice } from './datos.ts';
@@ -87,13 +87,19 @@
 		}
 	});
 
+	/** El salto pendiente de un Enter anticipado; se cancela si mientras tanto la persona sigue con otra cosa. */
+	let saltoPendiente = false;
+	beforeNavigate(() => {
+		saltoPendiente = false;
+	});
+
 	async function irAlPedido(pedido: string) {
-		const url = location.href;
+		saltoPendiente = true;
 		consulta = pedido;
 		campo.focus();
 		alEscribir();
 		await cargar();
-		if (location.href !== url || consulta !== pedido) return; // mientras tanto siguió con otra cosa
+		if (!saltoPendiente || consulta !== pedido) return;
 		const mejor = mejorResultado();
 		if (mejor) ir(mejor, true);
 	}
@@ -113,6 +119,7 @@
 			const mejor = mejorResultado();
 			if (mejor) ir(mejor);
 		} else if (e.key === 'Escape') {
+			saltoPendiente = false;
 			if (abierto && consulta) {
 				abierto = false;
 				activo = -1;

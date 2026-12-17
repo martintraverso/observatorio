@@ -53,11 +53,58 @@ test('#407: un Enter anticipado sin resultados lo dice y conserva lo escrito', a
 	await expect(campo(page)).toHaveValue('zzzz');
 });
 
+/** Abre /fichas?buscar=… (a donde lleva el Enter anticipado) con el índice retenido; devuelve cómo soltarlo. */
+async function conSaltoPendiente(page: Page): Promise<() => void> {
+	let soltar = () => {};
+	const espera = new Promise<void>((r) => (soltar = r));
+	await page.route('**/territorios_index.json', async (r) => {
+		await espera;
+		await r.continue();
+	});
+	await page.goto(`fichas?buscar=${seccion.codigo}`);
+	await responde(page).waitFor({ state: 'attached' });
+	await expect(campo(page)).toHaveValue(seccion.codigo);
+	return soltar;
+}
+
+test('#407: tocar otro enlace mientras carga el índice cancela el salto del Enter anticipado', async ({ page }) => {
+	// los datos de Fuentes llegan después que el índice: la navegación sigue en curso cuando el salto se decide
+	let soltarDatos = () => {};
+	const datos = new Promise<void>((r) => (soltarDatos = r));
+	await page.route('**/fuentes/__data.json*', async (r) => {
+		await datos;
+		await r.continue();
+	});
+	const soltarIndice = await conSaltoPendiente(page);
+	await page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: 'Fuentes' }).click();
+	const indiceListo = page.waitForResponse('**/territorios_index.json');
+	soltarIndice();
+	await (await indiceListo).finished();
+	soltarDatos();
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Fuentes');
+	await expect(page).toHaveURL(/\/fuentes\/$/);
+});
+
+test('#407: Escape mientras carga el índice cancela el salto del Enter anticipado', async ({ page }) => {
+	const soltar = await conSaltoPendiente(page);
+	await campo(page).press('Escape');
+	soltar();
+	// cuando el índice llega, la flecha abre las sugerencias: para entonces el salto ya se decidió
+	await expect(async () => {
+		await campo(page).press('ArrowDown');
+		await expect(page.getByRole('option').first()).toBeVisible({ timeout: 200 });
+	}).toPass();
+	await expect(page).toHaveURL(/\/fichas\?buscar=/);
+});
+
 test('#407: lo elegido en los filtros de Fuentes filtra la tabla cuando la página responde', async ({ page }) => {
 	const soltar = await abrirSinResponder(page, 'fuentes/');
 	const filas = page.getByRole('table', { name: 'Fuentes de datos' }).locator('tbody tr');
 	const todas = await filas.count();
 	await page.getByLabel('Estado').selectOption('activa');
+	await page.getByLabel('Nivel').selectOption('departamento');
+	await page.getByLabel('Organismo').selectOption({ index: 1 });
+	const organismo = await page.getByLabel('Organismo').inputValue();
 	const texto = page.getByRole('searchbox', { name: 'Buscar', exact: true });
 	await texto.fill('no existe ninguna');
 	await texto.press('Enter'); // no recarga la página
@@ -66,6 +113,8 @@ test('#407: lo elegido en los filtros de Fuentes filtra la tabla cuando la pági
 	await expect(filas).toContainText('Ninguna fuente cumple estos filtros.');
 	await expect(page).toHaveURL(/\/fuentes\/$/);
 	await expect(page.getByLabel('Estado')).toHaveValue('activa');
+	await expect(page.getByLabel('Nivel')).toHaveValue('departamento');
+	await expect(page.getByLabel('Organismo')).toHaveValue(organismo);
 	await expect(texto).toHaveValue('no existe ninguna');
 	await page.getByRole('button', { name: 'Limpiar filtros' }).click();
 	await expect(filas).toHaveCount(todas);
