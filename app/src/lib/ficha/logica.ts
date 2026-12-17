@@ -10,8 +10,30 @@ export const SECCIONES_FICHA = [
 	{ id: 'poblacion', titulo: 'Población', temas: ['Población'] },
 	{ id: 'vivienda', titulo: 'Vivienda y hogares', temas: ['Vivienda', 'Hogares'] },
 	{ id: 'trabajo', titulo: 'Trabajo e ingresos', temas: ['Trabajo', 'Ingresos'] },
-	{ id: 'educacion', titulo: 'Educación', temas: ['Educación'] }
+	{ id: 'educacion', titulo: 'Educación', temas: ['Educación'] },
+	{ id: 'seguridad', titulo: 'Seguridad', temas: ['Seguridad'] }
 ] as const;
+
+/**
+ * AC-C27 (#414): las secciones que muestra una ficha. Seguridad va solo si hay datos en la ficha o en un nivel que la
+ * contiene: mientras su fuente esté «en preparación» no se ofrece una sección vacía.
+ */
+export function seccionesDeFicha(f: Pick<Ficha, 'observaciones' | 'padres' | 'indicadores'>): (typeof SECCIONES_FICHA)[number][] {
+	return SECCIONES_FICHA.filter(
+		(s) =>
+			s.id !== 'seguridad' ||
+			f.observaciones.some((o) => f.indicadores[o.indicador]?.tema === 'Seguridad') ||
+			datosEnPadre(f, s.temas) !== null
+	);
+}
+
+const FUENTE_CENSO = 'ine_unidades_geoestadisticas_2023';
+/** AC-C32 (#414): los valores del Censo de un nivel que contiene a la ficha; los demás están en la ficha de ese nivel. */
+export function valoresDelCenso(padre: Pick<Resumen, 'valores'>, indicadores: Ficha['indicadores'], periodo = '2023'): [string, number][] {
+	return Object.entries(padre.valores).flatMap(([codigo, v]) =>
+		indicadores[codigo]?.fuente_id === FUENTE_CENSO && v[periodo] != null ? [[codigo, v[periodo]] as [string, number]] : []
+	);
+}
 
 export const SIN_FUENTES = 'Todavía no hay fuentes cargadas para este tema.';
 
@@ -727,6 +749,8 @@ export function opcionesEducacion(
 export function textoEnPadre(temas: string[], nivelPadre: string): string {
 	// Educación se publica solo por departamento (y país e Interior): el texto lo dice así (AC-E28).
 	if (temas.length === 1 && temas[0] === 'Educación' && nivelPadre === 'departamento') return 'Educación: datos por departamento';
+	// AC-C27: los niveles donde hay datos de delitos, no solo el que contiene a la ficha
+	if (temas.length === 1 && temas[0] === 'Seguridad') return 'Seguridad: datos por departamento, seccional policial y barrio';
 	return `${temas.join(' e ')}: se publica por ${(NOMBRE_NIVEL[nivelPadre as keyof typeof NOMBRE_NIVEL] ?? nivelPadre).toLowerCase()}`;
 }
 

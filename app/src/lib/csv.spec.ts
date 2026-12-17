@@ -99,3 +99,26 @@ describe('AC-E31: la educación en el CSV de la ficha', () => {
 		expect(lineas[2]).toMatch(/,97\.97,%,false,.*,II-2\.2\.13,true,false,,$/);
 	});
 });
+
+describe('AC-C29: los delitos en el CSV de la ficha', () => {
+	it('cada fila trae tipo de período, unidad, si es derivado y si es estimado', () => {
+		const anio = { periodo: '2025', periodo_inicio: '2025-01-01', periodo_fin: '2025-12-31', tipo_periodo: 'anio', captura_id: 'c1' };
+		const ficha = {
+			...FICHA,
+			observaciones: [
+				{ ...anio, indicador: 'crim_hurtos', valor: 353, es_estimado: false },
+				{ ...anio, indicador: 'crim_hurtos_tasa', valor: 1327.61, es_estimado: true }
+			],
+			indicadores: {
+				crim_hurtos: { codigo: 'crim_hurtos', unidad: 'denuncias', es_derivado: false },
+				crim_hurtos_tasa: { codigo: 'crim_hurtos_tasa', unidad: 'por 100.000 habitantes', es_derivado: true }
+			}
+		} as unknown as Ficha;
+		const [cabecera, ...filas] = csvDeFicha(ficha).trimEnd().split('\r\n').map((l) => l.split(/,(?=(?:[^"]*"[^"]*")*[^"]*$)/));
+		const ver = (fila: string[]) => ['indicador', 'tipo_periodo', 'unidad', 'es_derivado', 'es_estimado'].map((c) => fila[cabecera.indexOf(c)]);
+		expect(filas.map(ver)).toEqual([
+			['crim_hurtos', 'anio', 'denuncias', 'false', 'false'],
+			['crim_hurtos_tasa', 'anio', 'por 100.000 habitantes', 'true', 'true']
+		]);
+	});
+});
