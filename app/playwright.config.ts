@@ -12,6 +12,11 @@ const VISUAL = '**/visual/*.visual.ts';
 const VISUAL_SIN_CAPTURAS = '**/visual/{ayudas,calidad}.visual.ts';
 const SIN_MAPA = ['**/humo.e2e.ts', '**/busqueda.e2e.ts', '**/fichas.e2e.ts', '**/fuentes-datos.e2e.ts'];
 
+// En WebKit la traza va sin instantáneas del DOM: cada acción sobre una ficha grande tardaba 500–900 ms en sacarla, los
+// tests de Flores iban unas 10 veces más lento y con los datos completos pasaban los 30 s (deploy de #402). Se pierden el
+// DOM y la red (Playwright los guarda juntos); quedan las acciones, la consola y las capturas de pantalla.
+const SAFARI = { ...devices['Desktop Safari'], trace: { mode: 'retain-on-failure', snapshots: false } } as const;
+
 export default defineConfig({
 	testDir: 'e2e',
 	testMatch: '**/*.e2e.ts',
@@ -32,15 +37,15 @@ export default defineConfig({
 		...(OTROS_NAVEGADORES
 			? [
 					{ name: 'firefox', use: { ...devices['Desktop Firefox'] }, testMatch: SIN_MAPA },
-					{ name: 'safari', use: { ...devices['Desktop Safari'] }, testMatch: SIN_MAPA },
-					{ name: 'safari-movil', use: { ...devices['iPhone 13'], viewport: { width: 390, height: 844 } }, testMatch: SIN_MAPA }
+					{ name: 'safari', use: SAFARI, testMatch: SIN_MAPA },
+					{ name: 'safari-movil', use: { ...devices['iPhone 13'], trace: SAFARI.trace, viewport: { width: 390, height: 844 } }, testMatch: SIN_MAPA }
 				]
 			: []),
 		...VISTAS.map((v) => ({ name: `visual-${v.nombre}`, use: { ...devices['Desktop Chrome'], viewport: v }, testMatch: VISUAL })),
 		...(OTROS_NAVEGADORES
 			? VISTAS.flatMap((v) => [
 					{ name: `visual-firefox-${v.nombre}`, use: { ...devices['Desktop Firefox'], viewport: v }, testMatch: VISUAL_SIN_CAPTURAS },
-					{ name: `visual-safari-${v.nombre}`, use: { ...devices['Desktop Safari'], viewport: v }, testMatch: VISUAL_SIN_CAPTURAS }
+					{ name: `visual-safari-${v.nombre}`, use: { ...SAFARI, viewport: v }, testMatch: VISUAL_SIN_CAPTURAS }
 				])
 			: [])
 	],

@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
+import { expect, test } from './base.ts';
 import { existsSync, readFileSync } from 'node:fs';
 import { observacionesEducacion } from './educacion.ts';
 
@@ -899,6 +899,24 @@ test('AC-V54, AC-V55, AC-V56 y AC-V64 (M14.4a): un gráfico grande y dos selects
 	if (ancho >= 1280) expect((await s.boundingBox())!.height).toBeLessThanOrEqual(900);
 	const desborde = await s.evaluate((e) => [e, ...e.querySelectorAll('*')].filter((x) => getComputedStyle(x).display !== 'inline' && x.scrollWidth > x.clientWidth + 1).length);
 	expect(desborde).toBe(0);
+});
+
+test('#361: al llegar la educación, la sección no crece ni corre lo que está debajo (un clic en curso se perdía en WebKit)', async ({ page }) => {
+	await conEducacion(page, 'departamento/07', EDUCACION);
+	let soltar = () => {};
+	const espera = new Promise<void>((r) => (soltar = r));
+	await page.route('**/datos-web/fichas/departamento/07/educacion.json', async (route) => {
+		await espera;
+		await route.fulfill({ json: EDUCACION });
+	});
+	await irAFlores(page);
+	const s = page.locator('#educacion');
+	await s.scrollIntoViewIfNeeded();
+	await expect(s.getByText('Cargando…')).toBeVisible();
+	const antes = (await s.boundingBox())!.height;
+	soltar();
+	await expect(s.locator('.cifra')).toBeVisible();
+	expect((await s.boundingBox())!.height).toBe(antes);
 });
 
 test('AC-V55: después de «Copiar enlace», cambiar de nivel se sigue anunciando', async ({ page }) => {

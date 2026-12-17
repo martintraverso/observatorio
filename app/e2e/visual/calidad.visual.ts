@@ -4,7 +4,7 @@
 // Los problemas que el `main` todavía tiene están marcados con `pendiente(...)`: el test se
 // espera que falle (test.fail) y se pone rojo cuando el problema se corrige, para que la
 // historia que lo corrige saque la marca. Así el arnés prueba que detecta cada problema.
-import { expect, test } from '@playwright/test';
+import { expect, test } from '../base.ts';
 import { readFileSync } from 'node:fs';
 import { nivelesOfrecidos, tituloPanel, type IndicadorMapa } from '../../src/lib/mapa/estado.ts';
 import { abrirOpciones, detectarDesbordes, esperarQuieta, revisarSegmentado, sinTextoInterno } from './ayudas';

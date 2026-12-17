@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
+import { expect, test } from './base.ts';
 import { readFileSync } from 'node:fs';
 
 const leer = <T>(archivo: string): T => JSON.parse(readFileSync(`build/datos-web/${archivo}`, 'utf-8')) as T;
