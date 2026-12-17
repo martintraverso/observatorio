@@ -2,7 +2,7 @@
 // La ECH sigue «en preparación»: estos tests corren sobre la vista previa (web.py --incluir-en-preparacion,
 // ver app/README.md) y se saltean si el build no trae indicadores de Trabajo (como en CI).
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './base.ts';
 import { readFileSync } from 'node:fs';
 import { abrirOpciones } from './visual/ayudas';
 

@@ -2,7 +2,7 @@
 // El fixture del CI no los trae (la fuente sale omitida: tiene 4 departamentos y el archivo, 19), así que se suman
 // los que exporta web.py (#339), tomados de los datos reales (`mapa-ingresos-calculados.json`).
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './base.ts';
 import { readFileSync } from 'node:fs';
 import { stringify, unflatten } from 'devalue';
 

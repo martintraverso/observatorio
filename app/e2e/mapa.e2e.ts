@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './base.ts';
 import { existsSync, readFileSync } from 'node:fs';
 import { abrirOpciones } from './visual/ayudas';
 import { observacionesEducacion } from './educacion.ts';
