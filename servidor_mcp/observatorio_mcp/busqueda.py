@@ -36,6 +36,15 @@ def es_calculado_sql(con: duckdb.DuckDBPyConnection) -> str:
     return "coalesce(i.es_calculado, false)" if tiene(con, "indicadores", "es_calculado") else "false"
 
 
+def geografia_visible_sql(con: duckdb.DuckDBPyConnection) -> str:
+    """D-MCP.7, como `territorios_visibles` de pipeline/web.py: sin los territorios de una geografía cuya fuente no es
+    activa (las seccionales del MI, mientras su fuente está «en preparación»)."""
+    if not tiene(con, "fuentes", "version_geo"):
+        return "true"
+    return ("version_geo not in (select version_geo from fuentes where version_geo is not null "
+            "group by version_geo having not bool_or(estado = 'activa'))")
+
+
 ETIQUETA = {"pais": "País", "departamento": "Departamento", "seccion": "Sección censal", "segmento": "Segmento censal",
             "localidad": "Localidad", "barrio_mvd": "Barrio", "municipio_mvd": "Municipio", "ccz_mvd": "CCZ",
             "area_especial": "Área especial", "region": "Región", "seccional_policial": "Seccional policial"}
@@ -94,7 +103,7 @@ class Busqueda:
     def __init__(self, con: duckdb.DuckDBPyConnection):
         cols = ["id", "nivel", "codigo", "nombre", "depto", "padre_id"]
         self.territorios = [dict(zip(cols, f)) for f in con.execute(
-            f"select {', '.join(cols)} from territorios order by id").fetchall()]
+            f"select {', '.join(cols)} from territorios where {geografia_visible_sql(con)} order by id").fetchall()]
         for t in self.territorios:
             t["_n"] = plegar(t["nombre"])
         self.por_id = {t["id"]: t for t in self.territorios}
