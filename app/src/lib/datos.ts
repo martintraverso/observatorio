@@ -94,6 +94,14 @@ export interface Indicador {
 	en_seccion?: boolean;
 	/** #381: por qué no se muestra; va al pie de su cuadro. */
 	aviso_seccion?: string;
+	/** M14.3 (AC-V61): el total de su familia y su apertura ([] = total); `detalle`, un nivel de abajo de «Oferta». */
+	familia?: string;
+	apertura?: { dimension: string; valor: string }[];
+	detalle?: boolean;
+	/** M14.5 (#361): qué mide en su cuadro («Promovidos»; vacío, lo del cuadro), en qué forma del encabezado, y si quedó aparte. */
+	medida?: string;
+	forma?: string;
+	aparte?: boolean;
 	etiqueta_calculo?: string;
 	metodo_url?: string;
 }

@@ -1,5 +1,6 @@
 <script lang="ts">
 	// Pantalla Mapa (M6): tema → indicador → nivel → período; coropleta; panel del territorio.
+	import VerPor from '#lib/VerPor.svelte';
 	import { onMount, tick, untrack } from 'svelte';
 	import { replaceState } from '$app/navigation';
 	import { resolve } from '$app/paths';
@@ -315,6 +316,7 @@
 	/** AC-V39: elegir un corte; si la combinación no existía, las otras dimensiones vuelven a «Todas» y se anuncia. */
 	async function elegirApertura(o: OpcionVerPor) {
 		const [periodoAntes, nivelAntes] = [estado.periodo, estado.nivel];
+		const conFoco = document.activeElement !== document.body; // Safari no enfoca un radio con el mouse: ahí no hay qué recuperar
 		elegirIndicador(o.codigo);
 		// AC-V39: lo que cambió además del corte (filtros que vuelven a «Todas», período, nivel), en un solo anuncio
 		const partes = o.reinicia.map((d) => `${d}: ${todasLas(d)}`);
@@ -323,10 +325,10 @@
 		if (partes.length) anunciarNivel(partes.join(', '));
 		// si el grupo del radio elegido desaparece (otro período sin esa dimensión), el foco no se pierde
 		await tick();
-		if (document.activeElement === document.body) {
+		if (conFoco && document.activeElement === document.body) {
 			// primero «Ver por»; si no queda, el control visible del indicador (la lista en escritorio, el desplegable en celular)
 			const visible = (e: HTMLElement | null) => (e && e.offsetParent !== null ? e : null);
-			(visible(document.querySelector<HTMLElement>('.ver-por input:checked')) ??
+			(visible(document.querySelector<HTMLElement>('.ver-por :is(input:checked, select)')) ??
 				visible(document.querySelector<HTMLElement>('.lista-indicadores input:checked')) ??
 				visible(document.querySelector<HTMLElement>('#indicador-movil')))?.focus();
 		}
@@ -480,25 +482,8 @@
 			{/if}
 		</fieldset>
 
-		{#if filtros.length}
-			<!-- AC-V38/AC-V39 (#250): las aperturas de la familia elegida, una fila de opciones por dimensión -->
-			<div class="ver-por" role="group" aria-labelledby="titulo-ver-por">
-				<p class="titulo-ver-por" id="titulo-ver-por">Ver por</p>
-				{#each filtros as f (f.dimension)}
-					<fieldset class="segmentado">
-						<legend>{f.dimension}</legend>
-						<div class="segmentos">
-							{#each f.opciones as o (o.etiqueta)}
-								<label class="segmento" class:activo={o.activo}>
-									<input type="radio" name="ver-por-{f.dimension}" value={o.codigo} checked={o.activo} onchange={() => elegirApertura(o)} />
-									{o.etiqueta}
-								</label>
-							{/each}
-						</div>
-					</fieldset>
-				{/each}
-			</div>
-		{/if}
+		<!-- AC-V38/AC-V39 (#250): las aperturas de la familia elegida, una fila de opciones por dimensión -->
+		<VerPor {filtros} elegir={elegirApertura} />
 
 		{#if formaNivel === 'lista'}
 			<fieldset>
@@ -692,63 +677,6 @@
 		display: flex;
 		flex-wrap: wrap;
 		gap: var(--espacio-2);
-	}
-
-	/* AC-V40 (#250): «Ver por», con los tokens del sistema. 44 px también en escritorio (AC-V40 permite 40, AC-G5 pide 44) */
-	.ver-por {
-		display: grid;
-		gap: var(--espacio-2);
-		margin-top: var(--espacio-3);
-	}
-
-	.titulo-ver-por {
-		margin: 0;
-		font-weight: 600;
-	}
-
-	.segmentado {
-		margin: 0;
-		padding: 0;
-		border: 0;
-		min-width: 0;
-	}
-
-	.segmentado legend {
-		font-size: var(--texto-s);
-		color: var(--texto-suave);
-		padding: 0;
-		margin-bottom: var(--espacio-1);
-	}
-
-	.segmentos {
-		display: flex;
-		flex-wrap: wrap;
-		gap: var(--espacio-1);
-	}
-
-	.segmento {
-		position: relative;
-		display: inline-flex;
-		align-items: center;
-		min-height: var(--toque-min);
-		padding: 0 var(--espacio-3);
-		border: 1px solid var(--borde);
-		border-radius: var(--radio-s);
-		background: var(--tarjeta);
-		cursor: pointer;
-		white-space: nowrap;
-		font-size: var(--texto-s);
-	}
-
-	.segmento.activo {
-		background: var(--primario);
-		border-color: var(--primario);
-		color: var(--sobre-primario);
-	}
-
-	.segmento:has(input:focus-visible) {
-		outline: 3px solid var(--foco);
-		outline-offset: 2px;
 	}
 
 	.chip {

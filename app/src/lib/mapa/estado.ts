@@ -117,7 +117,7 @@ export interface IndicadorMapa extends Indicador {
 }
 
 /** El código del total de la familia del indicador (él mismo si es un total o no tiene familia). */
-export function familiaDe(ind: IndicadorMapa | undefined): string | undefined {
+export function familiaDe(ind: Pick<IndicadorMapa, 'codigo' | 'familia'> | undefined): string | undefined {
 	return ind ? (ind.familia ?? ind.codigo) : undefined;
 }
 
@@ -385,6 +385,9 @@ export interface FiltroVerPor {
 	opciones: OpcionVerPor[];
 }
 
+/** Lo que mira «Ver por» de un indicador: del mapa o de un cuadro de la ficha (M14.5, #361). */
+type ConFamilia = Pick<IndicadorMapa, 'codigo' | 'familia' | 'apertura'>;
+
 const DIMENSIONES_FEMENINAS = new Set(['Área', 'Administración']);
 
 /** «Todas» o «Todos» según la dimensión («Todas» las áreas, «Todos» los sexos). */
@@ -399,7 +402,7 @@ export function todasLas(dimension: string): string {
  * existe, va a la que más se parece y nombra las dimensiones que vuelven a «Todas» (nunca ofrece una que no existe).
  * Una dimensión con un solo valor no se muestra, salvo que sea la elegida (para poder volver al total).
  */
-export function verPor(indicadores: IndicadorMapa[], actual: IndicadorMapa | undefined, conDatos: (codigo: string) => boolean): FiltroVerPor[] {
+export function verPor(indicadores: ConFamilia[], actual: ConFamilia | undefined, conDatos: (codigo: string) => boolean): FiltroVerPor[] {
 	if (!actual) return [];
 	const familia = familiaDe(actual);
 	// toda la familia (también lo que no tiene datos en este período: el total de II-3.2.11 llega a 2023 y sus cortes

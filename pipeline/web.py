@@ -556,7 +556,7 @@ def con_nombres_del_mapa(filas: list[dict], registro: Path | None = None) -> lis
 def familias_educacion(indicadores: pd.DataFrame, registro: Path | None = None,
                        registro_mapa: Path | None = None) -> dict[str, dict]:
     """M14.3a (#378, AC-V61): `familia`, `apertura` y, si corresponde, `sin_total` y `detalle` de cada indicador de
-    educación (todo el catálogo: #380), con las reglas y fuentes/mapa/aperturas_mec.yml.
+    educación (todo el catálogo: #380), y su `medida` (M14.5), con las reglas y fuentes/mapa/aperturas_mec.yml.
     Los indicadores del mapa conservan su familia y apertura de fuentes/mapa/indicadores.yml. Un cuadro que no cumple
     AC-V61 (dos totales, una apertura repetida, filas sin dimensión) frena el build, como el registro del mapa."""
     ind = indicadores[indicadores.tema == "Educación"]
@@ -566,13 +566,16 @@ def familias_educacion(indicadores: pd.DataFrame, registro: Path | None = None,
               "ruta": r.columna_origen.split(" · ", 1)[1] if " · " in r.columna_origen else "",
               "es_derivado": bool(r.es_derivado) if pd.notna(r.es_derivado) else False,
               "formula": r.formula if isinstance(r.formula, str) else ""} for r in ind.itertuples()]
-    salida, errores = aperturas_mec.familias(filas, aperturas_mec.leer_registro(registro or aperturas_mec.REGISTRO))
+    salida, errores = aperturas_mec.familias(filas, aperturas_mec.leer_registro(registro or aperturas_mec.REGISTRO),
+                                           con_medida=True)
     if errores:
         raise ErrorRegistroMapa(f"{len(errores)} cuadros de educación sin familias válidas (AC-V61; completar "
                                 f"fuentes/mapa/aperturas_mec.yml): {errores[:5]}")
     entradas, _ = leer_registro_mapa(registro_mapa)
     for codigo in set(indicadores.codigo[indicadores.tema == "Educación"]) & set(entradas):
-        salida[codigo] = {"familia": entradas[codigo]["familia"], "apertura": entradas[codigo]["apertura"]}
+        # M14.5 (#361): la medida es la del cuadro (en II-2.2.14 la tasa por sexo es, en el mapa, de la familia de II-2.2.13)
+        medida = {k: salida[codigo][k] for k in ("medida", "forma", "aparte") if k in salida.get(codigo, {})}
+        salida[codigo] = {"familia": entradas[codigo]["familia"], "apertura": entradas[codigo]["apertura"], **medida}
     # una familia con indicadores del mapa siempre tiene su total (AC-V35), y ninguna familia de las reglas puede
     # nombrarse con un indicador del mapa que está en otra
     del_mapa = {e["familia"] for e in entradas.values()}
