@@ -151,6 +151,22 @@ def test_sin_cambios_no_vuelve_a_contar(entorno, capsys, monkeypatch):
     assert json.loads(capsys.readouterr().out.strip().splitlines()[-1])["resultado"] == "sin cambios"
 
 
+def test_un_indicador_nuevo_entra_con_las_mismas_capturas(entorno, capsys):
+    """#416: una salida cargada antes de que existiera el indicador lo recibe en la corrida siguiente, sin --forzar."""
+    crudo, salida = entorno
+    assert correr(crudo, salida) == 0
+    completa, _ = obs_mi(salida)
+    for p in (salida / "observaciones.parquet", salida / "fuentes" / "mi_delitos" / "observaciones.parquet"):
+        o = pd.read_parquet(p)
+        o[o.indicador != HOMICIDIOS_CARCELES].to_parquet(p, index=False)
+    capsys.readouterr()
+    assert correr(crudo, salida) == 0
+    assert json.loads(capsys.readouterr().out.strip().splitlines()[-1])["resultado"] == "reprocesado"
+    ahora_, _ = obs_mi(salida)
+    assert len(ahora_) == len(completa) and HOMICIDIOS_CARCELES in set(ahora_.indicador)
+    assert HOMICIDIOS_CARCELES in Historial(salida).ultima_procesada("mi_delitos")["detalle"]
+
+
 # AC-C7
 def test_archivo_revisado_reemplaza_todos_los_anios_y_el_reporte_resume_los_cambios(entorno, capsys):
     crudo, salida = entorno

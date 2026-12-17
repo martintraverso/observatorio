@@ -169,6 +169,8 @@ const SERIES_PAIS = [
 	...serieDe('crim_homicidios_carceles', (a) => (a === 2025 ? 17 : 16))
 ];
 
+const CARCELES = { ...DELITOS[2], codigo: 'crim_homicidios_carceles', nombre: 'Homicidios dolosos consumados en cárceles', mapa: false };
+
 async function abrirFicha(page: Page, ruta: string, observaciones: object[], mas: object = {}) {
 	const con = (obs: object[], extra: object = {}) => async (route: Route) => {
 		const origen = route.request().url().replace('seccional_policial/0701', 'seccion/0701');
@@ -177,7 +179,7 @@ async function abrirFicha(page: Page, ruta: string, observaciones: object[], mas
 		const d = ficha({});
 		await route.fulfill({
 			response: r,
-			json: { ...f, ...extra, observaciones: [...f.observaciones, ...obs], indicadores: { ...f.indicadores, ...d.indicadores }, capturas: { ...f.capturas, ...d.capturas }, fuentes: { ...f.fuentes, ...d.fuentes } }
+			json: { ...f, ...extra, observaciones: [...f.observaciones, ...obs], indicadores: { ...f.indicadores, ...d.indicadores, [CARCELES.codigo]: CARCELES }, capturas: { ...f.capturas, ...d.capturas }, fuentes: { ...f.fuentes, ...d.fuentes } }
 		});
 	};
 	await page.route('**/datos-web/fichas/pais/UY.json', con(SERIES_PAIS));
@@ -239,7 +241,8 @@ test('AC-C25: la ficha del país no se compara consigo misma y la de un barrio n
 	await expect(pais.locator('figure svg')).not.toHaveAttribute('aria-label', /Total del país/);
 	// #416: las cárceles van en una línea aparte, no como otro delito
 	await expect(pais.locator('.carceles')).toHaveText(/^Homicidios en cárceles, 2025:\s*17 víctimas\s*\(1 más que en 2024\)\. Están en el total del país y en el de ningún departamento\.$/);
-	await expect(pais.locator('tbody')).not.toContainText(/cárceles/i);
+	await expect(pais.locator('tbody tr')).toHaveCount(2);
+	await expect(pais.getByLabel('Delito', { exact: true }).locator('option')).toHaveCount(2);
 
 	const { codigo } = indice.find((t) => t.nivel === 'barrio_mvd')!;
 	const barrio = await abrirFicha(page, `barrio_mvd/${codigo}`, [...serieDe('crim_hurtos', () => 438), ...serieDe('crim_hurtos_tasa', () => 3145.6)]);

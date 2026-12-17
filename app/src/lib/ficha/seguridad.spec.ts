@@ -40,7 +40,11 @@ describe('F5.10b (#415): la sección Seguridad', () => {
 	});
 
 	it('AC-C25 (#416): los homicidios en cárceles van aparte, no como otro delito', () => {
-		const pais = { ...(FICHA as object), observaciones: [obs('crim_homicidios', '2025', 376), obs('crim_homicidios_carceles', '2025', 17), obs('crim_homicidios_carceles', '2024', 16)] } as never;
+		const indicadores = Object.fromEntries([
+			ind('crim_homicidios', 'Homicidios dolosos consumados', 'víctimas'),
+			ind('crim_homicidios_carceles', 'Homicidios dolosos consumados en cárceles', 'víctimas')
+		]);
+		const pais = { indicadores, observaciones: [obs('crim_homicidios', '2025', 376), obs('crim_homicidios_carceles', '2025', 17), obs('crim_homicidios_carceles', '2024', 16)] } as never;
 		expect(homicidiosEnCarceles(pais).map((p) => [p.anio, p.valor])).toEqual([['2024', 16], ['2025', 17]]);
 		expect(delitosDeFicha(pais).map((d) => d.codigo)).toEqual(['crim_homicidios']);
 		expect(homicidiosEnCarceles(FICHA)).toEqual([]);
