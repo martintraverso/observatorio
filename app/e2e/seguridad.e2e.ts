@@ -1,0 +1,117 @@
+// Tema Seguridad en el mapa (F5.9, #313). La fuente del MI todavía está «en preparación» y el fixture no la trae: se suman
+// dos delitos con su tasa y su cantidad, con la forma que publica web.py, en Flores y en una seccional de Flores.
+import { stringify, unflatten } from 'devalue';
+import { expect, test, type Page } from './base';
+import { abrirOpciones } from './visual/ayudas';
+
+const NIVELES = ['departamento', 'seccional_policial'];
+const delito = (codigo: string, corto: string, unidad: string, niveles: string[], familia?: string) => ({
+	codigo, nombre: corto, nombre_corto: corto, unidad, tema: 'Seguridad', grupo: '', fuente_id: 'mi_delitos', mapa: true,
+	es_derivado: !familia, es_calculado: false, niveles: ['pais', ...niveles], niveles_mapa: niveles, periodos: ['2024', '2025'],
+	familia: familia ?? codigo, apertura: familia ? [{ dimension: 'Medida', valor: 'Cantidad' }] : []
+});
+const POR_100_MIL = 'por 100.000 habitantes';
+const DELITOS = [
+	delito('crim_hurtos', 'Hurtos: cantidad', 'denuncias', [...NIVELES, 'barrio_mvd'], 'crim_hurtos_tasa'),
+	delito('crim_hurtos_tasa', 'Tasa de hurtos', POR_100_MIL, [...NIVELES, 'barrio_mvd']),
+	delito('crim_homicidios', 'Homicidios: cantidad', 'víctimas', NIVELES, 'crim_homicidios_tasa'),
+	delito('crim_homicidios_tasa', 'Tasa de homicidios', POR_100_MIL, NIVELES)
+];
+const FUENTE = { id: 'mi_delitos', nombre: 'Delitos denunciados en el Uruguay', organismo: 'Ministerio del Interior (MI)' };
+const SEC = { id: 'MI-2025/seccional_policial/0701', nivel: 'seccional_policial', codigo: '0701', nombre: 'Seccional 1' };
+const CAPTURA = 'mi_delitos:prueba';
+
+/** Las observaciones de una ficha, en 2025. */
+const ficha = (valores: Record<string, number>) => ({
+	observaciones: Object.entries(valores).map(([indicador, valor]) => ({
+		indicador, periodo: '2025', periodo_inicio: '2025-01-01', periodo_fin: '2025-12-31', tipo_periodo: 'anio', valor, es_estimado: false, captura_id: CAPTURA
+	})),
+	indicadores: Object.fromEntries(DELITOS.map((d) => [d.codigo, d])),
+	capturas: { [CAPTURA]: { id: CAPTURA, fuente_id: FUENTE.id } },
+	fuentes: { [FUENTE.id]: FUENTE }
+});
+
+async function conSeguridad(page: Page) {
+	const valores = (nivel: string, v: Record<string, Record<string, number>>) =>
+		page.route(`**/datos-web/valores/${nivel}.json`, (route) =>
+			route.fulfill({ json: { nivel, indicadores: Object.fromEntries(Object.entries(v).map(([i, x]) => [i, { '2025': x }])), estimados: {} } })
+		);
+	await valores('departamento', { crim_homicidios_tasa: { '07': 3.7642, '10': 8.1 }, crim_homicidios: { '07': 1, '10': 17 } });
+	await valores('seccional_policial', { crim_hurtos_tasa: { '0702': 900 }, crim_hurtos: { '0701': 38, '0702': 90 } });
+	await valores('pais', { crim_homicidios_tasa: { UY: 10.7512 } });
+	await page.route('**/datos-web/fichas/departamento/07.json', async (route) => {
+		const r = await route.fetch();
+		const nueva = ficha({ crim_homicidios_tasa: 3.7642, crim_homicidios: 1, crim_hurtos_tasa: 1327.61, crim_hurtos: 353 });
+		await route.fulfill({ response: r, json: { ...(await r.json()), ...nueva } });
+	});
+	await page.route('**/datos-web/fichas/seccional_policial/0701.json', async (route) => {
+		const r = await route.fetch({ url: route.request().url().replace('seccional_policial/0701', 'seccion/0701') });
+		await route.fulfill({ response: r, json: { ...(await r.json()), ...SEC, contenidos: {}, relaciones: [], ...ficha({ crim_hurtos: 38, crim_homicidios: 0 }) } });
+	});
+	// la lista del mapa viene en los datos de la página: se suma al navegar dentro de la app
+	await page.route(/\/__data\.json/, async (route) => {
+		const r = await route.fetch();
+		if (!(r.headers()['content-type'] ?? '').includes('json')) return route.fulfill({ response: r });
+		const cuerpo = await r.json();
+		for (const nodo of cuerpo.nodes ?? []) {
+			if (nodo?.type !== 'data') continue;
+			const datos = unflatten(nodo.data) as { indicadores?: { tema: string }[]; fuentes?: object[] };
+			if (!datos.indicadores) continue;
+			datos.indicadores = [...datos.indicadores.filter((i) => i.tema !== 'Seguridad'), ...DELITOS];
+			datos.fuentes = [...(datos.fuentes ?? []), FUENTE];
+			nodo.data = JSON.parse(stringify(datos));
+		}
+		await route.fulfill({ response: r, json: cuerpo });
+	});
+}
+
+async function abrirMapa(page: Page, consulta = '') {
+	await conSeguridad(page);
+	await page.goto('fichas');
+	await page.evaluate((destino) => {
+		const a = document.createElement('a');
+		a.href = destino;
+		document.body.append(a);
+		a.click();
+	}, new URL(`./${consulta}`, page.url()).href);
+	await expect(page.getByRole('heading', { level: 1, name: 'Mapa' })).toBeVisible();
+}
+
+const panel = (page: Page) => page.getByRole('complementary', { name: 'Territorio seleccionado' });
+
+test('AC-C24: Seguridad abre en la tasa de homicidios del último año, y «Ver por» ofrece Tasa y Cantidad', async ({ page }) => {
+	await abrirMapa(page);
+	await abrirOpciones(page);
+	await page.getByRole('group', { name: 'Tema' }).getByText('Seguridad', { exact: true }).click();
+	await expect(page).toHaveURL(/indicador=crim_homicidios_tasa&nivel=departamento&periodo=2025/);
+	const niveles = page.getByRole('group', { name: 'Nivel territorial' }).getByRole('radio');
+	await expect(niveles).toHaveCount(2); // homicidios: sin barrio
+	const medida = page.getByRole('group', { name: 'Medida' });
+	await expect(medida.getByRole('radio')).toHaveCount(2);
+	await expect(medida.getByRole('radio', { name: 'Tasa' })).toBeChecked();
+	await medida.getByText('Cantidad', { exact: true }).click();
+	await expect(page).toHaveURL(/indicador=crim_homicidios&/);
+	await medida.getByText('Tasa', { exact: true }).click();
+	await expect(page).toHaveURL(/indicador=crim_homicidios_tasa&/);
+	// AC-C28: solo años
+	await expect(page.getByLabel('Período').locator('option')).toHaveText(['2024', '2025']);
+});
+
+test('AC-C14 y AC-V45: el panel muestra la tasa con un decimal, el total del país y primero la cantidad del mismo delito', async ({ page }) => {
+	await abrirMapa(page, '?indicador=crim_homicidios_tasa&nivel=departamento&periodo=2025&territorio=departamento/07');
+	await expect(panel(page).locator('.valor')).toHaveText('3,8 por 100.000 habitantes');
+	await expect(panel(page).locator('.barras')).toContainText('10,8');
+	await expect(page.getByRole('region', { name: 'Leyenda' }).locator('visible=true')).toContainText('Sin dato'); // todos tienen tasa
+	await expect(panel(page).locator('.mas li')).toHaveText([/Homicidios: cantidad\s*1 víctima$/, /Tasa de hurtos\s*1\.327,6 por 100\.000 habitantes$/]);
+});
+
+test('AC-C15: una seccional sin tasa muestra la cantidad y dice por qué', async ({ page }) => {
+	await abrirMapa(page, '?indicador=crim_hurtos_tasa&nivel=seccional_policial&periodo=2025&territorio=seccional_policial/0701');
+	await expect(panel(page).locator('.valor')).toHaveText('38 denuncias');
+	await expect(panel(page)).toContainText('Hurtos: cantidad · 2025');
+	await expect(panel(page)).toContainText('población muy chica para calcular una tasa');
+	await expect(panel(page).locator('.barras')).toHaveCount(0);
+	await expect(panel(page).locator('.mas li')).toHaveText([/Homicidios: cantidad\s*0 víctimas$/]);
+	const leyenda = page.getByRole('region', { name: 'Leyenda' }).locator('visible=true');
+	await expect(leyenda).toContainText('Sin tasa: menos de 1.000 habitantes');
+});

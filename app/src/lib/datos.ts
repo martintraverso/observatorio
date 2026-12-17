@@ -78,7 +78,7 @@ export interface Indicador {
 	codigo: string;
 	nombre: string;
 	unidad: string;
-	/** Población, Vivienda, Hogares, Trabajo, Ingresos, Educación. */
+	/** Población, Vivienda, Hogares, Trabajo, Ingresos, Educación, Seguridad. */
 	tema: string;
 	columna_origen: string;
 	fuente_id: string;
