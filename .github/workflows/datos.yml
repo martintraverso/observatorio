@@ -118,14 +118,14 @@ jobs:
         shell: bash
         run: python pipeline/mi_delitos_captura.py --crudo datos/crudo | tee -a "$GITHUB_STEP_SUMMARY"
 
+      - name: Subir capturas nuevas del MI a crudos
+        run: python scripts/crudos_carpeta.py subir --crudo datos/crudo --carpeta mi_delitos
+
       - name: Novedades de la capa de seccionales (MI)
         timeout-minutes: 5
         continue-on-error: true
         shell: bash
         run: python pipeline/mi_seccionales_novedades.py --crudo datos/crudo --issues | tee -a "$GITHUB_STEP_SUMMARY"
-
-      - name: Subir capturas nuevas del MI a crudos
-        run: python scripts/crudos_carpeta.py subir --crudo datos/crudo --carpeta mi_delitos
 
       - name: Procesar
         run: |

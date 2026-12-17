@@ -546,11 +546,12 @@ def test_ciclo_semanal_de_mercado_de_trabajo_captura_el_informe_nuevo_y_lo_deja_
 def test_el_workflow_de_datos_captura_y_sube_los_datos_del_mi():
     pasos = yaml.safe_load((RAIZ / ".github" / "workflows" / "datos.yml").read_text(encoding="utf-8"))["jobs"]["datos"]["steps"]
     nombres = [p.get("name", "") for p in pasos]
-    orden = ["Conseguir originales", "Capturar delitos y seccionales (MI)", "Novedades de la capa de seccionales (MI)",
-             "Subir capturas nuevas del MI a crudos", "Procesar"]
+    # el issue dice que la capa está guardada en «crudos»: se sube antes de abrirlo
+    orden = ["Conseguir originales", "Capturar delitos y seccionales (MI)", "Subir capturas nuevas del MI a crudos",
+             "Novedades de la capa de seccionales (MI)", "Procesar"]
     i = [nombres.index(n) for n in orden]
     assert i == sorted(i)
-    captura, novedades, subida = (pasos[k] for k in i[1:4])
+    captura, subida, novedades = (pasos[k] for k in i[1:4])
     assert "pipeline/mi_delitos_captura.py --crudo datos/crudo" in captura["run"]
     assert "mi_seccionales_novedades.py --crudo datos/crudo --issues" in novedades["run"]
     assert all(p["continue-on-error"] is True and p["shell"] == "bash" and p["timeout-minutes"] <= 15

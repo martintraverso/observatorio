@@ -13,7 +13,8 @@ Por cada recurso registrado en `ckan.<dataset>.recursos` de fuentes/mi_delitos.y
 
 Un recurso que no se puede bajar se informa y no frena la corrida: queda vigente la última captura buena (AC-C8).
 Un recurso igual al vigente (mismo sha256 del original) no se vuelve a guardar. Y si el `metadata_modified` del dataset
-es el de la última corrida que capturó bien todos sus recursos, no se baja nada (AC-C23: el archivo grande pesa 383 MB).
+es el de la última vez que se capturó bien ese recurso, no se baja (AC-C23: el archivo grande pesa 383 MB). Se anota por
+recurso: uno que falla siempre no hace bajar de nuevo los demás.
 
 Uso: python pipeline/mi_delitos_captura.py [--crudo datos/crudo]
 """
@@ -206,9 +207,9 @@ def capturar(crudo: Path, lista: list[Recurso], ckan: Callable[[str], dict] = pa
         if c["vigente"] and sha256_archivo(crudo / c["archivo"]) != c["sha256"]:
             raise ErrorCaptura(f"el original {c['archivo']} no coincide con el sha256 de su captura {c['id']}")
     paquetes: dict[str, dict | Exception] = {}
-    completos = registro.setdefault("datasets", {})  # dataset → metadata_modified de su última captura completa
+    # recurso → metadata_modified de su dataset cuando se capturó bien por última vez
+    al_dia = registro.setdefault("metadata_modified", {})
     con_vigente = {c["recurso"] for c in registro["capturas"] if c["vigente"]}
-    fallados: set[str] = set()
     try:
         for rec in lista:
             try:
@@ -220,7 +221,7 @@ def capturar(crudo: Path, lista: list[Recurso], ckan: Callable[[str], dict] = pa
                 paquete = paquetes[rec.dataset]
                 if isinstance(paquete, Exception):
                     raise ErrorCaptura(f"package_show de {rec.dataset}: {type(paquete).__name__}: {paquete}")
-                if (m := paquete.get("metadata_modified")) and completos.get(rec.dataset) == m and rec.id in con_vigente:
+                if (m := paquete.get("metadata_modified")) and al_dia.get(rec.id) == m and rec.id in con_vigente:
                     resumen.sin_bajar += 1
                     continue
                 r = next((x for x in paquete.get("resources", []) if x.get("id") == rec.id), None)
@@ -230,6 +231,8 @@ def capturar(crudo: Path, lista: list[Recurso], ckan: Callable[[str], dict] = pa
                 if not url.startswith(DOMINIOS):
                     raise ErrorCaptura(f"solo se admiten URLs de {', '.join(DOMINIOS)}: {url}")
                 resultado = guardar(rec, url, r.get("last_modified"), crudo, registro, bajar_, hoy, umbral)
+                if m:
+                    al_dia[rec.id] = m
                 if resultado == "sin cambios":
                     resumen.sin_cambios += 1
                 else:
@@ -237,11 +240,7 @@ def capturar(crudo: Path, lista: list[Recurso], ckan: Callable[[str], dict] = pa
                     resumen.revertidas += resultado == "revertida"
                     escribir_registro(crudo, registro)  # una corrida cortada no pierde lo guardado
             except Exception as e:  # noqa: BLE001 — AC-C8: se informa y sigue; queda la última captura buena
-                fallados.add(rec.dataset)
                 resumen.errores.append({"recurso": rec.id, "nombre": rec.nombre, "error": f"{type(e).__name__}: {e}"})
-        # con un recurso fallado no se anota: la próxima corrida lo intenta de nuevo
-        completos.update({ds: p["metadata_modified"] for ds, p in paquetes.items()
-                          if ds not in fallados and not isinstance(p, Exception) and p.get("metadata_modified")})
     finally:
         registro["ultima_corrida"] = {"fecha": hoy, "errores": resumen.errores}
         escribir_registro(crudo, registro)

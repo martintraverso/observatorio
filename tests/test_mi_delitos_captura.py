@@ -187,26 +187,42 @@ def test_ac_c23_solo_baja_si_cambio_metadata_modified(tmp_path):
         return cap.capturar(tmp_path, [HOMICIDIOS, OTROS], paquete, descargas(contenidos, pedidos)), len(pedidos)
 
     def anotado():
-        return json.loads((tmp_path / "mi_delitos" / "capturas.json").read_text())["datasets"]
+        return json.loads((tmp_path / "mi_delitos" / "capturas.json").read_text())["metadata_modified"]
 
     datos = {"homicidios_dolosos_consumados.csv": CSV_HOM, "otros-delitos-2.csv": CSV_OTROS}
-    # una corrida con un error no anota el dataset: la siguiente lo intenta de nuevo
+    # un recurso que falla no se anota: la corrida siguiente lo intenta de nuevo, y solo a él
     r, n = corrida(con("2026-10-20"), {**datos, "otros-delitos-2.csv": TimeoutError("sin respuesta")})
-    assert (r.nuevas, len(r.errores), n) == (1, 1, 2) and anotado() == {}
+    assert (r.nuevas, len(r.errores), n) == (1, 1, 2) and anotado() == {HOMICIDIOS.id: "2026-10-20"}
+    r, n = corrida(con("2026-10-20"), {"otros-delitos-2.csv": TimeoutError("sin respuesta")})
+    assert (r.sin_bajar, len(r.errores), n) == (1, 1, 1)
     r, n = corrida(con("2026-10-20"), datos)
-    assert (r.nuevas, r.sin_cambios, n) == (1, 1, 2) and anotado() == {DS: "2026-10-20"}
+    assert (r.nuevas, r.sin_bajar, n) == (1, 1, 1) and anotado() == {x.id: "2026-10-20" for x in (HOMICIDIOS, OTROS)}
     # lo anotado cuenta como cambio del registro: se sube a «crudos» y la corrida siguiente del workflow lo encuentra
     datos_registro = (tmp_path / "mi_delitos" / "capturas.json").read_bytes()
     sys.path.insert(0, str(RAIZ / "scripts"))
     import crudos_carpeta
 
-    assert crudos_carpeta.contenido(datos_registro)["datasets"] == {DS: "2026-10-20"}
+    assert crudos_carpeta.contenido(datos_registro)["metadata_modified"] == anotado()
     # el mismo metadata_modified: no se baja nada
     r, n = corrida(con("2026-10-20"), {})
     assert (r.nuevas, r.sin_cambios, r.sin_bajar, r.errores, n) == (0, 0, 2, [], 0)
     # cambió: se baja; lo que es igual no es otra captura
     r, n = corrida(con("2027-01-15"), {**datos, "otros-delitos-2.csv": CSV_OTROS + b"2;HURTO\n"})
-    assert (r.nuevas, r.sin_cambios, n) == (1, 1, 2) and anotado() == {DS: "2027-01-15"}
+    assert (r.nuevas, r.sin_cambios, n) == (1, 1, 2) and set(anotado().values()) == {"2027-01-15"}
     # sin metadata_modified en la respuesta, se baja como siempre
     r, n = corrida(ckan(ARCHIVOS), {**datos, "otros-delitos-2.csv": CSV_OTROS + b"2;HURTO\n"})
     assert (r.sin_cambios, n) == (2, 2)
+
+
+def test_ac_c23_un_recurso_agregado_o_sin_captura_vigente_se_baja_igual(tmp_path):
+    """El dataset no cambió, pero un recurso sin captura vigente se baja aunque esté anotado."""
+    def paquete(ds):
+        return {**ckan(ARCHIVOS)(ds), "metadata_modified": "2026-10-20"}
+    datos = {"homicidios_dolosos_consumados.csv": CSV_HOM, "otros-delitos-2.csv": CSV_OTROS}
+    cap.capturar(tmp_path, [HOMICIDIOS], paquete, descargas(datos))
+    p = tmp_path / "mi_delitos" / "capturas.json"
+    reg = json.loads(p.read_text())
+    reg["metadata_modified"][OTROS.id] = "2026-10-20"
+    p.write_text(json.dumps(reg))
+    r = cap.capturar(tmp_path, [HOMICIDIOS, OTROS], paquete, descargas(datos))
+    assert (r.nuevas, r.sin_bajar, r.errores) == (1, 1, [])

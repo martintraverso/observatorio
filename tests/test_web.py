@@ -385,6 +385,24 @@ def test_la_app_no_muestra_los_territorios_de_una_fuente_en_preparacion():
     assert len(vt) == 2 and len(vc) == 3
 
 
+def test_las_tablas_de_la_web_no_traen_las_seccionales_en_preparacion(salida, tmp_path):
+    """#312: `preparar_tablas` aplica `territorios_visibles` (con el fixture, agregando una seccional a la salida)."""
+    from web import preparar_tablas
+
+    for p in salida.glob("*.parquet"):
+        (tmp_path / p.name).write_bytes(p.read_bytes())
+    f = pd.read_parquet(tmp_path / "fuentes.parquet")
+    f.loc[f.id == "mi_seccionales", "estado"] = "en preparación"
+    f.to_parquet(tmp_path / "fuentes.parquet", index=False)
+    t = gpd.read_parquet(tmp_path / "territorios.parquet")
+    t = t[t.version_geo != "MI-2025"]
+    secc = t[t.nivel == "seccion"].head(1).assign(id="MI-2025/seccional_policial/0799", nivel="seccional_policial",
+                                                  codigo="0799", version_geo="MI-2025")
+    pd.concat([t, secc], ignore_index=True).to_parquet(tmp_path / "territorios.parquet", index=False)
+    assert set(preparar_tablas(tmp_path)[0].id) == set(t.id)
+    assert set(preparar_tablas(tmp_path, incluir_en_preparacion=True)[0].id) == set(t.id) | set(secc.id)
+
+
 def test_vista_previa_es_una_opcion_de_web_py_que_no_usa_el_workflow():
     """El workflow de datos arma la web sin la opción: lo publicado no cambia (F2.8a, #65)."""
     from conftest import RAIZ
