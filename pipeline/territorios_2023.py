@@ -463,6 +463,19 @@ def salidas_vigentes(salida: Path, sha256: str) -> bool:
     return capturas.sha256.eq(sha256).any()
 
 
+def conservar_otras_geografias(territorios: gpd.GeoDataFrame, previos: gpd.GeoDataFrame | None) -> gpd.GeoDataFrame:
+    """Las filas de otras geografías (p. ej. las seccionales del MI, `version_geo` MI-2025) se conservan: sin ellas,
+    `combinar` frenaría por observaciones sin territorio antes de que su script las vuelva a agregar (#366). Sus
+    correspondencias sí se reescriben, y su script las arma de nuevo en la misma corrida (`mi_seccionales.vigentes`)."""
+    if previos is None:
+        return territorios
+    otras = previos[previos.version_geo != VERSION_GEO]
+    if otras.empty:
+        return territorios
+    return gpd.GeoDataFrame(pd.concat([territorios, otras.to_crs(territorios.crs)], ignore_index=True),
+                            geometry="geometry", crs=territorios.crs)
+
+
 def procesar(entrada: Path, salida: Path, captura: dict, esperado: dict, fuentes: dict,
              resultado: str) -> Controles:
     with tempfile.TemporaryDirectory() as tmp:
@@ -474,7 +487,9 @@ def procesar(entrada: Path, salida: Path, captura: dict, esperado: dict, fuentes
     controles, comp = validar(capas, territorios, obs, esperado, fuentes[FUENTE_ID]["niveles_publicados"])
 
     reconstruir_carpetas(salida)  # antes de reemplazar lo compartido: las demás fuentes no se pierden
-    territorios.to_parquet(salida / "territorios.parquet", index=False)
+    previos = salida / "territorios.parquet"
+    conservar_otras_geografias(territorios, gpd.read_parquet(previos) if previos.exists() else None).to_parquet(
+        previos, index=False)
     corr.to_parquet(salida / "correspondencias.parquet", index=False)
     indicadores = pd.DataFrame([{"codigo": c, "nombre": n, "unidad": u, "tema": TEMA[c], "columna_origen": col,
                                  "fuente_id": FUENTE_ID, "nota": NOTA_INDICADORES} for c, col, n, u in INDICADORES])

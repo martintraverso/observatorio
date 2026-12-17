@@ -714,3 +714,116 @@ def test_300_lo_que_repite_otro_anio_no_se_carga_y_las_unidades_de_cocap(cargado
     assert u["edu_ii_8_3_1_cursos_cantidad__total"] == "cursos"
     assert u["edu_ii_8_3_1_estudiantes_matriculados_total__total"] == "estudiantes"
     assert u["edu_ii_8_3_1_recursos_humanos_docentes_total__total"] == "docentes"
+
+
+def _manual():
+    return yaml.safe_load((RAIZ / "fuentes" / "mec_anuario" / "mapeo_manual.yml").read_text(encoding="utf-8"))
+
+
+def _fallas_e19(r):
+    return [f for f in r.controles.fallas if f["control"].startswith("AC-E19")]
+
+
+@pytest.mark.parametrize("cuadro, indicador", [
+    ("II-3.3.1", "edu_ii_3_3_1_personal_docente_titulados__biologia"),
+    ("II-3.3.1", "edu_ii_3_3_1_horas_docentes_no_titulados__total"),
+    ("II-4.3.1", "edu_ii_4_3_1_personal_docente_no_titulados__total"),
+    ("II-4.3.1", "edu_ii_4_3_1_horas_docentes_titulados__biologia"),
+    ("II-3.2.8", "edu_ii_3_2_8_privada_sexo_varon__programas_y_certificaciones_genericos"),
+    ("II-3.2.8", "edu_ii_3_2_8_publica_sexo_mujer__programas_y_certificaciones_genericos"),
+])
+@pytest.mark.parametrize("anio", [2023, 2024])
+def test_237_titulados_y_sexo_por_administracion_suman_su_total(cuadro, indicador, anio):
+    """#237 (AC-E19): titulados + no titulados = total (docentes y horas) en II-3.3.1 e II-4.3.1, y varones + mujeres =
+    total de la pública y de la privada en II-3.2.8: cierran en el anuario y, si un valor no cierra, el control falla."""
+    import mec_anuario as mec
+    import mec_anuario_controles as mc
+
+    e = FUENTE["cuadros"][cuadro]
+    c = mec.parsear_cuadro(fix(anio), cuadro, anio, e["mapeo"][anio], e["tipos"][anio])
+    fuente = {"cuadros": {cuadro: e}}
+    assert not _fallas_e19(mc.controles(c.datos, fuente, _manual(), set(), set(), {str(anio)}))
+    roto = c.datos.copy()
+    k = roto.index[roto.indicador.eq(indicador) & roto.territorio_id.eq(PAIS)][0]
+    roto.loc[k, "valor"] = roto.loc[k, "valor"] + 5
+    total = {"titulados": "total docentes", "horas": "total horas", "privada": "privada/total privada",
+             "publica": "publica/total publica"}
+    clave = next(x for x in ("horas", "privada", "publica", "titulados") if x in indicador)
+    falla = _fallas_e19(mc.controles(roto, fuente, _manual(), set(), set(), {str(anio)}))
+    assert falla and cuadro in falla[0]["detalle"] and f"«{total[clave]}»" in falla[0]["detalle"], falla
+
+
+def test_237_avisa_si_un_desglose_declarado_queda_sin_probar():
+    """#237: si un anuario trae «GÉNERO» sin la columna Trans, la declaración de `desgloses_extra` no aplica: el cuadro
+    y año queda sin probar y el reporte lo advierte (no frena la carga)."""
+    import mec_anuario as mec
+    import mec_anuario_controles as mc
+
+    e = FUENTE["cuadros"]["II-3.3.2"]
+    c = mec.parsear_cuadro(fix(2024), "II-3.3.2", 2024, e["mapeo"][2024], "B")
+    sin_probar = [a for a in mc.controles(c.datos, {"cuadros": {"II-3.3.2": e}}, _manual(), set(), set(), {"2024"}).advertencias
+                  if "sin probar" in a]
+    assert not sin_probar
+    sin_trans = [x for x in e["mapeo"][2024] if "Trans" not in x["ruta"]]
+    fuente = {"cuadros": {"II-3.3.2": {**e, "mapeo": {2024: sin_trans}}}}
+    datos = c.datos[~c.datos.indicador.str.contains("trans")]
+    r = mc.controles(datos, fuente, _manual(), set(), set(), {"2024"})
+    avisos = [a for a in r.advertencias if a.startswith("AC-E19 II-3.3.2 2024") and "sin probar" in a]
+    assert len(avisos) == 1 and "genero/trans" in avisos[0], r.advertencias
+    assert not _fallas_e19(r)
+
+
+@pytest.mark.parametrize("cuadro", ["II-3.4.1", "II-4.4.1"])
+def test_237_el_promedio_por_grupo_queda_fuera_de_ac_e19(cuadro):
+    """#237 (#225): el promedio de alumnos por grupo no se suma entre categorías; sin `no_aditivos`, AC-E19 fallaría."""
+    import mec_anuario as mec
+    import mec_anuario_controles as mc
+
+    e = FUENTE["cuadros"][cuadro]
+    c = mec.parsear_cuadro(fix(2024), cuadro, 2024, e["mapeo"][2024], "B")
+    assert c.datos.indicador.str.contains("promedio").any()
+    fuente = {"cuadros": {cuadro: e}}
+    assert not _fallas_e19(mc.controles(c.datos, fuente, _manual(), set(), set(), {"2024"}))
+    sin = {**_manual(), "no_aditivos": {}}
+    falla = _fallas_e19(mc.controles(c.datos, fuente, sin, set(), set(), {"2024"}))
+    assert falla and "promedio" in falla[0]["detalle"]
+
+
+def test_237_notas_de_horas_sin_cargar_plan_y_total_de_grupos(cargado):
+    """#237: la nota dice por qué faltan las horas por asignatura (#233), de qué plan son las horas de cada año en
+    II-3.3.1 y que el total de grupos de II-3.4.1 y II-4.4.1 es el mismo dato (mantenedor)."""
+    crudo, salida = cargado
+    i = pd.read_parquet(salida / "indicadores.parquet").set_index("codigo").nota
+    motivo, plan = "Las horas por asignatura de 2020 y 2021 no se cargan", "Plan Reformulación 2006 en 2020–2022"
+    for cuadro in ("3_3_1", "4_3_1"):
+        assert motivo in i[f"edu_ii_{cuadro}_total_horas__biologia"]
+        assert motivo not in i[f"edu_ii_{cuadro}_total_horas__total"]
+        assert motivo not in i[f"edu_ii_{cuadro}_total_docentes__biologia"]
+    horas = i[i.index.str.startswith("edu_ii_3_3_1_") & i.index.str.contains("horas")]
+    assert len(horas) and horas.str.contains(plan).all()
+    assert not i[i.index.str.startswith("edu_ii_3_3_1_") & ~i.index.str.contains("horas")].str.contains(plan).any()
+    grupos = i[i.index.str.startswith(("edu_ii_3_4_1_", "edu_ii_4_4_1_"))]
+    total = grupos.index.str.contains("total_de_grupos")
+    assert total.sum() == 10 and grupos[total].str.contains("mismo dato").all()
+    assert not grupos[~total].str.contains("mismo dato").any()
+
+
+@pytest.mark.parametrize("anio", [2023, 2024])
+def test_237_el_total_de_grupos_es_el_mismo_en_los_dos_cuadros(anio):
+    """#237: lo que dice la nota se cumple en el anuario: el total de grupos es igual en II-3.4.1 y II-4.4.1, fila por
+    fila, y es básica + superior."""
+    import mec_anuario as mec
+
+    def grupos(cuadro, filas):
+        d = mec.parsear_cuadro(fix(anio), cuadro, anio, FUENTE["cuadros"][cuadro]["mapeo"][anio], "B").datos
+        d = d[~d.indicador.str.contains("promedio")]
+        base, fila = d.indicador.str.split("__").str[0], d.indicador.str.split("__").str[1].replace(filas)
+        es_total = base.str.contains("total_de_grupos")
+        clave = list(zip(fila, d.territorio_id))
+        return ({k: v for k, v, t in zip(clave, d.valor, es_total) if t},
+                {k: v for k, v, t in zip(clave, d.valor, es_total) if not t})
+
+    total_b, basica = grupos("II-3.4.1", {"media_basica_publica": "publica", "media_basica_privada": "privada"})
+    total_s, superior = grupos("II-4.4.1", {"educacion_media_superior_publica": "publica", "nocturna": "cuarto_turno",
+                                            "educacion_media_superior_privada": "privada"})
+    assert len(total_b) == 15 and total_b == total_s == {k: basica[k] + superior[k] for k in basica}

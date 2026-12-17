@@ -457,6 +457,17 @@ desgloses_extra:
   II-4.3.2:  # #233: ídem (2024–)
     - total: TOTAL
       partes: ["GÉNERO/Varones", "GÉNERO/Mujeres", "GÉNERO/Trans"]
+  II-3.3.1: &titulacion  # #237: docentes y horas, cada uno = titulados + no titulados
+    - total: TOTAL DOCENTES
+      partes: ["PERSONAL DOCENTE/Titulados", "PERSONAL DOCENTE/No Titulados"]
+    - total: TOTAL HORAS
+      partes: ["HORAS DOCENTES/Titulados", "HORAS DOCENTES/No Titulados"]
+  II-4.3.1: *titulacion
+  II-3.2.8:  # #237: desde 2023, el total de cada administración = varones + mujeres («TOTAL PÚBLICA» no se infiere)
+    - total: PÚBLICA/TOTAL PÚBLICA
+      partes: ["PÚBLICA/SEXO/Varón", "PÚBLICA/SEXO/Mujer"]
+    - total: PRIVADA/TOTAL PRIVADA
+      partes: ["PRIVADA/SEXO/Varón", "PRIVADA/SEXO/Mujer"]
   II-1.2.5:  # #233: como II-1.2.4, en cada fila (edad): el TOTAL es varones + mujeres + los «sin dato» de sexo, que el cuadro
     # publica solo dentro de CPIP (2021–) y de la privada DGEIP (2023–). Con las dos columnas manda la segunda declaración.
     - total: TOTAL
@@ -615,6 +626,13 @@ observaciones_sin_cargar:
 
 # notas_indicador (#241, mantenedor): una nota que se agrega a la de un indicador (id base; vale para sus categorías).
 notas_indicador:
+  # #237 (mantenedor): el pie cambia de plan entre años y la nota solo lleva el del anuario más reciente
+  edu_ii_3_3_1_total_horas: &nota_plan "Ese plan vale desde 2023: las horas son del Plan Reformulación 2006 en 2020–2022 y del Plan 2023 de Educación Media Básica desde 2023 (pie de cada anuario; mantenedor, #237)."
+  edu_ii_3_3_1_horas_docentes_titulados: *nota_plan
+  edu_ii_3_3_1_horas_docentes_no_titulados: *nota_plan
+  # #237 (mantenedor): la misma columna en los dos cuadros; se carga en ambos
+  edu_ii_3_4_1_forma_de_administracion_total_de_grupos_en_educacion_media_general: &nota_grupos "Es el mismo dato en los cuadros II-3.4.1 (media básica) y II-4.4.1 (media superior): los grupos de los dos ciclos sumados. «Cuarto Turno» en II-3.4.1 y «Nocturna» en II-4.4.1 son la misma fila: el cuarto turno de media básica más el nocturno de media superior (mantenedor, #237)."
+  edu_ii_4_4_1_forma_de_administracion_total_de_grupos_en_educacion_media_general: *nota_grupos
   # #381 (mantenedor, 2026-12-09): se carga tal como se publica, fuera del mapa y de la sección de la ficha
   edu_ii_2_2_17_publica_sexo_m: "Columna «M» bajo SEXO sin rótulo claro en el anuario del MEC: repite los mismos valores en las cinco ediciones (2020–2024), no tiene total y no coincide con «Mujer». Se carga tal como se publica; no se muestra en la sección de educación de la ficha (#381)."
   # #283 (mantenedor): el TOTAL de 2021–2023 suma la privada de 2020 (pie); el de 2024 es solo la pública y va a otro id
