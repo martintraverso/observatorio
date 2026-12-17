@@ -11,6 +11,8 @@ en `<salida>/fuentes/mi_delitos/` y arma las tablas compartidas con `comun.salid
   antes). Sin esa capa en `territorios.parquet`, la carga frena: los conteos por seccional se perderían sin aviso.
 - **Tasas (F5.6c, #367):** cada conteo suma su `<indicador>_tasa` por 100.000 (`mi_delitos_tasas.py`), con la población
   ya cargada. Sin esa población (`ine_poblacion.py` corre antes), la carga frena.
+- **Controles (F5.7, #311):** sumas, años completos y valores ≥ 0 (`mi_delitos_controles.py`) se miran antes de
+  publicar: si uno falla, la carga frena y queda lo anterior. Las diferencias con las cifras oficiales son advertencias.
 - **Sin cambios:** si las capturas, las seccionales y las tasas (o sea, la población) son las mismas que las publicadas,
   no se vuelven a contar los archivos (el de otros delitos pesa 383 MB).
 
@@ -26,11 +28,13 @@ import json
 import sys
 from pathlib import Path
 
+import mi_delitos_controles as ctl
 import mi_delitos_tasas as tasas
 import numpy as np
 import pandas as pd
 from mi_delitos import FUENTE_ID, INDICADORES, VERSION_GEO_MI, Archivo, barrios_ine, contar_archivo, indicadores
 from mi_delitos_captura import leer_registro, sha256_archivo
+from mi_delitos_controles import num as _num
 
 from comun.capturas import Historial, ahora, nueva_captura
 from comun.registro import RAIZ, cargar_fuentes
@@ -151,12 +155,14 @@ def cargar(crudo: Path, salida: Path, fuentes: dict, forzar: bool = False) -> di
         return {**resumen, "resultado": "sin cambios", "_procesadas": []}
 
     barrios = barrios_ine()
-    partes, anios, advertencias, sin_secc, sin_barrio = [], {}, [], {}, {}
+    partes, anios, advertencias, sin_secc, sin_barrio, restos, descartados = [], {}, [], {}, {}, [], {}
     for nombre, c in elegidas.items():
         lm = dt.datetime.fromisoformat(c["last_modified"])
         conteos = contar_archivo(Archivo(crudo / c["archivo"], lm), ARCHIVOS[nombre], secc, barrios)
         partes.append(conteos.obs.assign(captura_id=c["id"]))
         anios[nombre] = conteos.anios
+        restos.append(conteos.restos)
+        descartados[nombre] = conteos.descartados
         advertencias += conteos.advertencias
         for k, v in conteos.sin_seccional.items():
             sin_secc[k] = sin_secc.get(k, 0) + v
@@ -170,6 +176,12 @@ def cargar(crudo: Path, salida: Path, fuentes: dict, forzar: bool = False) -> di
     fuera = sorted(nivel - set(fuentes[FUENTE_ID]["niveles_publicados"]))
     if fuera:
         raise ErrorCarga(f"Observaciones en niveles que la fuente no publica: {fuera}")
+    c = ctl.controles(obs, pd.concat(restos, ignore_index=True))
+    if c.fallas:
+        raise ErrorCarga("No pasa los controles: " + " · ".join(f"{f['control']} — {f['detalle']}" for f in c.fallas))
+    oficiales = ctl.comparar_oficiales(obs, fuentes[FUENTE_ID].get("cifras_oficiales") or [])
+    advertencias += ctl.advertencias_oficiales(oficiales)
+    advertencias += ctl.advertencias_de_anios(obs_prev, obs)
 
     hoy = ahora()
     fecha_prev = {} if cap_prev is None else dict(zip(cap_prev.id, cap_prev.fecha_proceso))
@@ -185,19 +197,21 @@ def cargar(crudo: Path, salida: Path, fuentes: dict, forzar: bool = False) -> di
             "_procesadas": [c for c in capturas if c["id"] in procesadas], "_elegidas": elegidas, "_anios": anios,
             "_cambios": cambios, "_primera": obs_prev is None or obs_prev.empty, "_advertencias": advertencias,
             "_sin_seccional": sin_secc, "_sin_barrio": sin_barrio, "_tasas": len(calculadas), "_sin_tasa": sin_tasa,
-            "_tasas_entran": entran, "_tasas_salen": salen,
+            "_tasas_entran": entran, "_tasas_salen": salen, "_descartados": descartados,
+            "_controles": c, "_oficiales": oficiales, "_ultimos": ctl.ultimos_valores(obs),
             "_detalle": "" if forzar or not mismos else "mismas capturas: cambió la población de las tasas"}
 
 
-def _num(v: float, decimales: int = 0) -> str:
-    return f"{v:,.{decimales}f}".translate(str.maketrans(",.", ".,"))
-
-
 def seccion_reporte(r: dict) -> list[str]:
-    lineas = ["## Delitos denunciados (MI)", "", "| Archivo | last_modified | Captura | Años cargados |", "|---|---|---|---|"]
+    lineas = ["## Seguridad: delitos denunciados (MI)", "",
+              "| Archivo | last_modified | Captura | Años cargados | Años salteados (incompletos o anteriores a 2013) |", "|---|---|---|---|---|"]
     for nombre, c in r["_elegidas"].items():
         a = r["_anios"][nombre]
-        lineas.append(f"| {nombre} | {c['last_modified']} | `{c['id']}` | {f'{a[0]}–{a[-1]}' if a else '—'} |")
+        fuera = "; ".join(f"{x} ({_num(n)} filas)" for x, n in sorted(r["_descartados"][nombre].items()))
+        lineas.append(f"| {nombre} | {c['last_modified']} | `{c['id']}` | {f'{a[0]}–{a[-1]}' if a else '—'} | "
+                      f"{fuera or 'ninguno'} |")
+    lineas += ["", "### Advertencias", "", *([f"- {a}" for a in r["_advertencias"]] or ["- Ninguna."]),
+               "", *r["_ultimos"], "", *ctl.seccion_controles(r["_controles"], r["_oficiales"])]
     cambios = r["_cambios"]
     lineas += ["", "### Revisiones (AC-C7)", ""]
     if r["_primera"]:
@@ -223,7 +237,6 @@ def seccion_reporte(r: dict) -> list[str]:
     if r["_sin_barrio"]:
         lineas += ["", "Filas de Montevideo sin barrio: " + "; ".join(
             f"{k}: {_num(v)}" for k, v in sorted(r["_sin_barrio"].items())) + "."]
-    lineas += ["", *(f"- Advertencia: {a}" for a in r["_advertencias"])] if r["_advertencias"] else []
     return lineas
 
 

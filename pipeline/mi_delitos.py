@@ -61,6 +61,9 @@ class Archivo:
     last_modified: dt.datetime
 
 
+RESTOS = ["indicador", "anio", "nivel", "padre", "tipo", "n"]
+
+
 @dataclass
 class Conteos:
     obs: pd.DataFrame
@@ -68,6 +71,10 @@ class Conteos:
     advertencias: list[str] = field(default_factory=list)
     sin_seccional: dict[str, int] = field(default_factory=dict)  # tipo → filas (de los años cargados)
     sin_barrio: dict[str, int] = field(default_factory=dict)
+    # Filas que no entran en ningún territorio de `nivel`, con el territorio que las contiene (`padre`), para los
+    # controles de sumas (AC-C17 a AC-C19)
+    restos: pd.DataFrame = field(default_factory=lambda: pd.DataFrame(columns=RESTOS))
+    descartados: dict[int, int] = field(default_factory=dict)  # año del archivo que no se carga → filas
 
 
 def plegar(texto: str) -> str:
@@ -123,9 +130,12 @@ def contar_archivo(archivo: Archivo, homicidios: bool, seccionales: set[str], ba
     # años, para que un nombre desconocido frene aunque aparezca solo en el año incompleto.
     g = con.sql("SELECT indicador, anio, depto, jurisdiccion, barrio, count(*) AS n FROM filas GROUP BY ALL").df()
     con.close()
+    descartados = {int(a): int(n) for a, n in g[~g.anio.isin(anios)].groupby("anio").n.sum().items()}
     if not anios:
-        return Conteos(pd.DataFrame(), anios, advertencias)
-    return agrupar(g, anios, homicidios, seccionales, barrios, advertencias)
+        return Conteos(pd.DataFrame(), anios, advertencias, descartados=descartados)
+    c = agrupar(g, anios, homicidios, seccionales, barrios, advertencias)
+    c.descartados = descartados
+    return c
 
 
 def agrupar(g: pd.DataFrame, anios: list[int], homicidios: bool, seccionales: set[str], barrios: dict[str, str],
@@ -151,12 +161,17 @@ def agrupar(g: pd.DataFrame, anios: list[int], homicidios: bool, seccionales: se
     tipo = g.jurisdiccion.fillna("(vacío)").where(num.isna(), "seccional sin polígono (" + g.depto.astype(str) + " " + num + ")")
     tipo = tipo.where(g.depto_cod.notna(), CARCELES)
     sin_seccional = g[~con_poligono].assign(tipo=tipo).groupby("tipo").n.sum().astype(int).to_dict()
+    en_depto = g.depto_cod.notna()
+    padre = "INE-2023/departamento/" + g.depto_cod.fillna("")
+    restos = [g[~en_depto].assign(nivel="departamento", padre=PAIS, tipo=CARCELES),
+              g[en_depto & ~con_poligono].assign(nivel="seccional_policial", padre=padre, tipo=tipo)]
 
     sin_barrio = {}
     if not homicidios:
         mvd = g.depto_cod == "01"
         g["barrio_cod"] = g.barrio.map(barrios).where(mvd)
         sin_barrio = g[mvd & g.barrio_cod.isna()].groupby("barrio").n.sum().astype(int).to_dict()
+        restos.append(g[mvd & g.barrio_cod.isna()].assign(nivel="barrio_mvd", padre=padre, tipo=g.barrio))
 
     indicadores = sorted(g.indicador.unique()) if homicidios else [c for c in INDICADORES if INDICADORES[c][2]]
     niveles = [(PAIS, None, [PAIS]),
@@ -177,7 +192,8 @@ def agrupar(g: pd.DataFrame, anios: list[int], homicidios: bool, seccionales: se
         completo = pd.MultiIndex.from_product([indicadores, universo, anios], names=conteo.index.names)
         partes.append(conteo.reindex(completo, fill_value=0))  # AC-C20: sin casos es 0
     obs = pd.concat(partes).rename("valor").reset_index()
-    return Conteos(observaciones(obs), anios, advertencias, sin_seccional, sin_barrio)
+    r = pd.concat(restos, ignore_index=True).groupby(RESTOS[:-1], as_index=False).n.sum()
+    return Conteos(observaciones(obs), anios, advertencias, sin_seccional, sin_barrio, r)
 
 
 def observaciones(c: pd.DataFrame) -> pd.DataFrame:
@@ -199,7 +215,8 @@ def contar(homicidios: Archivo, otros: Archivo, seccionales: set[str],
     sin_secc = {k: h.sin_seccional.get(k, 0) + o.sin_seccional.get(k, 0)
                 for k in set(h.sin_seccional) | set(o.sin_seccional)}
     return Conteos(pd.concat([h.obs, o.obs], ignore_index=True), sorted(set(h.anios) | set(o.anios)),
-                   h.advertencias + o.advertencias, sin_secc, o.sin_barrio)
+                   h.advertencias + o.advertencias, sin_secc, o.sin_barrio,
+                   pd.concat([h.restos, o.restos], ignore_index=True))
 
 
 def indicadores() -> pd.DataFrame:
