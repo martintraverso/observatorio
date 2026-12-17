@@ -49,6 +49,7 @@
 		valorDe,
 		separarSeries
 	} from '#lib/ficha/logica.ts';
+	import SeguridadFicha from '#lib/ficha/SeguridadFicha.svelte';
 	import SerieFicha from '#lib/ficha/SerieFicha.svelte';
 
 	let { data } = $props();
@@ -371,7 +372,10 @@
 			</p>
 		{/if}
 		<!-- M14.4d (#374, AC-V66): la serie nacional de matrícula va en el gráfico de educación, no en un gráfico aparte -->
-		{#if series.size && s.id !== 'educacion'}
+		{#if s.id === 'seguridad'}
+			<!-- F5.10b (#415): con sus cantidades y tasas, no como una serie de un selector; otra ficha, otro delito elegido -->
+			{#key data.ficha.id}<SeguridadFicha ficha={f} pais={data.pais} />{/key}
+		{:else if series.size && s.id !== 'educacion'}
 			<SerieFicha ficha={f} {series} pais={data.pais} fuenteDe={fuenteDe} titulo={s.titulo} />
 		{/if}
 		{#if educacion.length}
@@ -397,7 +401,7 @@
 		{#if ingresos.size}
 			<SerieIngresos ficha={f} series={ingresos} pais={data.pais} fuenteDe={fuenteDe} titulo="Ingresos" />
 		{/if}
-		{#if puntuales.length}
+		{#if puntuales.length && s.id !== 'seguridad'}
 			<TablaDesplazable etiqueta="{s.titulo} en {f.nombre}" clase="tabla-apilada">
 				<!-- roles explícitos: con las filas apiladas (CSS) la tabla conserva su semántica -->
 				<!-- svelte-ignore a11y_no_redundant_roles (las filas apiladas por CSS pierden la semántica de tabla) -->
