@@ -14,8 +14,9 @@
 </script>
 
 {#if filtros.length}
-	<div class="ver-por" role="group" aria-labelledby="{id}-titulo">
-		<p class="titulo-ver-por" id="{id}-titulo">Ver por</p>
+	<!-- el nombre va en aria-label y no en aria-labelledby: con este último, Firefox se cerraba en los e2e al buscar por etiqueta (#406) -->
+	<div class="ver-por" role="group" aria-label="Ver por">
+		<p class="titulo-ver-por">Ver por</p>
 		<div class="filtros">
 		{#each filtros as f, i (f.dimension)}
 			{#if enLista(f)}
