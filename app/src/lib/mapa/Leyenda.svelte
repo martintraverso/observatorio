@@ -1,7 +1,7 @@
 <script lang="ts">
 	// Leyenda de la coropleta (AC-M1, AC-G2): clases con unidad, fuente y período.
 	import { COLOR_SIN_DATO, coloresClases } from './colores.ts';
-	import { etiquetasLeyenda, fuenteYPeriodo, type Clases } from './estado.ts';
+	import { etiquetasLeyenda, fuenteYPeriodo, POR_100_MIL, type Clases } from './estado.ts';
 
 	let {
 		titulo,
@@ -10,6 +10,7 @@
 		fuente,
 		periodo,
 		hayEstimados = false,
+		sinTasa = false,
 		calculado = null,
 		etiquetaCalculo = null,
 		hrefMetodo = null
@@ -20,6 +21,8 @@
 		fuente: string;
 		periodo: string;
 		hayEstimados?: boolean;
+		/** AC-C15 (#313): hay territorios con la cantidad y sin la tasa, por tener menos de 1.000 habitantes. */
+		sinTasa?: boolean;
 		/** AC-E26: si el valor lo calcula el observatorio, a partir de qué fuente («MEC»). */
 		calculado?: string | null;
 		/** F3.9c2a (AC-I32): calculado con microdatos: la etiqueta («calculado por el observatorio a partir de…») y el método. */
@@ -37,11 +40,11 @@
 		{#each etiquetas as e, i (e)}
 			<li><span class="muestra" style:background={colores[i]}></span>{e}</li>
 		{/each}
-		<li><span class="muestra" style:background={COLOR_SIN_DATO}></span>Sin dato</li>
+		<li><span class="muestra" style:background={COLOR_SIN_DATO}></span>{sinTasa ? 'Sin tasa: menos de 1.000 habitantes' : 'Sin dato'}</li>
 	</ul>
 	<p class="fuente">Fuente: {fuenteYPeriodo(fuente, periodo)}</p>
 	{#if hayEstimados}<p class="fuente">Incluye valores estimados.</p>{/if}
-	{#if calculado}<p class="fuente">Valor calculado por el observatorio a partir de {calculado}.</p>{/if}
+	{#if calculado}<p class="fuente">Valor calculado por el observatorio a partir de {calculado}{unidad === POR_100_MIL ? ' y la población del INE' : ''}.</p>{/if}
 	{#if etiquetaCalculo}
 		<p class="fuente">
 			Valor {etiquetaCalculo}, con margen de error.{#if hrefMetodo}{' '}<a href={hrefMetodo}>Cómo se calcula</a>{/if}

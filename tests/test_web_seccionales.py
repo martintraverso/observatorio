@@ -105,3 +105,14 @@ def test_sin_seccionales_la_atribucion_es_solo_del_ine(web):
     with open(web / "territorios.pmtiles", "rb") as f:
         meta = Reader(MmapSource(f)).metadata()
     assert meta["attribution"] == w.ATRIBUCION and "seccional_policial" not in {c["id"] for c in meta["vector_layers"]}
+
+
+def test_ac_c2_bordes_que_no_coinciden_se_limpian_antes_de_simplificar():
+    """#313: en la capa del MI las vecinas se solapan o dejan un hueco fino; sin limpiarlas, web.py se caía."""
+    geoms = [box(-56, -34, -55, -33), box(-55.0001, -34, -54, -33), box(-56, -35, -54, -34.0001)]
+    t = gpd.GeoDataFrame({"nivel": "seccional_policial", "codigo": ["a", "b", "c"]}, geometry=geoms, crs=4326)
+    assert not shapely.coverage_is_valid(geoms)
+    g = w.simplificar(t).geometry.values
+    assert shapely.coverage_is_valid(g) and not w.agujeros(g)
+    assert all(abs(x.area - y.area) / y.area < 0.001 for x, y in zip(g, geoms))
+    assert list(t.geometry) == geoms  # la geometría original no cambia

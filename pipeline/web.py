@@ -77,6 +77,10 @@ GEOJSON = {
 }
 GRUPOS_COBERTURA = [["departamento", "area_especial"], ["seccion"], ["localidad"], ["barrio_mvd"], ["ccz_mvd"],
                     ["pais"], ["municipio_mvd"], ["seccional_policial"]]
+# Los bordes de las seccionales del MI no coinciden entre vecinas: hay solapes (el mayor, 0,12 km²) y huecos finos, y sin
+# limpiarlos la capa no se puede simplificar como cobertura (AC-C2, #313). Ancho de hueco que se cierra, en grados (~20 m).
+# Solo para la capa simplificada: territorios.parquet y el PMTiles salen de la geometría original.
+LIMPIAR_COBERTURA = {"seccional_policial": 0.0002}
 
 # Capas del PMTiles: nivel -> zoom mínimo en que aparece.
 PMTILES_MINZOOM = {
@@ -118,7 +122,7 @@ NIVELES_CATALOGO = [
 PROPIEDADES = ["id", "codigo", "nombre", "depto"]
 
 # Mismo orden que TEMAS en app/src/lib/mapa/estado.ts.
-ORDEN_TEMAS = ["Población", "Vivienda", "Hogares", "Trabajo", "Ingresos", "Educación"]
+ORDEN_TEMAS = ["Población", "Vivienda", "Hogares", "Trabajo", "Ingresos", "Educación", "Seguridad"]
 
 # Niveles que arma el pipeline uniendo geometrías del INE (F2.3).
 DERIVADOS = {"pais", "municipio_mvd"}
@@ -216,8 +220,11 @@ def simplificar(territorios: gpd.GeoDataFrame, grupos=GRUPOS_COBERTURA, toleranc
         if g.empty:
             continue
         tol = max(tolerancias[n] for n in grupo)
-        simple = shapely.set_precision(shapely.coverage_simplify(g.geometry.values, tol), 10 ** -DECIMALES)
-        g["geometry"] = rellenar_agujeros_nuevos(simple, g.geometry.values)
+        original = g.geometry.values
+        if (hueco := max(LIMPIAR_COBERTURA.get(n, 0) for n in grupo)) and not shapely.coverage_is_valid(original):
+            original = shapely.coverage_clean(original, gap_width=hueco)
+        simple = shapely.set_precision(shapely.coverage_simplify(original, tol), 10 ** -DECIMALES)
+        g["geometry"] = rellenar_agujeros_nuevos(simple, original)
         partes.append(g)
     return gpd.GeoDataFrame(pd.concat(partes), geometry="geometry", crs=territorios.crs)
 
