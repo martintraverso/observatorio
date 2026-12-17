@@ -10,10 +10,20 @@ import sys
 from pathlib import Path
 
 import geopandas as gpd
+import pandas as pd
 import pytest
 import shapely
 from pmtiles.reader import MmapSource, Reader, all_tiles
-from web import GEOJSON, GRUPOS_COBERTURA, PMTILES_MINZOOM, SIN_GEOMETRIA, agujeros, fuera_de_la_seccion, plegar
+from web import (
+    GEOJSON,
+    GRUPOS_COBERTURA,
+    PMTILES_MINZOOM,
+    SIN_GEOMETRIA,
+    agujeros,
+    fuera_de_la_seccion,
+    plegar,
+    territorios_visibles,
+)
 
 from comun.huella import sha256_archivo
 
@@ -24,7 +34,9 @@ MAX_INDICE_GZ = 1_000_000
 
 @pytest.fixture(scope="session")
 def territorios(salida):
-    return gpd.read_parquet(salida / "territorios.parquet")
+    """Los que ve la app: sin los de una fuente «en preparación» (F5.8)."""
+    tablas = (pd.read_parquet(salida / f"{n}.parquet") for n in ("correspondencias", "fuentes"))
+    return territorios_visibles(gpd.read_parquet(salida / "territorios.parquet"), *tablas)[0]
 
 
 @pytest.fixture(scope="session")

@@ -784,7 +784,8 @@ def test_mcp16_lista_todos_los_otros_indicadores_del_cuadro_sin_recortar(base, t
     territorio sin datos, el aviso del corte sigue."""
     con = duckdb.connect(str(base.ruta), read_only=True)
     # #350: con los datos completos, 30 (todos los indicadores en un cuadro no entran en 25 kB, ni existe ese cuadro)
-    otros = sorted(c for (c,) in con.execute("select codigo from indicadores_web where codigo <> 'pob_mujeres'").fetchall())[:30]
+    otros = sorted(c for (c,) in con.execute("select i.codigo from indicadores_web i join fuentes f on f.id = i.fuente_id "
+                                           "where f.estado = 'activa' and i.codigo <> 'pob_mujeres'").fetchall())[:30]
     lista = ", ".join(f"'{c}'" for c in otros)
     s = crear_servidor(copia_de_base(
         base, tmp_path,

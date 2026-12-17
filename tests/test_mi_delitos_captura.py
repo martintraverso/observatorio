@@ -3,9 +3,12 @@
 import gzip
 import hashlib
 import json
+import sys
 
 import mi_delitos_captura as cap
 import pytest
+
+from comun.registro import RAIZ
 
 DS = "ministerio-del-interior-delitos_denunciados_en_el_uruguay"
 URL = "https://catalogodatos.gub.uy/dataset/999f/resource/{}/download/{}"
@@ -192,6 +195,12 @@ def test_ac_c23_solo_baja_si_cambio_metadata_modified(tmp_path):
     assert (r.nuevas, len(r.errores), n) == (1, 1, 2) and anotado() == {}
     r, n = corrida(con("2026-10-20"), datos)
     assert (r.nuevas, r.sin_cambios, n) == (1, 1, 2) and anotado() == {DS: "2026-10-20"}
+    # lo anotado cuenta como cambio del registro: se sube a «crudos» y la corrida siguiente del workflow lo encuentra
+    datos_registro = (tmp_path / "mi_delitos" / "capturas.json").read_bytes()
+    sys.path.insert(0, str(RAIZ / "scripts"))
+    import crudos_carpeta
+
+    assert crudos_carpeta.contenido(datos_registro)["datasets"] == {DS: "2026-10-20"}
     # el mismo metadata_modified: no se baja nada
     r, n = corrida(con("2026-10-20"), {})
     assert (r.nuevas, r.sin_cambios, r.sin_bajar, r.errores, n) == (0, 0, 2, [], 0)

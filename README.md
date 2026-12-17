@@ -143,7 +143,7 @@ cd app && npm ci && npm run dev
 Cada corrida de `datos.yml`:
 
 1. baja de la última publicación el historial de capturas y las salidas (`scripts/publicar.py bajar`);
-2. baja cada original del release `crudos`; si no está, de la URL de la fuente, y lo agrega a `crudos` (`scripts/conseguir_originales.py`);
+2. baja cada original del release `crudos`; si no está, de la URL de la fuente, y lo agrega a `crudos` (`scripts/conseguir_originales.py`); después captura lo nuevo del INE, el MEC y el MI. Los delitos del MI se bajan solo si cambió el `metadata_modified` del dataset en CKAN, y otra capa de seccionales no se carga: abre un issue `necesita-humano` (F5.8);
 3. procesa todo con un solo comando (`pipeline/correr.py`): cada fuente activa y, si algo cambió, `web.py`;
 4. si hubo cambios, corre los tests con los datos completos y publica un release nuevo `datos-AAAAMMDD-HHMMSS`: se crea como borrador, se suben todos los archivos y recién entonces se marca como *latest*. Si no hubo cambios, solo actualiza el historial y el reporte de la última publicación.
 

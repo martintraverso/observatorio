@@ -16,7 +16,7 @@ from conftest import MODO
 from mi_delitos import INDICADORES
 from mi_delitos_tasas import codigo_tasa
 from test_ech_cargar import completar_departamentos
-from test_mi_seccionales import ESPERADO, KML
+from test_mi_seccionales import ESPERADO, KML, quitar_mi
 
 from comun.capturas import Historial
 from comun.registro import RAIZ
@@ -65,6 +65,7 @@ def censo(salida, tmp_path):
     shutil.copytree(salida, copia, ignore=ignorar)
     (copia / "reporte_validacion.md").write_text("# Reporte\n", encoding="utf-8")
     completar_departamentos(copia)
+    quitar_mi(copia)
     return copia
 
 

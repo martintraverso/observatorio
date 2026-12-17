@@ -22,6 +22,27 @@ KML = FIX / "seccionalespoliciales-kml.kml"
 ESPERADO = FIX / "esperado_seccionales.yml"
 
 
+def quitar_mi(salida: Path) -> None:
+    """Con los datos completos la salida ya trae los del MI (F5.8): los tests parten de una copia sin ellos."""
+    tablas = {n: pd.read_parquet(salida / f"{n}.parquet")
+              for n in ("observaciones", "indicadores", "capturas", "correspondencias")}
+    cap = tablas["capturas"]
+    del_mi = cap.fuente_id.str.startswith("mi_")
+    if not del_mi.any():
+        return
+    corr = tablas["correspondencias"]
+    quedan = {"capturas": cap[~del_mi],
+              "observaciones": tablas["observaciones"].query("captura_id not in @ids", local_dict={"ids": set(cap.id[del_mi])}),
+              "indicadores": tablas["indicadores"].query("not fuente_id.str.startswith('mi_')"),
+              "correspondencias": corr[~(corr.origen_id.str.startswith("MI-") | corr.destino_id.str.startswith("MI-"))]}
+    for n, t in quedan.items():
+        t.to_parquet(salida / f"{n}.parquet", index=False)
+    t = gpd.read_parquet(salida / "territorios.parquet")
+    t[~t.version_geo.str.startswith("MI-")].reset_index(drop=True).to_parquet(salida / "territorios.parquet")
+    for d in (salida / "fuentes").glob("mi_*"):
+        shutil.rmtree(d)
+
+
 @pytest.fixture
 def entorno(salida, tmp_path):
     """Copia de la salida del Censo (solo tablas y carpetas de fuentes), con los 19 departamentos."""
@@ -33,6 +54,7 @@ def entorno(salida, tmp_path):
     shutil.copytree(salida, copia, ignore=ignorar)
     (copia / "reporte_validacion.md").write_text("# Reporte\n", encoding="utf-8")
     completar_departamentos(copia)
+    quitar_mi(copia)
     return copia
 
 
