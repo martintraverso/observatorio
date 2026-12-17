@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './base.ts';
 import { readFileSync } from 'node:fs';
 
 // Territorios reales del build (sirve igual con el fixture que con los datos completos).

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import '#lib/global.css';
+	import { onMount } from 'svelte';
 	import Buscador from '#lib/Buscador.svelte';
 	import favicon from '#lib/assets/favicon.svg';
 	import { page } from '$app/state';
@@ -11,6 +12,11 @@
 	// en la página de error el layout puede no traer datos
 	let fuentesPie = $derived(data?.fuentesActivas ?? []);
 	const siglas = (organismo: string) => organismo.replace(/^.*\((\w+)\)$/, '$1');
+
+	// la página ya responde: la marca que esperan los e2e (`e2e/base.ts`)
+	onMount(() => {
+		document.documentElement.dataset.hidratada = '';
+	});
 
 	function activo(ruta: string): boolean {
 		const actual = page.route.id ?? '';
