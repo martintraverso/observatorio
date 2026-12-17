@@ -8,7 +8,7 @@ import mi_delitos_tasas as mt
 import pandas as pd
 import pytest
 from conftest import MODO
-from mi_delitos import INDICADORES
+from mi_delitos import HOMICIDIOS_CARCELES, INDICADORES
 from test_mi_delitos_cargar import POBLACION, censo, correr, entorno, obs_mi, poblar_seccionales, valor  # noqa: F401
 
 from comun.capturas import Historial
@@ -111,7 +111,9 @@ def test_cada_conteo_tiene_su_tasa_con_la_poblacion_de_su_nivel(entorno):  # noq
     assert not o[~o.indicador.str.endswith("_tasa")].es_estimado.any()
     # país y departamentos: una tasa por conteo; el reporte nombra las seccionales sin tasa
     grandes = o[o.territorio_id.str.contains("/pais/|/departamento/")]
+    grandes = grandes[grandes.indicador != HOMICIDIOS_CARCELES]  # sin tasa (#416)
     assert 2 * grandes.indicador.str.endswith("_tasa").sum() == len(grandes)
+    assert HOMICIDIOS_CARCELES in set(o.indicador) and f"{HOMICIDIOS_CARCELES}_tasa" not in set(o.indicador)
     conteos_secc = set(o[o.territorio_id.str.startswith(SECC)].territorio_id)
     reporte = (salida / "reporte_validacion.md").read_text(encoding="utf-8")
     assert "Tasas por 100.000 habitantes" in reporte

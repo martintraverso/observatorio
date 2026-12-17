@@ -43,6 +43,9 @@ export function delitosDeFicha(f: Pick<Ficha, 'observaciones' | 'indicadores'>):
 		.filter((d) => d.cantidad.length > 0);
 }
 
+/** AC-C25 (#416): las víctimas en cárceles, que el país incluye y ningún departamento. Solo las trae la ficha del país. */
+export const homicidiosEnCarceles = (f: Pick<Ficha, 'observaciones'>): PuntoDelito[] => serie(f, 'crim_homicidios_carceles');
+
 /** La tasa va siempre con un decimal, como en el mapa (#313); la cantidad, entera. */
 export const textoDelito = (valor: number | null | undefined, medida: Medida): string => (medida === 'tasa' ? numero(valor, valor == null ? undefined : 1) : publicado(valor));
 

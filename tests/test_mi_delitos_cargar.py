@@ -12,7 +12,7 @@ import pytest
 import territorios_2023 as tp
 import yaml
 from conftest import MODO
-from mi_delitos import INDICADORES
+from mi_delitos import HOMICIDIOS_CARCELES, INDICADORES
 from mi_delitos_tasas import codigo_tasa
 from test_ech_cargar import completar_departamentos
 from test_mi_seccionales import ESPERADO, KML
@@ -118,7 +118,7 @@ def test_carga_los_conteos_con_la_captura_de_cada_archivo(entorno, capsys):
     o, cap = obs_mi(salida)
     reg = {c["nombre"]: c["id"] for c in json.loads((crudo / "mi_delitos" / "capturas.json").read_text())["capturas"]}
     # cada valor lleva la captura del archivo del que salió
-    homicidios = o.indicador.isin(["crim_homicidios", "crim_homicidios_tasa"])
+    homicidios = o.indicador.isin(["crim_homicidios", "crim_homicidios_tasa", HOMICIDIOS_CARCELES])
     assert set(o[homicidios].captura_id) == {reg[HOM]}
     assert set(o[~homicidios].captura_id) == {reg[OTROS]}
     assert sorted(cap.id) == sorted(reg.values()) and cap.vigente.all()
@@ -135,7 +135,8 @@ def test_carga_los_conteos_con_la_captura_de_cada_archivo(entorno, capsys):
     m = f5.merge(o, on=["indicador", "territorio_id", "periodo"], suffixes=("_f5", ""))
     assert len(m) == len(f5) and (m.valor == m.valor_f5).all()
     ind = pd.read_parquet(salida / "indicadores.parquet")
-    assert set(ind[ind.fuente_id == "mi_delitos"].codigo) == set(INDICADORES) | {codigo_tasa(c) for c in INDICADORES}
+    assert set(ind[ind.fuente_id == "mi_delitos"].codigo) == {HOMICIDIOS_CARCELES} | set(INDICADORES) | {
+        codigo_tasa(c) for c in INDICADORES}
     assert Historial(salida).ultima_procesada("mi_delitos")["resultado"] == "nuevo"
     # el reporte tiene la sección del MI
     reporte = (salida / "reporte_validacion.md").read_text(encoding="utf-8")

@@ -5,7 +5,7 @@
 	import type { Ficha } from '../datos.ts';
 	import VerPor from '../VerPor.svelte';
 	import GraficoCuadro from './GraficoCuadro.svelte';
-	import { cambioDelito, delitosDeFicha, notasDeSeguridad, textoDelito, UNIDAD_TASA, type Medida, type PuntoDelito } from './seguridad.ts';
+	import { cambioDelito, delitosDeFicha, homicidiosEnCarceles, notasDeSeguridad, textoDelito, UNIDAD_TASA, type Medida, type PuntoDelito } from './seguridad.ts';
 
 	let { ficha, pais = null }: { ficha: Ficha; pais?: Ficha | null } = $props();
 
@@ -39,6 +39,8 @@
 	let anio = $derived(delitos.map((x) => x.cantidad.at(-1)!.anio).sort().at(-1) ?? '');
 	let conTasas = $derived(delitos.some((x) => x.tasa.length));
 	let departamento = $derived(ficha.nivel === 'seccional_policial' ? ficha.padres.find((p) => p.nivel === 'departamento') : undefined);
+	let carceles = $derived(homicidiosEnCarceles(ficha));
+	let cambioCarceles = $derived(cambioDelito(carceles, 'cantidad'));
 	let notas = $derived(notasDeSeguridad(ficha.nivel, delitos));
 	const rotulo = (nombre: string, unidad: string) => (unidad === 'víctimas' ? `${nombre} (víctimas)` : nombre);
 </script>
@@ -96,6 +98,14 @@
 				{/each}
 			</tbody>
 		</table>
+
+		{#if carceles.length}
+			<p class="carceles">
+				<strong>Homicidios en cárceles, {carceles.at(-1)?.anio}:</strong>
+				{textoDelito(carceles.at(-1)?.valor, 'cantidad')} {carceles.at(-1)?.valor === 1 ? 'víctima' : 'víctimas'}
+				({cambioCarceles.texto}). Están en el total del país y en el de ningún departamento.
+			</p>
+		{/if}
 
 		<ul class="notas suave">
 			{#each notas as n (n)}<li>{n}</li>{/each}
@@ -209,6 +219,11 @@
 		text-align: left;
 		font-weight: 600;
 		padding-bottom: var(--espacio-1);
+	}
+
+	.carceles {
+		margin: var(--espacio-3) 0 0;
+		font-size: var(--texto-s);
 	}
 
 	.notas {
