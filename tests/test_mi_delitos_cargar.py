@@ -13,6 +13,7 @@ import territorios_2023 as tp
 import yaml
 from conftest import MODO
 from mi_delitos import INDICADORES
+from mi_delitos_tasas import codigo_tasa
 from test_ech_cargar import completar_departamentos
 from test_mi_seccionales import ESPERADO, KML
 
@@ -20,6 +21,8 @@ from comun.capturas import Historial
 from comun.registro import RAIZ
 
 FIX = RAIZ / "tests" / "fixtures" / "mi_delitos"
+POBLACION = [RAIZ / "tests" / "fixtures" / "ine_poblacion" / f"ine_poblacion_{x}_departamentos_rev2025.xlsx"
+             for x in ("A12", "B12")]
 HOM, OTROS = "Homicidios dolosos consumados", "Denuncias de otros delitos"
 
 
@@ -66,10 +69,14 @@ def censo(salida, tmp_path):
 
 @pytest.fixture
 def entorno(censo, tmp_path):
-    """(crudo, salida): la salida del Censo con las seccionales del fixture, y los dos archivos del MI capturados."""
+    """(crudo, salida): la salida del Censo con las seccionales del fixture y la población del INE, y los dos archivos
+    del MI capturados."""
+    import ine_poblacion as ip
     import mi_seccionales as ms
 
     assert ms.main([str(KML), "--salida", str(censo), "--esperado", str(ESPERADO)]) == 0
+    for planilla in POBLACION:
+        assert ip.main([str(planilla), "--salida", str(censo), "--hoy", "2026-12-17"]) == 0
     crudo = tmp_path / "crudo"
     capturar(crudo, HOM, FIX / "homicidios_dolosos_consumados.csv", "2026-10-19T19:03:01")
     capturar(crudo, OTROS, FIX / "otros-delitos-2.csv", "2026-10-20T18:05:19")
@@ -97,8 +104,9 @@ def test_carga_los_conteos_con_la_captura_de_cada_archivo(entorno, capsys):
     o, cap = obs_mi(salida)
     reg = {c["nombre"]: c["id"] for c in json.loads((crudo / "mi_delitos" / "capturas.json").read_text())["capturas"]}
     # cada valor lleva la captura del archivo del que salió
-    assert set(o[o.indicador == "crim_homicidios"].captura_id) == {reg[HOM]}
-    assert set(o[o.indicador != "crim_homicidios"].captura_id) == {reg[OTROS]}
+    homicidios = o.indicador.isin(["crim_homicidios", "crim_homicidios_tasa"])
+    assert set(o[homicidios].captura_id) == {reg[HOM]}
+    assert set(o[~homicidios].captura_id) == {reg[OTROS]}
     assert sorted(cap.id) == sorted(reg.values()) and cap.vigente.all()
     # país, departamento, seccional y barrio, en territorios que existen (combinar lo controla)
     niveles = set(o.territorio_id.str.split("/").str[1])
@@ -113,7 +121,7 @@ def test_carga_los_conteos_con_la_captura_de_cada_archivo(entorno, capsys):
     m = f5.merge(o, on=["indicador", "territorio_id", "periodo"], suffixes=("_f5", ""))
     assert len(m) == len(f5) and (m.valor == m.valor_f5).all()
     ind = pd.read_parquet(salida / "indicadores.parquet")
-    assert set(ind[ind.fuente_id == "mi_delitos"].codigo) == set(INDICADORES)
+    assert set(ind[ind.fuente_id == "mi_delitos"].codigo) == set(INDICADORES) | {codigo_tasa(c) for c in INDICADORES}
     assert Historial(salida).ultima_procesada("mi_delitos")["resultado"] == "nuevo"
     # el reporte tiene la sección del MI
     reporte = (salida / "reporte_validacion.md").read_text(encoding="utf-8")
@@ -144,8 +152,8 @@ def test_archivo_revisado_reemplaza_todos_los_anios_y_el_reporte_resume_los_camb
     assert json.loads(capsys.readouterr().out.strip().splitlines()[-1])["resultado"] == "nuevo"
     o, cap = obs_mi(salida)
     # todos los años de los otros delitos vienen de la captura nueva; la anterior queda, no vigente
-    assert set(o[o.indicador != "crim_homicidios"].captura_id) == {nueva}
-    assert set(o[o.indicador != "crim_homicidios"].periodo) == set(antes[antes.indicador != "crim_homicidios"].periodo)
+    assert set(o[~o.indicador.str.startswith("crim_homicidios")].captura_id) == {nueva}
+    assert set(o[~o.indicador.str.startswith("crim_homicidios")].periodo) == set(antes[~antes.indicador.str.startswith("crim_homicidios")].periodo)
     assert cap.set_index("id").vigente.to_dict()[nueva] and (~cap.vigente).sum() == 1
     mvd = "INE-2023/departamento/01"
     assert valor(o, "crim_rapinas", mvd, 2013) == valor(antes, "crim_rapinas", mvd, 2013) + 1
@@ -154,6 +162,7 @@ def test_archivo_revisado_reemplaza_todos_los_anios_y_el_reporte_resume_los_camb
     reporte = (salida / "reporte_validacion.md").read_text(encoding="utf-8")
     assert "| crim_rapinas | 2013 |" in reporte and "| crim_violencia_domestica | 2013 |" in reporte
     assert "| crim_hurtos |" not in reporte  # sin cambios: no se lista
+    assert "| crim_rapinas_tasa | 2013 |" in reporte  # la tasa publicada también cambió
 
 
 def test_resumen_de_revisiones_por_indicador_y_anio():
@@ -190,10 +199,14 @@ def test_censo_reprocesado_conserva_las_seccionales(entorno):
     assert correr(crudo, salida) == 0
     o, _ = obs_mi(salida)
     zip_censo = RAIZ / "tests" / "fixtures" / "ine_2023_mini.zip"
-    # solo las seccionales: el fixture del Censo trae 4 departamentos y el MI publica los 19 (eso no es de este test)
+    # solo las seccionales y el país: el fixture del Censo trae 4 departamentos, y el MI y la población del INE
+    # publican los 19 (eso no es de este test)
     carpeta = salida / "fuentes" / "mi_delitos"
     solo = o[o.territorio_id.str.startswith("MI-2025/")]
     solo.to_parquet(carpeta / "observaciones.parquet", index=False)
+    for f in (salida / "fuentes").glob("ine_poblacion_*/observaciones.parquet"):
+        pob = pd.read_parquet(f)
+        pob[pob.territorio_id == "INE-2023/pais/UY"].to_parquet(f, index=False)
     assert tp.main([str(zip_censo), "--salida", str(salida), "--esperado",
                     str(RAIZ / "tests" / "fixtures" / "esperado.yml"), "--forzar"]) == 0
     t = gpd.read_parquet(salida / "territorios.parquet")

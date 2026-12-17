@@ -9,8 +9,10 @@ en `<salida>/fuentes/mi_delitos/` y arma las tablas compartidas con `comun.salid
   vigentes. El reporte dice, por indicador y año, cuántos valores cambiaron y el cambio más grande.
 - **Seccionales:** los conteos por seccional van a los códigos de la capa del MI (`mi_seccionales.py`, que corre
   antes). Sin esa capa en `territorios.parquet`, la carga frena: los conteos por seccional se perderían sin aviso.
-- **Sin cambios:** si las capturas y las seccionales son las mismas que las publicadas, no se vuelven a contar los
-  archivos (el de otros delitos pesa 383 MB).
+- **Tasas (F5.6c, #367):** cada conteo suma su `<indicador>_tasa` por 100.000 (`mi_delitos_tasas.py`), con la población
+  ya cargada. Sin esa población (`ine_poblacion.py` corre antes), la carga frena.
+- **Sin cambios:** si las capturas, las seccionales y las tasas (o sea, la población) son las mismas que las publicadas,
+  no se vuelven a contar los archivos (el de otros delitos pesa 383 MB).
 
 Uso:
   python pipeline/mi_delitos_cargar.py datos/crudo/mi_delitos [--salida datos/salida] [--forzar]
@@ -24,8 +26,10 @@ import json
 import sys
 from pathlib import Path
 
+import mi_delitos_tasas as tasas
+import numpy as np
 import pandas as pd
-from mi_delitos import FUENTE_ID, VERSION_GEO_MI, Archivo, barrios_ine, contar_archivo, indicadores
+from mi_delitos import FUENTE_ID, INDICADORES, VERSION_GEO_MI, Archivo, barrios_ine, contar_archivo, indicadores
 from mi_delitos_captura import leer_registro, sha256_archivo
 
 from comun.capturas import Historial, ahora, nueva_captura
@@ -84,7 +88,7 @@ def revisiones(antes: pd.DataFrame | None, ahora_: pd.DataFrame) -> pd.DataFrame
     if antes is None or antes.empty:
         return pd.DataFrame(columns=columnas)
     m = ahora_[[*CLAVE, "valor"]].merge(antes[[*CLAVE, "valor"]], on=CLAVE, suffixes=("", "_antes"))
-    m = m[m.valor != m.valor_antes].assign(dif=lambda d: (d.valor - d.valor_antes).abs())
+    m = m[~np.isclose(m.valor, m.valor_antes, rtol=1e-9, atol=0)].assign(dif=lambda d: (d.valor - d.valor_antes).abs())
     if m.empty:
         return pd.DataFrame(columns=columnas)
     mayor = m.sort_values(["dif", "territorio_id"], ascending=[False, True]).groupby(["indicador", "periodo"]).head(1)
@@ -98,7 +102,8 @@ def publicar(salida: Path, fuentes: dict, obs: pd.DataFrame, capturas: list[dict
     """Escribe la carpeta de la fuente y arma las tablas compartidas; si no encajan, deja la carpeta como estaba."""
     d = carpeta_fuente(salida, FUENTE_ID)
     antes = {p.name: p.read_bytes() for p in d.glob("*.parquet")} if d.exists() else {}
-    escribir_fuente(salida, FUENTE_ID, obs, capturas, indicadores())
+    escribir_fuente(salida, FUENTE_ID, obs, capturas,
+                    pd.concat([indicadores(), tasas.indicadores()], ignore_index=True))
     try:
         combinar(salida, fuentes)
     except Exception:
@@ -112,17 +117,28 @@ def publicar(salida: Path, fuentes: dict, obs: pd.DataFrame, capturas: list[dict
         raise
 
 
+def tasas_al_dia(publicadas: pd.DataFrame, pob: pd.DataFrame) -> bool:
+    """Las tasas publicadas son las que dan hoy sus conteos con esta población."""
+    es_tasa = publicadas.indicador.isin([tasas.codigo_tasa(c) for c in INDICADORES])
+    hoy, _ = tasas.calcular(publicadas[~es_tasa], pob)
+    m = hoy[[*CLAVE, "valor"]].merge(publicadas.loc[es_tasa, [*CLAVE, "valor"]], on=CLAVE, how="outer",
+                                     suffixes=("", "_antes"))
+    return bool(np.isclose(m.valor, m.valor_antes, rtol=1e-9, atol=0).all())
+
+
 def cargar(crudo: Path, salida: Path, fuentes: dict, forzar: bool = False) -> dict:
     crudo, salida = Path(crudo), Path(salida)
     elegidas = vigentes(crudo)
     secc = seccionales(salida)
+    pob = tasas.poblacion(salida)
     obs_prev, cap_prev = anteriores(salida)
     registro = [c for c in leer_registro(crudo)["capturas"] if c["nombre"] in ARCHIVOS]
     publicadas = set() if cap_prev is None else set(zip(cap_prev.id, cap_prev.vigente))
     secc_prev = set() if obs_prev is None else {
         i.removeprefix(PREFIJO_SECC) for i in obs_prev.territorio_id.unique() if i.startswith(PREFIJO_SECC)}
     resumen = {"capturas": {n: c["id"] for n, c in elegidas.items()}}
-    if not forzar and publicadas == {(c["id"], c["vigente"]) for c in registro} and secc_prev == secc:
+    mismos = publicadas == {(c["id"], c["vigente"]) for c in registro} and secc_prev == secc
+    if not forzar and mismos and tasas_al_dia(obs_prev, pob):
         return {**resumen, "resultado": "sin cambios", "_procesadas": []}
 
     barrios = barrios_ine()
@@ -136,7 +152,9 @@ def cargar(crudo: Path, salida: Path, fuentes: dict, forzar: bool = False) -> di
         for k, v in conteos.sin_seccional.items():
             sin_secc[k] = sin_secc.get(k, 0) + v
         sin_barrio.update(conteos.sin_barrio)
-    obs = pd.concat(partes, ignore_index=True)
+    conteos_ = pd.concat(partes, ignore_index=True)
+    calculadas, sin_tasa = tasas.calcular(conteos_, pob)
+    obs = pd.concat([conteos_, calculadas], ignore_index=True)
     if obs.duplicated(CLAVE).any():
         raise ErrorCarga("Valores repetidos para el mismo indicador, territorio y período")
     nivel = set(obs.territorio_id.str.split("/").str[1])
@@ -152,14 +170,15 @@ def cargar(crudo: Path, salida: Path, fuentes: dict, forzar: bool = False) -> di
                               vigente=c["vigente"]) for c in registro]
     cambios = revisiones(obs_prev, obs)
     publicar(salida, fuentes, obs, capturas)
-    return {**resumen, "resultado": "reprocesado" if forzar else "nuevo", "observaciones": len(obs),
+    return {**resumen, "resultado": "reprocesado" if forzar or mismos else "nuevo", "observaciones": len(obs),
             "valores_revisados": int(cambios.cambiaron.sum()) if not cambios.empty else 0,
             "_procesadas": [c for c in capturas if c["id"] in procesadas], "_elegidas": elegidas, "_anios": anios,
-            "_cambios": cambios, "_primera": obs_prev is None or obs_prev.empty, "_advertencias": advertencias, "_sin_seccional": sin_secc, "_sin_barrio": sin_barrio}
+            "_cambios": cambios, "_primera": obs_prev is None or obs_prev.empty, "_advertencias": advertencias,
+            "_sin_seccional": sin_secc, "_sin_barrio": sin_barrio, "_tasas": len(calculadas), "_sin_tasa": sin_tasa}
 
 
-def _num(v: float) -> str:
-    return f"{v:,.0f}".replace(",", ".")
+def _num(v: float, decimales: int = 0) -> str:
+    return f"{v:,.{decimales}f}".translate(str.maketrans(",.", ".,"))
 
 
 def seccion_reporte(r: dict) -> list[str]:
@@ -175,8 +194,14 @@ def seccion_reporte(r: dict) -> list[str]:
         lineas.append("Ningún valor publicado cambió.")
     else:
         lineas += ["| Indicador | Año | Valores que cambiaron | Cambio más grande |", "|---|---|---|---|"]
-        lineas += [f"| {f.indicador} | {f.periodo} | {f.cambiaron} | {f.territorio_id}: {_num(f.antes)} → "
-                   f"{_num(f.ahora)} |" for f in cambios.itertuples()]
+        dec = {tasas.codigo_tasa(c): 1 for c in INDICADORES}  # las tasas, con un decimal
+        lineas += [f"| {f.indicador} | {f.periodo} | {f.cambiaron} | {f.territorio_id}: "
+                   f"{_num(f.antes, dec.get(f.indicador, 0))} → {_num(f.ahora, dec.get(f.indicador, 0))} |"
+                   for f in cambios.itertuples()]
+    lineas += ["", "### Tasas por 100.000 habitantes", "", f"{_num(r['_tasas'])} tasas calculadas."]
+    if r["_sin_tasa"]:
+        lineas += ["", f"Sin tasa, con menos de {_num(tasas.POBLACION_MINIMA)} habitantes: " + "; ".join(
+            f"{t} ({_num(p)})" for t, p in sorted(r["_sin_tasa"].items())) + "."]
     if r["_sin_seccional"]:
         lineas += ["", "Filas sin seccional, por tipo: " + "; ".join(
             f"{k}: {_num(v)}" for k, v in sorted(r["_sin_seccional"].items())) + "."]
