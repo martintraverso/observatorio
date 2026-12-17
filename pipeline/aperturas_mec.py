@@ -8,6 +8,8 @@ alcanzan (`fuentes/mapa/aperturas_mec.yml`), cada indicador recibe:
   (en ese caso todos los de la familia llevan `sin_total: true`, D-M14.8: nunca se suma un total);
 - `apertura`: `[{dimension, valor}]`, `[]` para el total. Varias dimensiones se cruzan («Administración: Pública ·
   Sexo: Mujeres»), como en el mapa (M12.1b; respuesta 2 en #378);
+- `medida`: el nombre de lo que mide su familia («Promovidos», «Tasa de promoción»; vacío si es la del cuadro), y
+  `forma` si es otra forma del encabezado (otro año) o `aparte: true` si la columna quedó aparte (M14.5, #361);
 - `detalle: true` cuando la «Oferta» (los segmentos sin encabezado) baja más de un nivel: la apertura lleva la ruta
   entera («Inicial en Escuelas › Rural») y «Ver por» ofrece solo el primer nivel (D-M14.9; respuesta 1 en #378).
 
@@ -203,11 +205,24 @@ def analizar(ruta: str, derivado: str | None, reg: dict, fila: str = "") -> tupl
     return f"{medida} · {grupo}" if grupo else medida, pares, SEPARADOR_OFERTA in oferta
 
 
-def familias(filas: list[dict], registro: dict) -> tuple[dict[str, dict], list[str]]:
+# M14.5 (#361): nombres para personas de las medidas que el MEC abrevia (II-6.2.1); «Total» es la medida del cuadro
+MEDIDA_LEGIBLE = {"Egr.": "Egresados", "Ingr.": "Ingresados", "Matr.": "Matriculados", "Total": ""}
+
+
+def medida_legible(medida: str) -> str:
+    """La medida de una familia para el control «Medida» de la ficha (R3): «Tasa de promoción», «% en privada»,
+    «Promovidos»; vacía si es la del cuadro (la app la nombra por su unidad)."""
+    if medida.startswith("calculado:"):
+        medida = medida.removeprefix("calculado:").split(": ")[-1]
+        return re.sub(r"^(Tasa de promoción) en .*", r"\1", medida)
+    return MEDIDA_LEGIBLE.get(medida, medida)
+
+
+def familias(filas: list[dict], registro: dict, con_medida: bool = False) -> tuple[dict[str, dict], list[str]]:
     """{código: {familia, apertura, [sin_total], [detalle]}} de los indicadores del MEC y los errores de AC-V61.
     `filas`: {codigo, cuadro, ruta, es_derivado, nombre, formula}, en el orden del catálogo. Una tasa calculada no
     tiene ruta propia: toma la apertura de su numerador (el primer indicador de su fórmula) y su medida es su nombre
-    («Tasa de promoción en educación primaria común»)."""
+    («Tasa de promoción en educación primaria común»). `con_medida` suma `medida`, `forma` y `aparte` (M14.5)."""
     origen = {f["codigo"]: (f.get("ruta") or "", fila_de(f.get("nombre") or "", f.get("ruta") or "")) for f in filas}
     grupos: dict[tuple[str, str], list[tuple[str, list[dict], bool]]] = defaultdict(list)
     sin_fila, sin_cuadro = set(), []
@@ -215,7 +230,7 @@ def familias(filas: list[dict], registro: dict) -> tuple[dict[str, dict], list[s
     for f in filas:
         if not f.get("cuadro"):  # la serie nacional de matrícula (hoja sin cuadro, AC-V66): cada nivel, su familia (#380)
             if f["codigo"].startswith("edu_serie_"):
-                salida[f["codigo"]] = {"familia": f["codigo"], "apertura": []}
+                salida[f["codigo"]] = {"familia": f["codigo"], "apertura": [], **({"medida": ""} if con_medida else {})}
             else:  # otra columna sin cuadro no pasa sin control (AC-V61)
                 sin_cuadro.append(f"{f['codigo']}: sin cuadro y no es de la serie de matrícula")
             continue
@@ -260,8 +275,15 @@ def familias(filas: list[dict], registro: dict) -> tuple[dict[str, dict], list[s
         if choques := sorted({p["valor"] for _, a, _ in ind for p in a if p["dimension"] != "Oferta"} & oferta):
             errores.append(f"{cuadro} {medida or '(total)'}: {choques[:3]} como «Oferta» y como otra dimensión")
         familia = totales[0] if totales else ind[0][0]
+        aparte = medida.startswith("aparte:")
+        # la forma del encabezado (`grupos`, p. ej. «encabezado de 2020») va aparte del nombre de la medida
+        forma = "" if aparte else next((g for g in ((registro.get(cuadro) or {}).get("grupos") or {}).values()
+                                        if medida.endswith(f" · {g}")), "")
+        nombre = "" if aparte else medida_legible(medida.removesuffix(f" · {forma}") if forma else medida)
         for codigo, apertura, detalle in ind:
             e = {"familia": familia, "apertura": apertura}
+            if con_medida:
+                e |= {"medida": nombre} | ({"forma": forma} if forma else {}) | ({"aparte": True} if aparte else {})
             if not totales:
                 e["sin_total"] = True
             if detalle:

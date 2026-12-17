@@ -302,6 +302,26 @@ def test_el_registro_del_repo_cubre_los_capitulos_y_el_mapa_conserva_lo_suyo():
                 and any(len(valores[(e["familia"], p["dimension"])]) == 1 for p in e["apertura"])]
 
 
+def test_m14_5_la_medida_de_cada_indicador_para_ver_por():
+    """M14.5 (#361): la medida que separa las familias de un cuadro, con un nombre para personas (R3); la forma del
+    encabezado (otro año) va aparte, y una columna «aparte» lo dice."""
+    reg = {"II-9.9.9": {"grupos": {"RENDIMIENTO ESCOLAR/": "encabezado de 2020"}, "medidas": ["EGR."],
+                        "aparte": {"PRIVADA/TOTAL": "repite otra columna"}}}
+    s, err = am.familias([
+        fila("t", "TOTAL"), fila("m", "SEXO/M"), fila("edu_prom", "PROMOVIDOS/TOTAL"), fila("egr", "EGR./TOTAL"),
+        fila("edu_prom20", "RENDIMIENTO ESCOLAR/PROMOVIDOS/TOTAL"), fila("rep", "PRIVADA/TOTAL"),
+        fila("tasa", "", nombre="Tasa de promoción en educación primaria común (2021–2024)", derivado=True,
+             formula="edu_prom / (edu_prom + x) × 100"),
+        fila("priv", "", nombre="Matrícula de primaria común: % en privada", derivado=True, formula="m / t × 100"),
+    ], reg, con_medida=True)
+    assert err == []
+    assert {c: e["medida"] for c, e in s.items()} == {
+        "t": "", "m": "", "edu_prom": "Promovidos", "egr": "Egresados", "edu_prom20": "Promovidos", "rep": "",
+        "tasa": "Tasa de promoción", "priv": "% en privada"}
+    assert {c: e["forma"] for c, e in s.items() if "forma" in e} == {"edu_prom20": "encabezado de 2020"}
+    assert [c for c, e in s.items() if e.get("aparte")] == ["rep"]
+
+
 def test_ac_v61_en_cada_educacion_json(web, modo):
     """AC-V61 (data) sobre lo publicado: todo indicador de educación (#380: todo el catálogo, también la serie de
     matrícula sin cuadro) tiene familia y apertura; cada

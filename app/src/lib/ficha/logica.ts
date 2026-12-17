@@ -3,6 +3,7 @@
 import { NOMBRE_NIVEL, rotuloCodigo, type Captura, type Ficha, type FuenteRef, type Indicador, type Observacion, type Resumen } from '../datos.ts';
 import { fecha, numero, porcentaje } from '../formato.ts';
 import { codigoReferenciaIne } from '../mapa/estado.ts';
+import { medidasEducacion, type MedidaEducacion } from './aperturas.ts';
 
 /** Secciones de la ficha y los temas de indicadores que agrupan (SYSTEM.md §8). */
 export const SECCIONES_FICHA = [
@@ -317,6 +318,8 @@ export interface CuadroEducacion {
 	seriePais: { anio: string; valor: number }[][];
 	/** #354: el cuadro está en el índice de la ficha pero sus valores no llegaron (se piden al abrirlo). */
 	pendiente?: boolean;
+	/** M14.5 (#361, AC-V61): lo que se puede elegir con «Ver por», por medida. */
+	medidas?: MedidaEducacion[];
 }
 
 /**
@@ -600,6 +603,7 @@ export function cuadrosEducacion(
 			tramos,
 			seriePais: principal && comparableConPais(principal.unidad) ? seriePaisEducacion(tramos, f.paisEducacion ?? {}) : [],
 			cortes: [...cortes],
+			medidas: medidasEducacion(f, lista, anio, principal?.observacion.indicador, (c) => etiquetaEducacion(f.indicadores[c], f.indicadores)),
 			nivel: NIVELES_EDUCATIVOS[m[1]] ?? `Nivel ${m[1]}`,
 			grupo: GRUPOS_EDUCACION[m[2]] ?? 'Otros'
 		});

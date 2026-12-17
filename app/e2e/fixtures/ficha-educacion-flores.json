@@ -11,7 +11,15 @@
    "es_derivado": false,
    "formula": "",
    "cuadro": "II-2.2.13",
-   "corte": ""
+   "corte": "",
+   "familia": "edu_ii_2_2_13_rendimiento_escolar_no_promovidos_total",
+   "apertura": [
+    {
+     "dimension": "Área",
+     "valor": "Rural"
+    }
+   ],
+   "medida": "No promovidos"
   },
   "edu_ii_2_2_13_rendimiento_escolar_no_promovidos_area_demografica_urbana": {
    "codigo": "edu_ii_2_2_13_rendimiento_escolar_no_promovidos_area_demografica_urbana",
@@ -24,7 +32,15 @@
    "es_derivado": false,
    "formula": "",
    "cuadro": "II-2.2.13",
-   "corte": ""
+   "corte": "",
+   "familia": "edu_ii_2_2_13_rendimiento_escolar_no_promovidos_total",
+   "apertura": [
+    {
+     "dimension": "Área",
+     "valor": "Urbana"
+    }
+   ],
+   "medida": "No promovidos"
   },
   "edu_ii_2_2_13_rendimiento_escolar_no_promovidos_total": {
    "codigo": "edu_ii_2_2_13_rendimiento_escolar_no_promovidos_total",
@@ -37,7 +53,10 @@
    "es_derivado": false,
    "formula": "",
    "cuadro": "II-2.2.13",
-   "corte": ""
+   "corte": "",
+   "familia": "edu_ii_2_2_13_rendimiento_escolar_no_promovidos_total",
+   "apertura": [],
+   "medida": "No promovidos"
   },
   "edu_ii_2_2_13_rendimiento_escolar_promovidos_area_demografica_rural": {
    "codigo": "edu_ii_2_2_13_rendimiento_escolar_promovidos_area_demografica_rural",
@@ -50,7 +69,15 @@
    "es_derivado": false,
    "formula": "",
    "cuadro": "II-2.2.13",
-   "corte": ""
+   "corte": "",
+   "familia": "edu_ii_2_2_13_rendimiento_escolar_promovidos_total",
+   "apertura": [
+    {
+     "dimension": "Área",
+     "valor": "Rural"
+    }
+   ],
+   "medida": "Promovidos"
   },
   "edu_ii_2_2_13_rendimiento_escolar_promovidos_area_demografica_urbana": {
    "codigo": "edu_ii_2_2_13_rendimiento_escolar_promovidos_area_demografica_urbana",
@@ -63,7 +90,15 @@
    "es_derivado": false,
    "formula": "",
    "cuadro": "II-2.2.13",
-   "corte": ""
+   "corte": "",
+   "familia": "edu_ii_2_2_13_rendimiento_escolar_promovidos_total",
+   "apertura": [
+    {
+     "dimension": "Área",
+     "valor": "Urbana"
+    }
+   ],
+   "medida": "Promovidos"
   },
   "edu_ii_2_2_13_rendimiento_escolar_promovidos_total": {
    "codigo": "edu_ii_2_2_13_rendimiento_escolar_promovidos_total",
@@ -76,7 +111,10 @@
    "es_derivado": false,
    "formula": "",
    "cuadro": "II-2.2.13",
-   "corte": ""
+   "corte": "",
+   "familia": "edu_ii_2_2_13_rendimiento_escolar_promovidos_total",
+   "apertura": [],
+   "medida": "Promovidos"
   },
   "edu_ii_2_2_13_rendimiento_escolar_tasa_promocion_area_demografica_rural": {
    "codigo": "edu_ii_2_2_13_rendimiento_escolar_tasa_promocion_area_demografica_rural",
@@ -89,7 +127,15 @@
    "es_derivado": true,
    "formula": "edu_ii_2_2_13_rendimiento_escolar_promovidos_area_demografica_rural / (edu_ii_2_2_13_rendimiento_escolar_promovidos_area_demografica_rural + edu_ii_2_2_13_rendimiento_escolar_no_promovidos_area_demografica_rural) × 100",
    "cuadro": "II-2.2.13",
-   "corte": ""
+   "corte": "",
+   "familia": "edu_ii_2_2_13_rendimiento_escolar_tasa_promocion_total",
+   "apertura": [
+    {
+     "dimension": "Área",
+     "valor": "Rural"
+    }
+   ],
+   "medida": "Tasa de promoción"
   },
   "edu_ii_2_2_13_rendimiento_escolar_tasa_promocion_area_demografica_urbana": {
    "codigo": "edu_ii_2_2_13_rendimiento_escolar_tasa_promocion_area_demografica_urbana",
@@ -102,7 +148,15 @@
    "es_derivado": true,
    "formula": "edu_ii_2_2_13_rendimiento_escolar_promovidos_area_demografica_urbana / (edu_ii_2_2_13_rendimiento_escolar_promovidos_area_demografica_urbana + edu_ii_2_2_13_rendimiento_escolar_no_promovidos_area_demografica_urbana) × 100",
    "cuadro": "II-2.2.13",
-   "corte": ""
+   "corte": "",
+   "familia": "edu_ii_2_2_13_rendimiento_escolar_tasa_promocion_total",
+   "apertura": [
+    {
+     "dimension": "Área",
+     "valor": "Urbana"
+    }
+   ],
+   "medida": "Tasa de promoción"
   },
   "edu_ii_2_2_13_rendimiento_escolar_tasa_promocion_total": {
    "codigo": "edu_ii_2_2_13_rendimiento_escolar_tasa_promocion_total",
@@ -115,7 +169,10 @@
    "es_derivado": true,
    "formula": "edu_ii_2_2_13_rendimiento_escolar_promovidos_total / (edu_ii_2_2_13_rendimiento_escolar_promovidos_total + edu_ii_2_2_13_rendimiento_escolar_no_promovidos_total) × 100",
    "cuadro": "II-2.2.13",
-   "corte": ""
+   "corte": "",
+   "familia": "edu_ii_2_2_13_rendimiento_escolar_tasa_promocion_total",
+   "apertura": [],
+   "medida": "Tasa de promoción"
   },
   "edu_ii_2_2_1_forma_de_administracion_privada_sexo_m": {
    "codigo": "edu_ii_2_2_1_forma_de_administracion_privada_sexo_m",
@@ -128,7 +185,19 @@
    "es_derivado": false,
    "formula": "",
    "cuadro": "II-2.2.1",
-   "corte": ""
+   "corte": "",
+   "familia": "edu_ii_2_2_1_total",
+   "apertura": [
+    {
+     "dimension": "Administración",
+     "valor": "Privada"
+    },
+    {
+     "dimension": "Sexo",
+     "valor": "Mujeres"
+    }
+   ],
+   "medida": ""
   },
   "edu_ii_2_2_1_forma_de_administracion_privada_sexo_v": {
    "codigo": "edu_ii_2_2_1_forma_de_administracion_privada_sexo_v",
@@ -141,7 +210,19 @@
    "es_derivado": false,
    "formula": "",
    "cuadro": "II-2.2.1",
-   "corte": ""
+   "corte": "",
+   "familia": "edu_ii_2_2_1_total",
+   "apertura": [
+    {
+     "dimension": "Administración",
+     "valor": "Privada"
+    },
+    {
+     "dimension": "Sexo",
+     "valor": "Varones"
+    }
+   ],
+   "medida": ""
   },
   "edu_ii_2_2_1_forma_de_administracion_privada_total": {
    "codigo": "edu_ii_2_2_1_forma_de_administracion_privada_total",
@@ -154,7 +235,15 @@
    "es_derivado": false,
    "formula": "",
    "cuadro": "II-2.2.1",
-   "corte": ""
+   "corte": "",
+   "familia": "edu_ii_2_2_1_total",
+   "apertura": [
+    {
+     "dimension": "Administración",
+     "valor": "Privada"
+    }
+   ],
+   "medida": ""
   },
   "edu_ii_2_2_1_forma_de_administracion_publica_sexo_m": {
    "codigo": "edu_ii_2_2_1_forma_de_administracion_publica_sexo_m",
@@ -167,7 +256,19 @@
    "es_derivado": false,
    "formula": "",
    "cuadro": "II-2.2.1",
-   "corte": ""
+   "corte": "",
+   "familia": "edu_ii_2_2_1_total",
+   "apertura": [
+    {
+     "dimension": "Administración",
+     "valor": "Pública"
+    },
+    {
+     "dimension": "Sexo",
+     "valor": "Mujeres"
+    }
+   ],
+   "medida": ""
   },
   "edu_ii_2_2_1_forma_de_administracion_publica_sexo_v": {
    "codigo": "edu_ii_2_2_1_forma_de_administracion_publica_sexo_v",
@@ -180,7 +281,19 @@
    "es_derivado": false,
    "formula": "",
    "cuadro": "II-2.2.1",
-   "corte": ""
+   "corte": "",
+   "familia": "edu_ii_2_2_1_total",
+   "apertura": [
+    {
+     "dimension": "Administración",
+     "valor": "Pública"
+    },
+    {
+     "dimension": "Sexo",
+     "valor": "Varones"
+    }
+   ],
+   "medida": ""
   },
   "edu_ii_2_2_1_forma_de_administracion_publica_total": {
    "codigo": "edu_ii_2_2_1_forma_de_administracion_publica_total",
@@ -193,7 +306,15 @@
    "es_derivado": false,
    "formula": "",
    "cuadro": "II-2.2.1",
-   "corte": ""
+   "corte": "",
+   "familia": "edu_ii_2_2_1_total",
+   "apertura": [
+    {
+     "dimension": "Administración",
+     "valor": "Pública"
+    }
+   ],
+   "medida": ""
   },
   "edu_ii_2_2_1_forma_de_administracion_total_mujer": {
    "codigo": "edu_ii_2_2_1_forma_de_administracion_total_mujer",
@@ -206,7 +327,15 @@
    "es_derivado": false,
    "formula": "",
    "cuadro": "II-2.2.1",
-   "corte": "en 2024 esta columna cambia de significado y no se carga (D7)"
+   "corte": "en 2024 esta columna cambia de significado y no se carga (D7)",
+   "familia": "edu_ii_2_2_1_total",
+   "apertura": [
+    {
+     "dimension": "Sexo",
+     "valor": "Mujeres"
+    }
+   ],
+   "medida": ""
   },
   "edu_ii_2_2_1_forma_de_administracion_total_varon": {
    "codigo": "edu_ii_2_2_1_forma_de_administracion_total_varon",
@@ -219,7 +348,15 @@
    "es_derivado": false,
    "formula": "",
    "cuadro": "II-2.2.1",
-   "corte": "en 2024 esta columna cambia de significado y no se carga (D7)"
+   "corte": "en 2024 esta columna cambia de significado y no se carga (D7)",
+   "familia": "edu_ii_2_2_1_total",
+   "apertura": [
+    {
+     "dimension": "Sexo",
+     "valor": "Varones"
+    }
+   ],
+   "medida": ""
   },
   "edu_ii_2_2_1_pct_privada": {
    "codigo": "edu_ii_2_2_1_pct_privada",
@@ -232,7 +369,10 @@
    "es_derivado": true,
    "formula": "edu_ii_2_2_1_forma_de_administracion_privada_total / edu_ii_2_2_1_total × 100",
    "cuadro": "II-2.2.1",
-   "corte": ""
+   "corte": "",
+   "familia": "edu_ii_2_2_1_pct_privada",
+   "apertura": [],
+   "medida": "% en privada"
   },
   "edu_ii_2_2_1_total": {
    "codigo": "edu_ii_2_2_1_total",
@@ -245,7 +385,10 @@
    "es_derivado": false,
    "formula": "",
    "cuadro": "II-2.2.1",
-   "corte": ""
+   "corte": "",
+   "familia": "edu_ii_2_2_1_total",
+   "apertura": [],
+   "medida": ""
   },
   "edu_ii_3_1_1_dges_total_liceos_publicos": {
    "codigo": "edu_ii_3_1_1_dges_total_liceos_publicos",
@@ -258,7 +401,19 @@
    "es_derivado": false,
    "formula": "",
    "cuadro": "II-3.1.1",
-   "corte": ""
+   "corte": "",
+   "familia": "edu_ii_3_1_1_total_general",
+   "apertura": [
+    {
+     "dimension": "Modalidad",
+     "valor": "DGES"
+    },
+    {
+     "dimension": "Administración",
+     "valor": "Pública"
+    }
+   ],
+   "medida": ""
   },
   "edu_ii_3_1_1_modalidad_dgeip_escuelas_con_ciclo_basico_rural": {
    "codigo": "edu_ii_3_1_1_modalidad_dgeip_escuelas_con_ciclo_basico_rural",
@@ -271,7 +426,19 @@
    "es_derivado": false,
    "formula": "",
    "cuadro": "II-3.1.1",
-   "corte": ""
+   "corte": "",
+   "familia": "edu_ii_3_1_1_total_general",
+   "apertura": [
+    {
+     "dimension": "Modalidad",
+     "valor": "DGEIP"
+    },
+    {
+     "dimension": "Oferta",
+     "valor": "Escuelas con Ciclo Básico Rural"
+    }
+   ],
+   "medida": ""
   },
   "edu_ii_3_1_1_modalidad_dges_forma_de_administracion_liceos_privados_c_basico_y_bachillerato": {
    "codigo": "edu_ii_3_1_1_modalidad_dges_forma_de_administracion_liceos_privados_c_basico_y_bachillerato",
@@ -284,7 +451,23 @@
    "es_derivado": false,
    "formula": "",
    "cuadro": "II-3.1.1",
-   "corte": ""
+   "corte": "",
+   "familia": "edu_ii_3_1_1_total_general",
+   "apertura": [
+    {
+     "dimension": "Modalidad",
+     "valor": "DGES"
+    },
+    {
+     "dimension": "Administración",
+     "valor": "Privada"
+    },
+    {
+     "dimension": "Oferta",
+     "valor": "C.Básico y Bachillerato"
+    }
+   ],
+   "medida": ""
   },
   "edu_ii_3_1_1_modalidad_dges_forma_de_administracion_liceos_privados_ciclo_basico": {
    "codigo": "edu_ii_3_1_1_modalidad_dges_forma_de_administracion_liceos_privados_ciclo_basico",
@@ -297,7 +480,23 @@
    "es_derivado": false,
    "formula": "",
    "cuadro": "II-3.1.1",
-   "corte": ""
+   "corte": "",
+   "familia": "edu_ii_3_1_1_total_general",
+   "apertura": [
+    {
+     "dimension": "Modalidad",
+     "valor": "DGES"
+    },
+    {
+     "dimension": "Administración",
+     "valor": "Privada"
+    },
+    {
+     "dimension": "Oferta",
+     "valor": "Ciclo Básico"
+    }
+   ],
+   "medida": ""
   },
   "edu_ii_3_1_1_modalidad_dges_forma_de_administracion_liceos_publicos_diurnos_oficiales_c_basico_y_bachillerato": {
    "codigo": "edu_ii_3_1_1_modalidad_dges_forma_de_administracion_liceos_publicos_diurnos_oficiales_c_basico_y_bachillerato",
@@ -310,7 +509,24 @@
    "es_derivado": false,
    "formula": "",
    "cuadro": "II-3.1.1",
-   "corte": ""
+   "corte": "",
+   "familia": "edu_ii_3_1_1_total_general",
+   "apertura": [
+    {
+     "dimension": "Modalidad",
+     "valor": "DGES"
+    },
+    {
+     "dimension": "Administración",
+     "valor": "Pública"
+    },
+    {
+     "dimension": "Oferta",
+     "valor": "Diurnos Oficiales › C.Básico y Bachillerato"
+    }
+   ],
+   "medida": "",
+   "detalle": true
   },
   "edu_ii_3_1_1_modalidad_dges_forma_de_administracion_liceos_publicos_diurnos_oficiales_ciclo_basico": {
    "codigo": "edu_ii_3_1_1_modalidad_dges_forma_de_administracion_liceos_publicos_diurnos_oficiales_ciclo_basico",
@@ -323,7 +539,24 @@
    "es_derivado": false,
    "formula": "",
    "cuadro": "II-3.1.1",
-   "corte": ""
+   "corte": "",
+   "familia": "edu_ii_3_1_1_total_general",
+   "apertura": [
+    {
+     "dimension": "Modalidad",
+     "valor": "DGES"
+    },
+    {
+     "dimension": "Administración",
+     "valor": "Pública"
+    },
+    {
+     "dimension": "Oferta",
+     "valor": "Diurnos Oficiales › Ciclo Básico"
+    }
+   ],
+   "medida": "",
+   "detalle": true
   },
   "edu_ii_3_1_1_modalidad_dges_forma_de_administracion_liceos_publicos_extra_edad_oficiales_nocturno_y_diurno_c_basico_y_bachillerato": {
    "codigo": "edu_ii_3_1_1_modalidad_dges_forma_de_administracion_liceos_publicos_extra_edad_oficiales_nocturno_y_diurno_c_basico_y_bachillerato",
@@ -336,7 +569,24 @@
    "es_derivado": false,
    "formula": "",
    "cuadro": "II-3.1.1",
-   "corte": ""
+   "corte": "",
+   "familia": "edu_ii_3_1_1_total_general",
+   "apertura": [
+    {
+     "dimension": "Modalidad",
+     "valor": "DGES"
+    },
+    {
+     "dimension": "Administración",
+     "valor": "Pública"
+    },
+    {
+     "dimension": "Oferta",
+     "valor": "Extra Edad Oficiales (Nocturno Y Diurno) › C.Básico y Bachillerato"
+    }
+   ],
+   "medida": "",
+   "detalle": true
   },
   "edu_ii_3_1_1_modalidad_dges_forma_de_administracion_liceos_publicos_extra_edad_oficiales_nocturno_y_diurno_ciclo_basico": {
    "codigo": "edu_ii_3_1_1_modalidad_dges_forma_de_administracion_liceos_publicos_extra_edad_oficiales_nocturno_y_diurno_ciclo_basico",
@@ -349,7 +599,24 @@
    "es_derivado": false,
    "formula": "",
    "cuadro": "II-3.1.1",
-   "corte": ""
+   "corte": "",
+   "familia": "edu_ii_3_1_1_total_general",
+   "apertura": [
+    {
+     "dimension": "Modalidad",
+     "valor": "DGES"
+    },
+    {
+     "dimension": "Administración",
+     "valor": "Pública"
+    },
+    {
+     "dimension": "Oferta",
+     "valor": "Extra Edad Oficiales (Nocturno Y Diurno) › Ciclo Básico"
+    }
+   ],
+   "medida": "",
+   "detalle": true
   },
   "edu_ii_3_1_1_modalidad_dges_forma_de_administracion_total_liceos_privados": {
    "codigo": "edu_ii_3_1_1_modalidad_dges_forma_de_administracion_total_liceos_privados",
@@ -362,7 +629,19 @@
    "es_derivado": false,
    "formula": "",
    "cuadro": "II-3.1.1",
-   "corte": ""
+   "corte": "",
+   "familia": "edu_ii_3_1_1_total_general",
+   "apertura": [
+    {
+     "dimension": "Modalidad",
+     "valor": "DGES"
+    },
+    {
+     "dimension": "Administración",
+     "valor": "Privada"
+    }
+   ],
+   "medida": ""
   },
   "edu_ii_3_1_1_modalidad_dgetp_forma_de_administracion_escuelas_de_cbt_y_tecnica": {
    "codigo": "edu_ii_3_1_1_modalidad_dgetp_forma_de_administracion_escuelas_de_cbt_y_tecnica",
@@ -375,7 +654,19 @@
    "es_derivado": false,
    "formula": "",
    "cuadro": "II-3.1.1",
-   "corte": ""
+   "corte": "",
+   "familia": "edu_ii_3_1_1_total_general",
+   "apertura": [
+    {
+     "dimension": "Modalidad",
+     "valor": "DGETP"
+    },
+    {
+     "dimension": "Oferta",
+     "valor": "Escuelas de CBT y Técnica"
+    }
+   ],
+   "medida": ""
   },
   "edu_ii_3_1_1_modalidad_dgetp_forma_de_administracion_escuelas_de_cbt_y_tecnica_reparticiones": {
    "codigo": "edu_ii_3_1_1_modalidad_dgetp_forma_de_administracion_escuelas_de_cbt_y_tecnica_reparticiones",
@@ -388,7 +679,20 @@
    "es_derivado": false,
    "formula": "",
    "cuadro": "II-3.1.1",
-   "corte": ""
+   "corte": "",
+   "familia": "edu_ii_3_1_1_total_general",
+   "apertura": [
+    {
+     "dimension": "Modalidad",
+     "valor": "DGETP"
+    },
+    {
+     "dimension": "Oferta",
+     "valor": "Escuelas de CBT y Técnica › Reparticiones"
+    }
+   ],
+   "medida": "",
+   "detalle": true
   },
   "edu_ii_3_1_1_modalidad_dgetp_forma_de_administracion_total_privados": {
    "codigo": "edu_ii_3_1_1_modalidad_dgetp_forma_de_administracion_total_privados",
@@ -401,7 +705,19 @@
    "es_derivado": false,
    "formula": "",
    "cuadro": "II-3.1.1",
-   "corte": ""
+   "corte": "",
+   "familia": "edu_ii_3_1_1_total_general",
+   "apertura": [
+    {
+     "dimension": "Modalidad",
+     "valor": "DGETP"
+    },
+    {
+     "dimension": "Administración",
+     "valor": "Privada"
+    }
+   ],
+   "medida": ""
   },
   "edu_ii_3_1_1_modalidad_dgetp_forma_de_administracion_total_privados_escuelas_de_cbt_y_tecnica": {
    "codigo": "edu_ii_3_1_1_modalidad_dgetp_forma_de_administracion_total_privados_escuelas_de_cbt_y_tecnica",
@@ -414,7 +730,23 @@
    "es_derivado": false,
    "formula": "",
    "cuadro": "II-3.1.1",
-   "corte": ""
+   "corte": "",
+   "familia": "edu_ii_3_1_1_total_general",
+   "apertura": [
+    {
+     "dimension": "Modalidad",
+     "valor": "DGETP"
+    },
+    {
+     "dimension": "Administración",
+     "valor": "Privada"
+    },
+    {
+     "dimension": "Oferta",
+     "valor": "Escuelas de CBT y Técnica"
+    }
+   ],
+   "medida": ""
   },
   "edu_ii_3_1_1_modalidad_dgetp_forma_de_administracion_total_publicos": {
    "codigo": "edu_ii_3_1_1_modalidad_dgetp_forma_de_administracion_total_publicos",
@@ -427,7 +759,19 @@
    "es_derivado": false,
    "formula": "",
    "cuadro": "II-3.1.1",
-   "corte": ""
+   "corte": "",
+   "familia": "edu_ii_3_1_1_total_general",
+   "apertura": [
+    {
+     "dimension": "Modalidad",
+     "valor": "DGETP"
+    },
+    {
+     "dimension": "Administración",
+     "valor": "Pública"
+    }
+   ],
+   "medida": ""
   },
   "edu_ii_3_1_1_modalidad_dgetp_forma_de_administracion_total_publicos_escuelas_de_cbt_y_tecnica": {
    "codigo": "edu_ii_3_1_1_modalidad_dgetp_forma_de_administracion_total_publicos_escuelas_de_cbt_y_tecnica",
@@ -440,7 +784,23 @@
    "es_derivado": false,
    "formula": "",
    "cuadro": "II-3.1.1",
-   "corte": ""
+   "corte": "",
+   "familia": "edu_ii_3_1_1_total_general",
+   "apertura": [
+    {
+     "dimension": "Modalidad",
+     "valor": "DGETP"
+    },
+    {
+     "dimension": "Administración",
+     "valor": "Pública"
+    },
+    {
+     "dimension": "Oferta",
+     "valor": "Escuelas de CBT y Técnica"
+    }
+   ],
+   "medida": ""
   },
   "edu_ii_3_1_1_modalidad_dgetp_total_escuelas_de_cbt_y_tecnica": {
    "codigo": "edu_ii_3_1_1_modalidad_dgetp_total_escuelas_de_cbt_y_tecnica",
@@ -453,7 +813,15 @@
    "es_derivado": false,
    "formula": "",
    "cuadro": "II-3.1.1",
-   "corte": ""
+   "corte": "",
+   "familia": "edu_ii_3_1_1_total_general",
+   "apertura": [
+    {
+     "dimension": "Modalidad",
+     "valor": "DGETP"
+    }
+   ],
+   "medida": ""
   },
   "edu_ii_3_1_1_modalidad_forma_de_administracion_escuelas_de_cbt_y_tecnica": {
    "codigo": "edu_ii_3_1_1_modalidad_forma_de_administracion_escuelas_de_cbt_y_tecnica",
@@ -466,7 +834,11 @@
    "es_derivado": false,
    "formula": "",
    "cuadro": "II-3.1.1",
-   "corte": ""
+   "corte": "",
+   "familia": "edu_ii_3_1_1_modalidad_forma_de_administracion_escuelas_de_cbt_y_tecnica",
+   "apertura": [],
+   "medida": "",
+   "aparte": true
   },
   "edu_ii_3_1_1_modalidad_forma_de_administracion_total_escuelas_de_cbt_y_tecnica": {
    "codigo": "edu_ii_3_1_1_modalidad_forma_de_administracion_total_escuelas_de_cbt_y_tecnica",
@@ -479,7 +851,11 @@
    "es_derivado": false,
    "formula": "",
    "cuadro": "II-3.1.1",
-   "corte": "hasta 2022 el total no incluye privados; desde 2023 sí"
+   "corte": "hasta 2022 el total no incluye privados; desde 2023 sí",
+   "familia": "edu_ii_3_1_1_modalidad_forma_de_administracion_total_escuelas_de_cbt_y_tecnica",
+   "apertura": [],
+   "medida": "",
+   "aparte": true
   },
   "edu_ii_3_1_1_total_general": {
    "codigo": "edu_ii_3_1_1_total_general",
@@ -492,7 +868,10 @@
    "es_derivado": false,
    "formula": "",
    "cuadro": "II-3.1.1",
-   "corte": ""
+   "corte": "",
+   "familia": "edu_ii_3_1_1_total_general",
+   "apertura": [],
+   "medida": ""
   },
   "edu_ii_3_1_1_total_general_sin_privados": {
    "codigo": "edu_ii_3_1_1_total_general_sin_privados",
@@ -505,7 +884,11 @@
    "es_derivado": false,
    "formula": "",
    "cuadro": "II-3.1.1",
-   "corte": "hasta 2022 el total no incluye privados; desde 2023 sí"
+   "corte": "hasta 2022 el total no incluye privados; desde 2023 sí",
+   "familia": "edu_ii_3_1_1_total_general_sin_privados",
+   "apertura": [],
+   "medida": "",
+   "aparte": true
   },
   "edu_ii_3_1_1_total_privados": {
    "codigo": "edu_ii_3_1_1_total_privados",
@@ -518,7 +901,15 @@
    "es_derivado": false,
    "formula": "",
    "cuadro": "II-3.1.1",
-   "corte": ""
+   "corte": "",
+   "familia": "edu_ii_3_1_1_total_general",
+   "apertura": [
+    {
+     "dimension": "Administración",
+     "valor": "Privada"
+    }
+   ],
+   "medida": ""
   },
   "edu_ii_3_1_1_total_publicos": {
    "codigo": "edu_ii_3_1_1_total_publicos",
@@ -531,7 +922,15 @@
    "es_derivado": false,
    "formula": "",
    "cuadro": "II-3.1.1",
-   "corte": ""
+   "corte": "",
+   "familia": "edu_ii_3_1_1_total_general",
+   "apertura": [
+    {
+     "dimension": "Administración",
+     "valor": "Pública"
+    }
+   ],
+   "medida": ""
   }
  },
  "observaciones": [

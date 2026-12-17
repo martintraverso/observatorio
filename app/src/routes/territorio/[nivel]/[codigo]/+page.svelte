@@ -329,6 +329,7 @@
 		id={s.id}
 		class="tarjeta seccion"
 		class:reserva={s.id === 'educacion' && !!data.ficha.educacion && !errorEdu && (pendienteEdu || eduUsada !== data.ficha.id)}
+		class:reserva-pais={f.nivel === 'pais'}
 		aria-labelledby="titulo-{s.id}"
 		use:alVer={s.id === 'educacion' ? data.ficha.id : ''}
 		onchange={() => s.id === 'educacion' && (eduUsada = data.ficha.id)}
@@ -729,15 +730,23 @@
 		mask-image: none;
 	}
 
-	/* el alto medido del primer cuadro en las 21 fichas con educación: 745–766 px, y 859–908 en el celular */
+	/* el alto medido del primer cuadro (858–879 px; en el celular 1021; el país, sin «Ver por», 745–766 y 859) */
 	.reserva {
 		box-sizing: border-box;
+		min-height: 55.5rem;
+	}
+
+	.reserva.reserva-pais {
 		min-height: 48rem;
 	}
 
 	@media (max-width: 700px) {
 		.reserva {
-			min-height: 57rem;
+			min-height: 65rem;
+		}
+
+		.reserva.reserva-pais {
+			min-height: 54rem;
 		}
 	}
 

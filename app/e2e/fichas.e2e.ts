@@ -902,12 +902,15 @@ test('AC-V54, AC-V55, AC-V56 y AC-V64 (M14.4a): un gráfico grande y dos selects
 });
 
 test('#361: al llegar la educación, la sección no crece ni corre lo que está debajo (un clic en curso se perdía en WebKit)', async ({ page }) => {
-	await conEducacion(page, 'departamento/07', EDUCACION);
+	// el primer cuadro de las fichas reales (II-1.1.1) tiene un solo filtro en «Ver por»; el del fixture, tres
+	const simple = { ...EDUCACION, indicadores: Object.fromEntries(Object.entries(EDUCACION.indicadores as Record<string, { cuadro?: string; apertura?: { dimension: string }[]; es_derivado?: boolean }>).filter(([, i]) => i.cuadro !== 'II-2.2.1' || (!i.es_derivado && !i.apertura?.some((a) => a.dimension === 'Sexo')))) };
+	simple.observaciones = EDUCACION.observaciones.filter((o: { indicador: string }) => o.indicador in simple.indicadores);
+	await conEducacion(page, 'departamento/07', simple);
 	let soltar = () => {};
 	const espera = new Promise<void>((r) => (soltar = r));
 	await page.route('**/datos-web/fichas/departamento/07/educacion.json', async (route) => {
 		await espera;
-		await route.fulfill({ json: EDUCACION });
+		await route.fulfill({ json: simple });
 	});
 	await irAFlores(page);
 	const s = page.locator('#educacion');
@@ -917,6 +920,37 @@ test('#361: al llegar la educación, la sección no crece ni corre lo que está 
 	soltar();
 	await expect(s.locator('.cifra')).toBeVisible();
 	expect((await s.boundingBox())!.height).toBe(antes);
+});
+
+test('AC-V61 (M14.5, #361): «Ver por» redibuja el gráfico y el resumen con la apertura elegida, y otro cuadro vuelve al total', async ({ page }) => {
+	await floresConEducacion(page);
+	const s = page.locator('#educacion');
+	const cuadro = s.getByLabel('Cuadro', { exact: true });
+	const titulo = s.locator('.resumen .titulo');
+	const opcion = (grupo: string, valor: string) => s.getByRole('group', { name: grupo, exact: true }).getByRole('radio', { name: valor, exact: true });
+	await cuadro.selectOption('II-2.2.13');
+	const total = await s.locator('.resumen .cifra').textContent();
+	await expect(opcion('Medida', 'Tasa de promoción')).toBeChecked();
+	await expect(opcion('Área', 'Todas')).toBeChecked();
+	// con el teclado: las flechas cambian la opción
+	await opcion('Área', 'Todas').focus();
+	await page.keyboard.press('ArrowRight');
+	await expect(opcion('Área', 'Rural')).toBeChecked();
+	await expect(titulo).toHaveText(/: Tasa de promoción, Rural · 2024$/);
+	await expect(s.locator('.resumen .cifra')).not.toHaveText(total!);
+	// otra medida conserva la apertura: un conteo, sin «calculado»
+	await opcion('Medida', 'Promovidos').check();
+	await expect(opcion('Área', 'Rural')).toBeChecked();
+	await expect(titulo).toHaveText(/: Promovidos, Rural · 2024$/);
+	await expect(s.locator('.resumen .unidad')).toHaveText('estudiantes');
+	await expect(s.locator('.resumen .calculado')).toHaveCount(0);
+	for (const c of await s.locator('.ver-por .segmento').all()) expect((await c.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+	// otro cuadro vuelve al total
+	await cuadro.selectOption('II-2.2.1');
+	await cuadro.selectOption('II-2.2.13');
+	await expect(opcion('Medida', 'Tasa de promoción')).toBeChecked();
+	await expect(opcion('Área', 'Todas')).toBeChecked();
+	await expect(s.locator('.resumen .cifra')).toHaveText(total!);
 });
 
 test('AC-V55: después de «Copiar enlace», cambiar de nivel se sigue anunciando', async ({ page }) => {

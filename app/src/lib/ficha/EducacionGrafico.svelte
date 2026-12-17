@@ -7,6 +7,9 @@
 	import { page } from '$app/state';
 	import { publicado } from '../formato.ts';
 	import TablaDesplazable from '../TablaDesplazable.svelte';
+	import VerPor from '../VerPor.svelte';
+	import type { OpcionVerPor } from '../mapa/estado.ts';
+	import { anuncioReinicio, filtrosEducacion, textoElegido, vistaEducacion } from './aperturas.ts';
 	import GraficoCuadro from './GraficoCuadro.svelte';
 	import { cambioCuadro, cuadroDelFragmento, esMatricula, elegirCuadro, fragmentoEducacion, opcionesEducacion, type cuadrosEducacion } from './logica.ts';
 
@@ -37,7 +40,13 @@
 
 	let elegido = $derived(niveles.find((n) => n.nivel === nivel) ?? niveles[0]);
 	let cuadros = $derived(elegido?.grupos.flatMap((g) => g.cuadros) ?? []);
-	let c = $derived(cuadros.find((x) => x.cuadro === codigo) ?? cuadros[0]);
+	let cuadro = $derived(cuadros.find((x) => x.cuadro === codigo) ?? cuadros[0]);
+	// M14.5 (#361, AC-V61): lo elegido en «Ver por»; null = el total del cuadro (o su primera apertura, D-M14.8). Al
+	// cambiar de cuadro vuelve solo, porque el indicador elegido no es del otro cuadro
+	let apertura = $state<string | null>(null);
+	let filtros = $derived(cuadro ? filtrosEducacion(cuadro, apertura) : []);
+	let elegidoTexto = $derived(cuadro ? textoElegido(cuadro, apertura) : '');
+	let c = $derived(cuadro && vistaEducacion(cuadro, apertura));
 	let cambio = $derived(
 		c?.principal ? cambioCuadro(c.principal.observacion.valor, c.anterior, c.principal.unidad, c.tramos.length > 1) : null
 	);
@@ -85,6 +94,7 @@
 		const primero = (niveles.find((n) => n.nivel === nivel)?.grupos[0]?.cuadros[0]) ?? null;
 		codigo = primero?.cuadro ?? '';
 		abierto = false;
+		apertura = null;
 		// AC-V55: el cuadro cambió solo; se anuncia en la región viva de la página
 		if (primero) anunciar(`Cuadro: ${primero.tituloCorto}`);
 		if (codigo) enLaUrl(codigo);
@@ -93,7 +103,14 @@
 	function cambiarCuadro(e: Event) {
 		codigo = (e.currentTarget as HTMLSelectElement).value;
 		abierto = false;
+		apertura = null;
 		enLaUrl(codigo);
+	}
+
+	function elegirApertura(o: OpcionVerPor) {
+		apertura = o.codigo;
+		const texto = anuncioReinicio(cuadro, o);
+		if (texto) anunciar(texto);
 	}
 
 	/** AC-V65: el cuadro elegido queda en el fragmento, sin entradas nuevas en el historial (se comparte el enlace). */
@@ -123,6 +140,8 @@
 			</div>
 		</div>
 
+		<VerPor {filtros} elegir={elegirApertura} />
+
 		{#if c.pendiente}
 			<div class="resumen" data-cuadro={c.cuadro} aria-busy={fallo !== c.cuadro}>
 				<p class="titulo">{c.tituloCorto}</p>
@@ -138,7 +157,7 @@
 		{:else}
 		<!-- D-M14.2: una línea de resumen sobre el gráfico, en lugar de la tarjeta -->
 		<div class="resumen" data-cuadro={c.cuadro}>
-			<p class="titulo">{c.tituloCorto} · {c.anio}</p>
+			<p class="titulo">{c.tituloCorto}{elegidoTexto ? `: ${elegidoTexto}` : ''} · {c.anio}</p>
 			{#if c.principal}
 				<p class="valor">
 					<span class="cifra">{publicado(c.principal.observacion.valor)}</span>
@@ -277,6 +296,10 @@
 		background: var(--tarjeta);
 		color: var(--texto);
 		font: inherit;
+	}
+
+	.resumen {
+		margin-top: var(--espacio-3);
 	}
 
 	.resumen p {
