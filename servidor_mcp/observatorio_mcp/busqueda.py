@@ -177,7 +177,7 @@ class Busqueda:
         nombre de la seccional: «Seccional 4 Rivera» no es «Seccional 4 — BERNABE RIVERA», de Artigas."""
         if nivel not in (None, "seccional_policial"):
             return None
-        m = re.fullmatch(r"(seccional (?:policial )?)?(?:n[°º]? ?)?(\d{1,2})(?:[ ,]+(?:del? )?(?:departamento de )?(.+))?", q)
+        m = re.fullmatch(r"(seccional (?:policial )?)?(?:n[°o]? ?)?(\d{1,2})(?:[ ,—-]+(?:del? |en )?(?:departamento de )?(.+))?", q)
         if not m or not (m.group(1) or nivel):
             return None
         if m.group(3) is None:

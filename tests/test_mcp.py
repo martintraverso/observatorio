@@ -1021,13 +1021,15 @@ def test_c33_una_seccional_nunca_es_la_de_otro_departamento(con_choques):
         return [t["id"] for t in llamar(con_choques, "buscar_territorios", args)["territorios"]]
     assert ids(texto="Seccional 4 Rivera") == [f"{SECC}1304"]
     assert ids(texto="seccional 4 artigas") == [f"{SECC}0204"]
-    for texto in ("seccional 10 de montevideo", "Seccional 10, Montevideo", "seccional policial 10 montevideo"):
+    for texto in ("seccional 10 de montevideo", "Seccional 10, Montevideo", "seccional policial 10 montevideo",
+                  "seccional nº 10 - montevideo", "seccional 10 en montevideo"):
         assert ids(texto=texto) == [f"{SECC}0110"]
     assert ids(texto="seccional 4 rivera", depto="Artigas") == []
     # un número sin departamento son las de ese número, no los códigos que empiezan igual
     assert ids(texto="10", nivel="seccional_policial") == ids(texto="seccional 10") == [f"{SECC}0110", f"{SECC}0710"]
     # fuera de «seccional N», el orden es el de la app: la localidad antes que la seccional con la misma palabra
-    assert [i for i in ids(texto="bernabe") if i.startswith(SECC) or "02999" in i] == ["INE-2023/localidad/02999", f"{SECC}0204"]
+    rivera = [i for i in ids(texto="rivera", limite=100) if i.startswith(SECC) or "02999" in i]
+    assert rivera[:2] == ["INE-2023/localidad/02999", f"{SECC}0204"]
 
 
 @pytest.mark.parametrize("herramienta, args", [
