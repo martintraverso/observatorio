@@ -22,7 +22,10 @@ export default defineConfig({
 	use: {
 		baseURL: `http://localhost:${PUERTO}${BASE}/`,
 		locale: 'es-UY',
-		trace: 'retain-on-failure'
+		// Sin instantáneas del DOM: en WebKit cada acción sobre una ficha grande tardaba 500–900 ms en sacarla, los tests de
+		// Flores iban unas 10 veces más lento y con los datos completos pasaban los 30 s (deploy de #402). La traza conserva
+		// las acciones, la red, la consola y las capturas de pantalla.
+		trace: { mode: 'retain-on-failure', snapshots: false }
 	},
 	projects: [
 		{ name: 'escritorio', use: { ...devices['Desktop Chrome'] } },
