@@ -5,7 +5,7 @@
 	import type { Ficha } from '../datos.ts';
 	import VerPor from '../VerPor.svelte';
 	import GraficoCuadro from './GraficoCuadro.svelte';
-	import { cambioDelito, delitosDeFicha, notasDeSeguridad, textoDelito, UNIDAD_TASA, type Medida, type PuntoDelito } from './seguridad.ts';
+	import { cambioDelito, delitosDeFicha, hastaElAnio, notasDeSeguridad, textoDelito, UNIDAD_TASA, type Medida, type PuntoDelito } from './seguridad.ts';
 
 	let { ficha, pais = null }: { ficha: Ficha; pais?: Ficha | null } = $props();
 
@@ -84,14 +84,15 @@
 			</thead>
 			<tbody>
 				{#each delitos as x (x.codigo)}
-					{@const c = cambioDelito(x.cantidad, 'cantidad')}
+					{@const cantidad = hastaElAnio(x.cantidad, anio)}
+					{@const c = cantidad.length ? cambioDelito(cantidad, 'cantidad') : { flecha: '', texto: `sin dato de ${anio}` }}
 					<tr>
 						<th scope="row">
 							{rotulo(x.nombre, x.unidad)}
 							<span class="chico suave cambio-fila">{#if c.flecha}<span class="flecha" aria-hidden="true">{c.flecha}</span>{/if}{c.texto}</span>
 						</th>
-						<td class="num">{textoDelito(x.cantidad.at(-1)?.valor, 'cantidad')}</td>
-						{#if conTasas}<td class="num">{textoDelito(x.tasa.at(-1)?.valor, 'tasa')}</td>{/if}
+						<td class="num">{textoDelito(cantidad.at(-1)?.valor, 'cantidad')}</td>
+						{#if conTasas}<td class="num">{textoDelito(hastaElAnio(x.tasa, anio).at(-1)?.valor, 'tasa')}</td>{/if}
 					</tr>
 				{/each}
 			</tbody>
