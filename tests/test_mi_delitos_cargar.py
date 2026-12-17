@@ -139,7 +139,7 @@ def test_carga_los_conteos_con_la_captura_de_cada_archivo(entorno, capsys):
     assert Historial(salida).ultima_procesada("mi_delitos")["resultado"] == "nuevo"
     # el reporte tiene la sección del MI
     reporte = (salida / "reporte_validacion.md").read_text(encoding="utf-8")
-    assert "Delitos denunciados (MI)" in reporte and "Primera carga" in reporte
+    assert "## Seguridad: delitos denunciados (MI)" in reporte and "Primera carga" in reporte
 
 
 def test_sin_cambios_no_vuelve_a_contar(entorno, capsys, monkeypatch):
@@ -174,6 +174,7 @@ def test_archivo_revisado_reemplaza_todos_los_anios_y_el_reporte_resume_los_camb
     assert valor(o, "crim_violencia_domestica", mvd, 2013) == valor(antes, "crim_violencia_domestica", mvd, 2013) - 1
     # el reporte lista, por indicador y año, cuántos valores cambiaron y el cambio más grande
     reporte = (salida / "reporte_validacion.md").read_text(encoding="utf-8")
+    reporte = reporte[reporte.index("### Revisiones (AC-C7)"):]
     assert "| crim_rapinas | 2013 |" in reporte and "| crim_violencia_domestica | 2013 |" in reporte
     assert "| crim_hurtos |" not in reporte  # sin cambios: no se lista
     assert "| crim_rapinas_tasa | 2013 |" in reporte  # la tasa publicada también cambió
