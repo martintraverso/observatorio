@@ -9,7 +9,7 @@ import pandas as pd
 import pytest
 from conftest import MODO
 from mi_delitos import INDICADORES
-from test_mi_delitos_cargar import POBLACION, censo, correr, entorno, obs_mi, valor  # noqa: F401
+from test_mi_delitos_cargar import POBLACION, censo, correr, entorno, obs_mi, poblar_seccionales, valor  # noqa: F401
 
 from comun.capturas import Historial
 
@@ -83,18 +83,12 @@ def test_ac_c14_catalogo_de_las_tasas():
 def test_cada_conteo_tiene_su_tasa_con_la_poblacion_de_su_nivel(entorno):  # noqa: F811
     crudo, salida = entorno
     if MODO == "fixture":  # ningún segmento del recorte del Censo cae en las seccionales del recorte del KML
-        p = salida / "correspondencias.parquet"
-        seg = pd.read_parquet(salida / "observaciones.parquet").query(
-            "indicador == 'pob_total' and valor > 1000 and territorio_id.str.contains('/segmento/')").iloc[0]
-        nuevas = pd.DataFrame([[seg.territorio_id, SECC + "0110", "interseca", 1.0, "interseccion_area"],
-                               [seg.territorio_id, SECC + "0116", "interseca", 999 / seg.valor, "interseccion_area"]],
-                              columns=["origen_id", "destino_id", "tipo", "peso", "metodo"])
-        pd.concat([pd.read_parquet(p), nuevas], ignore_index=True).to_parquet(p, index=False)
+        poblacion_0110 = poblar_seccionales(salida)
     assert correr(crudo, salida) == 0
     o, _ = obs_mi(salida)
     if MODO == "fixture":
         assert valor(o, "crim_hurtos_tasa", SECC + "0110", 2013) == pytest.approx(
-            valor(o, "crim_hurtos", SECC + "0110", 2013) / seg.valor * 100_000, rel=1e-12)
+            valor(o, "crim_hurtos", SECC + "0110", 2013) / poblacion_0110 * 100_000, rel=1e-12)
         assert not (o.territorio_id.eq(SECC + "0116") & o.indicador.str.endswith("_tasa")).any()  # 999 habitantes
     todas = pd.read_parquet(salida / "observaciones.parquet")
     pob = todas[todas.indicador.str.startswith("pob_")].set_index(["indicador", "territorio_id", "periodo"]).valor

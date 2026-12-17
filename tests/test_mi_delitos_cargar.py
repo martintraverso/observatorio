@@ -83,6 +83,20 @@ def entorno(censo, tmp_path):
     return crudo, censo
 
 
+def poblar_seccionales(salida):
+    """Fixture: ningún segmento del recorte del Censo cae en las seccionales del recorte del KML. Le da a la 0110 la
+    población de un segmento (con tasa, estimada) y a la 0116, 999 habitantes (sin tasa). Devuelve la de la 0110."""
+    p = salida / "correspondencias.parquet"
+    seg = pd.read_parquet(salida / "observaciones.parquet").query(
+        "indicador == 'pob_total' and valor > 1000 and territorio_id.str.contains('/segmento/')").iloc[0]
+    secc = "MI-2025/seccional_policial/"
+    nuevas = pd.DataFrame([[seg.territorio_id, secc + "0110", "interseca", 1.0, "interseccion_area"],
+                           [seg.territorio_id, secc + "0116", "interseca", 999 / seg.valor, "interseccion_area"]],
+                          columns=["origen_id", "destino_id", "tipo", "peso", "metodo"])
+    pd.concat([pd.read_parquet(p), nuevas], ignore_index=True).to_parquet(p, index=False)
+    return seg.valor
+
+
 def correr(crudo, salida, *extra):
     return mc.main([str(crudo / "mi_delitos"), "--salida", str(salida), *extra])
 
@@ -231,3 +245,27 @@ def test_registro_con_script_y_carpeta_sin_cargar_todavia():
     assert r["script"] == "pipeline/mi_delitos_cargar.py" and r["carpeta_original"] == "mi_delitos"
     assert not r.get("cargar") and r["estado"] == "en preparación"  # como mi_seccionales (#320)
     assert "seccional_policial" in r["niveles_publicados"]
+
+
+def test_ac_c29_el_csv_trae_los_delitos_con_periodo_unidad_y_marcas(entorno):
+    """AC-C29 (#414): en `observaciones.csv`, las cantidades y las tasas con su tipo de período, unidad y marcas."""
+    from web import csv_observaciones
+
+    crudo, salida = entorno
+    if MODO == "fixture":
+        poblar_seccionales(salida)
+    assert correr(crudo, salida) == 0
+    tablas = {n: pd.read_parquet(salida / f"{n}.parquet")
+              for n in ("territorios", "observaciones", "indicadores", "capturas", "fuentes")}
+    csv = csv_observaciones(tablas["territorios"], tablas["observaciones"], tablas["indicadores"], tablas["capturas"],
+                            tablas["fuentes"])
+    crim = csv[csv.indicador.str.startswith("crim_")]
+    tasas = crim.indicador.str.endswith("_tasa")
+    assert set(crim.tipo_periodo) == {"anio"} and (crim.periodo_inicio.str[5:] == "01-01").all()
+    assert set(crim[tasas].unidad) == {"por 100.000 habitantes"} and set(crim[tasas].es_derivado) == {"true"}
+    assert set(crim[~tasas].unidad) == {"víctimas", "denuncias"} and set(crim[~tasas].es_derivado) == {"false"}
+    # D4: solo las tasas de una seccional son estimadas (su población se estima por superposición de segmentos)
+    assert set(crim[~tasas].es_estimado) == {"false"}
+    assert (crim[tasas].nivel == "seccional_policial").any()
+    assert (crim[tasas].es_estimado == (crim[tasas].nivel == "seccional_policial").map({True: "true", False: "false"})).all()
+    assert crim.fuente.str.startswith("Ministerio del Interior").all() and (crim.sha256.str.len() == 64).all()

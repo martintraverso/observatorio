@@ -42,8 +42,9 @@
 		cuadroDelFragmento,
 		observacionesDeSeccion,
 		partes,
-		SECCIONES_FICHA,
+		seccionesDeFicha,
 		textoEnPadre,
+		valoresDelCenso,
 		SIN_FUENTES,
 		valorDe,
 		separarSeries
@@ -66,6 +67,10 @@
 			unirEducacion,
 			unirEducacion(data.ficha, parte?.id === data.ficha.id ? parte.datos : null)
 		)
+	);
+	// los niveles que contienen a la ficha y tienen valores del Censo, del más cercano al más grande
+	let contienen = $derived(
+		[...f.padres].reverse().map((padre) => ({ padre, valores: valoresDelCenso(padre, f.indicadores, PERIODO) })).filter((c) => c.valores.length > 0)
 	);
 
 	/** #354: pide los valores de un cuadro al abrirlo (una vez por ficha). */
@@ -153,6 +158,7 @@
 		}
 	}
 
+	const secciones = $derived(seccionesDeFicha(f));
 	const PERIODO = '2023';
 	const PERTENECE: Partial<Record<string, string>> = {
 		localidad: 'Pertenece a la localidad:',
@@ -306,9 +312,9 @@
 
 <nav aria-label="Secciones de la ficha" class="indice">
 	<ul>
-		{#each SECCIONES_FICHA as s (s.id)}<li><a href="#{s.id}">{s.titulo}</a></li>{/each}
+		{#each secciones as s (s.id)}<li><a href="#{s.id}">{s.titulo}</a></li>{/each}
 		{#if contenidos.length}<li><a href="#dentro">Dentro de {f.nombre}</a></li>{/if}
-		{#if f.padres.length}<li><a href="#contienen">Niveles que lo contienen</a></li>{/if}
+		{#if contienen.length}<li><a href="#contienen">Niveles que lo contienen</a></li>{/if}
 		<li><a href="#fuentes">Fuentes</a></li>
 	</ul>
 </nav>
@@ -319,7 +325,7 @@
 	</p>
 {/if}
 
-{#each SECCIONES_FICHA as s (s.id)}
+{#each secciones as s (s.id)}
 	{@const lista = observacionesDeSeccion(f, s.temas)}
 	{@const { puntuales, series: todas } = separarSeries(lista)}
 	<!-- F3.7b: los ingresos tienen su propio selector (variante, base de precios, frecuencia) -->
@@ -498,20 +504,20 @@
 	</section>
 {/if}
 
-{#if f.padres.length}
+{#if contienen.length}
 	<section id="contienen" aria-labelledby="titulo-contienen">
 		<h2 id="titulo-contienen">Más datos en los niveles que contienen este territorio</h2>
 		<div class="tarjetas">
-			{#each [...f.padres].reverse() as p (p.id)}
+			{#each contienen as { padre: p, valores } (p.id)}
 				<article class="tarjeta">
 					<h3><a href={hrefFicha(p)}>{p.nombre}</a></h3>
 					<p class="suave">{NOMBRE_NIVEL[p.nivel]} · {rotuloCodigo(p.nivel)} {p.codigo}</p>
 					<dl class="valores">
-						<!-- solo los valores del Censo 2023; las series (p. ej. la ECH) están en la ficha del padre -->
-						{#each Object.entries(p.valores).filter(([, v]) => v[PERIODO] != null) as [codigo, porPeriodo] (codigo)}
+						<!-- AC-C32: solo los valores del Censo 2023; los demás están en la ficha del padre -->
+						{#each valores as [codigo, v] (codigo)}
 							<div>
 								<dt>{f.indicadores[codigo]?.nombre ?? codigo} ({PERIODO})</dt>
-								<dd>{numero(porPeriodo[PERIODO])} {f.indicadores[codigo]?.unidad}</dd>
+								<dd>{numero(v)} {f.indicadores[codigo]?.unidad}</dd>
 							</div>
 						{/each}
 					</dl>

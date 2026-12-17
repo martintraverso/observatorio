@@ -212,6 +212,19 @@ test('AC-L17 y AC-L28: el país y los municipios de Montevideo tienen ficha', as
 	await expect(page.getByText('Pertenece al municipio:')).toContainText('Municipio CH');
 });
 
+test('AC-C32: sin valores del Censo en los niveles que la contienen, la ficha no muestra una tarjeta vacía', async ({ page }) => {
+	// una región solo está dentro de Uruguay, que no trae valores del Censo: ni la sección ni su enlace
+	await page.goto('territorio/region/interior');
+	await expect(page.locator('#poblacion')).toBeVisible();
+	await expect(page.locator('#contienen')).toHaveCount(0);
+	await expect(page.getByRole('navigation', { name: 'Secciones de la ficha' })).not.toContainText('Niveles que lo contienen');
+	// y donde la sección está, ninguna tarjeta queda sin valores
+	await page.goto(`territorio/segmento/${de('segmento').codigo}`);
+	const tarjetas = page.locator('#contienen article');
+	await expect(tarjetas.first()).toBeVisible();
+	await expect(tarjetas.filter({ hasNot: page.locator('dd') })).toHaveCount(0);
+});
+
 test('AC-V24: si un tema no se publica al nivel de la ficha, enlaza al nivel que lo contiene y lo publica', async ({ page }) => {
 	// Las secciones de la ficha y sus temas (SECCIONES_FICHA en src/lib/ficha/logica.ts).
 	const SECCIONES_FICHA = [
