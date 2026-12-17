@@ -305,8 +305,9 @@ export function partesId(id: string): { nivel: string; codigo: string } {
 }
 
 /** href de la ficha de un territorio, con el base path del sitio. */
-export function hrefFicha(t: { nivel: string; codigo: string }): string {
-	return resolve('/territorio/[nivel]/[codigo]', { nivel: t.nivel, codigo: t.codigo });
+export function hrefFicha(t: { nivel: string; codigo: string }, cuadro?: string): string {
+	// M14.4c (#373, AC-V65): con un cuadro del MEC, la ficha abre la sección Educación con ese cuadro elegido
+	return resolve('/territorio/[nivel]/[codigo]', { nivel: t.nivel, codigo: t.codigo }) + (cuadro ? `#educacion?cuadro=${cuadro}` : '');
 }
 
 /** F3.9c2a (AC-I32): href del método de un indicador calculado (`metodo_url`, «/fuentes/<id>»), con el base path. */

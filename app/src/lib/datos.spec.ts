@@ -16,6 +16,8 @@ describe('datos', () => {
 	it('rutas y ids de territorio', () => {
 		expect(rutaFicha({ nivel: 'departamento', codigo: '16' })).toBe('/territorio/departamento/16');
 		expect(hrefFicha({ nivel: 'segmento', codigo: '0701001' })).toBe('/observatorio/territorio/segmento/0701001');
+		// AC-V65 (#373): con un cuadro del MEC, la ficha abre ese cuadro
+		expect(hrefFicha({ nivel: 'departamento', codigo: '07' }, 'II-2.2.13')).toBe('/observatorio/territorio/departamento/07#educacion?cuadro=II-2.2.13');
 		expect(partesId('INE-2023/seccion/0701')).toEqual({ nivel: 'seccion', codigo: '0701' });
 		expect(esNivel('segmento')).toBe(true);
 		expect(esNivel('zona')).toBe(false);

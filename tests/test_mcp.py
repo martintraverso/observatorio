@@ -16,13 +16,13 @@ import pydantic_core
 import pytest
 from mcp import StdioServerParameters
 from mcp.client import Client
-from observatorio_mcp import busqueda, datos, valores
+from observatorio_mcp import busqueda, comparar, datos, valores
 from observatorio_mcp.datos import Base, ErrorDatos, obtener_base
 from observatorio_mcp.servidor import crear_servidor
 
 RAIZ = Path(__file__).resolve().parents[1]
 HERRAMIENTAS = {"listar_fuentes", "buscar_territorios", "buscar_indicadores", "obtener_valores",
-                "obtener_serie"}
+                "obtener_serie", "comparar", "resumen_territorio"}
 
 
 @pytest.fixture(scope="module")
@@ -78,6 +78,7 @@ def test_mcp4_las_instrucciones_dicen_datos_reglas_y_como_citar(servidor):
     for regla in ("nunca sumes territorios", "estimación", "captura", "nivel más cercano"):
         assert regla in texto, regla
     assert "Citá cada número con su fuente y su período" in texto
+    assert "no lo completes con cifras de memoria" in texto  # MCP.6 (#265): la pregunta 4 de mcp_preguntas.md
 
 
 def test_mcp6_la_base_se_abre_en_solo_lectura_y_ninguna_herramienta_acepta_sql(servidor):
@@ -793,3 +794,148 @@ def test_mcp16_lista_todos_los_otros_indicadores_del_cuadro_sin_recortar(base, t
         r = llamar(s, "obtener_serie", {"indicador": "pob_mujeres", "territorio": territorio})
         assert [o["codigo"] for o in r["corte"]["otros_indicadores_del_cuadro"]] == otros
     assert r["tramos"] == [] and r["sin_dato"]
+
+
+# ---------------------------------------------------------------- MCP.5 (#264): comparar y resumen, AC-MCP18…MCP21
+
+def publicadas_de(base, indicador: str, periodo: str, nivel: str) -> dict:
+    with duckdb.connect(str(base.ruta), read_only=True) as con:
+        return dict(con.execute("select territorio_id, valor from v_publicadas where indicador = ? and periodo = ? "
+                                "and nivel = ?", [indicador, periodo, nivel]).fetchall())
+
+
+def test_mcp18_comparar_ordena_con_puesto_y_los_sin_valor_aparte(base, tmp_path):
+    """AC-MCP18: todo territorio del nivel con valor, ordenado y con su puesto (los empates lo comparten); los que no
+    tienen valor, aparte."""
+    s = crear_servidor(copia_de_base(
+        base, tmp_path, "delete from observaciones where indicador = 'pob_total' and territorio_id = 'INE-2023/seccion/0702'",
+        "update observaciones set valor = 1000 where indicador = 'pob_total' and territorio_id in "
+        "('INE-2023/seccion/0703', 'INE-2023/seccion/0704')"))
+    r = llamar(s, "comparar", {"indicador": "pob_total", "nivel": "seccion"})
+    pub = publicadas_de(Base(tmp_path / "observatorio.duckdb", ""), "pob_total", r["periodo"], "seccion")
+    assert r["periodo"] == "2023" and r["periodo_elegido"] == "el último con datos en este nivel"
+    todos = [v for n in range(1, r["paginas"] + 1)  # con los datos completos, 236 secciones: 3 páginas (AC-MCP20)
+             for v in llamar(s, "comparar", {"indicador": "pob_total", "nivel": "seccion", "pagina": n})["valores"]]
+    assert {v["id"]: v["valor"] for v in todos} == pub and r["con_valor"] == len(pub)
+    valores = [v["valor"] for v in todos]
+    assert valores == sorted(valores, reverse=True) and todos[0]["puesto"] == 1
+    empatados = [v["puesto"] for v in todos if v["valor"] == 1000]
+    assert len(empatados) == 2 and len(set(empatados)) == 1
+    assert all(v["es_estimado"] is False for v in r["valores"])  # §4.2: marcado en cada valor
+    assert [t["id"] for t in r["sin_valor"]["territorios"]] == ["INE-2023/seccion/0702"]
+    menor = llamar(s, "comparar", {"indicador": "pob_total", "nivel": "seccion", "orden": "menor"})
+    assert [v["valor"] for v in menor["valores"]] == sorted(valores)[:100]
+    assert r["cita"]["capturas"] and "Período 2023" in r["cita"]["texto"]
+
+
+def test_mcp18_dentro_de_un_departamento_o_el_interior(servidor):
+    r = llamar(servidor, "comparar", {"indicador": "pob_total", "nivel": "segmento", "dentro_de": "Flores"})
+    assert r["dentro_de"]["id"] == "INE-2023/departamento/07"
+    assert r["valores"] and all(v["id"].startswith("INE-2023/segmento/07") for v in r["valores"])
+    assert llamar(servidor, "comparar", {"indicador": "pob_total", "nivel": "segmento", "dentro_de": "07"})["valores"] == r["valores"]
+    interior = llamar(servidor, "comparar", {"indicador": "pob_total", "nivel": "departamento", "dentro_de": "interior"})
+    assert interior["valores"] and "INE-2023/departamento/01" not in {v["id"] for v in interior["valores"]}
+    assert "buscar_territorios" in error_de(servidor, "comparar", {"indicador": "pob_total", "nivel": "seccion",
+                                                                   "dentro_de": "Atlántida"})
+    assert "no dice qué territorios" in error_de(servidor, "comparar", {"indicador": "pob_total", "nivel": "localidad",
+                                                                        "dentro_de": "region/interior-5000"})
+
+
+def test_mcp17_comparar_lo_desconocido_nombra_la_herramienta_de_busqueda(servidor):
+    assert "buscar_indicadores" in error_de(servidor, "comparar", {"indicador": "no_existe", "nivel": "seccion"})
+    assert "buscar_indicadores" in error_de(servidor, "comparar", {"indicador": "pob_total", "nivel": "seccion",
+                                                                   "periodo": "1990"})
+    assert "Niveles:" in error_de(servidor, "comparar", {"indicador": "pob_total", "nivel": "planeta"})
+
+
+def test_mcp19_el_total_solo_si_la_fuente_lo_publica(base, tmp_path, servidor):
+    """AC-MCP19 (§4.1): sin la observación del país, no hay total (y se dice que no se calcula); con ella, la publicada,
+    aunque no sea la suma de los listados. Nunca un total, un promedio ni una proporción calculados."""
+    r = llamar(servidor, "comparar", {"indicador": "pob_total", "nivel": "departamento"})
+    assert r["total_publicado"]["valor"] is None and "no lo calcules" in r["total_publicado"]["nota"]
+    s = crear_servidor(copia_de_base(
+        base, tmp_path, "insert into observaciones select indicador, 'INE-2023/pais/UY', periodo, periodo_inicio, "
+        "periodo_fin, tipo_periodo, 123, es_estimado, captura_id from observaciones where indicador = 'pob_total' "
+        "and territorio_id = 'INE-2023/departamento/07'"))
+    r = llamar(s, "comparar", {"indicador": "pob_total", "nivel": "departamento"})
+    assert r["total_publicado"]["valor"] == 123 and r["total_publicado"]["territorio"]["id"] == "INE-2023/pais/UY"
+    assert r["total_publicado"]["es_estimado"] is False  # §4.2: también el total
+    flores = llamar(servidor, "comparar", {"indicador": "pob_total", "nivel": "seccion", "dentro_de": "07"})
+    assert flores["total_publicado"]["valor"] == publicadas_de(base, "pob_total", "2023", "departamento")["INE-2023/departamento/07"]
+    texto = json.dumps(r)
+    assert not any(p in texto for p in ('"suma"', '"promedio"', '"proporcion"', '"media"'))
+
+
+def test_mcp14_todo_valor_de_comparar_esta_en_observaciones(servidor, base):
+    """AC-MCP14 (§4.1) para comparar: en cada nivel, cada valor y su total están tal cual en `observaciones`."""
+    con = duckdb.connect(str(base.ruta), read_only=True)
+    publicadas = {(i, t, p): v for i, t, p, v in con.execute(
+        "select indicador, territorio_id, periodo, valor from observaciones").fetchall()}
+    pares = con.execute("select distinct indicador, nivel from v_publicadas order by 1, 2").fetchall()
+    con.close()
+    pares = pares[:: max(1, len(pares) // 80)]  # #350: con los datos completos, una muestra fija
+    for ind, nivel in pares:
+        r = llamar(servidor, "comparar", {"indicador": ind, "nivel": nivel})
+        for v in r["valores"]:
+            assert publicadas.get((ind, v["id"], r["periodo"])) == v["valor"], (ind, v)
+        if r["total_publicado"] and r["total_publicado"]["valor"] is not None:
+            assert publicadas[(ind, r["total_publicado"]["territorio"]["id"], r["periodo"])] == r["total_publicado"]["valor"]
+
+
+def test_mcp20_un_nivel_grande_viene_en_paginas(servidor, monkeypatch):
+    """AC-MCP20: páginas de 100 con la cantidad total (acá, de 10: el fixture no tiene niveles de más de 100)."""
+    assert comparar.POR_PAGINA == 100
+    monkeypatch.setattr(comparar, "POR_PAGINA", 10)
+    paginas = []
+    primera = llamar(servidor, "comparar", {"indicador": "pob_total", "nivel": "segmento"})
+    assert primera["paginas"] == -(-primera["con_valor"] // 10) > 1 and "pagina" in primera["como_seguir"]
+    for n in range(1, primera["paginas"] + 1):
+        r = llamar(servidor, "comparar", {"indicador": "pob_total", "nivel": "segmento", "pagina": n})
+        assert len(r["valores"]) <= 10 and r["pagina"] == n
+        paginas.extend(r["valores"])
+    assert len(paginas) == primera["con_valor"] == len({v["id"] for v in paginas})
+    assert [v["puesto"] for v in paginas] == sorted(v["puesto"] for v in paginas)
+    assert "La página va de 1" in error_de(servidor, "comparar", {"indicador": "pob_total", "nivel": "segmento",
+                                                                  "pagina": primera["paginas"] + 1})
+
+
+def test_mcp11_comparar_no_pasa_de_100_filas_ni_25_kb(servidor):
+    for nivel in ("segmento", "barrio_mvd", "seccion"):
+        r = conversar(servidor, lambda c: c.call_tool("comparar", {"indicador": "pob_total", "nivel": nivel}))
+        d = json.loads(r.content[0].text)
+        assert len(r.content[0].text.encode()) <= busqueda.MAX_BYTES
+        assert len(d["valores"]) <= 100 and len(d["sin_valor"]["territorios"]) <= 100
+
+
+EDUCACION_EN_FLORES = (
+    "insert into indicadores select * replace ('edu_prueba' as codigo, 'Educación' as tema) from indicadores "
+    "where codigo = 'pob_total'",
+    "insert into observaciones select * replace ('edu_prueba' as indicador) from observaciones "
+    "where indicador = 'pob_total' and territorio_id = 'INE-2023/departamento/07'")
+
+
+def test_mcp21_resumen_de_un_segmento(base, tmp_path):
+    """AC-MCP21: padres, temas, lo primero de la ficha (personas y viviendas, el último período), «Educación: datos por
+    departamento» debajo del departamento (AC-E28) y el enlace a la ficha."""
+    s = crear_servidor(copia_de_base(base, tmp_path, *EDUCACION_EN_FLORES))
+    with duckdb.connect(str(base.ruta), read_only=True) as con:
+        seg, padre = con.execute("select id, padre_id from territorios where nivel = 'segmento' and depto = '07' "
+                                 "order by id limit 1").fetchone()
+        pob = con.execute("select valor from observaciones where indicador = 'pob_total' and territorio_id = ?",
+                          [seg]).fetchone()[0]
+    r = llamar(s, "resumen_territorio", {"territorio": seg})
+    assert [p["id"] for p in r["padres"]][-1] == padre and "INE-2023/departamento/07" in [p["id"] for p in r["padres"]]
+    assert "Población" in r["temas"] and "Educación" not in r["temas"]
+    edu = next(x for x in r["temas_en_otro_nivel"] if x["temas"] == ["Educación"])
+    assert edu["texto"] == "Educación: datos por departamento"
+    assert edu["territorio"]["id"] == "INE-2023/departamento/07"
+    assert edu["enlace"] == f"{busqueda.SITIO}/territorio/departamento/07"
+    destacado = {d["indicador"]: d for d in r["destacados"]}
+    assert destacado["pob_total"]["valor"] == pob and destacado["pob_total"]["periodo"] == "2023"
+    assert destacado["pob_total"]["cita"] and destacado["pob_total"]["captura_id"]
+    assert set(destacado) <= set(comparar.DESTACADOS)
+    assert r["enlace"] == f"{busqueda.SITIO}/territorio/segmento/{seg.rsplit('/', 1)[1]}"
+    # el departamento tiene la educación propia: no la busca más arriba
+    depto = llamar(s, "resumen_territorio", {"territorio": "departamento/07"})
+    assert "Educación" in depto["temas"] and not any("Educación" in x["temas"] for x in depto["temas_en_otro_nivel"])
+    assert "buscar_territorios" in error_de(s, "resumen_territorio", {"territorio": "no/existe"})

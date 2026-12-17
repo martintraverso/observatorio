@@ -574,7 +574,7 @@ test('AC-E27, AC-E30 y AC-V59: el gráfico del cuadro con su serie 2020–2024; 
 	for (const svg of await s.locator('svg').all()) expect((await svg.boundingBox())!.width).toBeGreaterThanOrEqual(280);
 });
 
-test('AC-E27 (país): la serie de matrícula 2002–2024 empieza por el total del sistema, y los cuadros B y C van por nivel', async ({ page }) => {
+test('AC-E27 (país) y AC-V66 (#374): la serie de matrícula 2002–2024 es la primera entrada del gráfico, con el total del sistema, y los cuadros B y C van por nivel', async ({ page }) => {
 	// La ficha del país con tres series nacionales y un cuadro de tipo B (II-3.2.1), reales, de la vista previa.
 	const E = JSON.parse(readFileSync('e2e/fixtures/ficha-educacion-pais.json', 'utf-8'));
 	await conEducacion(page, 'pais/UY', E);
@@ -585,19 +585,45 @@ test('AC-E27 (país): la serie de matrícula 2002–2024 empieza por el total de
 	await expect(page).toHaveURL(/territorio\/pais\/UY$/);
 	const s = page.locator('#educacion');
 	await s.scrollIntoViewIfNeeded(); // #227: la educación se pide al ver la sección
-	const selector = s.getByRole('combobox').first();
-	await expect(selector.locator('option:checked')).toHaveText('Matrícula del sistema educativo: TOTAL SISTEMA');
-	await expect(selector.locator('option')).toHaveText([
-		'Matrícula del sistema educativo: TOTAL SISTEMA',
-		'Matrícula del sistema educativo: Total Educación Primaria',
-		'Matrícula del sistema educativo: CENFORES - INAU'
-	]);
-	// la tabla de la serie va de 2002 a 2024 con el total del sistema
-	await expect(s.locator('table')).toContainText('2002');
-	await expect(s.locator('table')).toContainText('1.042.564');
+	// M14.4d (#374, AC-V66): «Sistema educativo» → «Matrícula» es la primera entrada del mismo gráfico; no hay otro
+	const nivel = s.getByLabel('Nivel', { exact: true });
+	const cuadro = s.getByLabel('Cuadro', { exact: true });
+	await expect(nivel.locator('option').first()).toHaveText('Sistema educativo');
+	await expect(nivel.locator('option:checked')).toHaveText('Sistema educativo');
+	// una entrada por nivel de la hoja (respuesta del mantenedor en #374): el fixture trae el total, primaria y terciaria
+	await expect(cuadro.locator('option')).toHaveText(['Matrícula', 'Matrícula en primaria', 'Matrícula en terciaria']);
+	await expect(s.locator('figure.grafico')).toHaveCount(1);
+	await expect(s.locator('.resumen .titulo')).toHaveText('Matrícula · 2024');
+	// la serie 2002–2024 del total del sistema, en el gráfico y en su tabla (AC-V60)
+	await expect(s.locator('figure.grafico svg[role="img"]')).toHaveAttribute('aria-label', /^Evolución: 2002: .*2024: 1\.042\.564 estudiantes$/);
+	// el detalle se nombra por la hoja, nunca por el código interno
+	await s.getByRole('button', { name: 'Detalle de la hoja «Matrícula del sistema»' }).click();
+	await expect(s.getByText(/matricula/)).toHaveCount(0);
+	await expect(s.locator('table.serie-tabla tbody tr')).toHaveCount(23);
+	await expect(s.locator('table.serie-tabla tbody tr').first().locator('th')).toHaveText('2002');
+	// #395: el valor y la unidad, separados por un espacio (como en el detalle)
+	await expect(s.locator('table.serie-tabla tbody tr').first().locator('td')).toHaveText('942.084 estudiantes');
+	await expect(s.locator('table.serie-tabla caption')).toHaveText('Serie del gráfico: Total del sistema');
+	// las otras series en el detalle, el total del sistema primero en el gráfico y después los niveles (ordenSerieEducacion)
+	// #394: CENFORES cuelga de terciaria (formación en educación pública), no del total del sistema
+	await expect(s.locator('#detalle-matricula table').first().locator('tbody th')).toHaveText(['Total Educación Primaria', 'Total Educación Terciaria']);
+	// las marcas del eje (millones) entran enteras: ninguna empieza antes del borde del gráfico
+	const izq = await s.locator('figure.grafico svg[role="img"] text.eje').evaluateAll((ts) => Math.min(...ts.map((t) => (t as SVGTextElement).getBBox().x)));
+	expect(izq).toBeGreaterThanOrEqual(0);
+	await expect(s.locator('.pie-educacion')).toContainText('hoja «Matrícula del sistema» y cuadro');
+	// la primaria, con su serie 2002–2024 en el mismo gráfico, y en la URL (#373)
+	await cuadro.selectOption('Matrícula en primaria');
+	await expect(s.locator('.resumen .titulo')).toHaveText('Matrícula en primaria · 2024');
+	await expect(s.locator('figure.grafico svg[role="img"]')).toHaveAttribute('aria-label', /^Evolución: 2002: /);
+	await expect(page).toHaveURL(/#educacion\?cuadro=matricula-primaria$/);
+	// #394 (AC-V66): terciaria lista en su detalle lo que abre, con la jerarquía de la hoja
+	await cuadro.selectOption('Matrícula en terciaria');
+	await expect(s.locator('.resumen .titulo')).toHaveText('Matrícula en terciaria · 2024');
+	await s.getByRole('button', { name: 'Detalle de la hoja «Matrícula del sistema»' }).click();
+	await expect(s.locator('#detalle-matricula-terciaria table').first().locator('tbody th')).toHaveText(['Formación en Educación · Publica · CENFORES - INAU']);
 	// el cuadro de tipo B (media básica, estudiantes), bajo su nivel educativo (M14.4a: en los selects)
-	await expect(s.getByLabel('Nivel', { exact: true }).locator('option:checked')).toHaveText('Media básica');
-	await expect(s.getByLabel('Cuadro', { exact: true }).locator('option:checked')).toHaveAttribute('value', 'II-3.2.1');
+	await nivel.selectOption('Media básica');
+	await expect(cuadro.locator('option:checked')).toHaveAttribute('value', 'II-3.2.1');
 });
 
 test('AC-E32: el catálogo de educación lista cada cuadro con código, título, tipo, años y dónde se ve', async ({ page }) => {
@@ -745,6 +771,90 @@ test('AC-V60 y AC-V50 (revisión de #278): abrir el detalle de II-2.2.12 en la f
 	await expect(s.getByRole('button', { name: /^Detalle del cuadro/ })).toBeVisible(); // la sección sigue
 });
 
+test('AC-V58 (M14.4b, #372): el total del país punteado y con leyenda en una tasa; en un conteo, solo el territorio', async ({ page }) => {
+	// la serie del país de la tasa de promoción, sin 2021 (un año en que solo el territorio tiene valor)
+	const tasa = 'edu_ii_2_2_13_rendimiento_escolar_tasa_promocion_total';
+	const pais = { ...EDUCACION.pais, [tasa]: { '2020': 95.1, '2022': 95.8, '2023': 96, ...EDUCACION.pais[tasa] } };
+	await conEducacion(page, 'departamento/07', { ...EDUCACION, pais });
+	await irAFlores(page);
+	const s = page.locator('#educacion');
+	await s.scrollIntoViewIfNeeded();
+	const cuadro = s.getByLabel('Cuadro', { exact: true });
+	// un conteo (matrícula): el país va en el resumen, no en el gráfico (respuesta del mantenedor en #372)
+	await expect(s.locator('.resumen .pais')).toHaveText('País: 284.944 estudiantes');
+	await expect(s.locator('figure.grafico .leyenda')).toHaveCount(0);
+	await expect(s.locator('figure.grafico .punto.pais')).toHaveCount(0);
+	// una tasa: el territorio sólido, el país punteado, con leyenda
+	await cuadro.selectOption('II-2.2.13');
+	const g = s.locator('figure.grafico');
+	await expect(g.locator('.leyenda li')).toHaveText(['Flores', 'Total del país']);
+	await expect(g.locator('.punto.pais')).toHaveCount(4); // 2020, 2022, 2023 y 2024
+	await expect(g.locator('polyline.pais')).toHaveCount(2); // 2021 falta: la línea se parte
+	const trazo = await g.locator('polyline.pais').first().evaluate((e) => getComputedStyle(e).strokeDasharray);
+	expect(trazo).not.toBe('none');
+	expect(await g.locator('polyline.serie:not(.pais)').first().evaluate((e) => getComputedStyle(e).strokeDasharray)).toBe('none');
+	await expect(g.locator('svg[role="img"]')).toHaveAttribute('aria-label', /Total del país: 2020: 95,1 %/);
+	// la tabla de la serie (AC-V60) suma la columna del país; 2021 sin valor del país
+	await s.getByRole('button', { name: 'Detalle del cuadro II-2.2.13' }).click();
+	const t = s.locator('table.serie-tabla');
+	await expect(t.locator('thead th')).toHaveText(['Año', 'Flores', 'Total del país']);
+	await expect(t.locator('tbody tr', { hasText: '2021' }).locator('td').nth(1)).toHaveText('—');
+	await expect(t.locator('tbody tr', { hasText: '2020' }).locator('td').nth(1)).toHaveText(/^95,1 \S/); // #395: con el espacio antes de la unidad
+});
+
+test('AC-V65 (M14.4c, #373): #educacion?cuadro= abre ese cuadro y su nivel, elegir otro cambia el fragmento sin historial, y uno desconocido cae al primero', async ({ page }) => {
+	await conEducacion(page, 'departamento/07', EDUCACION);
+	// lo que copia «Copiar enlace», sin permisos del portapapeles (Firefox y WebKit no los dan)
+	await page.addInitScript(() => {
+		Object.defineProperty(navigator, 'clipboard', {
+			value: { writeText: async (t: string) => void ((window as unknown as { copiado: string }).copiado = t) }
+		});
+	});
+	const s = page.locator('#educacion');
+	const nivel = s.getByLabel('Nivel', { exact: true });
+	const cuadro = s.getByLabel('Cuadro', { exact: true });
+	// navegación de la app, como un enlace del mapa (la carga directa viene prerenderizada, sin los datos inyectados);
+	// si /fichas todavía no hidrató, el clic es una carga completa: se reintenta (como mapaCon en ingresos-calculados)
+	const ir = (fragmento: string, cuadroEsperado: string) =>
+		expect(async () => {
+			await page.goto('fichas');
+			await page.evaluate((f) => {
+				const a = document.createElement('a');
+				a.href = new URL(`territorio/departamento/07${f}`, document.baseURI).href;
+				document.body.append(a);
+				a.click();
+			}, fragmento);
+			await expect(cuadro).toHaveValue(cuadroEsperado, { timeout: 5_000 });
+		}).toPass({ timeout: 45_000 });
+	await ir('#educacion?cuadro=II-3.1.1', 'II-3.1.1');
+	await expect(page).toHaveURL(/territorio\/departamento\/07#educacion\?cuadro=II-3\.1\.1$/);
+	await expect(nivel).toHaveValue('Media básica');
+	await expect(s).toBeInViewport(); // se bajó a la sección
+	// elegir otro cuadro reescribe el fragmento sin sumar entradas al historial
+	const largo = await page.evaluate(() => history.length);
+	await nivel.selectOption('Primaria');
+	await expect(page).toHaveURL(/#educacion\?cuadro=II-2\.2\.1$/);
+	await cuadro.selectOption('II-2.2.13');
+	await expect(page).toHaveURL(/#educacion\?cuadro=II-2\.2\.13$/);
+	expect(await page.evaluate(() => history.length)).toBe(largo);
+	// «Copiar enlace» copia el cuadro que se ve
+	await page.getByRole('button', { name: 'Copiar enlace' }).click();
+	await expect.poll(() => page.evaluate(() => (window as unknown as { copiado?: string }).copiado)).toMatch(/#educacion\?cuadro=II-2\.2\.13$/);
+	// al volver atrás manda el scroll que se tenía, no la sección (revisión del PR): una posición del medio
+	await page.evaluate(() => window.scrollTo(0, 400));
+	const antes = await page.evaluate(() => window.scrollY);
+	await page.getByRole('link', { name: /Catálogo de educación/ }).evaluate((a: HTMLAnchorElement) => a.click());
+	await expect(page).toHaveURL(/\/educacion$/);
+	await page.goBack();
+	// la ficha de nuevo montada (el scroll se restaura y afterNavigate corre justo después)
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Flores');
+	await page.waitForTimeout(500);
+	expect(Math.abs((await page.evaluate(() => window.scrollY)) - antes)).toBeLessThan(50);
+	// un código que la ficha no tiene: el primer cuadro
+	await ir('#educacion?cuadro=II-9.9.9', 'II-2.2.1');
+	await expect(nivel).toHaveValue('Primaria');
+});
+
 test('AC-V54, AC-V55, AC-V56 y AC-V64 (M14.4a): un gráfico grande y dos selects, sin tarjetas; resumen con cifra, cambio, país y «calculado»', async ({ page }) => {
 	await floresConEducacion(page);
 	const s = page.locator('#educacion');
@@ -809,17 +919,17 @@ test('AC-V55: después de «Copiar enlace», cambiar de nivel se sigue anunciand
 
 test('#281 (AC-G4, R4): la ficha del país con su educación no desborda a lo ancho, aunque un indicador tenga un nombre largo', async ({ page }) => {
 	const E = JSON.parse(readFileSync('e2e/fixtures/ficha-educacion-pais.json', 'utf-8'));
-	// el selector de la serie nacional toma el ancho de su opción más larga: un nombre del MEC de ~200 caracteres
-	const largo = 'edu_serie_cenfores_inau'; // una de las series nacionales del selector
-	E.indicadores[largo] = { ...E.indicadores[largo], nombre: 'Estudiantes matriculados en el sistema educativo por nivel, forma de administración, modalidad, área demográfica y sexo según departamento y localidad, con apertura por grado y edades simples' };
+	// un select toma el ancho de su opción más larga: un título del MEC de ~200 caracteres en «Cuadro» (desde M14.4d,
+	// #374, la serie nacional va en el mismo gráfico y su selector aparte ya no existe)
+	E.cuadros = { ...E.cuadros, 'II-3.2.1': 'Estudiantes matriculados en el sistema educativo por nivel, forma de administración, modalidad, área demográfica y sexo según departamento y localidad, con apertura por grado y edades simples' };
 	await conEducacion(page, 'pais/UY', E);
 	await page.goto('fichas');
 	await page.getByRole('link', { name: 'Uruguay', exact: true }).last().click();
 	await expect(page).toHaveURL(/territorio\/pais\/UY$/);
 	const s = page.locator('#educacion');
 	await s.scrollIntoViewIfNeeded();
-	await expect(s.getByRole('combobox').first()).toBeVisible();
-	await expect(s.getByRole('combobox').first().locator('option', { hasText: 'con apertura por grado y edades simples' })).toHaveCount(1);
+	await s.getByLabel('Nivel', { exact: true }).selectOption('Media básica');
+	await expect(s.getByLabel('Cuadro', { exact: true }).locator('option', { hasText: 'con apertura por grado y edades simples' })).toHaveCount(1);
 	const desborde = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 	expect(desborde).toBeLessThanOrEqual(0);
 });

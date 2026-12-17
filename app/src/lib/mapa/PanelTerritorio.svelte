@@ -194,7 +194,8 @@
 	{/if}
 
 	<div class="acciones">
-		<a class="boton primario" href={hrefFicha(ficha)}>Ver ficha completa</a>
+		<!-- AC-V65 (#373): con un indicador de educación, la ficha abre su cuadro -->
+		<a class="boton primario" href={hrefFicha(ficha, actual?.cuadro)}>Ver ficha completa</a>
 		<button type="button" class="boton" onclick={bajarCsv}>Descargar CSV</button>
 	</div>
 	<p class="visualmente-oculto" role="status" aria-live="polite">{avisoCsv}</p>

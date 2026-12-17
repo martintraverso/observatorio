@@ -1,6 +1,7 @@
 <script lang="ts">
 	// Ficha de un territorio (M7, AC-F1…F7).
 	import { onMount } from 'svelte';
+	import { afterNavigate } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import TablaDesplazable from '#lib/TablaDesplazable.svelte';
 	import MiniMapa from '#lib/mapa/MiniMapa.svelte';
@@ -36,8 +37,8 @@
 		fuentesDeFicha,
 		notaNoAditiva,
 		cuadrosEducacion,
+		cuadroDelFragmento,
 		observacionesDeSeccion,
-		ordenSerieEducacion,
 		partes,
 		SECCIONES_FICHA,
 		textoEnPadre,
@@ -144,6 +145,12 @@
 		url = location.href;
 	});
 
+	// AC-V65 (#373): `#educacion?cuadro=…` no es el id de un elemento, así que el navegador no baja solo: se baja a la
+	// sección (eso además pide su educación, #227). Al volver atrás no: ahí manda el scroll que restaura el router.
+	afterNavigate(({ type }) => {
+		if (type !== 'popstate' && cuadroDelFragmento(location.hash)) document.getElementById('educacion')?.scrollIntoView();
+	});
+
 	const valor = (codigo: string) => f.observaciones.find((o) => o.indicador === codigo && o.periodo === PERIODO)?.valor ?? null;
 	const ind = (o: Observacion) => f.indicadores[o.indicador];
 
@@ -248,7 +255,7 @@
 		<div class="acciones">
 			{#if f.bbox}<a class="boton primario" href={hrefMapa(f)}>Ver en el mapa</a>{/if}
 			<button type="button" class="boton" onclick={bajarCsv}>Descargar CSV</button>
-			<button type="button" class="boton" onclick={() => copiar(url, 'Enlace copiado.')}>Copiar enlace</button>
+			<button type="button" class="boton" onclick={() => copiar(location.href, 'Enlace copiado.')}>Copiar enlace</button>
 			<a class="boton" href="#citar">Cómo citar</a>
 		</div>
 		<!-- también lo que cambia solo en la sección Educación (AC-V55: «Cuadro: …» al cambiar de nivel) -->
@@ -324,26 +331,17 @@
 				<a href="{hrefFicha(enRegion.region)}#{s.id}">ver {enRegion.region.nombre}</a>
 			</p>
 		{/if}
-		{#if series.size}
-			{#if s.id === 'educacion'}
-				<!-- F4.7b3 (#212): la serie nacional de matrícula 2002–2024 (ficha del país), con el total del sistema primero -->
-				<SerieFicha
-					ficha={f}
-					{series}
-					pais={data.pais}
-					{fuenteDe}
-					titulo="Matrícula del sistema educativo"
-					ordenar={(c) => ordenSerieEducacion(c, f.indicadores)}
-				/>
-			{:else}
-				<SerieFicha ficha={f} {series} pais={data.pais} fuenteDe={fuenteDe} titulo={s.titulo} />
-			{/if}
+		<!-- M14.4d (#374, AC-V66): la serie nacional de matrícula va en el gráfico de educación, no en un gráfico aparte -->
+		{#if series.size && s.id !== 'educacion'}
+			<SerieFicha ficha={f} {series} pais={data.pais} fuenteDe={fuenteDe} titulo={s.titulo} />
 		{/if}
 		{#if educacion.length}
 			<!-- otra ficha, otra sección: el nivel, el cuadro y el detalle abierto no pasan de una ficha a otra -->
 			{#key data.ficha.id}
 				<EducacionGrafico
 					niveles={educacion}
+					territorio={f.nombre}
+					esPais={f.nivel === 'pais'}
 					anunciar={(t) => {
 						mensaje = ''; // el último aviso es el que se lee (AC-V55): «Enlace copiado.» no lo tapa
 						anuncioEdu = { id: data.ficha.id, texto: t };

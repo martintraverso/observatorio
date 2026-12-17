@@ -2,19 +2,33 @@
 	// M14.4a (#371, D-M14.1/D-M14.2): la educación de la ficha en un solo gráfico grande, como «Trabajo e ingresos»:
 	// selects «Nivel» y «Cuadro» (AC-V54/AC-V55), una línea de resumen (cifra, cambio en palabras, país y «calculado»),
 	// el gráfico con ejes (AC-V56, AC-V59) y el detalle del cuadro plegado (AC-V60). Reemplaza la grilla de tarjetas.
+	import { untrack } from 'svelte';
+	import { replaceState } from '$app/navigation';
+	import { page } from '$app/state';
 	import { publicado } from '../formato.ts';
 	import TablaDesplazable from '../TablaDesplazable.svelte';
 	import GraficoCuadro from './GraficoCuadro.svelte';
-	import { cambioCuadro, opcionesEducacion, type cuadrosEducacion } from './logica.ts';
+	import { cambioCuadro, cuadroDelFragmento, esMatricula, elegirCuadro, fragmentoEducacion, opcionesEducacion, type cuadrosEducacion } from './logica.ts';
 
+	// M14.4b (#372, AC-V58): `territorio` nombra la serie en la leyenda; en la ficha del país no hay línea del país
 	let {
 		niveles: todos,
-		anunciar = () => {}
-	}: { niveles: ReturnType<typeof cuadrosEducacion>; anunciar?: (texto: string) => void } = $props();
+		anunciar = () => {},
+		territorio = '',
+		esPais = false
+	}: {
+		niveles: ReturnType<typeof cuadrosEducacion>;
+		anunciar?: (texto: string) => void;
+		territorio?: string;
+		esPais?: boolean;
+	} = $props();
 
 	let niveles = $derived(opcionesEducacion(todos));
-	let nivel = $state('');
-	let codigo = $state('');
+	// AC-V65 (#373, D-M14.6): `#educacion?cuadro=<código>` abre ese cuadro (y su nivel); un código desconocido, el primero
+	// (solo al crear el componente: la página lo vuelve a crear con cada ficha)
+	const desdeUrl = untrack(() => elegirCuadro(opcionesEducacion(todos), cuadroDelFragmento(page.url.hash)));
+	let nivel = $state(desdeUrl?.nivel ?? '');
+	let codigo = $state(desdeUrl?.cuadro ?? '');
 	let abierto = $state(false);
 	let ancho = $state(0);
 
@@ -25,16 +39,32 @@
 		c?.principal ? cambioCuadro(c.principal.observacion.valor, c.anterior, c.principal.unidad, c.tramos.length > 1) : null
 	);
 	let puntos = $derived(c?.tramos.flat() ?? []);
+	// M14.4d (#374): la serie nacional no es un cuadro numerado: se nombra por su hoja (nunca por el código interno)
+	let deCuadro = $derived(esMatricula(c?.cuadro) ? 'de la hoja «Matrícula del sistema»' : `del cuadro ${c?.cuadro}`);
+	let seriePais = $derived(esPais ? [] : (c?.seriePais ?? []));
+	// AC-V60: la tabla de la serie, por año, con el país al lado cuando se dibuja
+	let filasSerie = $derived.by(() => {
+		const delPais = new Map(seriePais.flat().map((p) => [p.anio, p.valor]));
+		const propios = new Map(puntos.map((p) => [p.anio, p.valor]));
+		return [...new Set([...propios.keys(), ...delPais.keys()])]
+			.sort()
+			.map((anio) => ({ anio, valor: propios.get(anio) ?? null, pais: delPais.get(anio) ?? null }));
+	});
+	let conPais = $derived(seriePais.some((t) => t.length > 0));
 	// AC-V56: 320 px de alto con lugar (desde 1024 la sección tiene más de 600 px), 220 en el celular
 	let alto = $derived(ancho >= 600 ? 320 : 220);
 
 	// AC-V51: los años de los anuarios y los cuadros de la sección, para la fuente al pie
+	// M14.4d (#374): la serie nacional de matrícula no tiene número de cuadro: se nombra por su hoja
 	let pie = $derived.by(() => {
-		const cs = todos.flatMap((n) => n.grupos.flatMap((g) => g.cuadros));
-		if (!cs.length) return null;
-		const anios = [...new Set(cs.map((x) => /(\d{4}), cuadro/.exec(x.fuente)?.[1]).filter(Boolean))].sort();
+		const todosLos = todos.flatMap((n) => n.grupos.flatMap((g) => g.cuadros));
+		if (!todosLos.length) return null;
+		const anios = [...new Set(todosLos.map((x) => /Educación (\d{4}),/.exec(x.fuente)?.[1]).filter(Boolean))].sort();
 		const rango = anios.length > 1 ? `${anios[0]}–${anios.at(-1)}` : (anios[0] ?? '');
-		return { anios: rango, cuadros: cs.length > 1 ? `${cs[0].cuadro} a ${cs.at(-1)!.cuadro}` : cs[0].cuadro };
+		const cs = todosLos.filter((x) => !esMatricula(x.cuadro));
+		const cuadros = cs.length > 1 ? `cuadros ${cs[0].cuadro} a ${cs.at(-1)!.cuadro}` : cs.length ? `cuadro ${cs[0].cuadro}` : '';
+		const hoja = cs.length < todosLos.length ? 'hoja «Matrícula del sistema»' : '';
+		return { anios: rango, cuadros: [hoja, cuadros].filter(Boolean).join(' y ') };
 	});
 
 	function cambiarNivel(e: Event) {
@@ -44,11 +74,18 @@
 		abierto = false;
 		// AC-V55: el cuadro cambió solo; se anuncia en la región viva de la página
 		if (primero) anunciar(`Cuadro: ${primero.tituloCorto}`);
+		if (codigo) enLaUrl(codigo);
 	}
 
 	function cambiarCuadro(e: Event) {
 		codigo = (e.currentTarget as HTMLSelectElement).value;
 		abierto = false;
+		enLaUrl(codigo);
+	}
+
+	/** AC-V65: el cuadro elegido queda en el fragmento, sin entradas nuevas en el historial (se comparte el enlace). */
+	function enLaUrl(cuadro: string) {
+		replaceState(fragmentoEducacion(cuadro), page.state);
 	}
 </script>
 
@@ -93,7 +130,15 @@
 
 		<!-- AC-V56: con un solo año, la cifra de arriba alcanza (sin gráfico, R6) -->
 		{#if puntos.length > 1}
-			<GraficoCuadro tramos={c.tramos} unidad={c.principal?.unidad ?? ''} cortes={c.cortes} maximo={4000} {alto} />
+			<GraficoCuadro
+				tramos={c.tramos}
+				unidad={c.principal?.unidad ?? ''}
+				cortes={c.cortes}
+				maximo={4000}
+				{alto}
+				pais={seriePais}
+				nombre={territorio}
+			/>
 		{/if}
 
 		<button
@@ -103,15 +148,15 @@
 			aria-controls="detalle-{c.cuadro}"
 			onclick={() => (abierto = !abierto)}
 		>
-			Detalle del cuadro {c.cuadro}
+			Detalle {deCuadro}
 		</button>
 		<div class="detalle" id="detalle-{c.cuadro}" hidden={!abierto}>
 			{#if abierto}
-				<p class="titulo-mec suave">{c.titulo} (cuadro {c.cuadro})</p>
+				<p class="titulo-mec suave">{c.titulo} ({deCuadro.replace(/^del? (la )?/, '')})</p>
 				{#if c.tabla.length}
-					<TablaDesplazable etiqueta="Aperturas del cuadro {c.cuadro}" clase="tabla-apilada">
+					<TablaDesplazable etiqueta="Aperturas {deCuadro}" clase="tabla-apilada">
 						<table>
-							<caption class="visualmente-oculto">Aperturas del cuadro {c.cuadro}</caption>
+							<caption class="visualmente-oculto">Aperturas {deCuadro}</caption>
 							<thead>
 								<tr>
 									<th scope="col">Apertura</th>
@@ -135,20 +180,24 @@
 				{/if}
 				{#if c.nota}<p class="nota">{c.nota}</p>{/if}
 				{#if puntos.length > 1}
-					<!-- AC-V60: la serie del gráfico como tabla (equivalente accesible) -->
+					<!-- AC-V60: la serie del gráfico como tabla (equivalente accesible). #395: el espacio antes de la unidad va
+					     explícito ({' '}): Svelte quita el espacio con que empieza un bloque {#if} -->
 					<table class="serie-tabla">
 						<caption>Serie del gráfico{c.principal ? `: ${c.principal.etiqueta}` : ''}</caption>
 						<thead>
-							<tr><th scope="col">Año</th><th scope="col" class="num">Valor</th></tr>
+							<tr>
+								<th scope="col">Año</th>
+								<th scope="col" class="num">{conPais ? territorio || 'Valor' : 'Valor'}</th>
+								{#if conPais}<th scope="col" class="num">Total del país</th>{/if}
+							</tr>
 						</thead>
 						<tbody>
-							{#each c.tramos as t, i (i)}
-								{#each t as p (p.anio)}
-									<tr>
-										<th scope="row">{p.anio}</th>
-										<td class="num">{publicado(p.valor)} <span class="unidad">{c.principal?.unidad ?? ''}</span></td>
-									</tr>
-								{/each}
+							{#each filasSerie as fila (fila.anio)}
+								<tr>
+									<th scope="row">{fila.anio}</th>
+									<td class="num">{publicado(fila.valor)}{#if fila.valor !== null}{' '}<span class="unidad">{c.principal?.unidad ?? ''}</span>{/if}</td>
+									{#if conPais}<td class="num">{publicado(fila.pais)}{#if fila.pais !== null}{' '}<span class="unidad">{c.principal?.unidad ?? ''}</span>{/if}</td>{/if}
+								</tr>
 							{/each}
 						</tbody>
 					</table>
@@ -162,7 +211,7 @@
 	<!-- AC-V51 (#279): la fuente, una vez por sección; el detalle conserva el código de su cuadro -->
 	<div class="pie-educacion">
 		<p class="suave">
-			Fuente de esta sección: MEC, Anuario Estadístico de Educación {pie.anios} (cuadros {pie.cuadros}).
+			Fuente de esta sección: MEC, Anuario Estadístico de Educación {pie.anios} ({pie.cuadros}).
 			«Calculado»: lo calcula el observatorio a partir de los valores que publica el MEC (una tasa o un porcentaje).
 		</p>
 	</div>

@@ -12,6 +12,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import Field
 
 from .busqueda import LIMITE, LIMITE_MAX, MAX_BYTES, Busqueda, bytes_resultado, paginar
+from .comparar import POR_PAGINA, Comparar
 from .datos import Base, ErrorDatos, obtener_base
 from .valores import MAX_TERRITORIOS, Valores, texto_cita
 
@@ -60,7 +61,9 @@ def instrucciones(con: duckdb.DuckDBPyConnection, base: Base) -> str:
         "2. Un valor repartido hacia abajo es una estimación (es_estimado) y hay que decirlo.",
         "3. Cada valor tiene su captura: archivo de la fuente, sha256 y fecha de proceso.",
         "4. Si un indicador no existe en un nivel, decilo y ofrecé el nivel más cercano que lo tenga; no inventes ni sustituyas.",
-        "Citá cada número con su fuente y su período (las herramientas devuelven el texto en «cita»).",
+        "Si las herramientas no tienen un dato, no lo completes con cifras de memoria ni de otras fuentes: decí que no está.",
+        "Citá cada número con su fuente y su período (las herramientas devuelven el texto en «cita»); el período es el que "
+        "trae cada valor, no el año de hoy ni el de la fuente.",
         "Más detalle en el recurso observatorio://reglas.",
     ])
 
@@ -153,6 +156,33 @@ def crear_servidor(base: Base) -> MCPServer:
                       hasta: Annotated[str | None, Field(description="Solo hasta este período, para pedir la parte "
                                                                       "anterior de una serie larga.")] = None) -> dict:
         return valores.serie(indicador, territorio, hasta, cabecera())
+
+    comparar_ = Comparar(busqueda, valores)
+
+    @servidor.tool(description=(
+        "Compara un indicador entre todos los territorios de un nivel (p. ej. los 19 departamentos), de mayor a menor, "
+        "con su puesto; los territorios sin valor van aparte. dentro_de acota a un departamento (id, código o nombre) o "
+        "a la región del Interior. Los niveles grandes (segmento, localidad, sección) vienen en páginas de "
+        + str(POR_PAGINA) + " (pagina) con la cantidad total. Solo muestra el total del país o del departamento si la "
+        "fuente lo publica: nunca sumes, promedies ni calcules proporciones con los valores listados. Sin período, usa el "
+        "último con datos en ese nivel y lo dice. Los ids salen de buscar_indicadores y buscar_territorios."))
+    def comparar(indicador: Annotated[str, Field(description="Código del indicador (de buscar_indicadores).")],
+                 nivel: Annotated[str, Field(description="Nivel a comparar, p. ej. «departamento».")],
+                 periodo: Annotated[str | None, Field(description="Período; sin él, el último con datos.")] = None,
+                 dentro_de: Annotated[str | None, Field(description="Solo dentro de este departamento o del Interior.")] = None,
+                 pagina: Annotated[int, Field(ge=1, description="Página (de " + str(POR_PAGINA) + "), desde 1.")] = 1,
+                 orden: Annotated[str, Field(description="«mayor» (de mayor a menor, por defecto) o «menor».")] = "mayor"
+                 ) -> dict:
+        return comparar_.comparar(indicador, nivel, periodo, dentro_de, pagina, orden, cabecera())
+
+    @servidor.tool(description=(
+        "Resumen de un territorio: sus padres (departamento, país…), los territorios a los que pertenece, los temas con "
+        "datos propios, los temas que se publican en un nivel que lo contiene (p. ej. «Educación: datos por "
+        "departamento», con ese territorio y su enlace), lo primero que muestra su ficha (personas y viviendas, el "
+        "último período, con su cita) y el enlace a su ficha en el sitio. El id sale de buscar_territorios."))
+    def resumen_territorio(territorio: Annotated[str, Field(description="Id del territorio (de buscar_territorios).")]
+                           ) -> dict:
+        return comparar_.resumen(territorio, cabecera())
 
     servidor._conexion, servidor._busqueda = con, busqueda  # para los tests (AC-MCP6: solo lectura)
     return servidor

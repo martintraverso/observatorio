@@ -6,7 +6,8 @@ import type { PageServerLoad } from './$types';
 // Departamentos con su caja, para encuadrar el mapa al cambiar de nivel (AC-V7). ~2 KB.
 type EntradaIndice = { nivel: string; codigo: string; nombre: string; bbox: [number, number, number, number] };
 
-const SIN_USO_EN_EL_MAPA = new Set(['formula', 'nota', 'columna_origen', 'cuadro', 'corte']);
+// `cuadro` sí: «Ver ficha completa» del panel abre el cuadro de educación (AC-V65, #373 y #392)
+const SIN_USO_EN_EL_MAPA = new Set(['formula', 'nota', 'columna_origen', 'corte']);
 
 /**
  * AC-V41 (#249): cuántos indicadores de cada tema y nivel educativo («Educación|Primaria», «Vivienda|») no van al
