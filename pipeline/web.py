@@ -587,13 +587,26 @@ def familias_educacion(indicadores: pd.DataFrame, registro: Path | None = None,
     return salida
 
 
+def fuentes_visibles(fuentes, incluir_en_preparacion=False):
+    return fuentes[fuentes.estado.isin({"activa", "en preparación"} if incluir_en_preparacion else {"activa"})]
+
+
+def territorios_visibles(territorios, correspondencias, fuentes, incluir_en_preparacion=False):
+    """F5.8 (#312): sin los territorios (ni sus correspondencias) de una geografía cuya fuente todavía no se ve en la app:
+    las seccionales del MI quedan en el release, no en la búsqueda, las fichas ni las descargas."""
+    visibles = set(fuentes_visibles(fuentes, incluir_en_preparacion).version_geo.dropna())
+    ocultas = set(fuentes.version_geo.dropna()) - visibles
+    fuera = territorios.version_geo.isin(ocultas)
+    ids = set(territorios.id[fuera])
+    return territorios[~fuera], correspondencias[~(correspondencias.origen_id.isin(ids) | correspondencias.destino_id.isin(ids))]
+
+
 def solo_activas(obs, indicadores, capturas, fuentes, historial, incluir_en_preparacion=False):
     """Lo que ve la app: solo valores, indicadores, capturas e historial de fuentes activas. Una fuente con
     `cargar: true` que todavía no es activa (p. ej. «en preparación» hasta pasar sus controles) queda en el
     release, no en la app. Con `incluir_en_preparacion` (vista previa local, F2.8a) entran también las fuentes
     «en preparación»: el workflow de datos nunca lo usa."""
-    estados = {"activa", "en preparación"} if incluir_en_preparacion else {"activa"}
-    visibles = set(fuentes.loc[fuentes.estado.isin(estados), "id"])
+    visibles = set(fuentes_visibles(fuentes, incluir_en_preparacion).id)
     capturas = capturas[capturas.fuente_id.isin(visibles)]
     return (obs[obs.captura_id.isin(capturas.id)], indicadores[indicadores.fuente_id.isin(visibles)], capturas,
             historial[historial.fuente_id.isin(visibles)])
@@ -967,6 +980,7 @@ def preparar_tablas(s: Path, incluir_en_preparacion: bool = False):
     fuentes = pd.read_parquet(s / "fuentes.parquet")
     correspondencias = pd.read_parquet(s / "correspondencias.parquet")
     historial = pd.read_parquet(s / ARCHIVO_HISTORIAL) if (s / ARCHIVO_HISTORIAL).exists() else capturas.iloc[0:0]
+    territorios, correspondencias = territorios_visibles(territorios, correspondencias, fuentes, incluir_en_preparacion)
     obs, indicadores, capturas, historial = solo_activas(
         obs, indicadores, capturas, fuentes, historial, incluir_en_preparacion=incluir_en_preparacion)
     indicadores = con_calculo(con_mapa(con_corte(con_cuadro(indicadores))))

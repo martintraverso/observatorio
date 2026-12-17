@@ -353,6 +353,26 @@ def test_la_app_muestra_solo_fuentes_activas():
     assert o.indicador.tolist() == ["x"]
 
 
+# F5.8 (#312): las seccionales cargadas con la fuente «en preparación» quedan en el release, no en la app
+def test_la_app_no_muestra_los_territorios_de_una_fuente_en_preparacion():
+    import pandas as pd
+    from web import territorios_visibles
+
+    fuentes = pd.DataFrame([{"id": "ine", "estado": "activa", "version_geo": "INE-2023"},
+                            {"id": "mi", "estado": "en preparación", "version_geo": "MI-2025"},
+                            {"id": "otra", "estado": "activa", "version_geo": None}])
+    t = pd.DataFrame([{"id": "INE-2023/seccion/1001", "version_geo": "INE-2023"},
+                      {"id": "MI-2025/seccional_policial/1001", "version_geo": "MI-2025"}])
+    c = pd.DataFrame([{"origen_id": t.id[1], "destino_id": t.id[0]}, {"origen_id": t.id[0], "destino_id": t.id[1]},
+                      {"origen_id": t.id[0], "destino_id": t.id[0]}])
+    vt, vc = territorios_visibles(t, c, fuentes)
+    assert vt.id.tolist() == [t.id[0]] and vc.index.tolist() == [2]
+    vt, vc = territorios_visibles(t, c, fuentes, incluir_en_preparacion=True)  # la vista previa local
+    assert len(vt) == 2 and len(vc) == 3
+    vt, vc = territorios_visibles(t, c, fuentes.assign(estado="activa"))
+    assert len(vt) == 2 and len(vc) == 3
+
+
 def test_vista_previa_es_una_opcion_de_web_py_que_no_usa_el_workflow():
     """El workflow de datos arma la web sin la opción: lo publicado no cambia (F2.8a, #65)."""
     from conftest import RAIZ
