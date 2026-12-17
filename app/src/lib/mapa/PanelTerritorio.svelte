@@ -6,13 +6,17 @@
 	import { numero, publicado } from '../formato.ts';
 	import {
 		cambioRespecto,
+		cantidadDeLaTasa,
 		codigoReferenciaIne,
 		etiquetaPeriodo,
 		fuenteCorta,
 		masDelTema,
 		minuscula,
+		POR_100_MIL,
 		textoMargen,
 		tituloPanel,
+		unidadDe,
+		valorConDecimales,
 		type IndicadorMapa
 	} from './estado.ts';
 	import AdvertenciasFuente from '../AdvertenciasFuente.svelte';
@@ -74,9 +78,12 @@
 		if (!principal || principal.valor === null || i < 1) return null;
 		return cambioRespecto(principal.valor, valorDe(indicador, ps[i - 1])?.valor, ind(principal)?.unidad ?? '', ps[i - 1]);
 	});
+	// AC-C15 (#313): con menos de 1.000 habitantes no hay tasa: va la cantidad, con el motivo
+	let indCantidad = $derived(principal ? null : cantidadDeLaTasa(actual, indicadores));
+	let cantidad = $derived(indCantidad && valorDe(indCantidad.codigo, periodo));
 	// R6/AC-V20: los mismos decimales para el territorio y el país (hasta 2)
 	const decimales = (v: number) => Math.min(2, (String(v).split('.')[1] ?? '').length);
-	let decBarras = $derived(Math.max(decimales(principal?.valor ?? 0), decimales(valorPais ?? 0)));
+	let decBarras = $derived(principal && ind(principal)?.unidad === POR_100_MIL ? 1 : Math.max(decimales(principal?.valor ?? 0), decimales(valorPais ?? 0)));
 	let escala = $derived(Math.max(Math.abs(principal?.valor ?? 0), Math.abs(valorPais ?? 0)) || 1);
 	// AC-V45: «Más de <tema> en <territorio>»
 	// AC-V46: elegir una fila; la fila pasa a ser el valor principal, así que el foco va a su título
@@ -86,7 +93,7 @@
 		await tick();
 		tituloValor?.focus();
 	}
-	let mas = $derived(masDelTema(indicadores, actual, (c) => !!valorDe(c, periodo)));
+	let mas = $derived(masDelTema(indicadores, (cantidad && indCantidad) || actual, (c) => !!valorDe(c, periodo)));
 	// F3.9c2a (AC-I32): un valor calculado con microdatos lleva su margen, la etiqueta y el método; donde el INE publica
 	// la misma variante (Montevideo), su cifra va como referencia.
 	let margen = $derived(textoMargen(principal?.margen_error_95));
@@ -118,7 +125,7 @@
 			<p class="etiqueta" tabindex="-1" bind:this={tituloValor}>{titulo} · {etiquetaPeriodo(principal.periodo)}</p>
 			<p class="valor">
 				<!-- F3.9c2b: un valor calculado, en enteros (su margen es de miles de pesos) -->
-				{calculo?.es_calculado ? numero(principal.valor) : publicado(principal.valor)} <span class="unidad">{ind(principal)?.unidad}</span>
+				{calculo?.es_calculado ? numero(principal.valor) : valorConDecimales(principal.valor, ind(principal)?.unidad)} <span class="unidad">{unidadDe(principal.valor, ind(principal)?.unidad ?? '')}</span>
 				{#if principal.es_estimado}<span class="estimado">estimado</span>{/if}
 			</p>
 			{#if margen}<p class="margen">{margen} <span class="suave">de margen de error (95 %)</span></p>{/if}
@@ -165,6 +172,12 @@
 				resumen={refFuente(principal)?.resumen_advertencias}
 			/>
 		</div>
+	{:else if cantidad && indCantidad}
+		<div class="principal">
+			<p class="etiqueta">{tituloPanel(indCantidad, indicadores)} · {etiquetaPeriodo(cantidad.periodo)}</p>
+			<p class="valor">{publicado(cantidad.valor)} <span class="unidad">{unidadDe(cantidad.valor, indCantidad.unidad)}</span></p>
+			<p class="suave fuente">Sin tasa: población muy chica para calcular una tasa.</p>
+		</div>
 	{:else}
 		<p class="info">Este territorio no tiene datos de este indicador para {etiquetaPeriodo(periodo)}.</p>
 	{/if}
@@ -180,16 +193,16 @@
 						<button type="button" class="fila" onclick={() => elegirFila(m.codigo)}>
 							<span class="nombre-fila">{tituloPanel(m, indicadores)}</span>
 							<!-- R4: la cifra en una línea; una unidad larga («pesos corrientes por mes») baja debajo, no aplasta el nombre -->
-							<span class="valor-fila"><span class="cifra">{publicado(o?.valor)}</span> {m.unidad}{#if o?.es_estimado}<span class="estimado">estimado</span>{/if}</span>
+							<span class="valor-fila"><span class="cifra">{valorConDecimales(o?.valor, m.unidad)}</span> {unidadDe(o?.valor, m.unidad)}{#if o?.es_estimado}<span class="estimado">estimado</span>{/if}</span>
 						</button>
 					</li>
 				{/each}
 			</ul>
 		</section>
 	{/if}
-	{#if principal || mas.length}
+	{#if principal || cantidad || mas.length}
 		<!-- AC-V47: el año y la fuente, una sola vez, al pie del bloque -->
-		{@const o = principal ?? valorDe(mas[0].codigo, periodo)}
+		{@const o = principal ?? cantidad ?? valorDe(mas[0].codigo, periodo)}
 		{#if o}<p class="suave fuente pie-bloque">Todo de {minuscula(etiquetaPeriodo(periodo))} · Fuente: {fuente(o)}</p>{/if}
 	{/if}
 

@@ -24,6 +24,12 @@ import {
 	verPor,
 	tituloPanel,
 	cambioRespecto,
+	cantidadDeLaTasa,
+	INDICADOR_POR_DEFECTO,
+	POR_100_MIL,
+	TEMAS,
+	valorConDecimales,
+	unidadDe,
 	masDelTema,
 	indicadoresDelTema,
 	nivelAlCambiar,
@@ -443,6 +449,52 @@ describe('«Ver por» (M12.2b, #250)', () => {
 	});
 	it('sin familia (los demás temas) no hay filtros', () => {
 		expect(verPor([PERSONAS], PERSONAS, todos)).toEqual([]);
+	});
+});
+
+describe('tema Seguridad (F5.9, #313)', () => {
+	const del = (codigo: string, unidad: string, familia: string, apertura: IndicadorMapa['apertura'] = []) =>
+		({ ...ind(codigo, 'Seguridad', ['pais', 'departamento', 'seccional_policial']), unidad, familia, apertura }) as IndicadorMapa;
+	const CANTIDAD = [{ dimension: 'Medida', valor: 'Cantidad' }];
+	const HOM = del('crim_homicidios_tasa', POR_100_MIL, 'crim_homicidios_tasa');
+	const HOM_N = del('crim_homicidios', 'víctimas', 'crim_homicidios_tasa', CANTIDAD);
+	const HUR = del('crim_hurtos_tasa', POR_100_MIL, 'crim_hurtos_tasa');
+	const HUR_N = del('crim_hurtos', 'denuncias', 'crim_hurtos_tasa', CANTIDAD);
+	const SEG = [HUR_N, HUR, HOM_N, HOM];
+	it('AC-C24: abre en la tasa de homicidios, con un ítem por delito', () => {
+		expect(TEMAS).toContain('Seguridad');
+		expect(INDICADOR_POR_DEFECTO.Seguridad).toBe('crim_homicidios_tasa');
+		expect(indicadorInicialDelTema(SEG, 'Seguridad')).toBe(HOM);
+		expect(indicadoresDelGrupo(SEG, 'Seguridad', null)).toEqual([HUR, HOM]);
+	});
+	it('AC-C24 (D8): «Ver por» ofrece Medida: Tasa | Cantidad, desde las dos', () => {
+		for (const actual of [HOM, HOM_N]) {
+			const f = verPor(SEG, actual, () => true);
+			expect(f.map((x) => x.dimension)).toEqual(['Medida']);
+			expect(f[0].opciones.map((o) => [o.etiqueta, o.codigo, o.activo])).toEqual([
+				['Tasa', HOM.codigo, actual === HOM], ['Cantidad', HOM_N.codigo, actual === HOM_N]
+			]);
+		}
+	});
+	it('AC-C14: las tasas, con un decimal; las cantidades, como se publican', () => {
+		expect(valorConDecimales(10.7421, POR_100_MIL)).toBe('10,7');
+		expect(valorConDecimales(8, POR_100_MIL)).toBe('8,0');
+		expect(valorConDecimales(14.93, '%')).toBe('14,93');
+		expect(valorConDecimales(null, POR_100_MIL)).toBe('—');
+		expect([0, 1, 2].map((n) => unidadDe(n, 'víctimas'))).toEqual(['víctimas', 'víctima', 'víctimas']);
+	});
+	it('la leyenda dice «0» y no «Hasta 0,0» cuando la primera clase es solo cero', () => {
+		expect(etiquetasLeyenda(clasesCuantiles([0, 0, 0, 2.1, 11.5, 20])!)[0]).toBe('0');
+	});
+	it('AC-C15: la cantidad que reemplaza a una tasa que no se calcula es la del mismo delito', () => {
+		expect(cantidadDeLaTasa(HOM, SEG)).toBe(HOM_N);
+		expect(cantidadDeLaTasa(HOM_N, SEG)).toBeNull();
+		expect(cantidadDeLaTasa(undefined, SEG)).toBeNull();
+	});
+	it('AC-V45: el panel suma la cantidad del mismo delito y después las tasas de los otros', () => {
+		expect(masDelTema(SEG, HOM, () => true)).toEqual([HOM_N, HUR]);
+		// donde no hay tasas (menos de 1.000 habitantes), las cantidades de los otros delitos
+		expect(masDelTema(SEG, HOM_N, (c) => !c.endsWith('_tasa'))).toEqual([HUR_N]);
 	});
 });
 
