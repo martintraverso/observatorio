@@ -76,7 +76,7 @@ export function notasDeSeguridad(nivel: string, delitos: Delito[]): string[] {
 		...(nivel === 'seccional_policial'
 			? [
 					'Cada hecho se cuenta en la seccional que registró el Ministerio del Interior en su momento. Los límites de las seccionales cambian con el tiempo, así que un salto en la serie puede deberse a un cambio de límites o a una seccional nueva.',
-					'Los hechos de las seccionales que se suprimieron están solo en los datos del departamento.',
+					'Los hechos de las seccionales que se suprimieron cuentan en el departamento y en el país, no en otra seccional.',
 					...(conTasa ? ['La población de las tasas es, para todos los años, la que vive dentro de los límites actuales.'] : [])
 				]
 			: []),
