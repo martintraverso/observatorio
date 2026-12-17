@@ -2,7 +2,7 @@
 	// M14.4a (#371, D-M14.1/D-M14.2): la educación de la ficha en un solo gráfico grande, como «Trabajo e ingresos»:
 	// selects «Nivel» y «Cuadro» (AC-V54/AC-V55), una línea de resumen (cifra, cambio en palabras, país y «calculado»),
 	// el gráfico con ejes (AC-V56, AC-V59) y el detalle del cuadro plegado (AC-V60). Reemplaza la grilla de tarjetas.
-	import { untrack } from 'svelte';
+	import { tick, untrack } from 'svelte';
 	import { replaceState } from '$app/navigation';
 	import { page } from '$app/state';
 	import { publicado } from '../formato.ts';
@@ -107,10 +107,14 @@
 		enLaUrl(codigo);
 	}
 
-	function elegirApertura(o: OpcionVerPor) {
+	async function elegirApertura(o: OpcionVerPor) {
 		apertura = o.codigo;
 		const texto = anuncioReinicio(cuadro, o);
 		if (texto) anunciar(texto);
+		// si el grupo elegido desaparece o pasa de desplegable a botones, el foco no se pierde (como en el mapa)
+		await tick();
+		if (document.activeElement === document.body)
+			(document.querySelector<HTMLElement>('#educacion .ver-por :is(input:checked, select)') ?? document.getElementById('educacion-cuadro'))?.focus();
 	}
 
 	/** AC-V65: el cuadro elegido queda en el fragmento, sin entradas nuevas en el historial (se comparte el enlace). */

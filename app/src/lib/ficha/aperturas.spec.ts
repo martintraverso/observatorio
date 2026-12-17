@@ -81,6 +81,30 @@ describe('M14.5 (#361, AC-V61): «Ver por» en el gráfico de educación', () =>
 		expect(filtrosEducacion(c, null).map((f) => f.opciones.map((o) => o.etiqueta))).toEqual([['1.º', '2.º'], ['Mujeres', 'Varones']]);
 	});
 
+	it('una apertura que termina antes del último año no se ofrece, y el cuadro sin total abre en una que llega', () => {
+		const c = cuadro(
+			[
+				ind('docentes', 'Docentes', []), ind('d_publica', 'Docentes', [['Institución', 'DGETP']], { corte: 'desde 2023, solo la DGETP' }),
+				ind('d_vieja', 'Docentes', [['Institución', 'UDELAR']])
+			],
+			{ docentes: { '2021': 15, '2022': 14 }, d_publica: { '2023': 12, '2024': 13 }, d_vieja: { '2022': 2 } }
+		);
+		expect(c.principal).toBeNull();
+		const v = vistaEducacion(c, null);
+		expect([v.anio, v.principal?.observacion.valor]).toEqual(['2024', 13]);
+		expect(v.cortes).toEqual(['desde 2023, solo la DGETP']); // AC-V59: el motivo no se pierde
+		expect(vistaEducacion(c, 'd_vieja').principal?.observacion.valor).toBe(13);
+	});
+
+	it('AC-V61: una dimensión que desde el total ofrece un solo valor no se muestra (II-1.1.1)', () => {
+		const c = cuadro(
+			[ind('TOTAL', '', []), ind('pub', '', [['Administración', 'Pública']]), ind('priv_jardin', '', [['Administración', 'Privada'], ['Oferta', 'Jardines']])],
+			{ TOTAL: { '2024': 2 }, pub: { '2024': 2 }, priv_jardin: { '2024': 0 } }
+		);
+		expect(c.principal?.observacion.valor).toBe(2);
+		expect(filtrosEducacion(c, null)).toEqual([]);
+	});
+
 	it('los datos publicados antes de #361 (sin `medida`) se ven como siempre', () => {
 		const c = cuadro([ind('TOTAL', undefined, []), ind('a', undefined, [['Área', 'Rural']])], { TOTAL: { '2024': 3 }, a: { '2024': 1 } });
 		expect(filtrosEducacion(c, null)).toEqual([]);

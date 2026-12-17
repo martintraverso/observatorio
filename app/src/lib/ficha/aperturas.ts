@@ -18,6 +18,8 @@ export interface SerieApertura {
 	unidad: string;
 	calculado: boolean;
 	pais: Record<string, number>;
+	/** Por qué la serie no sigue en otros años (AC-E13), del registro. */
+	corte: string;
 }
 
 export interface MedidaEducacion {
@@ -32,7 +34,8 @@ const texto = (a: Apertura) => a.map((p) => p.valor).join(' ');
 const inicialEnMayuscula = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
 /**
- * Las medidas de un cuadro que llegan a su último año, con las series que se pueden elegir (R1: todas con algún valor).
+ * Las medidas de un cuadro, con las series que se pueden elegir: solo las que tienen valor en el último año del cuadro
+ * (R2, AC-V61), para que ninguna opción cambie de año sin decirlo. Las que terminan antes siguen en el CSV.
  * Primero la del valor que resume el cuadro; después las tasas calculadas y el resto en el orden del catálogo. Quedan
  * fuera de «Ver por» (siguen en el detalle) las columnas `aparte` y los niveles de abajo de «Oferta» (D-M14.9). Los datos
  * publicados antes de #361 no traen `medida`: sin medidas, el cuadro se ve como siempre.
@@ -57,7 +60,8 @@ export function medidasEducacion(
 		grupos.set(clave, [...(grupos.get(clave) ?? []), c]);
 	}
 	const medidas = [...grupos.values()]
-		.filter((cs) => cs.some((c) => series.get(c)!.some((o) => o.periodo === anio)))
+		.map((cs) => cs.filter((c) => series.get(c)!.some((o) => o.periodo === anio)))
+		.filter((cs) => cs.length)
 		.map((cs) => {
 			const i = f.indicadores[cs[0]];
 			const total = cs.find((c) => !f.indicadores[c].apertura?.length);
@@ -69,7 +73,8 @@ export function medidasEducacion(
 					etiqueta: etiqueta(c),
 					unidad: f.indicadores[c].unidad,
 					calculado: !!f.indicadores[c].es_derivado,
-					pais: f.paisEducacion?.[c] ?? {}
+					pais: f.paisEducacion?.[c] ?? {},
+					corte: (f.indicadores[c] as { corte?: string | null }).corte ?? ''
 				}))
 				.sort((a, b) => a.apertura.length - b.apertura.length || orden.compare(texto(a.apertura), texto(b.apertura)));
 			const inicial = total ?? cs.find((c) => f.indicadores[c].familia === c) ?? ordenados[0].codigo;
@@ -104,7 +109,7 @@ export function vistaEducacion(c: CuadroEducacion, codigo: string | null): Cuadr
 		anterior: previo ? { anio: previo.periodo, valor: previo.valor! } : null,
 		pais: s.pais[ultimo.periodo] ?? null,
 		tramos,
-		cortes: [],
+		cortes: s.corte ? [s.corte] : [],
 		seriePais: comparableConPais(s.unidad) ? seriePaisEducacion(tramos, { [elegido]: s.pais }) : []
 	};
 }
@@ -125,7 +130,11 @@ export function filtrosEducacion(c: CuadroEducacion, codigo: string | null): Fil
 	if (!medida) return [];
 	const miembros = (m: MedidaEducacion) => m.series.map((s) => ({ codigo: s.codigo, familia: m.inicial, apertura: s.apertura }));
 	const suyos = miembros(medida);
-	const dimensiones = verPor(suyos, suyos.find((s) => s.codigo === elegido), () => true);
+	// una dimensión que ofrece un solo valor no se muestra (AC-V61), salvo que sea la elegida, para poder volver. Pasa
+	// cuando el MEC publica los otros solo cruzados (II-1.1.1: la privada, solo por oferta)
+	const dimensiones = verPor(suyos, suyos.find((s) => s.codigo === elegido), () => true).filter(
+		(d) => d.opciones.filter((o) => o.valor !== null).length > 1 || d.opciones.some((o) => o.activo && o.valor !== null)
+	);
 	if (c.medidas!.length < 2) return dimensiones;
 	// cambiar de medida conserva la apertura si la otra también la publica; si no, va a su total y se anuncia
 	const actual = medida.series.find((s) => s.codigo === elegido)!.apertura;

@@ -902,9 +902,9 @@ test('AC-V54, AC-V55, AC-V56 y AC-V64 (M14.4a): un gráfico grande y dos selects
 });
 
 test('#361: al llegar la educación, la sección no crece ni corre lo que está debajo (un clic en curso se perdía en WebKit)', async ({ page }) => {
-	// el primer cuadro de las fichas reales (II-1.1.1) tiene un solo filtro en «Ver por»; el del fixture, tres
-	const simple = { ...EDUCACION, indicadores: Object.fromEntries(Object.entries(EDUCACION.indicadores as Record<string, { cuadro?: string; apertura?: { dimension: string }[]; es_derivado?: boolean }>).filter(([, i]) => i.cuadro !== 'II-2.2.1' || (!i.es_derivado && !i.apertura?.some((a) => a.dimension === 'Sexo')))) };
-	simple.observaciones = EDUCACION.observaciones.filter((o: { indicador: string }) => o.indicador in simple.indicadores);
+	// el primer cuadro de las fichas reales (II-1.1.1) no tiene «Ver por»; el del fixture (II-2.2.1), tres filtros
+	const simple = structuredClone(EDUCACION);
+	for (const i of Object.values(simple.indicadores as Record<string, { cuadro?: string; medida?: string }>)) if (i.cuadro === 'II-2.2.1') delete i.medida;
 	await conEducacion(page, 'departamento/07', simple);
 	let soltar = () => {};
 	const espera = new Promise<void>((r) => (soltar = r));
@@ -938,12 +938,14 @@ test('AC-V61 (M14.5, #361): «Ver por» redibuja el gráfico y el resumen con la
 	await expect(opcion('Área', 'Rural')).toBeChecked();
 	await expect(titulo).toHaveText(/: Tasa de promoción, Rural · 2024$/);
 	await expect(s.locator('.resumen .cifra')).not.toHaveText(total!);
+	await expect(s.locator('figure.grafico')).toContainText('Total del país');
 	// otra medida conserva la apertura: un conteo, sin «calculado»
 	await opcion('Medida', 'Promovidos').check();
 	await expect(opcion('Área', 'Rural')).toBeChecked();
 	await expect(titulo).toHaveText(/: Promovidos, Rural · 2024$/);
 	await expect(s.locator('.resumen .unidad')).toHaveText('estudiantes');
 	await expect(s.locator('.resumen .calculado')).toHaveCount(0);
+	await expect(s.locator('figure.grafico')).not.toContainText('Total del país');
 	for (const c of await s.locator('.ver-por .segmento').all()) expect((await c.boundingBox())!.height).toBeGreaterThanOrEqual(44);
 	// otro cuadro vuelve al total
 	await cuadro.selectOption('II-2.2.1');

@@ -327,7 +327,7 @@
 		if (document.activeElement === document.body) {
 			// primero «Ver por»; si no queda, el control visible del indicador (la lista en escritorio, el desplegable en celular)
 			const visible = (e: HTMLElement | null) => (e && e.offsetParent !== null ? e : null);
-			(visible(document.querySelector<HTMLElement>('.ver-por input:checked')) ??
+			(visible(document.querySelector<HTMLElement>('.ver-por :is(input:checked, select)')) ??
 				visible(document.querySelector<HTMLElement>('.lista-indicadores input:checked')) ??
 				visible(document.querySelector<HTMLElement>('#indicador-movil')))?.focus();
 		}

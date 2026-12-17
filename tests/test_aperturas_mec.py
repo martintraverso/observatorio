@@ -288,6 +288,7 @@ def test_el_registro_del_repo_cubre_los_capitulos_y_el_mapa_conserva_lo_suyo():
     ind = pd.read_parquet(salida)
     f = w.familias_educacion(ind)  # frena con ErrorRegistroMapa si un cuadro cubierto no cumple AC-V61
     entradas, _ = w.leer_registro_mapa()
+    assert all(isinstance(e.get("medida"), str) for e in f.values())  # M14.5 (#361), también los del mapa
     for codigo in set(f) & set(entradas):
         assert (f[codigo]["familia"], f[codigo]["apertura"]) == (entradas[codigo]["familia"], entradas[codigo]["apertura"])
     # en una familia con indicadores del mapa, una dimensión que solo traen las reglas tiene más de un valor (si no,
@@ -337,6 +338,7 @@ def test_ac_v61_en_cada_educacion_json(web, modo):
         fams = defaultdict(list)
         for codigo, i in ind.items():
             assert "familia" in i and isinstance(i.get("apertura"), list), f"{path}: {codigo} sin familia"
+            assert isinstance(i.get("medida"), str), f"{path}: {codigo} sin medida (M14.5, #361)"
             fams[i["familia"]].append(i)
         for familia, miembros in fams.items():
             totales = [m for m in miembros if not m["apertura"]]
