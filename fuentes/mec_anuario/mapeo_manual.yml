@@ -627,7 +627,7 @@ observaciones_sin_cargar:
 # notas_indicador (#241, mantenedor): una nota que se agrega a la de un indicador (id base; vale para sus categorías).
 notas_indicador:
   # #237 (mantenedor): el pie cambia de plan entre años y la nota solo lleva el del anuario más reciente
-  edu_ii_3_3_1_total_horas: &nota_plan "Las horas son del Plan Reformulación 2006 en 2020–2022 y del Plan 2023 de Educación Media Básica desde 2023 (pie de cada anuario; mantenedor, #237)."
+  edu_ii_3_3_1_total_horas: &nota_plan "Ese plan vale desde 2023: las horas son del Plan Reformulación 2006 en 2020–2022 y del Plan 2023 de Educación Media Básica desde 2023 (pie de cada anuario; mantenedor, #237)."
   edu_ii_3_3_1_horas_docentes_titulados: *nota_plan
   edu_ii_3_3_1_horas_docentes_no_titulados: *nota_plan
   # #237 (mantenedor): la misma columna en los dos cuadros; se carga en ambos

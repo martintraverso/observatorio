@@ -12,8 +12,8 @@ Sobre las observaciones cargadas por `mec_anuario_cargar.py`, antes de publicar.
 AC-E17  departamentos: Montevideo + los 18 = TOTAL en cada conteo de un cuadro tipo A.
 AC-E19  desgloses: en cada grupo del encabezado, varón + mujer (+ sin dato), pública + privada y urbana + rural
         suman su total; en los B y C, las categorías suman el total (`particiones` para filas jerárquicas). Las
-        partes que el encabezado no dice se declaran en `desgloses_extra`; si una declaración no aplica a un año (falta
-        una columna) y su total queda sin probar, es una advertencia.
+        partes que el encabezado no dice se declaran en `desgloses_extra`; si al encabezado de un año le
+        falta la columna de una parte y el total queda sin probar, es una advertencia (una parte sin valor, no).
 AC-E20  conteos ≥ 0, tasas entre 0 y 100, nada por debajo de departamento, B y C solo en territorios que el
         cuadro nombra (país, o Montevideo y el Interior bajo «TOTAL MONTEVIDEO» / «TOTAL RESTO DEL PAÍS»).
 AC-E21  cada indicador de un cuadro tipo A tiene sus 21 territorios (país, Interior y los 19 departamentos) en cada
