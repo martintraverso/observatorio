@@ -920,6 +920,15 @@ test('#361: al llegar la educación, la sección no crece ni corre lo que está 
 	soltar();
 	await expect(s.locator('.cifra')).toBeVisible();
 	expect((await s.boundingBox())!.height).toBe(antes);
+	// al elegir otra cosa toma el alto de lo que muestra; al volver a la ficha, la reserva está de nuevo
+	await s.getByLabel('Cuadro', { exact: true }).selectOption('II-2.2.13');
+	await expect(s).not.toHaveClass(/reserva/);
+	const seccion = de('seccion');
+	await page.getByRole('tabpanel').getByRole('link', { name: seccion.nombre, exact: true }).click();
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText(seccion.nombre);
+	await page.getByRole('navigation', { name: 'Ubicación' }).getByRole('link', { name: 'Flores' }).click();
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Flores');
+	await expect(s).toHaveClass(/reserva/);
 });
 
 test('AC-V61 (M14.5, #361): «Ver por» redibuja el gráfico y el resumen con la apertura elegida, y otro cuadro vuelve al total', async ({ page }) => {
@@ -947,6 +956,11 @@ test('AC-V61 (M14.5, #361): «Ver por» redibuja el gráfico y el resumen con la
 	await expect(s.locator('.resumen .calculado')).toHaveCount(0);
 	await expect(s.locator('figure.grafico')).not.toContainText('Total del país');
 	for (const c of await s.locator('.ver-por .segmento').all()) expect((await c.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+	// con el mouse, Safari no enfoca el radio: el foco no salta a otro control
+	await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+	await s.getByRole('group', { name: 'Área', exact: true }).getByText('Urbana', { exact: true }).click();
+	await expect(opcion('Área', 'Urbana')).toBeChecked();
+	await expect(opcion('Medida', 'Promovidos')).not.toBeFocused();
 	// otro cuadro vuelve al total
 	await cuadro.selectOption('II-2.2.1');
 	await cuadro.selectOption('II-2.2.13');

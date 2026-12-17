@@ -316,6 +316,7 @@
 	/** AC-V39: elegir un corte; si la combinación no existía, las otras dimensiones vuelven a «Todas» y se anuncia. */
 	async function elegirApertura(o: OpcionVerPor) {
 		const [periodoAntes, nivelAntes] = [estado.periodo, estado.nivel];
+		const conFoco = document.activeElement !== document.body; // Safari no enfoca un radio con el mouse: ahí no hay qué recuperar
 		elegirIndicador(o.codigo);
 		// AC-V39: lo que cambió además del corte (filtros que vuelven a «Todas», período, nivel), en un solo anuncio
 		const partes = o.reinicia.map((d) => `${d}: ${todasLas(d)}`);
@@ -324,7 +325,7 @@
 		if (partes.length) anunciarNivel(partes.join(', '));
 		// si el grupo del radio elegido desaparece (otro período sin esa dimensión), el foco no se pierde
 		await tick();
-		if (document.activeElement === document.body) {
+		if (conFoco && document.activeElement === document.body) {
 			// primero «Ver por»; si no queda, el control visible del indicador (la lista en escritorio, el desplegable en celular)
 			const visible = (e: HTMLElement | null) => (e && e.offsetParent !== null ? e : null);
 			(visible(document.querySelector<HTMLElement>('.ver-por :is(input:checked, select)')) ??

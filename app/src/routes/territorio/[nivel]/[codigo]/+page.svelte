@@ -78,7 +78,12 @@
 	}
 	// #361: la sección guarda desde el principio el alto del primer cuadro: si creciera al llegar los datos, correría lo de
 	// abajo y un clic en curso se perdería (WebKit). Al elegir otra cosa en ella, toma el alto de lo que muestra
-	let eduUsada = $state('');
+	let eduUsada = $state(false);
+	let idFicha = $derived(data.ficha.id);
+	$effect(() => {
+		void idFicha; // otra ficha (o la misma, al volver) empieza de nuevo con la reserva
+		eduUsada = false;
+	});
 	let pendienteEdu = $derived(!!data.ficha.educacion && parte?.id !== data.ficha.id);
 
 	function cargarEdu(): Promise<void> {
@@ -328,10 +333,10 @@
 	<section
 		id={s.id}
 		class="tarjeta seccion"
-		class:reserva={s.id === 'educacion' && !!data.ficha.educacion && !errorEdu && (pendienteEdu || eduUsada !== data.ficha.id)}
+		class:reserva={s.id === 'educacion' && !!data.ficha.educacion && !errorEdu && !eduUsada}
 		aria-labelledby="titulo-{s.id}"
 		use:alVer={s.id === 'educacion' ? data.ficha.id : ''}
-		onchange={() => s.id === 'educacion' && (eduUsada = data.ficha.id)}
+		onchange={() => s.id === 'educacion' && (eduUsada = true)}
 	>
 		<h2 id="titulo-{s.id}" tabindex="-1">{s.titulo}</h2>
 		{#if s.id === 'educacion' && pendienteEdu}

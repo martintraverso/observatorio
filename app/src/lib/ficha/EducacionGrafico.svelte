@@ -108,12 +108,13 @@
 	}
 
 	async function elegirApertura(o: OpcionVerPor) {
+		const conFoco = document.activeElement !== document.body; // Safari no enfoca un radio con el mouse: ahí no hay qué recuperar
 		apertura = o.codigo;
 		const texto = anuncioReinicio(cuadro, o);
 		if (texto) anunciar(texto);
 		// si el grupo elegido desaparece o pasa de desplegable a botones, el foco no se pierde (como en el mapa)
 		await tick();
-		if (document.activeElement === document.body)
+		if (conFoco && document.activeElement === document.body)
 			(document.querySelector<HTMLElement>('#educacion .ver-por :is(input:checked, select)') ?? document.getElementById('educacion-cuadro'))?.focus();
 	}
 
