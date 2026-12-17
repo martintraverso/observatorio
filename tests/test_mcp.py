@@ -939,3 +939,173 @@ def test_mcp21_resumen_de_un_segmento(base, tmp_path):
     depto = llamar(s, "resumen_territorio", {"territorio": "departamento/07"})
     assert "Educación" in depto["temas"] and not any("Educación" in x["temas"] for x in depto["temas_en_otro_nivel"])
     assert "buscar_territorios" in error_de(s, "resumen_territorio", {"territorio": "no/existe"})
+
+
+# ---------------------------------------------------------------- F5.11 (#315): seccionales del MI, AC-C33…C36
+
+SECC = "MI-2025/seccional_policial/"
+
+
+def _delito(codigo, nota, derivado, formula, niveles):
+    return [f"insert into indicadores by name select '{codigo}' codigo, '{codigo}' nombre, 'x' unidad, 'Seguridad' tema, "
+            f"'mi_prueba' fuente_id, '{nota}' nota, {derivado} es_derivado, '{formula}' formula",
+            f"insert into indicadores_web by name select '{codigo}' codigo, {niveles} niveles, ['2024', '2025'] periodos"]
+
+
+def _valor(codigo, territorio, valor, estimado="false"):
+    return (f"insert into observaciones by name select '{codigo}' indicador, '{territorio}' territorio_id, '2025' periodo, "
+            f"DATE '2025-01-01' periodo_inicio, DATE '2025-12-31' periodo_fin, 'anio' tipo_periodo, {valor} valor, "
+            f"{estimado} es_estimado, 'mi_prueba:1' captura_id")
+
+
+def _seccional(codigo, nombre):
+    return (f"insert into territorios by name select '{SECC}{codigo}' id, 'seccional_policial' nivel, '{codigo}' codigo, "
+            f"'{nombre}' nombre, '{codigo[:2]}' depto, 'INE-2023/departamento/{codigo[:2]}' padre_id, 'MI-2025' version_geo")
+
+
+NIVELES_MI = "['barrio_mvd', 'departamento', 'pais', 'seccional_policial']"
+# una fuente del MI activa, con un conteo y su tasa, y tres seccionales de Flores que se superponen con la sección 0703
+SEGURIDAD = [
+    "insert into fuentes by name select * replace ('mi_prueba' as id, 'Delitos' as nombre, 'activa' as estado) "
+    "from fuentes where id = (select min(id) from fuentes)",
+    "insert into capturas by name select * replace ('mi_prueba:1' as id, 'mi_prueba' as fuente_id) "
+    "from capturas where vigente limit 1",
+    *_delito("crim_x", "Agregado por el observatorio a partir de los registros del MI.", "false", "", NIVELES_MI),
+    *_delito("crim_x_tasa", "Población: INE, Censo 2023.", "true", "crim_x / población × 100.000", NIVELES_MI),
+    _seccional("0701", "Seccional 1 — TRINIDAD"), _seccional("0703", "Seccional 3"), _seccional("0710", "Seccional 10"),
+    *[f"insert into correspondencias by name select 'INE-2023/seccion/0703' origen_id, '{SECC}{s}' destino_id, "
+      f"'interseca' tipo, {p} peso, 'interseccion_area' metodo" for s, p in (("0703", 0.25), ("0701", 0.7504))],
+    _valor("crim_x", "INE-2023/departamento/07", 353), _valor("crim_x", f"{SECC}0701", 41),
+    _valor("crim_x_tasa", "INE-2023/departamento/07", 1327.6), _valor("crim_x_tasa", f"{SECC}0701", 900.5, "true")]
+
+
+@pytest.fixture(scope="module")
+def con_seguridad(base, tmp_path_factory):
+    return crear_servidor(copia_de_base(base, tmp_path_factory.mktemp("seguridad"), *SEGURIDAD))
+
+
+def test_c33_las_seccionales_se_buscan_por_nombre_con_su_departamento(con_seguridad):
+    """AC-C33: por nombre con el departamento, por nivel y depto, y el id corto con la versión del MI."""
+    def ids(**args):
+        return [t["id"] for t in llamar(con_seguridad, "buscar_territorios", args)["territorios"]]
+    assert ids(texto="Seccional 10 Flores") == [f"{SECC}0710"]
+    assert ids(texto="seccional 1 flores") == [f"{SECC}0701"]  # no la 10; y su nombre lleva otra palabra
+    assert ids(nivel="seccional_policial", depto="Flores") == [f"{SECC}{c}" for c in ("0701", "0703", "0710")]
+    assert ids(texto="3", nivel="seccional_policial", depto="07") == [f"{SECC}0703"]
+    assert ids(texto="0701")[0] == "INE-2023/seccion/0701"  # como la app: un código solo es primero la sección censal
+    (t,) = llamar(con_seguridad, "buscar_territorios", {"texto": "seccional 10"})["territorios"]
+    assert t["contexto"].startswith("Seccional policial · Flores")
+    r = llamar(con_seguridad, "obtener_valores", {"indicador": "crim_x", "territorios": ["seccional_policial/0701"]})
+    assert r["valores"][0]["territorio"]["id"] == f"{SECC}0701"
+
+
+@pytest.fixture(scope="module")
+def con_choques(base, tmp_path_factory):
+    """Nombres reales que chocan: seccionales con el nombre de otro departamento o de una localidad."""
+    with duckdb.connect(str(base.ruta), read_only=True) as con:
+        deptos = {c for (c,) in con.execute("select codigo from territorios where nivel = 'departamento'").fetchall()}
+    nuevos = [f"insert into territorios by name select * replace ('INE-2023/departamento/{c}' as id, '{c}' as codigo, "
+              f"'{n}' as nombre, '{c}' as depto) from territorios where id = 'INE-2023/departamento/07'"
+              for c, n in (("01", "Montevideo"), ("02", "Artigas"), ("13", "Rivera")) if c not in deptos]
+    localidad = ("insert into territorios by name select * replace ('INE-2023/localidad/02999' as id, '02999' as codigo, "
+                 "'Bernabé Rivera' as nombre) from territorios where nivel = 'localidad' limit 1")
+    return crear_servidor(copia_de_base(
+        base, tmp_path_factory.mktemp("choques"), *SEGURIDAD, *nuevos, localidad,
+        _seccional("0204", "Seccional 4 — BERNABE RIVERA"), _seccional("1304", "Seccional 4"),
+        _seccional("0110", "Seccional 10")))
+
+
+def test_c33_una_seccional_nunca_es_la_de_otro_departamento(con_choques):
+    """Revisión de #412: el departamento pedido es el de la seccional, aunque otra lleve ese nombre en el suyo."""
+    def ids(**args):
+        return [t["id"] for t in llamar(con_choques, "buscar_territorios", args)["territorios"]]
+    assert ids(texto="Seccional 4 Rivera") == [f"{SECC}1304"]
+    assert ids(texto="seccional 4 artigas") == [f"{SECC}0204"]
+    for texto in ("seccional 10 de montevideo", "Seccional 10, Montevideo", "seccional policial 10 montevideo",
+                  "seccional nº 10 - montevideo", "seccional 10 en montevideo"):
+        assert ids(texto=texto) == [f"{SECC}0110"]
+    assert ids(texto="seccional 4 rivera", depto="Artigas") == []
+    # un número sin departamento son las de ese número, no los códigos que empiezan igual
+    assert ids(texto="10", nivel="seccional_policial") == ids(texto="seccional 10") == [f"{SECC}0110", f"{SECC}0710"]
+    # fuera de «seccional N», el orden es el de la app: la localidad antes que la seccional con la misma palabra
+    rivera = [i for i in ids(texto="rivera", limite=100) if i.startswith(SECC) or "02999" in i]
+    assert rivera[:2] == ["INE-2023/localidad/02999", f"{SECC}0204"]
+
+
+@pytest.mark.parametrize("herramienta, args", [
+    ("obtener_valores", {"territorios": ["seccion/0703"]}), ("obtener_serie", {"territorio": "seccion/0703"})])
+def test_c34_un_delito_sin_dato_lista_las_seccionales_que_se_superponen(con_seguridad, herramienta, args):
+    """AC-C34 (D14): con su parte del área, sin valores, y nunca entre los que contienen al territorio."""
+    sd = llamar(con_seguridad, herramienta, {"indicador": "crim_x", **args})["sin_dato"]
+    a = (sd[0] if isinstance(sd, list) else sd)["alternativas"]
+    s = a["seccionales_que_se_superponen"]
+    assert s["relacion"] == "se superpone, no contiene"
+    assert s["seccionales"] == [{"id": f"{SECC}0701", "nombre": "Seccional 1 — TRINIDAD", "porcentaje_del_area": 75.0},
+                                {"id": f"{SECC}0703", "nombre": "Seccional 3", "porcentaje_del_area": 25.0}]
+    assert [t["id"] for t in a["territorios_que_lo_contienen"]] == ["INE-2023/departamento/07"]
+    assert a["otros_niveles"] == ["seccional_policial", "barrio_mvd", "departamento", "pais"]
+
+
+def test_c34_solo_en_delitos_y_en_el_resumen(con_seguridad):
+    """Un indicador que no se publica por seccional no las nombra; el resumen de la sección, sí."""
+    (sd,) = llamar(con_seguridad, "obtener_valores", {"indicador": "pob_total", "territorios": ["pais/UY"]})["sin_dato"]
+    assert "seccionales_que_se_superponen" not in sd["alternativas"]
+    r = llamar(con_seguridad, "resumen_territorio", {"territorio": "seccion/0703"})
+    assert [s["id"] for s in r["seccionales_que_se_superponen"]["seccionales"]] == [f"{SECC}0701", f"{SECC}0703"]
+    assert not any(t["id"].startswith(SECC) for t in r["padres"] + r["pertenece_a"])
+    seg = next(x for x in r["temas_en_otro_nivel"] if x["temas"] == ["Seguridad"])
+    assert seg["texto"] == "Seguridad: datos por departamento, seccional policial y barrio"
+    assert "seccionales_que_se_superponen" not in llamar(con_seguridad, "resumen_territorio", {"territorio": "departamento/07"})
+
+
+def test_c34_con_muchos_territorios_recorta_las_superpuestas_y_dice_cuantas(base, tmp_path):
+    """AC-MCP11: 20 territorios con muchas seccionales entran en 25 kB; con uno solo vienen todas."""
+    muchas = [_seccional(f"07{n}", f"Seccional {n}") for n in range(20, 40)]
+    s = crear_servidor(copia_de_base(
+        base, tmp_path, *SEGURIDAD, *muchas,
+        f"insert into correspondencias by name select t.id origen_id, '{SECC}07' || n destino_id, 'interseca' tipo, "
+        "1.0 / n peso, 'x' metodo from territorios t, range(20, 40) r(n) where t.nivel = 'segmento'"))
+    with duckdb.connect(str(base.ruta), read_only=True) as con:
+        ids = [i for (i,) in con.execute("select id from territorios where nivel = 'segmento' order by id limit 20").fetchall()]
+    sd = llamar(s, "obtener_valores", {"indicador": "crim_x", "territorios": ids})["sin_dato"]
+    assert len(sd) == 20
+    for x in (x["alternativas"]["seccionales_que_se_superponen"] for x in sd):
+        assert x["cuantas_mas"] + len(x["seccionales"]) == 20
+        assert [i["id"] for i in x["seccionales"]] == [f"{SECC}07{n}" for n in range(20, 20 + len(x["seccionales"]))]
+    (sd,) = llamar(s, "obtener_valores", {"indicador": "crim_x", "territorios": ids[:1]})["sin_dato"]
+    x = sd["alternativas"]["seccionales_que_se_superponen"]
+    assert len(x["seccionales"]) == 20 and "cuantas_mas" not in x
+
+
+def test_c34_el_orden_de_los_niveles_es_el_del_catalogo():
+    import web
+    assert busqueda.CATALOGO == [n["id"] for n in web.NIVELES_CATALOGO]
+    assert set(busqueda.CATALOGO) == set(busqueda.ORDEN_NIVEL) == set(busqueda.ETIQUETA)
+    assert busqueda.niveles_cercanos(["barrio_mvd", "departamento", "pais", "seccional_policial"], "segmento") == [
+        "barrio_mvd", "seccional_policial", "departamento", "pais"]
+
+
+def test_c35_tasas_calculadas_y_conteos_agregados(con_seguridad):
+    """AC-C35: la tasa es `calculado` con su fórmula, y estimada en la seccional; el conteo no es calculado."""
+    ids = ["departamento/07", "seccional_policial/0701"]
+    r = llamar(con_seguridad, "obtener_valores", {"indicador": "crim_x_tasa", "territorios": ids})
+    assert [(v["es_estimado"], v["calculado"], v["formula"]) for v in r["valores"]] == [
+        (False, True, "crim_x / población × 100.000"), (True, True, "crim_x / población × 100.000")]
+    assert "Población: INE" in r["indicador"]["nota"]
+    r = llamar(con_seguridad, "obtener_valores", {"indicador": "crim_x", "territorios": ids})
+    assert not any(v["calculado"] or v["es_estimado"] for v in r["valores"])
+    assert "Agregado por el observatorio" in r["indicador"]["nota"]
+    r = llamar(con_seguridad, "buscar_indicadores", {"tema": "seguridad"})
+    assert {i["codigo"] for i in r["indicadores"]} == {"crim_x", "crim_x_tasa"}
+
+
+def test_c36_las_reglas_dicen_de_quien_son_los_limites_y_los_codigos(con_seguridad):
+    """AC-C36: las instrucciones y las reglas nombran al MI; ningún texto llama «código INE» a todos los códigos."""
+    async def f(c):
+        return c.instructions, await c.list_tools(), await c.read_resource("observatorio://reglas")
+    instrucciones, herramientas, reglas = conversar(con_seguridad, f)
+    assert len(instrucciones.splitlines()) <= 12
+    (buscar,) = [t.description for t in herramientas.tools if t.name == "buscar_territorios"]
+    for texto in (instrucciones, reglas.contents[0].text, buscar):
+        assert "Ministerio del Interior" in texto
+    assert "nombre o código INE" not in buscar
