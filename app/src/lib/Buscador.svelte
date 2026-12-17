@@ -1,7 +1,9 @@
 <script lang="ts">
 	// Buscador de territorios (M5): combobox ARIA 1.2 con lista de sugerencias.
 	// El índice (1,25 MB) se carga recién al usar el buscador, no al abrir la página (AC-G6).
-	import { goto } from '$app/navigation';
+	import { onMount } from 'svelte';
+	import { beforeNavigate, goto } from '$app/navigation';
+	import { resolve } from '$app/paths';
 	import { crearBuscador, type Buscador, type Resultado } from './busqueda.ts';
 	import { cargarIndice, hrefFicha, type EntradaIndice } from './datos.ts';
 
@@ -57,18 +59,49 @@
 		return carga;
 	}
 
-	function ir(t: EntradaIndice) {
+	function ir(t: EntradaIndice, replaceState = false) {
 		consulta = '';
 		abierto = false;
 		activo = -1;
 		campo.blur();
-		goto(hrefFicha(t));
+		goto(hrefFicha(t), { replaceState });
 	}
 
 	function alEscribir() {
 		abierto = true;
 		activo = -1;
 		cargar();
+	}
+
+	/** AC-S2: el territorio de un código INE válido; si no, la primera sugerencia. */
+	const mejorResultado = () => buscador?.porCodigo(consulta) ?? resultados[0]?.t;
+
+	// #407: la página se ve antes de responder. Lo escrito en ese rato (Svelte ya lo pasó a `consulta`) abre la lista, y
+	// un Enter envió el formulario a /fichas?buscar=…: acá se termina de ir a la ficha, sin dejar ese paso en el historial.
+	onMount(() => {
+		const pedido = new URLSearchParams(location.search).get('buscar')?.trim();
+		if (pedido && !consulta) irAlPedido(pedido);
+		else if (document.activeElement === campo) {
+			if (consulta) alEscribir();
+			else cargar();
+		}
+	});
+
+	/** El salto pendiente de un Enter anticipado; se cancela si mientras tanto la persona sigue con otra cosa. */
+	let saltoPendiente = false;
+	beforeNavigate(() => {
+		saltoPendiente = false;
+	});
+
+	async function irAlPedido(pedido: string) {
+		saltoPendiente = true;
+		consulta = pedido;
+		campo.focus();
+		alEscribir();
+		await cargar();
+		if (!saltoPendiente || consulta !== pedido) return;
+		const mejor = mejorResultado();
+		if (mejor) ir(mejor, true);
 	}
 
 	async function alTeclear(e: KeyboardEvent) {
@@ -83,10 +116,10 @@
 			// Si se apretó Enter antes de que termine de cargar el índice, esperarlo (no ignorar el Enter).
 			if (!buscador) await cargar();
 			if (activo >= 0 && resultados[activo]) return ir(resultados[activo].t);
-			const exacto = buscador?.porCodigo(consulta); // AC-S2: código INE válido -> territorio
-			if (exacto) return ir(exacto);
-			if (resultados[0]) ir(resultados[0].t);
+			const mejor = mejorResultado();
+			if (mejor) ir(mejor);
 		} else if (e.key === 'Escape') {
+			saltoPendiente = false;
 			if (abierto && consulta) {
 				abierto = false;
 				activo = -1;
@@ -97,13 +130,14 @@
 	}
 </script>
 
-<form class="buscar" role="search" onsubmit={(e) => e.preventDefault()}>
+<form class="buscar" role="search" action={resolve('/fichas')} onsubmit={(e) => e.preventDefault()}>
 	<label class="visualmente-oculto" for="buscar">{PLACEHOLDER}</label>
 	<input
 		bind:this={campo}
 		bind:value={consulta}
 		bind:clientWidth={anchoCampo}
 		id="buscar"
+		name="buscar"
 		type="text"
 		role="combobox"
 		aria-autocomplete="list"

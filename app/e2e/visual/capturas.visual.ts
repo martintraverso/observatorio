@@ -9,7 +9,7 @@
 // - Lo que cambia entre corridas se estabiliza: las fechas se reemplazan por «00/00/0000» y los lienzos de
 //   MapLibre (mapa y localizador de cerca) se ocultan con CSS (no con una máscara, que taparía también la
 //   leyenda superpuesta): paneles, leyenda y textos quedan en la captura.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from '../base.ts';
 import { stringify, unflatten } from 'devalue';
 import { readFileSync } from 'node:fs';
 import { detectarDesbordes, esperarQuieta } from './ayudas';
