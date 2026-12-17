@@ -813,23 +813,34 @@ describe('#354: la educación de la ficha, por cuadro', () => {
 	});
 });
 
-describe('M14.6 (#362, AC-V20): el valor del primer y el último punto no tapa ninguna línea', () => {
+describe('M14.6 (#362, AC-V20): el valor del primer y el último punto, en el lugar libre más cercano', () => {
 	const L = { arriba: 0, abajo: 200 };
 	const p = { cx: 0, cy: 100 };
-	it('va pegado arriba del punto si hay lugar', () => {
-		expect(alturaRotulo(p, 40, 1, [[p, { cx: 100, cy: 120 }]], L)).toBe(91);
+	it('va pegado arriba del punto; si la línea sube por ahí, abajo', () => {
+		expect(alturaRotulo(p, 40, 1, [[p, { cx: 100, cy: 120 }]], [], L)).toBe(91);
+		expect(alturaRotulo(p, 40, 1, [[p, { cx: 100, cy: 20 }]], [], L)).toBe(119);
 	});
-	it('si la línea sube por ahí, va abajo', () => {
-		expect(alturaRotulo(p, 40, 1, [[p, { cx: 100, cy: 20 }]], L)).toBe(119);
+	it('si pegado no entra, el lugar libre más cercano', () => {
+		const sube = [p, { cx: 20, cy: 92 }, { cx: 100, cy: 92 }];
+		expect(alturaRotulo(p, 40, 1, [sube], [], { arriba: 0, abajo: 110 })).toBe(88); // abajo está el eje
 	});
-	it('si arriba y abajo hay líneas (o abajo está el eje), va arriba de todo lo que cruza su ancho', () => {
-		const sube = [p, { cx: 20, cy: 70 }, { cx: 100, cy: 70 }];
-		expect(alturaRotulo(p, 40, 1, [sube, [{ cx: 0, cy: 115 }, { cx: 100, cy: 115 }]], L)).toBe(63);
-		expect(alturaRotulo(p, 40, 1, [sube], { arriba: 0, abajo: 110 })).toBe(63);
+	it('nunca lejos del punto: sin lugar a menos de 28 px, queda pegado', () => {
+		const sube = [p, { cx: 20, cy: 20 }, { cx: 100, cy: 20 }];
+		expect(alturaRotulo(p, 40, 1, [sube], [], { arriba: 0, abajo: 110 })).toBe(91);
 	});
 	it('hacia la izquierda mira lo que hay antes del punto, y una línea fuera de su ancho no lo mueve', () => {
 		const u = { cx: 100, cy: 100 };
-		expect(alturaRotulo(u, 40, -1, [[{ cx: 0, cy: 20 }, u]], L)).toBe(119);
-		expect(alturaRotulo(u, 40, -1, [[{ cx: 0, cy: 90 }, { cx: 50, cy: 90 }]], L)).toBe(91);
+		expect(alturaRotulo(u, 40, -1, [[{ cx: 0, cy: 20 }, u]], [], L)).toBe(119);
+		expect(alturaRotulo(u, 40, -1, [[{ cx: 0, cy: 90 }, { cx: 50, cy: 90 }]], [], L)).toBe(91);
+	});
+	it('nunca pasa al otro lado de la línea del país: se leería como su valor (Flores, II-3.2.10)', () => {
+		// la propia sube desde el eje; el país va por arriba
+		const propia = [p, { cx: 100, cy: 60 }];
+		const pais = [{ cx: 0, cy: 80 }, { cx: 100, cy: 75 }];
+		const y = alturaRotulo(p, 40, 1, [propia], [pais], { arriba: 0, abajo: 104 });
+		expect(y).toBeGreaterThan(80);
+		expect(p.cy - y).toBeLessThanOrEqual(28);
+		// pegado arriba taparía al país: va abajo si hay lugar
+		expect(alturaRotulo(p, 40, 1, [propia], [pais], L)).toBe(119);
 	});
 });

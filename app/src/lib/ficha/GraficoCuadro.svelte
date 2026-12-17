@@ -45,7 +45,7 @@
 	let ultimo = $derived(puntos.at(-1));
 	// M14.6 (#362): el valor escrito no tapa ninguna línea (8 px por cifra en negrita)
 	const altura = (p: { cx: number; cy: number; valor: number }, hacia: 1 | -1) =>
-		alturaRotulo(p, 4 + 8 * numero(p.valor, dec).length, hacia, g.series.map((s) => s.puntos), { arriba: 0, abajo: H - MARGEN.abajo - 2 });
+		alturaRotulo(p, 4 + 8 * numero(p.valor, dec).length, hacia, propias.map((s) => s.puntos), delPais.map((s) => s.puntos), { arriba: 0, abajo: H - MARGEN.abajo - 2 });
 	const texto = (ts: Punto[][]) =>
 		ts
 			.filter((t) => t.length)

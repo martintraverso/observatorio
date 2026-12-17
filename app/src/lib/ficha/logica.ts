@@ -435,35 +435,47 @@ export function geometriaDetalle(
 }
 
 /**
- * M14.6 (#362, AC-V20): la altura (línea de base) del valor escrito en el primer o el último punto, sin tapar ninguna
- * línea: pegado arriba del punto; si ahí pasa una línea, pegado abajo; si tampoco, arriba de lo más alto que haya en su
- * ancho. `hacia` es 1 si el texto va a la derecha del punto y -1 si va a la izquierda.
+ * M14.6 (#362, AC-V20): la altura (línea de base) del valor escrito en el primer o el último punto: el lugar libre más
+ * cercano, arriba o abajo, sin tapar ninguna línea, a menos de `TOPE_ROTULO` px del punto y sin pasar al otro lado de la
+ * línea del país (`otras`): ahí se leería como un valor del país. Si no hay, queda pegado al punto, con su halo, donde no
+ * tape al país. `hacia` es 1 si el texto va a la derecha del punto y -1 si va a la izquierda.
  */
 export function alturaRotulo(
 	p: { cx: number; cy: number },
 	ancho: number,
 	hacia: 1 | -1,
-	series: { cx: number; cy: number }[][],
+	propias: { cx: number; cy: number }[][],
+	otras: { cx: number; cy: number }[][],
 	limites: { arriba: number; abajo: number }
 ): number {
 	const [x0, x1] = hacia === 1 ? [p.cx, p.cx + ancho] : [p.cx - ancho, p.cx];
-	// el tramo vertical que ocupa cada segmento (o punto suelto) dentro del ancho del texto, con el radio del punto
-	const ocupado = series.flatMap((s) =>
-		s.flatMap((a, i) => {
-			const b = s[i + 1] ?? a;
-			const [d, h] = [Math.max(x0, a.cx), Math.min(x1, b.cx)];
-			if (d > h) return [];
-			const y = (x: number) => (b.cx === a.cx ? a.cy : a.cy + ((b.cy - a.cy) * (x - a.cx)) / (b.cx - a.cx));
-			return [[Math.min(y(d), y(h)) - 4, Math.max(y(d), y(h)) + 4]];
-		})
-	);
+	// el tramo vertical que ocupa cada segmento (o punto suelto) dentro del ancho del texto
+	const ocupado = (series: { cx: number; cy: number }[][]) =>
+		series.flatMap((s) =>
+			s.flatMap((a, i) => {
+				const b = s[i + 1] ?? a;
+				const [d, h] = [Math.max(x0, a.cx), Math.min(x1, b.cx)];
+				if (d > h) return [];
+				const y = (x: number) => (b.cx === a.cx ? a.cy : a.cy + ((b.cy - a.cy) * (x - a.cx)) / (b.cx - a.cx));
+				return [[Math.min(y(d), y(h)), Math.max(y(d), y(h))]];
+			})
+		);
 	const ALTO = 11; // alto de las cifras sobre la línea de base
-	const libre = (y: number) =>
-		y - ALTO >= limites.arriba && y <= limites.abajo && ocupado.every(([a, b]) => y <= a || y - ALTO >= b);
-	const pegado = p.cy - 9;
-	const encima = Math.min(pegado, ...ocupado.map(([a]) => a - 3));
-	return [pegado, p.cy + 19, encima].find(libre) ?? pegado;
+	const RADIO = 4; // el del punto, con su borde
+	const [mias, ajenas] = [ocupado(propias), ocupado(otras)];
+	const entra = (y: number) => y - ALTO >= limites.arriba && y <= limites.abajo;
+	const tapa = (y: number, zonas: number[][]) => zonas.some(([a, b]) => y > a - RADIO && y - ALTO < b + RADIO);
+	const cruza = (y: number) => ajenas.some(([a, b]) => (y < p.cy ? a < p.cy && b > y : b > p.cy && a < y - ALTO));
+	const bien = (y: number) => entra(y) && !tapa(y, ajenas) && !cruza(y);
+	const [arriba, abajo] = [p.cy - 9, p.cy + 19];
+	for (let k = 0; k <= TOPE_ROTULO - 9; k++) {
+		const y = [arriba - k, abajo + k].find((c) => bien(c) && !tapa(c, mias));
+		if (y !== undefined) return y;
+	}
+	return [arriba, abajo].find(bien) ?? arriba;
 }
+
+const TOPE_ROTULO = 28;
 
 /**
  * M14.4b (#372, respuesta del mantenedor): la línea del país solo va cuando las dos series se leen en un mismo eje: un
