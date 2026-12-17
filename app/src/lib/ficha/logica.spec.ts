@@ -25,6 +25,7 @@ import {
 	decimalesComunes,
 	densidad,
 	fuentesDeFicha,
+	alturaRotulo,
 	geometriaDetalle,
 	tablaAperturas,
 	cambioCuadro,
@@ -332,6 +333,14 @@ describe('ejes de los gráficos de series (AC-V20)', () => {
 		}
 		expect(marcasRedondas(5, 5).length).toBeGreaterThanOrEqual(2); // rango vacío: igual hay eje
 		expect(marcasRedondas(NaN, 3)).toEqual([0, 1]); // sin valores válidos no se cuelga
+		// #362: los conteos, con marcas enteras y nunca bajo 0
+		expect(marcasRedondas(8, 10, true)).toEqual([8, 9, 10]);
+		expect(marcasRedondas(2, 2, true)).toEqual([1, 2, 3]);
+		expect(marcasRedondas(0, 0, true)).toEqual([0, 1]);
+		for (const max of [1, 3, 7, 11, 13, 56, 2145]) {
+			const t = marcasRedondas(0, max, true);
+			expect(t.every(Number.isInteger) && t.at(-1)! >= max && t.length <= 7).toBe(true);
+		}
 	});
 
 	it('al menos 4 etiquetas en el eje x, la primera y la última incluidas', () => {
@@ -830,5 +839,37 @@ describe('#354: la educación de la ficha, por cuadro', () => {
 		const [c] = cuadrosEducacion(f).flatMap((n) => n.grupos.flatMap((g) => g.cuadros));
 		expect(c.pendiente).toBeUndefined();
 		expect([c.principal, ...c.aperturas].some((v) => v?.observacion.valor === 10)).toBe(true);
+	});
+});
+
+describe('M14.6 (#362, AC-V20): el valor del primer y el último punto, en el lugar libre más cercano', () => {
+	const L = { arriba: 0, abajo: 200 };
+	const p = { cx: 0, cy: 100 };
+	it('va pegado arriba del punto; si la línea sube por ahí, abajo', () => {
+		expect(alturaRotulo(p, 40, 1, [[p, { cx: 100, cy: 120 }]], [], L)).toBe(91);
+		expect(alturaRotulo(p, 40, 1, [[p, { cx: 100, cy: 20 }]], [], L)).toBe(119);
+	});
+	it('si pegado no entra, el lugar libre más cercano', () => {
+		const sube = [p, { cx: 20, cy: 92 }, { cx: 100, cy: 92 }];
+		expect(alturaRotulo(p, 40, 1, [sube], [], { arriba: 0, abajo: 110 })).toBe(88); // abajo está el eje
+	});
+	it('nunca lejos del punto: sin lugar a menos de 28 px, queda pegado', () => {
+		const sube = [p, { cx: 20, cy: 20 }, { cx: 100, cy: 20 }];
+		expect(alturaRotulo(p, 40, 1, [sube], [], { arriba: 0, abajo: 110 })).toBe(91);
+	});
+	it('hacia la izquierda mira lo que hay antes del punto, y una línea fuera de su ancho no lo mueve', () => {
+		const u = { cx: 100, cy: 100 };
+		expect(alturaRotulo(u, 40, -1, [[{ cx: 0, cy: 20 }, u]], [], L)).toBe(119);
+		expect(alturaRotulo(u, 40, -1, [[{ cx: 0, cy: 90 }, { cx: 50, cy: 90 }]], [], L)).toBe(91);
+	});
+	it('nunca pasa al otro lado de la línea del país: se leería como su valor (Flores, II-3.2.10)', () => {
+		// la propia sube desde el eje; el país va por arriba
+		const propia = [p, { cx: 100, cy: 60 }];
+		const pais = [{ cx: 0, cy: 80 }, { cx: 100, cy: 75 }];
+		const y = alturaRotulo(p, 40, 1, [propia], [pais], { arriba: 0, abajo: 104 });
+		expect(y).toBeGreaterThan(80);
+		expect(p.cy - y).toBeLessThanOrEqual(28);
+		// pegado arriba taparía al país: va abajo si hay lugar
+		expect(alturaRotulo(p, 40, 1, [propia], [pais], L)).toBe(119);
 	});
 });

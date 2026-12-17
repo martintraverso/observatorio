@@ -3,7 +3,7 @@
 	// menos 4 años en x, el valor escrito en el primer y el último punto, cada tramo de otro concepto (AC-E30) como
 	// serie aparte y un aria-label con todos los valores. Nunca más angosto que 280 px (AC-V49).
 	import { numero, publicado } from '../formato.ts';
-	import { decimalesComunes, geometriaDetalle } from './logica.ts';
+	import { alturaRotulo, decimalesComunes, geometriaDetalle } from './logica.ts';
 
 	// M14.4a (#371, AC-V56): `maximo` y `alto` para el gráfico grande de la sección (todo el ancho, 320 px de alto)
 	// M14.4b (#372, AC-V58): `pais`, el total del país en los mismos tramos, punteado y con leyenda («nombre» y «Total
@@ -43,6 +43,9 @@
 	let dec = $derived(decimalesComunes(puntos.map((p) => p.valor)));
 	let primero = $derived(puntos[0]);
 	let ultimo = $derived(puntos.at(-1));
+	// M14.6 (#362): el valor escrito no tapa ninguna línea (8 px por cifra en negrita)
+	const altura = (p: { cx: number; cy: number; valor: number }, hacia: 1 | -1) =>
+		alturaRotulo(p, 4 + 8 * numero(p.valor, dec).length, hacia, propias.map((s) => s.puntos), delPais.map((s) => s.puntos), { arriba: 0, abajo: H - MARGEN.abajo - 2 });
 	const texto = (ts: Punto[][]) =>
 		ts
 			.filter((t) => t.length)
@@ -77,8 +80,8 @@
 			<polyline class="serie" class:otro={s.tramo % 2 === 1} points={s.puntos.map((p) => `${p.cx},${p.cy}`).join(' ')} />
 			{#each s.puntos as p (p.anio)}<circle class="punto" class:otro={s.tramo % 2 === 1} cx={p.cx} cy={p.cy} r="3.5" />{/each}
 		{/each}
-		{#if primero}<text class="valor" x={primero.cx} y={primero.cy - 9} text-anchor="start">{numero(primero.valor, dec)}</text>{/if}
-		{#if ultimo && ultimo !== primero}<text class="valor" x={ultimo.cx} y={ultimo.cy - 9} text-anchor="end">{numero(ultimo.valor, dec)}</text>{/if}
+		{#if primero}<text class="valor" x={primero.cx} y={altura(primero, 1)} text-anchor="start">{numero(primero.valor, dec)}</text>{/if}
+		{#if ultimo && ultimo !== primero}<text class="valor" x={ultimo.cx} y={altura(ultimo, -1)} text-anchor="end">{numero(ultimo.valor, dec)}</text>{/if}
 	</svg>
 	<figcaption class="suave">
 		{[unidad, g.empiezaEnCero ? '' : 'El eje no empieza en 0.'].filter(Boolean).join(' · ')}
