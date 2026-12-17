@@ -38,13 +38,26 @@ def es_calculado_sql(con: duckdb.DuckDBPyConnection) -> str:
 
 ETIQUETA = {"pais": "País", "departamento": "Departamento", "seccion": "Sección censal", "segmento": "Segmento censal",
             "localidad": "Localidad", "barrio_mvd": "Barrio", "municipio_mvd": "Municipio", "ccz_mvd": "CCZ",
-            "area_especial": "Área especial", "region": "Región"}
+            "area_especial": "Área especial", "region": "Región", "seccional_policial": "Seccional policial"}
 # Como la app: secciones y segmentos se buscan por código («Sección 05» se repite en cada departamento), salvo que se
 # pida ese nivel. A diferencia de la app, el país y los municipios de Montevideo también se buscan por nombre.
-POR_NOMBRE = {"pais", "departamento", "region", "localidad", "barrio_mvd", "municipio_mvd", "ccz_mvd"}
+POR_NOMBRE = {"pais", "departamento", "region", "localidad", "barrio_mvd", "municipio_mvd", "ccz_mvd",
+              "seccional_policial"}
 ORDEN_NIVEL = ["pais", "departamento", "region", "localidad", "barrio_mvd", "municipio_mvd", "ccz_mvd", "seccion",
-               "segmento", "area_especial"]
+               "seccional_policial", "segmento", "area_especial"]
+# Del más grueso al más fino: el orden del catálogo de niveles (NIVELES_CATALOGO de pipeline/web.py; un test los compara)
+CATALOGO = ["pais", "region", "departamento", "municipio_mvd", "seccional_policial", "seccion", "barrio_mvd", "segmento",
+            "localidad", "ccz_mvd", "area_especial"]
 NIVEL_POR_LARGO = {2: "departamento", 4: "seccion", 5: "localidad", 7: "segmento"}
+
+
+def niveles_cercanos(niveles: list[str] | None, nivel: str) -> list[str]:
+    """AC-C34: los otros niveles del indicador, del más cercano a `nivel` en el catálogo al más lejano; a igual
+    distancia, primero el más grueso (el que lo puede contener)."""
+    orden = {n: i for i, n in enumerate(CATALOGO)}
+    aca = orden.get(nivel, len(orden))
+    return sorted((n for n in niveles or [] if n != nivel),
+                  key=lambda n: (abs(orden.get(n, len(orden)) - aca), orden.get(n, len(orden)), n))
 
 
 def plegar(texto: str) -> str:
@@ -85,6 +98,9 @@ class Busqueda:
         for t in self.territorios:
             t["_n"] = plegar(t["nombre"])
         self.por_id = {t["id"]: t for t in self.territorios}
+        for t in self.territorios:  # AC-C33, como la app: cada departamento tiene su «Seccional 10»; va con su nombre
+            if t["nivel"] == "seccional_policial" and (padre := self.por_id.get(t["padre_id"])):
+                t["_n"] += f" {padre['_n']}"
         orden = {n: i for i, n in enumerate(ORDEN_NIVEL)}
         self.niveles = sorted({t["nivel"] for t in self.territorios}, key=lambda n: (orden.get(n, len(orden)), n))
         self.deptos = {t["depto"]: t for t in self.territorios if t["nivel"] == "departamento"}
@@ -155,28 +171,49 @@ class Busqueda:
             return 4
         return None
 
+    def _seccional(self, q: str, nivel: str | None, depto: str | None) -> tuple[int, str | None] | None:
+        """AC-C33: «seccional 10 montevideo», «seccional policial 10, de Montevideo», «seccional 10» (o «10», si se pidió
+        ese nivel): el número y el departamento. El departamento se compara entero con los 19 nombres, nunca con el
+        nombre de la seccional: «Seccional 4 Rivera» no es «Seccional 4 — BERNABE RIVERA», de Artigas."""
+        if nivel not in (None, "seccional_policial"):
+            return None
+        m = re.fullmatch(r"(seccional (?:policial )?)?(?:n[°o]? ?)?(\d{1,2})(?:[ ,—-]+(?:del? |en )?(?:departamento de )?(.+))?", q)
+        if not m or not (m.group(1) or nivel):
+            return None
+        if m.group(3) is None:
+            return int(m.group(2)), depto
+        suyo = next((c for c, t in self.deptos.items() if t["_n"] == m.group(3)), None)
+        return (int(m.group(2)), suyo) if suyo and depto in (None, suyo) else None
+
     def buscar_territorios(self, texto: str = "", nivel: str | None = None, depto: str | None = None,
                            limite: int = LIMITE, cabecera: dict | None = None) -> dict:
         nivel, depto, q = self._nivel(nivel), self._depto(depto), plegar(texto)
         if not q and not (nivel or depto):
-            raise ToolError("Pasá un texto (al menos 2 letras o un código INE), o un nivel o un departamento para listar.")
+            raise ToolError("Pasá un texto (al menos 2 letras o un código), o un nivel o un departamento para listar.")
         # «sección 3» dentro de un departamento (o «3» si se pidió el nivel sección): el código 0703
         if depto and (m := re.fullmatch(r"seccion\s*(\d{1,2})" if nivel is None else r"(?:seccion\s*)?(\d{1,2})", q)) \
                 and nivel in (None, "seccion"):
             q = depto + m.group(1).zfill(2)
+        if secc := self._seccional(q, nivel, depto):
+            nivel, depto = "seccional_policial", secc[1]
         es_numero = q.isdigit()
         encontrados = []
         for t in self.territorios:
             if (nivel and t["nivel"] != nivel) or (depto and t["depto"] != depto):
                 continue
-            if not q:
+            if secc:
+                if int(t["codigo"][2:]) == secc[0]:
+                    encontrados.append((0, t))
+            elif not q:
                 encontrados.append((0, t))
             elif len(q) >= 2:  # como la app: menos de 2 caracteres no busca
                 if (p := self._puntuar_territorio(t, q, es_numero, nivel)) is not None:
                     encontrados.append((p, t))
         orden = {n: i for i, n in enumerate(ORDEN_NIVEL)}
         encontrados.sort(key=lambda pt: (pt[0], orden.get(pt[1]["nivel"], len(orden)), len(pt[1]["codigo"]),
-                                         pt[1]["_n"], pt[1]["codigo"]))
+                                         # «Seccional 3» antes que «Seccional 10»: las seccionales, por código
+                                         pt[1]["codigo"] if pt[1]["nivel"] == "seccional_policial" else pt[1]["_n"],
+                                         pt[1]["codigo"]))
         filas = []
         for _, t in encontrados:
             padre = self.por_id.get(t["padre_id"])

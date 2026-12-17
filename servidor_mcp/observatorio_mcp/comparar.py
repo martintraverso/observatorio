@@ -6,14 +6,14 @@ from __future__ import annotations
 
 from mcp.server.mcpserver.exceptions import ToolError
 
-from .busqueda import ETIQUETA, LIMITE_MAX, MAX_BYTES, SITIO, Busqueda, bytes_resultado, plegar
+from .busqueda import ETIQUETA, LIMITE_MAX, MAX_BYTES, SITIO, Busqueda, bytes_resultado, niveles_cercanos, plegar
 from .valores import Valores, texto_cita
 
 # AC-MCP20: un nivel con más de 100 territorios se pagina de a 100 (o se acota con dentro_de)
 POR_PAGINA = LIMITE_MAX
 INTERIOR = "INE-2023/region/interior"  # todos los departamentos salvo Montevideo (como la app, AC-I23)
 # las secciones de la ficha y sus temas, en su orden (app/src/lib/ficha/logica.ts, SECCIONES_FICHA)
-SECCIONES_FICHA = [["Población"], ["Vivienda", "Hogares"], ["Trabajo", "Ingresos"], ["Educación"]]
+SECCIONES_FICHA = [["Población"], ["Vivienda", "Hogares"], ["Trabajo", "Ingresos"], ["Educación"], ["Seguridad"]]
 # lo primero que muestra la ficha: las cifras de su cabecera que son observaciones (personas y viviendas); la densidad
 # y la superficie no son observaciones publicadas (AC-MCP14)
 DESTACADOS = ["pob_total", "viviendas_total"]
@@ -27,6 +27,8 @@ def texto_en_padre(temas: list[str], nivel_padre: str) -> str:
     """Igual que `textoEnPadre` de la app (AC-E28, AC-V24)."""
     if temas == ["Educación"] and nivel_padre == "departamento":
         return "Educación: datos por departamento"
+    if temas == ["Seguridad"] and nivel_padre == "departamento":  # AC-C27
+        return "Seguridad: datos por departamento, seccional policial y barrio"
     return f"{' e '.join(temas)}: se publica por {ETIQUETA.get(nivel_padre, nivel_padre).lower()}"
 
 
@@ -82,7 +84,7 @@ class Comparar:
         if not periodos:  # §4.4: se dice, con los niveles que sí lo tienen
             return {**resultado, "valores": [], "motivo": f"no se publica por {ETIQUETA.get(nivel, nivel).lower()}"
                     + (f" dentro de {contenedor['nombre']}" if contenedor else ""),
-                    "otros_niveles": [n for n in ind["niveles"] or [] if n != nivel]}
+                    "otros_niveles": niveles_cercanos(ind["niveles"], nivel)}
         periodo = periodo.strip() if periodo else None
         if periodo is None:
             periodo, elegido = periodos[-1], "el último con datos en este nivel"
@@ -211,6 +213,7 @@ class Comparar:
                 "padres": [self.valores._ref(x["id"]) for x in padres],
                 "pertenece_a": [self.valores._ref(x) for x in self.valores.pertenece_a.get(id_, [])
                                 if x in self.busqueda.por_id and x not in {p["id"] for p in padres}],
+                **({"seccionales_que_se_superponen": s} if (s := self.valores.seccionales_superpuestas(id_)) else {}),
                 "temas": sorted(propios), "temas_en_otro_nivel": en_otro_nivel, "destacados": destacados,
                 "enlace": enlace_ficha(t),
                 "como_seguir": "Los demás indicadores: buscar_indicadores (con nivel) y obtener_valores con este id."}

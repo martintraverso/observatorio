@@ -7,7 +7,16 @@ from __future__ import annotations
 import duckdb
 from mcp.server.mcpserver.exceptions import ToolError
 
-from .busqueda import ETIQUETA, ETIQUETA_CALCULO, MAX_BYTES, SITIO, bytes_resultado, es_calculado_sql, tiene
+from .busqueda import (
+    ETIQUETA,
+    ETIQUETA_CALCULO,
+    MAX_BYTES,
+    SITIO,
+    bytes_resultado,
+    es_calculado_sql,
+    niveles_cercanos,
+    tiene,
+)
 
 MAX_TERRITORIOS = 20
 MAX_PUNTOS = 100  # AC-MCP11: filas por respuesta
@@ -42,6 +51,39 @@ class Valores:
                                            "where tipo = 'pertenece_a' order by destino_id").fetchall():
             self.pertenece_a.setdefault(origen, []).append(destino)
 
+        # AC-C34 (D14): las seccionales que se superponen con cada sección, segmento o barrio, de mayor a menor parte de
+        # su área. Una superposición no es pertenencia: nunca entra en `pertenece_a` ni en los contenedores.
+        self.superpuestas: dict[str, list[tuple[str, float]]] = {}
+        for origen, destino, peso in con.execute("select origen_id, destino_id, peso from correspondencias "
+                                                 "where tipo = 'interseca' order by peso desc, destino_id").fetchall():
+            if destino in territorios:
+                self.superpuestas.setdefault(origen, []).append((destino, peso))
+        # «seccional_policial/0110» sin la versión: la de la geometría de su nivel (MI-2025), no siempre INE-2023
+        self.version = {t["nivel"]: id_.split("/", 1)[0] for id_, t in sorted(territorios.items())}
+
+    def seccionales_superpuestas(self, id_: str) -> dict | None:
+        if not (partes := self.superpuestas.get(id_)):
+            return None
+        return {"relacion": "se superpone, no contiene",  # corta: se repite por territorio; la regla está en observatorio://reglas
+                "seccionales": [{"id": s, "nombre": self.territorios[s]["nombre"],
+                                 "porcentaje_del_area": round(peso * 100, 1)} for s, peso in partes]}
+
+    @staticmethod
+    def recortar_superpuestas(resultado: dict) -> dict:
+        """AC-MCP11: si la respuesta pasa de ~25 kB, deja en cada territorio las seccionales con más área (las mismas
+        para todos: 5, 4… o ninguna) y dice cuántas quedaron afuera. Pidiendo menos territorios vienen todas."""
+        listas = [s["alternativas"]["seccionales_que_se_superponen"] for s in resultado["sin_dato"]
+                  if "seccionales_que_se_superponen" in s["alternativas"]]
+        todas = [x["seccionales"] for x in listas]
+        for n in range(5, -1, -1):
+            if not listas or bytes_resultado(resultado) <= MAX_BYTES:
+                break
+            for x, lista in zip(listas, todas):
+                x["seccionales"] = lista[:n]
+                if len(lista) > n:
+                    x["cuantas_mas"] = len(lista) - n
+        return resultado
+
     # ------------------------------------------------------------------ validación (AC-MCP17)
 
     def _indicador(self, codigo: str) -> dict:
@@ -54,8 +96,8 @@ class Valores:
         t = id_.strip()
         if t in self.territorios:
             return t
-        if f"INE-2023/{t}" in self.territorios:
-            return f"INE-2023/{t}"
+        if (completo := f"{self.version.get(t.split('/')[0], 'INE-2023')}/{t}") in self.territorios:
+            return completo
         raise ToolError(f"No hay el territorio «{id_}». Buscalo con buscar_territorios y usá su id.")
 
     def _contenedores(self, id_: str) -> list[str]:
@@ -167,10 +209,12 @@ class Valores:
         propios = [p for (p,) in cur.execute(
             "select periodo from v_publicadas where indicador = ? and territorio_id = ? order by periodo_fin desc, "
             "periodo desc limit 5", [ind["codigo"], id_]).fetchall()]
+        superpuestas = self.seccionales_superpuestas(id_) if "seccional_policial" in niveles else None
         return {"territorio": self._ref(id_), "sin_dato": True, "motivo": motivo,
                 "alternativas": {"territorios_que_lo_contienen": [self._ref(t) for t in contenedores if t in con_dato],
-                                 "otros_niveles": [n for n in niveles if n != nivel],
-                                 "periodos_con_dato_en_este_territorio": propios}}
+                                 "otros_niveles": niveles_cercanos(niveles, nivel),
+                                 "periodos_con_dato_en_este_territorio": propios,
+                                 **({"seccionales_que_se_superponen": superpuestas} if superpuestas else {})}}
 
     # ------------------------------------------------------------------ obtener_serie (MCP.4b, #293)
 
