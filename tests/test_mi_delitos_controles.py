@@ -142,17 +142,31 @@ def test_un_control_que_falla_frena_y_conserva_lo_publicado(entorno, monkeypatch
     assert ultima.resultado == "error" and "AC-C17" in ultima.detalle
 
 
-def test_avisa_si_un_anio_publicado_deja_de_venir(entorno):  # noqa: F811
+# los dos archivos se actualizan por separado: alcanza con que uno deje de traer un año
+@pytest.mark.parametrize("nombre, archivo, pierde, conserva", [
+    (HOM, "homicidios_dolosos_consumados.csv", "crim_homicidios", "crim_hurtos"),
+    (OTROS, "otros-delitos-2.csv", "crim_hurtos", "crim_homicidios")])
+def test_avisa_si_un_anio_publicado_deja_de_venir(entorno, nombre, archivo, pierde, conserva):  # noqa: F811
     crudo, salida = entorno
     assert correr(crudo, salida) == 0
-    for nombre, archivo in ((HOM, "homicidios_dolosos_consumados.csv"), (OTROS, "otros-delitos-2.csv")):
-        lineas = (FIX / archivo).read_text(encoding="utf-8-sig").splitlines(keepends=True)
-        corto = "".join(x for x in lineas if ".2025" not in x and ".2026" not in x)
-        capturar(crudo, nombre, FIX / archivo, "2026-12-01T10:00:00", corto)
+    lineas = (FIX / archivo).read_text(encoding="utf-8-sig").splitlines(keepends=True)
+    corto = "".join(x for x in lineas if ".2025" not in x and ".2026" not in x)
+    capturar(crudo, nombre, FIX / archivo, "2026-12-01T10:00:00", corto)
     assert correr(crudo, salida) == 0
-    assert "2025" not in set(obs_mi(salida)[0].periodo)
+    anios = obs_mi(salida)[0].groupby("indicador").periodo.max()
+    assert anios[pierde] < "2025" and anios[conserva] == "2025"
     texto = (salida / "reporte_validacion.md").read_text(encoding="utf-8")
-    assert "años publicados antes que el archivo ya no trae completos: " in texto
+    aviso = "años publicados antes que el archivo ya no trae completos: "
+    assert f"{pierde}: {aviso}" in texto and f"{conserva}: {aviso}" not in texto
+
+
+def test_avisa_si_un_delito_da_0_en_todo_el_pais(conteos):  # noqa: F811
+    o = conteos.obs
+    aviso = "crim_hurtos: 0 en todo el país en 2024; puede faltar en el archivo"
+    o = o[o.periodo == "2024"]  # el fixture, recortado, tiene otros años sin hurtos
+    assert aviso not in ctl.advertencias_de_anios(None, o)
+    o = o.assign(valor=o.valor.where((o.indicador != "crim_hurtos") | (o.periodo != "2024"), 0))
+    assert aviso in ctl.advertencias_de_anios(None, o)
 
 
 # Los mismos controles sobre el archivo completo (captura del 2026-10-20)

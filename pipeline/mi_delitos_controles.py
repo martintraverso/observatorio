@@ -128,6 +128,19 @@ def advertencias_oficiales(comparadas: list[dict]) -> list[str]:
             f"({'+' if f['dif'] > 0 else ''}{num(f['dif'] * 100, 1)} %; {f['fuente']})" for f in comparadas if f["advierte"]]
 
 
+def advertencias_de_anios(antes: pd.DataFrame | None, obs: pd.DataFrame) -> list[str]:
+    """Por indicador (los dos archivos se actualizan por separado): los años ya publicados que el archivo dejó de traer
+    completos y los que dan 0 en todo el país (la carga pone 0 donde no hay filas: más que un 0, es un dato que falta)."""
+    avisos = []
+    for ind in INDICADORES:
+        o = obs[obs.indicador == ind]
+        if antes is not None and (perdidos := sorted(set(antes[antes.indicador == ind].periodo) - set(o.periodo))):
+            avisos.append(f"{ind}: años publicados antes que el archivo ya no trae completos: {', '.join(perdidos)}")
+        if en_cero := sorted(o[(o.territorio_id == PAIS) & (o.valor == 0)].periodo):
+            avisos.append(f"{ind}: 0 en todo el país en {', '.join(en_cero)}; puede faltar en el archivo")
+    return avisos
+
+
 def seccion_controles(c: Controles, comparadas: list[dict]) -> list[str]:
     lineas = ["### Controles", "", *c.tabla_md(), "", "### Cifras oficiales, país (AC-C21)", ""]
     if not comparadas:

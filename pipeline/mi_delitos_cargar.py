@@ -181,8 +181,7 @@ def cargar(crudo: Path, salida: Path, fuentes: dict, forzar: bool = False) -> di
         raise ErrorCarga("No pasa los controles: " + " · ".join(f"{f['control']} — {f['detalle']}" for f in c.fallas))
     oficiales = ctl.comparar_oficiales(obs, fuentes[FUENTE_ID].get("cifras_oficiales") or [])
     advertencias += ctl.advertencias_oficiales(oficiales)
-    if obs_prev is not None and (perdidos := sorted(set(obs_prev.periodo) - set(obs.periodo))):
-        advertencias.append(f"años publicados antes que el archivo ya no trae completos: {', '.join(perdidos)}")
+    advertencias += ctl.advertencias_de_anios(obs_prev, obs)
 
     hoy = ahora()
     fecha_prev = {} if cap_prev is None else dict(zip(cap_prev.id, cap_prev.fecha_proceso))
@@ -205,7 +204,7 @@ def cargar(crudo: Path, salida: Path, fuentes: dict, forzar: bool = False) -> di
 
 def seccion_reporte(r: dict) -> list[str]:
     lineas = ["## Seguridad: delitos denunciados (MI)", "",
-              "| Archivo | last_modified | Captura | Años cargados | Años salteados por incompletos |", "|---|---|---|---|---|"]
+              "| Archivo | last_modified | Captura | Años cargados | Años salteados (incompletos o anteriores a 2013) |", "|---|---|---|---|---|"]
     for nombre, c in r["_elegidas"].items():
         a = r["_anios"][nombre]
         fuera = "; ".join(f"{x} ({_num(n)} filas)" for x, n in sorted(r["_descartados"][nombre].items()))
