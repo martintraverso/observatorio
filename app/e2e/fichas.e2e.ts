@@ -901,6 +901,25 @@ test('AC-V54, AC-V55, AC-V56 y AC-V64 (M14.4a): un gráfico grande y dos selects
 	expect(desborde).toBe(0);
 });
 
+test('#361: al llegar la educación, la sección no crece ni corre lo que está debajo (un clic en curso se perdía en WebKit)', async ({ page }) => {
+	await conEducacion(page, 'departamento/07', EDUCACION);
+	let soltar = () => {};
+	const espera = new Promise<void>((r) => (soltar = r));
+	await page.route('**/datos-web/fichas/departamento/07/educacion.json', async (route) => {
+		await espera;
+		await route.fulfill({ json: EDUCACION });
+	});
+	await page.goto('fichas');
+	await page.getByRole('link', { name: 'Flores' }).first().click();
+	const s = page.locator('#educacion');
+	await s.scrollIntoViewIfNeeded();
+	await expect(s.getByText('Cargando…')).toBeVisible();
+	const antes = (await s.boundingBox())!.height;
+	soltar();
+	await expect(s.locator('.cifra')).toBeVisible();
+	expect((await s.boundingBox())!.height).toBe(antes);
+});
+
 test('AC-V55: después de «Copiar enlace», cambiar de nivel se sigue anunciando', async ({ page }) => {
 	await floresConEducacion(page);
 	const s = page.locator('#educacion');

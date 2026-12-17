@@ -76,6 +76,9 @@
 		const previos = cuadrosEdu.id === ficha.id ? cuadrosEdu.datos : {};
 		if (!previos[cuadro]) cuadrosEdu = { id: ficha.id, datos: { ...previos, [cuadro]: datos } };
 	}
+	// #361: la sección guarda desde el principio el alto del primer cuadro: si creciera al llegar los datos, correría lo de
+	// abajo y un clic en curso se perdería (WebKit). Al elegir otra cosa en ella, toma el alto de lo que muestra
+	let eduUsada = $state('');
 	let pendienteEdu = $derived(!!data.ficha.educacion && parte?.id !== data.ficha.id);
 
 	function cargarEdu(): Promise<void> {
@@ -322,7 +325,14 @@
 	{@const educacion = s.id === 'educacion' ? cuadrosEducacion(f) : []}
 	{@const series = new Map([...todas].filter(([c]) => !c.startsWith('ing_') && !esCalculado(f, c) && !(educacion.length && f.indicadores[c]?.cuadro) && f.indicadores[c]?.en_seccion !== false))}
 	{@const enRegion = datosEnRegion(f, s.temas)}
-	<section id={s.id} class="tarjeta seccion" aria-labelledby="titulo-{s.id}" use:alVer={s.id === 'educacion' ? data.ficha.id : ''}>
+	<section
+		id={s.id}
+		class="tarjeta seccion"
+		class:reserva={s.id === 'educacion' && !!data.ficha.educacion && !errorEdu && eduUsada !== data.ficha.id}
+		aria-labelledby="titulo-{s.id}"
+		use:alVer={s.id === 'educacion' ? data.ficha.id : ''}
+		onchange={() => s.id === 'educacion' && (eduUsada = data.ficha.id)}
+	>
 		<h2 id="titulo-{s.id}" tabindex="-1">{s.titulo}</h2>
 		{#if s.id === 'educacion' && pendienteEdu}
 			<!-- #227: la educación llega aparte -->
@@ -717,6 +727,18 @@
 
 	.indice ul:has(:focus-visible) {
 		mask-image: none;
+	}
+
+	/* el alto medido del primer cuadro en las 21 fichas con educación: 745–766 px, y 859–908 en el celular */
+	.reserva {
+		box-sizing: border-box;
+		min-height: 48rem;
+	}
+
+	@media (max-width: 700px) {
+		.reserva {
+			min-height: 57rem;
+		}
 	}
 
 	.seccion h2 {
