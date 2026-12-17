@@ -26,7 +26,7 @@ on:
 
 permissions:
   contents: write  # crear releases
-  issues: write    # F4.6 (#169): «Nuevo anuario MEC <año>: revisar mapeo»
+  issues: write    # F4.6 (#169): «Nuevo anuario MEC <año>: revisar mapeo»; F5.8 (#312): otra capa de seccionales
 
 concurrency:
   group: datos     # nunca dos publicaciones a la vez
@@ -107,6 +107,25 @@ jobs:
 
       - name: Subir capturas nuevas del MEC a crudos
         run: python scripts/crudos_carpeta.py subir --crudo datos/crudo --carpeta mec_anuario
+
+      # F5.8 (#312, AC-C23): los delitos y la capa de seccionales del MI, desde CKAN. Solo se baja un dataset si cambió su
+      # `metadata_modified` (el archivo grande pesa 383 MB). Un archivo nuevo es otra captura vigente, que «Procesar»
+      # carga con sus años completos. Otra capa de seccionales se guarda pero no se carga: se abre un issue una sola vez.
+      # Si CKAN no responde, la corrida sigue con lo que ya está en crudos.
+      - name: Capturar delitos y seccionales (MI)
+        timeout-minutes: 15
+        continue-on-error: true
+        shell: bash
+        run: python pipeline/mi_delitos_captura.py --crudo datos/crudo | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Novedades de la capa de seccionales (MI)
+        timeout-minutes: 5
+        continue-on-error: true
+        shell: bash
+        run: python pipeline/mi_seccionales_novedades.py --crudo datos/crudo --issues | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Subir capturas nuevas del MI a crudos
+        run: python scripts/crudos_carpeta.py subir --crudo datos/crudo --carpeta mi_delitos
 
       - name: Procesar
         run: |

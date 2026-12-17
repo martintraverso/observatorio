@@ -7,7 +7,10 @@ Segundo script de geografía (D6): corre después del Censo, agrega sus filas a 
 sección y barrio INE, `peso` = parte de su área dentro de cada seccional; se descartan astillas de borde menores a
 PESO_MINIMO. `interseca` nunca se lee como pertenencia. Controles y advertencias: ver `validar`.
 
-Uso: python pipeline/mi_seccionales.py <seccionales.kml> [--salida datos/salida] [--esperado ESPERADO.yml]
+La corrida semanal pasa la carpeta de originales del MI: se carga solo la captura con el sha256 de `capa_aprobada` del
+registro, aunque CKAN ya tenga otra (F5.8, AC-C23).
+
+Uso: python pipeline/mi_seccionales.py <seccionales.kml | carpeta mi_delitos> [--salida datos/salida] [--esperado ESPERADO.yml]
      [--fuentes fuentes/] [--forzar]
 """
 
@@ -50,6 +53,16 @@ class ErrorSeccionales(ValueError):
 
 def plegar(texto: str) -> str:
     return unicodedata.normalize("NFKD", str(texto)).encode("ascii", "ignore").decode().upper().strip()
+
+
+def capa_aprobada(carpeta: Path, fuente: dict) -> tuple[Path, dict]:
+    """El KML aprobado en el registro y su captura (la guarda mi_delitos_captura.py)."""
+    sha = fuente["capa_aprobada"]["sha256"]
+    registro = json.loads((carpeta / "capturas.json").read_text(encoding="utf-8"))
+    c = next((c for c in registro["capturas"] if c["sha256_original"] == sha), None)
+    if c is None:
+        raise ErrorSeccionales(f"La capa aprobada ({sha[:12]}) no está entre las capturas de {carpeta}")
+    return carpeta.parent / c["archivo"], c
 
 
 def leer_kml(path: Path) -> gpd.GeoDataFrame:
@@ -186,8 +199,14 @@ def main(argv=None) -> int:
     ap.add_argument("--forzar", action="store_true", help="procesar aunque el KML no haya cambiado")
     args = ap.parse_args(argv)
     fuentes = cargar_fuentes(args.fuentes)
-    sha = sha256_archivo(args.kml)
-    captura = nueva_captura(FUENTE_ID, args.kml.name, sha, ahora(), url=fuentes[FUENTE_ID].get("url_descarga"))
+    kml, archivo, url, descargado = args.kml, args.kml.name, fuentes[FUENTE_ID].get("url_descarga"), None
+    if kml.is_dir():
+        kml, c = capa_aprobada(kml, fuentes[FUENTE_ID])
+        archivo, url, descargado = c["archivo"], c["url"], c["descargado"]
+    sha = sha256_archivo(kml)
+    if args.kml.is_dir() and sha != fuentes[FUENTE_ID]["capa_aprobada"]["sha256"]:
+        raise ErrorSeccionales(f"{kml}: su sha256 no es el de la capa aprobada")
+    captura = nueva_captura(FUENTE_ID, archivo, sha, ahora(), url=url, descargado=descargado)
     historial = Historial(args.salida)
     previa = historial.ultima_procesada(FUENTE_ID)
     mismo = previa is not None and previa["sha256"] == sha
@@ -197,7 +216,7 @@ def main(argv=None) -> int:
         return 0
     resultado = "reprocesado" if mismo else "nuevo"
     try:
-        controles, resumen = procesar(args.kml, args.salida, yaml.safe_load(args.esperado.read_text(encoding="utf-8")), fuentes, captura,
+        controles, resumen = procesar(kml, args.salida, yaml.safe_load(args.esperado.read_text(encoding="utf-8")), fuentes, captura,
                                       resultado)
     except Exception as e:
         historial.agregar(captura, "error", f"{type(e).__name__}: {e}")

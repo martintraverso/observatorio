@@ -6,6 +6,7 @@ AC-A2 y AC-A3 se verifican a mano en GitHub; acá se prueba la lógica que los s
 
 from __future__ import annotations
 
+import hashlib
 import io
 import json
 import os
@@ -402,6 +403,13 @@ def test_conseguir_originales_baja_tambien_las_carpetas(gh, tmp_path):
     assert correr("scripts/crudos_carpeta.py", "subir", "--crudo", ci, "--carpeta", "ech_ingresos").returncode == 0
     cm = crudo_mec(tmp_path)  # F4.4: los anuarios del MEC
     assert correr("scripts/crudos_carpeta.py", "subir", "--crudo", cm, "--carpeta", "mec_anuario").returncode == 0
+    mi = tmp_path / "crudo_mi" / "mi_delitos"  # F5.8: los delitos y la capa de seccionales, la misma carpeta
+    mi.mkdir(parents=True)
+    kml = (FIXTURES / "mi_delitos" / "seccionalespoliciales-kml.kml").read_bytes()
+    (mi / "capa.kml").write_bytes(kml)
+    (mi / "capturas.json").write_text(json.dumps({"capturas": [{
+        "id": "mi_delitos:x", "archivo": "mi_delitos/capa.kml", "sha256": hashlib.sha256(kml).hexdigest()}]}))
+    assert correr("scripts/crudos_carpeta.py", "subir", "--crudo", mi.parent, "--carpeta", "mi_delitos").returncode == 0
     shutil.copy(FIXTURES / "ine_2023_mini.zip", gh / "crudos" / ORIGINAL)
     destino = tmp_path / "crudo"
     r = correr("scripts/conseguir_originales.py", "--crudo", destino, "--sin-subir")
@@ -409,6 +417,7 @@ def test_conseguir_originales_baja_tambien_las_carpetas(gh, tmp_path):
     assert (destino / ORIGINAL).exists() and (destino / "ech_mt" / "capturas.json").exists()
     assert f"| {ECH} | `ech_mt/` (2 informes) | release crudos |" in r.stdout
     assert (destino / "ech_ingresos" / "capturas.json").exists() and (destino / "ech_ingresos" / "ECHING07.xlsx").exists()
+    assert (destino / "mi_delitos" / "capa.kml").read_bytes() == kml
     assert (destino / "mec_anuario" / "2024.xlsx").read_bytes() == (FIXTURES / "mec_anuario" / "2024.xlsx").read_bytes()
 
 
@@ -418,9 +427,9 @@ def test_las_fuentes_a_procesar_son_las_activas_y_las_que_se_cargan_con_la_geogr
     fuentes = cargar_fuentes(RAIZ / "fuentes")
     assert fuentes[ECH]["estado"] == "activa" and fuentes[ECH]["carpeta_original"] == "ech_mt"
     # el Censo (territorios) antes que las demás
-    assert [f["id"] for f in a_procesar(fuentes)] == [FUENTE, "ine_ech_ingresos_series", ECH,
+    assert [f["id"] for f in a_procesar(fuentes)] == [FUENTE, "mi_seccionales", "ine_ech_ingresos_series", ECH,
                                                      "ine_ech_microdatos", "ine_poblacion_estimaciones_rev2025",
-                                                     "ine_poblacion_proyecciones_rev2025", "mec_anuario_educacion"]
+                                                     "ine_poblacion_proyecciones_rev2025", "mec_anuario_educacion", "mi_delitos"]
 
 
 def test_una_fuente_con_carpeta_sin_originales_se_omite_y_una_activa_de_un_archivo_falla(crudo, tmp_path):
@@ -530,3 +539,20 @@ def test_ciclo_semanal_de_mercado_de_trabajo_captura_el_informe_nuevo_y_lo_deja_
     reg = leer_registro(limpio)
     assert [(c["periodo"], c["vigente"], c["descargado"]) for c in reg] == [
         (publicados[0].periodo.etiqueta, True, "2026-11-23"), (publicados[1].periodo.etiqueta, True, "2026-12-07")]
+
+
+# F5.8 (#312, AC-C23): la corrida semanal captura los delitos del MI y avisa si cambió la capa de seccionales
+
+def test_el_workflow_de_datos_captura_y_sube_los_datos_del_mi():
+    pasos = yaml.safe_load((RAIZ / ".github" / "workflows" / "datos.yml").read_text(encoding="utf-8"))["jobs"]["datos"]["steps"]
+    nombres = [p.get("name", "") for p in pasos]
+    orden = ["Conseguir originales", "Capturar delitos y seccionales (MI)", "Novedades de la capa de seccionales (MI)",
+             "Subir capturas nuevas del MI a crudos", "Procesar"]
+    i = [nombres.index(n) for n in orden]
+    assert i == sorted(i)
+    captura, novedades, subida = (pasos[k] for k in i[1:4])
+    assert "pipeline/mi_delitos_captura.py --crudo datos/crudo" in captura["run"]
+    assert "mi_seccionales_novedades.py --crudo datos/crudo --issues" in novedades["run"]
+    assert all(p["continue-on-error"] is True and p["shell"] == "bash" and p["timeout-minutes"] <= 15
+               for p in (captura, novedades))
+    assert "crudos_carpeta.py subir --crudo datos/crudo --carpeta mi_delitos" in subida["run"]

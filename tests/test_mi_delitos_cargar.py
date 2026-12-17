@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import re
 import shutil
 from pathlib import Path
 
@@ -226,8 +227,27 @@ def test_conservar_otras_geografias():
     assert list(tp.conservar_otras_geografias(nuevos, None).id) == ["INE-2023/pais/UY"]
 
 
-def test_registro_con_script_y_carpeta_sin_cargar_todavia():
+def test_ac_c23_un_anio_nuevo_completo_entra_solo_y_el_reporte_lo_dice(entorno, capsys):
+    """F5.8 (#312): el archivo siguiente trae 2026 completo; nadie toca nada y el reporte dice qué año se agregó."""
+    crudo, salida = entorno
+    assert correr(crudo, salida) == 0
+    assert "Años agregados en esta carga: ninguno." in (salida / "reporte_validacion.md").read_text(encoding="utf-8")
+    texto = (FIX / "homicidios_dolosos_consumados.csv").read_text(encoding="utf-8")
+    fila = next(x for x in texto.splitlines() if '.2025",2025,' in x)
+    capturar(crudo, HOM, FIX / "homicidios_dolosos_consumados.csv", "2027-01-15T10:00:00",
+             texto.rstrip("\n") + "\n" + re.sub(r'"\d\d\.\d\d\.2025",2025,', '"30.12.2026",2026,', fila) + "\n")
+    capsys.readouterr()
+    assert correr(crudo, salida) == 0
+    r = json.loads(capsys.readouterr().out.strip().splitlines()[-1])
+    assert r["anios_agregados"] == {"2026": ["crim_homicidios"]}
+    o, _ = obs_mi(salida)
+    assert o[o.indicador == "crim_homicidios"].periodo.max() == "2026" and o[o.indicador == "crim_hurtos"].periodo.max() == "2025"
+    reporte = (salida / "reporte_validacion.md").read_text(encoding="utf-8")
+    assert "Años agregados en esta carga: 2026 (crim_homicidios)." in reporte
+
+
+def test_registro_se_carga_en_preparacion():
     r = yaml.safe_load((RAIZ / "fuentes" / "mi_delitos.yml").read_text(encoding="utf-8"))
     assert r["script"] == "pipeline/mi_delitos_cargar.py" and r["carpeta_original"] == "mi_delitos"
-    assert not r.get("cargar") and r["estado"] == "en preparación"  # como mi_seccionales (#320)
+    assert r["cargar"] is True and r["estado"] == "en preparación"  # F5.8 (#312)
     assert "seccional_policial" in r["niveles_publicados"]

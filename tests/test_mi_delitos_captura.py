@@ -172,3 +172,32 @@ def test_a_b_a_b_la_captura_anterior_vuelve_a_ser_vigente_sin_copias_ni_ids_repe
     assert len(caps) == 2 and len({c["id"] for c in caps}) == 2
     assert [c["vigente"] for c in caps] == [False, True] and caps[1]["sha256_original"] == sha(b)
     assert len(list((tmp_path / "mi_delitos").glob("homicidios*"))) == 2
+
+
+# F5.8 (#312, AC-C23)
+def test_ac_c23_solo_baja_si_cambio_metadata_modified(tmp_path):
+    def con(modificado, archivos=ARCHIVOS):
+        return lambda ds: {**ckan(archivos)(ds), "metadata_modified": modificado}
+
+    def corrida(paquete, contenidos):
+        pedidos = []
+        return cap.capturar(tmp_path, [HOMICIDIOS, OTROS], paquete, descargas(contenidos, pedidos)), len(pedidos)
+
+    def anotado():
+        return json.loads((tmp_path / "mi_delitos" / "capturas.json").read_text())["datasets"]
+
+    datos = {"homicidios_dolosos_consumados.csv": CSV_HOM, "otros-delitos-2.csv": CSV_OTROS}
+    # una corrida con un error no anota el dataset: la siguiente lo intenta de nuevo
+    r, n = corrida(con("2026-10-20"), {**datos, "otros-delitos-2.csv": TimeoutError("sin respuesta")})
+    assert (r.nuevas, len(r.errores), n) == (1, 1, 2) and anotado() == {}
+    r, n = corrida(con("2026-10-20"), datos)
+    assert (r.nuevas, r.sin_cambios, n) == (1, 1, 2) and anotado() == {DS: "2026-10-20"}
+    # el mismo metadata_modified: no se baja nada
+    r, n = corrida(con("2026-10-20"), {})
+    assert (r.nuevas, r.sin_cambios, r.sin_bajar, r.errores, n) == (0, 0, 2, [], 0)
+    # cambió: se baja; lo que es igual no es otra captura
+    r, n = corrida(con("2027-01-15"), {**datos, "otros-delitos-2.csv": CSV_OTROS + b"2;HURTO\n"})
+    assert (r.nuevas, r.sin_cambios, n) == (1, 1, 2) and anotado() == {DS: "2027-01-15"}
+    # sin metadata_modified en la respuesta, se baja como siempre
+    r, n = corrida(ckan(ARCHIVOS), {**datos, "otros-delitos-2.csv": CSV_OTROS + b"2;HURTO\n"})
+    assert (r.sin_cambios, n) == (2, 2)
