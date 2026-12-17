@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cambioDelito, delitosDeFicha, homicidiosEnCarceles, notasDeSeguridad, textoDelito } from './seguridad.ts';
+import { cambioDelito, delitosDeFicha, hastaElAnio, homicidiosEnCarceles, notasDeSeguridad, textoDelito } from './seguridad.ts';
 
 const ind = (codigo: string, nombre: string, unidad: string) => [codigo, { codigo, nombre, unidad, tema: 'Seguridad' }];
 const obs = (indicador: string, periodo: string, valor: number | null, es_estimado = false) => ({ indicador, periodo, valor, es_estimado });
@@ -53,15 +53,26 @@ describe('F5.10b (#415): la sección Seguridad', () => {
 		expect(textoDelito(undefined, 'tasa')).toBe('—');
 	});
 
+	it('la tabla no mezcla años: un delito sin el último año queda sin valor', () => {
+		const p = [{ anio: '2023', valor: 1, estimado: false }, { anio: '2024', valor: 2, estimado: false }];
+		expect(hastaElAnio(p, '2025')).toEqual([]);
+		expect(hastaElAnio(p, '2024')).toEqual(p);
+	});
+
 	it('AC-C26: las notas de cada nivel', () => {
 		const ds = delitosDeFicha(FICHA);
 		const sec = notasDeSeguridad('seccional_policial', ds).join(' ');
 		expect(sec).toContain('Las denuncias incluyen tentativas');
 		expect(sec).toContain('calculado por el observatorio con población INE Censo 2023, estimada para la seccional');
 		expect(sec).toContain('Las tasas pueden diferir de las del Ministerio del Interior (que usa otra estimación de población).');
-		expect(sec).toContain('algunas se suprimieron');
+		// los años viejos están como los registró el MI: la nota no puede decir que la serie es comparable
+		expect(sec).toContain('Cada hecho se cuenta en la seccional que registró el Ministerio del Interior en su momento');
+		expect(sec).toContain('un salto en la serie puede deberse a un cambio de límites');
+		expect(sec).toContain('seccionales que se suprimieron están solo en los datos del departamento');
+		expect(sec).toContain('la que vive dentro de los límites actuales');
+		expect(sec).toContain('el total del país incluye las víctimas en cárceles');
 		const depto = notasDeSeguridad('departamento', [{ ...ds[1], tasa: [{ anio: '2025', valor: 1, estimado: false }] }]).join(' ');
-		expect(depto).toContain('con población INE proyección (revisión 2025).');
+		expect(depto).toContain('con población INE estimaciones y proyecciones (revisión 2025).');
 		expect(depto).not.toContain('suprimieron');
 		expect(depto).toContain('corregir también los años anteriores');
 		expect(notasDeSeguridad('barrio_mvd', ds).join(' ')).toContain('no publica los homicidios por barrio');

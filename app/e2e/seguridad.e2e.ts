@@ -161,6 +161,14 @@ const ANIOS = Array.from({ length: 13 }, (_, i) => 2013 + i);
 const serieDe = (indicador: string, valor: (anio: number) => number, es_estimado = false) =>
 	ANIOS.map((a) => ({ indicador, periodo: `${a}`, periodo_inicio: `${a}-01-01`, periodo_fin: `${a}-12-31`, tipo_periodo: 'anio', valor: valor(a), es_estimado, captura_id: CAPTURA }));
 
+const SIN_FECHAS =
+	/trimestre|semestre|\b(mes(es)?|horas?|enero|febrero|marzo|abril|mayo|junio|julio|agosto|setiembre|septiembre|octubre|noviembre|diciembre|lunes|martes|miércoles|jueves|viernes|sábado|domingo)\b/i;
+const SERIES_PAIS = [
+	...serieDe('crim_homicidios', () => 376), ...serieDe('crim_homicidios_tasa', (a) => (a === 2025 ? 10.8 : 11.5)),
+	...serieDe('crim_hurtos', () => 102841), ...serieDe('crim_hurtos_tasa', () => 2950.2),
+	...serieDe('crim_homicidios_carceles', (a) => (a === 2025 ? 17 : 16))
+];
+
 async function abrirFicha(page: Page, ruta: string, observaciones: object[], mas: object = {}) {
 	const con = (obs: object[], extra: object = {}) => async (route: Route) => {
 		const origen = route.request().url().replace('seccional_policial/0701', 'seccion/0701');
@@ -172,7 +180,7 @@ async function abrirFicha(page: Page, ruta: string, observaciones: object[], mas
 			json: { ...f, ...extra, observaciones: [...f.observaciones, ...obs], indicadores: { ...f.indicadores, ...d.indicadores }, capturas: { ...f.capturas, ...d.capturas }, fuentes: { ...f.fuentes, ...d.fuentes } }
 		});
 	};
-	await page.route('**/datos-web/fichas/pais/UY.json', con([...serieDe('crim_homicidios', () => 376), ...serieDe('crim_homicidios_tasa', () => 10.8)]));
+	await page.route('**/datos-web/fichas/pais/UY.json', con(SERIES_PAIS));
 	await page.route(`**/datos-web/fichas/${ruta}.json`, con(observaciones, mas));
 	await page.goto('fichas');
 	await page.evaluate((destino) => {
@@ -195,7 +203,7 @@ test('AC-C25 y AC-C26: la ficha de un departamento muestra un delito a la vez de
 	await expect(s.locator('.resumen .titulo')).toHaveText(`${DELITOS[2].nombre} (víctimas) · 2025`);
 	await expect(s.locator('.resumen .valor')).toHaveText(/^3,8\s*por 100\.000 habitantes\s*▼\s*3,9 menos que en 2024\s*País: 10,8\s*calculado\s*$/);
 	const grafico = s.locator('figure svg');
-	await expect(grafico).toHaveAttribute('aria-label', /2013: 7,7 por 100\.000 habitantes; .*2025: 3,8 .*Total del país: 2013: 10,8/);
+	await expect(grafico).toHaveAttribute('aria-label', /2013: 7,7 por 100\.000 habitantes; .*2025: 3,8 .*Total del país: 2013: 11,5/);
 	const filas = s.locator('tbody tr');
 	await expect(filas).toHaveText([/\(víctimas\)\s*▼\s*1 menos que en 2024\s*1\s*3,8$/, /Hurtos.*\s*▲\s*1 más que en 2024\s*345\s*1\.327,6$/]);
 	await s.getByLabel('Delito', { exact: true }).selectOption('crim_hurtos');
@@ -206,7 +214,7 @@ test('AC-C25 y AC-C26: la ficha de un departamento muestra un delito a la vez de
 	await expect(s).toContainText('Las tasas pueden diferir de las del Ministerio del Interior (que usa otra estimación de población)');
 	await expect(s.getByText('Fuente: Ministerio del Interior (AECA), datos abiertos · agregado por el observatorio')).toHaveCount(1);
 	// AC-C28: solo años
-	await expect(s).not.toContainText(/trimestre|enero|lunes|\bhora/i);
+	await expect(s).not.toContainText(SIN_FECHAS);
 	// nada desborda (R4)
 	expect(await s.evaluate((e) => [e, ...e.querySelectorAll('table, figure, .resumen')].filter((x) => x.scrollWidth > x.clientWidth + 1).length)).toBe(0);
 	expect((await new AxeBuilder({ page }).include('#seguridad').analyze()).violations).toEqual([]);
@@ -220,7 +228,42 @@ test('AC-C25: la ficha de una seccional enlaza a su departamento; sin tasa, mues
 	await expect(s).toContainText('Ningún caso registrado desde 2013.');
 	await expect(s.locator('figure')).toHaveCount(0);
 	await expect(s).toContainText('Sin tasa: el territorio tiene menos de 1.000 habitantes.');
-	await expect(s).toContainText('algunas se suprimieron');
+	await expect(s).toContainText('seccionales que se suprimieron están solo en los datos del departamento');
 	await s.getByLabel('Delito', { exact: true }).selectOption('crim_hurtos');
 	await expect(s.locator('figure svg')).toBeVisible();
+});
+
+test('AC-C25: la ficha del país no se compara consigo misma y la de un barrio no tiene homicidios', async ({ page }) => {
+	const pais = await abrirFicha(page, 'pais/UY', SERIES_PAIS);
+	await expect(pais.locator('.resumen .valor')).toHaveText(/^10,8\s*por 100\.000 habitantes\s*▼\s*0,7 menos que en 2024\s*calculado\s*$/);
+	await expect(pais.locator('figure svg')).not.toHaveAttribute('aria-label', /Total del país/);
+	// #416: las cárceles van en una línea aparte, no como otro delito
+	await expect(pais.locator('.carceles')).toHaveText(/^Homicidios en cárceles, 2025:\s*17 víctimas\s*\(1 más que en 2024\)\. Están en el total del país y en el de ningún departamento\.$/);
+	await expect(pais.locator('tbody')).not.toContainText(/cárceles/i);
+
+	const { codigo } = indice.find((t) => t.nivel === 'barrio_mvd')!;
+	const barrio = await abrirFicha(page, `barrio_mvd/${codigo}`, [...serieDe('crim_hurtos', () => 438), ...serieDe('crim_hurtos_tasa', () => 3145.6)]);
+	await expect(barrio.getByLabel('Delito', { exact: true }).locator('option')).toHaveCount(1);
+	await expect(barrio.locator('.resumen .valor')).toContainText('País: 2.950,2');
+	await expect(barrio).toContainText('no publica los homicidios por barrio');
+	await expect(barrio.locator('.carceles')).toHaveCount(0);
+	await expect(barrio).toContainText('población INE Censo 2023.');
+});
+
+test('AC-C26: una tasa de seccional dice «estimado», y el país se compara en el mismo año', async ({ page }) => {
+	const hasta2024 = (o: { periodo: string }) => o.periodo <= '2024';
+	const s = await abrirFicha(
+		page,
+		'seccional_policial/0701',
+		[
+			...serieDe('crim_homicidios', () => 1).filter(hasta2024),
+			...serieDe('crim_homicidios_tasa', () => 5, true).filter(hasta2024),
+			...serieDe('crim_hurtos', () => 3)
+		],
+		{ ...SEC, contenidos: {}, relaciones: [] }
+	);
+	await expect(s.locator('.resumen .valor')).toHaveText(/País: 11,5\s*calculado · estimado\s*$/);
+	// la tabla es de 2025: homicidios no llega a ese año
+	await expect(s.locator('caption')).toHaveText('Todos los delitos, 2025');
+	await expect(s.locator('tbody tr').first()).toHaveText(/sin dato de 2025\s*—\s*—\s*$/);
 });

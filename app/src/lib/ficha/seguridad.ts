@@ -60,6 +60,12 @@ export function cambioDelito(puntos: PuntoDelito[], medida: Medida): { flecha: s
 	return { flecha: d > 0 ? '▲' : '▼', texto: `${textoDelito(Math.abs(d), medida)} ${d > 0 ? 'más' : 'menos'} que en ${anterior.anio}` };
 }
 
+/** Los puntos hasta `anio`, o ninguno si la serie no llega a ese año: la tabla no mezcla años (cada archivo del MI trae los suyos). */
+export const hastaElAnio = (puntos: PuntoDelito[], anio: string): PuntoDelito[] => {
+	const hasta = puntos.filter((p) => p.anio <= anio);
+	return hasta.at(-1)?.anio === anio ? hasta : [];
+};
+
 /** AC-C26: las notas de la sección, en el orden en que se leen. */
 export function notasDeSeguridad(nivel: string, delitos: Delito[]): string[] {
 	const conTasa = delitos.some((d) => d.tasa.length);
@@ -68,10 +74,17 @@ export function notasDeSeguridad(nivel: string, delitos: Delito[]): string[] {
 	return [
 		'Son hechos denunciados o registrados, no todos los ocurridos. Las denuncias incluyen tentativas.',
 		conTasa
-			? `Tasas: calculado por el observatorio con población INE ${chico ? 'Censo 2023' : 'proyección (revisión 2025)'}${estimada ? ', estimada para la seccional' : ''}. Las tasas pueden diferir de las del Ministerio del Interior (que usa otra estimación de población).`
+			? `Tasas: calculado por el observatorio con población INE ${chico ? 'Censo 2023' : 'estimaciones y proyecciones (revisión 2025)'}${estimada ? ', estimada para la seccional' : ''}. Las tasas pueden diferir de las del Ministerio del Interior (que usa otra estimación de población).`
 			: 'Sin tasa: el territorio tiene menos de 1.000 habitantes.',
 		...(nivel === 'seccional_policial'
-			? ['Los límites de las seccionales cambian con el tiempo y algunas se suprimieron: la serie usa los límites y los nombres actuales del Ministerio del Interior.']
+			? [
+					'Cada hecho se cuenta en la seccional que registró el Ministerio del Interior en su momento. Los límites de las seccionales cambian con el tiempo, así que un salto en la serie puede deberse a un cambio de límites o a una seccional nueva.',
+					'Los hechos de las seccionales que se suprimieron están solo en los datos del departamento.',
+					...(conTasa ? ['La población de las tasas es, para todos los años, la que vive dentro de los límites actuales.'] : [])
+				]
+			: []),
+		...(nivel === 'departamento' || nivel === 'seccional_policial'
+			? ['En homicidios, el total del país incluye las víctimas en cárceles; los departamentos y las seccionales, no.']
 			: []),
 		...(nivel === 'barrio_mvd' ? ['El Ministerio del Interior no publica los homicidios por barrio.'] : []),
 		'Cada actualización del Ministerio del Interior puede corregir también los años anteriores.'
