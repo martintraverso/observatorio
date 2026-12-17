@@ -909,8 +909,7 @@ test('#361: al llegar la educación, la sección no crece ni corre lo que está 
 		await espera;
 		await route.fulfill({ json: EDUCACION });
 	});
-	await page.goto('fichas');
-	await page.getByRole('link', { name: 'Flores' }).first().click();
+	await irAFlores(page);
 	const s = page.locator('#educacion');
 	await s.scrollIntoViewIfNeeded();
 	await expect(s.getByText('Cargando…')).toBeVisible();

@@ -328,7 +328,7 @@
 	<section
 		id={s.id}
 		class="tarjeta seccion"
-		class:reserva={s.id === 'educacion' && !!data.ficha.educacion && !errorEdu && eduUsada !== data.ficha.id}
+		class:reserva={s.id === 'educacion' && !!data.ficha.educacion && !errorEdu && (pendienteEdu || eduUsada !== data.ficha.id)}
 		aria-labelledby="titulo-{s.id}"
 		use:alVer={s.id === 'educacion' ? data.ficha.id : ''}
 		onchange={() => s.id === 'educacion' && (eduUsada = data.ficha.id)}
