@@ -175,7 +175,7 @@ Messages (M10, AC-V22): three styles used consistently — **info** (blue: expla
 
 The "Nivel más detallado" of a source (in `/fuentes`) names the finest nationwide level and, if finer, the Montevideo-only one ("Departamento · Municipio (solo Montevideo)").
 
-Visual regression (AC-V31): Playwright screenshot baselines of the main pages at 1440, 1024, 768 and 390 px, taken on the CI runner with the fixture; updated only in PRs labelled `visual`. Since M12 (AC-V53) also the map with Educación and a department selected, and the Educación section of the Flores ficha; the CI fixture has no MEC data, so those captures add the education map indicators and values (`app/e2e/fixtures/mapa-educacion.json`, from the full data) and Flores' education (`ficha-educacion-flores.json`) in the test.
+Visual regression (AC-V31): Playwright screenshot baselines of the main pages at 1440, 1024, 768 and 390 px, taken on the CI runner with the fixture; updated only in PRs labelled `visual`. Since M12 (AC-V53) also the map with Educación and a department selected, and the Educación section of the Flores and country fichas; the CI fixture has no MEC data, so those captures add the education map indicators and values (`app/e2e/fixtures/mapa-educacion.json`, from the full data) and the education of Flores and the country (`ficha-educacion-flores.json`, `ficha-educacion-pais.json`) in the test.
  
 ## 9. Known sources (see `fuentes/` and project notes)
  
