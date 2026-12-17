@@ -98,6 +98,15 @@ def revisiones(antes: pd.DataFrame | None, ahora_: pd.DataFrame) -> pd.DataFrame
         ["indicador", "periodo"]).reset_index(drop=True)
 
 
+def tasas_que_entran_y_salen(antes: pd.DataFrame | None, ahora_: pd.DataFrame) -> tuple[int, int]:
+    """Cuántas tasas aparecen y cuántas dejan de calcularse (p. ej. una población que cruza los 1.000 habitantes)."""
+    if antes is None or antes.empty:
+        return 0, 0
+    claves = [set(d[d.indicador.str.endswith("_tasa")][CLAVE].itertuples(index=False, name=None))
+              for d in (antes, ahora_)]
+    return len(claves[1] - claves[0]), len(claves[0] - claves[1])
+
+
 def publicar(salida: Path, fuentes: dict, obs: pd.DataFrame, capturas: list[dict]) -> None:
     """Escribe la carpeta de la fuente y arma las tablas compartidas; si no encajan, deja la carpeta como estaba."""
     d = carpeta_fuente(salida, FUENTE_ID)
@@ -169,12 +178,15 @@ def cargar(crudo: Path, salida: Path, fuentes: dict, forzar: bool = False) -> di
                               else fecha_prev.get(c["id"], hoy), url=c["url"], descargado=c.get("descargado"),
                               vigente=c["vigente"]) for c in registro]
     cambios = revisiones(obs_prev, obs)
+    entran, salen = tasas_que_entran_y_salen(obs_prev, obs)
     publicar(salida, fuentes, obs, capturas)
     return {**resumen, "resultado": "reprocesado" if forzar or mismos else "nuevo", "observaciones": len(obs),
             "valores_revisados": int(cambios.cambiaron.sum()) if not cambios.empty else 0,
             "_procesadas": [c for c in capturas if c["id"] in procesadas], "_elegidas": elegidas, "_anios": anios,
             "_cambios": cambios, "_primera": obs_prev is None or obs_prev.empty, "_advertencias": advertencias,
-            "_sin_seccional": sin_secc, "_sin_barrio": sin_barrio, "_tasas": len(calculadas), "_sin_tasa": sin_tasa}
+            "_sin_seccional": sin_secc, "_sin_barrio": sin_barrio, "_tasas": len(calculadas), "_sin_tasa": sin_tasa,
+            "_tasas_entran": entran, "_tasas_salen": salen,
+            "_detalle": "" if forzar or not mismos else "mismas capturas: cambió la población de las tasas"}
 
 
 def _num(v: float, decimales: int = 0) -> str:
@@ -191,7 +203,7 @@ def seccion_reporte(r: dict) -> list[str]:
     if r["_primera"]:
         lineas.append("Primera carga: no hay valores anteriores con qué comparar.")
     elif cambios.empty:
-        lineas.append("Ningún valor publicado cambió.")
+        lineas.append("Ningún valor ya publicado cambió.")
     else:
         lineas += ["| Indicador | Año | Valores que cambiaron | Cambio más grande |", "|---|---|---|---|"]
         dec = {tasas.codigo_tasa(c): 1 for c in INDICADORES}  # las tasas, con un decimal
@@ -199,6 +211,9 @@ def seccion_reporte(r: dict) -> list[str]:
                    f"{_num(f.antes, dec.get(f.indicador, 0))} → {_num(f.ahora, dec.get(f.indicador, 0))} |"
                    for f in cambios.itertuples()]
     lineas += ["", "### Tasas por 100.000 habitantes", "", f"{_num(r['_tasas'])} tasas calculadas."]
+    if r["_tasas_entran"] or r["_tasas_salen"]:
+        lineas.append(f"Respecto de lo publicado: {_num(r['_tasas_entran'])} tasas nuevas y {_num(r['_tasas_salen'])} "
+                      "que ya no se calculan.")
     if r["_sin_tasa"]:
         lineas += ["", f"Sin tasa, con menos de {_num(tasas.POBLACION_MINIMA)} habitantes: " + "; ".join(
             f"{t} ({_num(p)})" for t, p in sorted(r["_sin_tasa"].items())) + "."]
@@ -245,10 +260,10 @@ def main(argv=None) -> int:
     if r["resultado"] == "sin cambios":
         for c in vigentes(crudo).values():
             historial.agregar(nueva_captura(FUENTE_ID, c["archivo"], c["sha256"], ahora()), "sin cambios",
-                              "mismas capturas y seccionales que lo publicado")
+                              "mismas capturas, seccionales y población que lo publicado")
     else:
         for c in r["_procesadas"]:
-            historial.agregar({**c, "fecha_proceso": ahora()}, r["resultado"])
+            historial.agregar({**c, "fecha_proceso": ahora()}, r["resultado"], r["_detalle"])
         escribir_reporte(args.salida, seccion_reporte(r))
     print(json.dumps({k: v for k, v in r.items() if not k.startswith("_")}, ensure_ascii=False, default=str))
     return 0

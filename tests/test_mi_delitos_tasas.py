@@ -11,6 +11,8 @@ from conftest import MODO
 from mi_delitos import INDICADORES
 from test_mi_delitos_cargar import POBLACION, censo, correr, entorno, obs_mi, valor  # noqa: F401
 
+from comun.capturas import Historial
+
 PAIS, MVD = "INE-2023/pais/UY", "INE-2023/departamento/01"
 SECC = "MI-2025/seccional_policial/"
 
@@ -135,6 +137,7 @@ def test_una_poblacion_revisada_vuelve_a_calcular_las_tasas(entorno, capsys):  #
     capsys.readouterr()
     assert correr(crudo, salida) == 0
     assert json.loads(capsys.readouterr().out.strip().splitlines()[-1])["resultado"] == "reprocesado"
+    assert "cambió la población" in Historial(salida).ultima_procesada("mi_delitos")["detalle"]
     ahora, _ = obs_mi(salida)
     assert valor(ahora, "crim_homicidios_tasa", PAIS, 2025) == pytest.approx(
         valor(antes, "crim_homicidios_tasa", PAIS, 2025) / 2)
@@ -152,6 +155,14 @@ def test_sin_la_poblacion_frena(entorno, falta):  # noqa: F811
         o[o.indicador != falta].to_parquet(salida / "observaciones.parquet", index=False)
     with pytest.raises(mt.ErrorTasas, match="población"):
         mt.poblacion(salida)
+
+
+def test_el_reporte_cuenta_las_tasas_que_entran_y_salen():
+    clave = ["indicador", "territorio_id", "periodo"]
+    antes = pd.DataFrame([["a", "t1", "2013"], ["a_tasa", "t1", "2013"]], columns=clave)
+    ahora = pd.DataFrame([["a", "t1", "2013"], ["a_tasa", "t2", "2013"], ["a_tasa", "t3", "2013"]], columns=clave)
+    assert mc.tasas_que_entran_y_salen(antes, ahora) == (2, 1)
+    assert mc.tasas_que_entran_y_salen(None, ahora) == (0, 0)
 
 
 def test_una_tasa_que_no_cambia_no_es_una_revision():
