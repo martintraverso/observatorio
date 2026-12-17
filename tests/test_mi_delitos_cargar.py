@@ -230,3 +230,24 @@ def test_registro_con_script_y_carpeta_sin_cargar_todavia():
     assert r["script"] == "pipeline/mi_delitos_cargar.py" and r["carpeta_original"] == "mi_delitos"
     assert not r.get("cargar") and r["estado"] == "en preparación"  # como mi_seccionales (#320)
     assert "seccional_policial" in r["niveles_publicados"]
+
+
+def test_ac_c29_el_csv_trae_los_delitos_con_periodo_unidad_y_marcas(entorno):
+    """AC-C29 (#414): en `observaciones.csv`, las cantidades y las tasas con su tipo de período, unidad y marcas."""
+    from web import csv_observaciones
+
+    crudo, salida = entorno
+    assert correr(crudo, salida) == 0
+    tablas = {n: pd.read_parquet(salida / f"{n}.parquet")
+              for n in ("territorios", "observaciones", "indicadores", "capturas", "fuentes")}
+    csv = csv_observaciones(tablas["territorios"], tablas["observaciones"], tablas["indicadores"], tablas["capturas"],
+                            tablas["fuentes"])
+    crim = csv[csv.indicador.str.startswith("crim_")]
+    tasas = crim.indicador.str.endswith("_tasa")
+    assert set(crim.tipo_periodo) == {"anio"} and (crim.periodo_inicio.str[5:] == "01-01").all()
+    assert set(crim[tasas].unidad) == {"por 100.000 habitantes"} and set(crim[tasas].es_derivado) == {"true"}
+    assert set(crim[~tasas].unidad) == {"víctimas", "denuncias"} and set(crim[~tasas].es_derivado) == {"false"}
+    # D4: solo las tasas de una seccional son estimadas (su población se estima por superposición de segmentos)
+    assert set(crim[~tasas].es_estimado) == {"false"}
+    assert (crim[tasas].es_estimado == (crim[tasas].nivel == "seccional_policial").map({True: "true", False: "false"})).all()
+    assert crim.fuente.str.startswith("Ministerio del Interior").all() and (crim.sha256.str.len() == 64).all()

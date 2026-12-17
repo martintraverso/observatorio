@@ -1,9 +1,11 @@
 // Tema Seguridad en el mapa (F5.9, #313). La fuente del MI todavía está «en preparación» y el fixture no la trae: se suman
 // dos delitos con su tasa y su cantidad, con la forma que publica web.py, en Flores y en una seccional de Flores.
+import { readFileSync } from 'node:fs';
 import { stringify, unflatten } from 'devalue';
 import { expect, test, type Page } from './base';
 import { abrirOpciones } from './visual/ayudas';
 
+const indice = JSON.parse(readFileSync('build/datos-web/territorios_index.json', 'utf-8')) as { nivel: string; codigo: string; depto: string }[];
 const NIVELES = ['departamento', 'seccional_policial'];
 const delito = (codigo: string, corto: string, unidad: string, niveles: string[], familia?: string) => ({
 	codigo, nombre: corto, nombre_corto: corto, unidad, tema: 'Seguridad', grupo: '', fuente_id: 'mi_delitos', mapa: true,
@@ -114,4 +116,40 @@ test('AC-C15: una seccional sin tasa muestra la cantidad y dice por qué', async
 	await expect(panel(page).locator('.mas li')).toHaveText([/Homicidios: cantidad\s*0 víctimas$/]);
 	const leyenda = page.getByRole('region', { name: 'Leyenda' }).locator('visible=true');
 	await expect(leyenda).toContainText('Sin tasa: menos de 1.000 habitantes');
+});
+
+// #414: los niveles sin datos propios de delitos
+for (const [nivel, depto, nombre] of [['seccion', '07', 'Flores'], ['segmento', '07', 'Flores'], ['localidad', '07', 'Flores'], ['ccz_mvd', '01', 'Montevideo']])
+	test(`AC-C27 y AC-C32: la ficha de ${nivel} dice dónde hay datos de Seguridad y no lista delitos del departamento`, async ({ page }) => {
+		await page.route(`**/datos-web/fichas/${nivel}/*.json`, async (route) => {
+			const r = await route.fetch();
+			const f = await r.json();
+			const delitos = { crim_hurtos: { '2023': 353, '2025': 300 }, crim_hurtos_tasa: { '2023': 1343.7, '2025': 1141.9 } };
+			const padres = f.padres.map((p: { nivel: string; valores: object }) => (p.nivel === 'departamento' ? { ...p, valores: { ...p.valores, ...delitos } } : p));
+			await route.fulfill({ response: r, json: { ...f, padres, indicadores: { ...f.indicadores, ...ficha({}).indicadores } } });
+		});
+		// el enlace a la ficha se abre dentro de la app: la página ya armada no pasa por la ruta de arriba
+		const { codigo } = indice.find((t) => t.nivel === nivel && t.depto === depto)!;
+		await page.goto('fichas');
+		await page.evaluate((destino) => {
+			const a = document.createElement('a');
+			a.href = destino;
+			document.body.append(a);
+			a.click();
+		}, new URL(`./territorio/${nivel}/${codigo}`, page.url()).href);
+		const aviso = page.locator('#seguridad .en-padre');
+		await expect(aviso).toHaveText(`Seguridad: datos por departamento, seccional policial y barrio → ver ${nombre}`);
+		await expect(aviso.getByRole('link')).toHaveAttribute('href', new RegExp(`territorio/departamento/${depto}#seguridad$`));
+		await expect(page.locator('#contienen')).toContainText(/Personas \(2023\)\s*[\d.]+ personas/);
+		await expect(page.locator('#contienen')).not.toContainText(/hurtos/i);
+	});
+
+test('sin datos de delitos, la ficha no ofrece la sección Seguridad', async ({ page }) => {
+	const { codigo } = indice.find((t) => t.nivel === 'segmento' && t.depto === '07')!;
+	const f = JSON.parse(readFileSync(`build/datos-web/fichas/segmento/${codigo}.json`, 'utf-8'));
+	test.skip(Object.keys(f.indicadores).some((i) => i.startsWith('crim_')), 'el build trae los delitos');
+	await page.goto(`territorio/segmento/${codigo}`);
+	await expect(page.locator('#educacion')).toBeVisible();
+	await expect(page.locator('#seguridad')).toHaveCount(0);
+	await expect(page.getByRole('navigation', { name: 'Secciones de la ficha' })).not.toContainText('Seguridad');
 });

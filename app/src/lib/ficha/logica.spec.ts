@@ -37,7 +37,9 @@ import {
 	puntosSerie,
 	SECCIONES_FICHA,
 	separarSeries,
-	textoEnPadre
+	seccionesDeFicha,
+	textoEnPadre,
+	valoresDelCenso
 } from './logica';
 
 const obs = (indicador: string, valor: number) => ({
@@ -256,6 +258,29 @@ describe('datosEnRegion (AC-I22)', () => {
 		} as never;
 		expect(datosEnRegion(f, ['Educación'])?.temas).toEqual(['Educación']);
 		expect(datosEnRegion({ ...(f as object), educacion: true } as never, ['Educación'])).toBeNull();
+	});
+});
+
+describe('Seguridad en los otros niveles (#414)', () => {
+	const CENSO = 'ine_unidades_geoestadisticas_2023';
+	const indicadores = {
+		pob_total: { codigo: 'pob_total', tema: 'Población', fuente_id: CENSO },
+		ing_pc: { codigo: 'ing_pc', tema: 'Ingresos', fuente_id: 'ine_ech_ingresos_series' },
+		crim_hurtos: { codigo: 'crim_hurtos', tema: 'Seguridad', fuente_id: 'mi_delitos' }
+	} as never;
+	const padre = (valores: object) => ({ nivel: 'departamento', codigo: '07', nombre: 'Flores', valores }) as never;
+	const ids = (f: object) => seccionesDeFicha({ indicadores, observaciones: [], padres: [], ...f } as never).map((s) => s.id);
+
+	it('la sección va solo si hay datos de delitos en la ficha o en un nivel que la contiene', () => {
+		expect(ids({ padres: [padre({ pob_total: { '2023': 1 } })] })).toEqual(['poblacion', 'vivienda', 'trabajo', 'educacion']);
+		expect(ids({ padres: [padre({ crim_hurtos: { '2025': 1 } })] })).toContain('seguridad');
+		expect(ids({ observaciones: [{ indicador: 'crim_hurtos', periodo: '2025' }] })).toContain('seguridad');
+	});
+
+	it('AC-C32: de los niveles que la contienen, solo los valores del Censo', () => {
+		const valores = { pob_total: { '2023': 26271 }, ing_pc: { '2023': 40000 }, crim_hurtos: { '2023': 353, '2025': 300 } };
+		expect(valoresDelCenso(padre(valores), indicadores)).toEqual([['pob_total', 26271]]);
+		expect(valoresDelCenso(padre({ pob_total: { '2011': 25050 } }), indicadores)).toEqual([]);
 	});
 });
 
@@ -521,6 +546,10 @@ describe('F4.7b1: educación en la ficha (AC-E27, AC-E28, AC-E29)', () => {
 	it('AC-E28: las fichas más chicas dicen «Educación: datos por departamento»', () => {
 		expect(textoEnPadre(['Educación'], 'departamento')).toBe('Educación: datos por departamento');
 		expect(textoEnPadre(['Trabajo'], 'departamento')).toBe('Trabajo: se publica por departamento');
+	});
+
+	it('AC-C27: Seguridad dice los tres niveles donde hay datos', () => {
+		expect(textoEnPadre(['Seguridad'], 'departamento')).toBe('Seguridad: datos por departamento, seccional policial y barrio');
 	});
 });
 
