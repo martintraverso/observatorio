@@ -29,6 +29,9 @@ REGLAS = """# Reglas de los datos del Observatorio Uruguay
 4. **Si un indicador no existe en un nivel, se dice** y se ofrece el nivel más cercano que lo tiene; nunca se inventa
    ni se sustituye en silencio.
 
+Los límites y los códigos de los territorios son del INE (Censo 2023), salvo los de las **seccionales policiales**, que
+son del Ministerio del Interior (MI): sus ids empiezan con `MI-2025/` y su código no es un código INE.
+
 Solo se muestran las fuentes activas: las que están «en preparación» quedan en el release pero no se publican.
 
 ## Glosario
@@ -38,7 +41,10 @@ Solo se muestran las fuentes activas: las que están «en preparación» quedan 
   `etiqueta_calculo`, y cada valor con su margen de error al 95 % (`margen_error_95`) y su método. Al citarlo, decí
   que lo calculó el observatorio y da el margen; para País, Montevideo y el Interior, la referencia es la cifra del INE.
 - **Período**: el año, el trimestre o el trimestre móvil al que se refiere el valor; en el Censo, 2023.
-- **Nivel**: país, región, departamento, municipio, sección, barrio, segmento, localidad…
+- **Nivel**: país, región, departamento, municipio, seccional policial, sección, barrio, segmento, localidad…
+- **Se superpone** (`seccionales_que_se_superponen`): la seccional policial comparte una parte del área de una sección,
+  un segmento o un barrio, pero no lo contiene. El porcentaje es de área, no de población ni de delitos: no sirve para
+  sumar ni repartir valores.
 """
 
 
@@ -55,7 +61,8 @@ def instrucciones(con: duckdb.DuckDBPyConnection, base: Base) -> str:
     fuentes, anios, niveles = _resumen(con)
     return "\n".join([
         f"Datos públicos de Uruguay del Observatorio Uruguay (release {base.release}), {anios}: {'; '.join(fuentes)}.",
-        f"Niveles: {', '.join(niveles)}. Usá solo las herramientas; no hay SQL.",
+        f"Niveles: {', '.join(niveles)}. Los límites y códigos son del INE, salvo los de las seccionales "
+        "policiales, del Ministerio del Interior (MI). Usá solo las herramientas; no hay SQL.",
         "Reglas (no negociables):",
         "1. Cada valor está al nivel en que lo publica la fuente: nunca sumes territorios para armar un nivel superior.",
         "2. Un valor repartido hacia abajo es una estimación (es_estimado) y hay que decirlo.",
@@ -103,19 +110,19 @@ def crear_servidor(base: Base) -> MCPServer:
     busqueda = Busqueda(con)
 
     @servidor.tool(description=(
-        "Busca territorios de Uruguay por nombre o código INE, sin importar tildes ni mayúsculas, y devuelve su id "
+        "Busca territorios de Uruguay por nombre o código (del INE; el de las seccionales policiales es del Ministerio del Interior), sin importar tildes ni mayúsculas, y devuelve su id "
         "para pedir valores. Cada resultado trae id, nivel, código, nombre, departamento (depto), padre y contexto. "
         "Filtros opcionales: nivel (" + ", ".join(busqueda.niveles) + ") y depto (código INE de dos cifras o nombre). "
         "Las secciones y los segmentos se encuentran por código, o por nombre si se pide ese nivel. Sin texto, con "
         "nivel o depto, lista los territorios. Devuelve como mucho 100 y dice cuántos más hay (hay_mas, cuantos_mas)."))
-    def buscar_territorios(texto: Annotated[str, Field(description="Nombre o código INE, p. ej. «paysandu» o «0701».")] = "",
+    def buscar_territorios(texto: Annotated[str, Field(description="Nombre o código, p. ej. «paysandu», «0701» o «seccional 10 montevideo».")] = "",
                            nivel: Annotated[str | None, Field(description="Solo este nivel.")] = None,
                            depto: Annotated[str | None, Field(description="Solo dentro de este departamento.")] = None,
                            limite: Limite = LIMITE) -> dict:
         return busqueda.buscar_territorios(texto, nivel, depto, limite, cabecera())
 
     @servidor.tool(description=(
-        "Busca indicadores (población, viviendas, trabajo, ingresos, educación…) por palabras del nombre o por "
+        "Busca indicadores (población, viviendas, trabajo, ingresos, educación, seguridad…) por palabras del nombre o por "
         "código. Cada resultado trae código, nombre, unidad, tema, fuente, los niveles y los períodos con datos y si es "
         "calculado por el observatorio (con su fórmula, o con la etiqueta de los calculados con microdatos). Filtros opcionales: tema (" + ", ".join(busqueda.temas) + ") "
         "y nivel (solo indicadores con datos en ese nivel). Devuelve como mucho 100 y dice cuántos más hay."))
@@ -132,14 +139,16 @@ def crear_servidor(base: Base) -> MCPServer:
         "con unidad, período, nivel, si es estimado o calculado (con la fórmula, o con la etiqueta, el margen de error y el método de los calculados con microdatos), la nota del indicador y la cita (fuente, archivo, "
         "sha256, fecha de proceso, captura_id). Sin período, usa el último con datos y lo dice. Si un territorio no "
         "tiene dato, lo dice en sin_dato con el motivo y los territorios que lo contienen y los niveles que sí lo "
-        "tienen: nunca sumes ni sustituyas, pedí el valor de la alternativa si hace falta. Los ids salen de "
+        "tienen: nunca sumes ni sustituyas, pedí el valor de la alternativa si hace falta. En delitos también dice qué "
+        "seccionales policiales se superponen con el territorio: no lo contienen (cuantas_mas: las que no entraron; "
+        "vienen todas si pedís menos territorios). Los ids salen de "
         "buscar_indicadores y buscar_territorios."))
     def obtener_valores(indicador: Annotated[str, Field(description="Código del indicador (de buscar_indicadores).")],
                         territorios: Annotated[list[str], Field(min_length=1, max_length=MAX_TERRITORIOS,
                                                                 description="Ids de territorio (de buscar_territorios).")],
                         periodo: Annotated[str | None, Field(description="Período, p. ej. «2023»; sin él, el último.")] = None
                         ) -> dict:
-        resultado = {**cabecera(), **valores.obtener(indicador, territorios, periodo)}
+        resultado = valores.recortar_superpuestas({**cabecera(), **valores.obtener(indicador, territorios, periodo)})
         if bytes_resultado(resultado) > MAX_BYTES:  # AC-MCP11
             raise ToolError(f"La respuesta pasa de {MAX_BYTES // 1000} kB: pedí menos territorios por llamada.")
         return resultado
@@ -178,7 +187,8 @@ def crear_servidor(base: Base) -> MCPServer:
     @servidor.tool(description=(
         "Resumen de un territorio: sus padres (departamento, país…), los territorios a los que pertenece, los temas con "
         "datos propios, los temas que se publican en un nivel que lo contiene (p. ej. «Educación: datos por "
-        "departamento», con ese territorio y su enlace), lo primero que muestra su ficha (personas y viviendas, el "
+        "departamento», con ese territorio y su enlace), las seccionales policiales que se superponen con una sección, un "
+        "segmento o un barrio (no lo contienen), lo primero que muestra su ficha (personas y viviendas, el "
         "último período, con su cita) y el enlace a su ficha en el sitio. El id sale de buscar_territorios."))
     def resumen_territorio(territorio: Annotated[str, Field(description="Id del territorio (de buscar_territorios).")]
                            ) -> dict:
