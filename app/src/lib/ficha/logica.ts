@@ -187,11 +187,13 @@ export const DESCRIPCION_REGION: Record<string, string> = {
 
 /**
  * AC-V20: marcas del eje y en valores redondos (paso de 1, 2, 2,5 o 5 × 10ⁿ), como mucho 5 intervalos, que
- * cubren [min, max]. El eje va de la primera a la última marca.
+ * cubren [min, max]. El eje va de la primera a la última marca. Con `enteros` (conteos, #362) el paso es al menos 1:
+ * no hay «2,5 establecimientos».
  */
-export function marcasRedondas(min: number, max: number): number[] {
+export function marcasRedondas(min: number, max: number, enteros = false): number[] {
 	if (!Number.isFinite(min) || !Number.isFinite(max)) return [0, 1];
 	if (!(max > min)) {
+		if (enteros) return marcasRedondas(Math.max(0, min - 1), max + 1, true);
 		const d = Math.abs(min) * 0.1 || 1;
 		return marcasRedondas(min - d, max + d);
 	}
@@ -199,7 +201,7 @@ export function marcasRedondas(min: number, max: number): number[] {
 	const e = 1e-9; // tolerancia de coma flotante
 	const intervalos = (p: number) => Math.ceil(max / p - e) - Math.floor(min / p + e);
 	// el paso redondo más chico que deja como mucho 5 intervalos una vez redondeados los extremos
-	const paso = [1, 2, 2.5, 5, 10, 20, 25, 50].map((m) => m * potencia).find((p) => intervalos(p) <= 5) ?? 100 * potencia;
+	const paso = [1, 2, 2.5, 5, 10, 20, 25, 50].map((m) => m * potencia).find((p) => intervalos(p) <= 5 && (!enteros || Number.isInteger(p))) ?? 100 * potencia;
 	const desde = Math.floor(min / paso + e) * paso;
 	const hasta = Math.ceil(max / paso - e) * paso;
 	const marcas: number[] = [];
@@ -407,7 +409,7 @@ export function geometriaDetalle(
 	const anios = [...new Set(pts.map((p) => Number(p.anio)))].sort((a, b) => a - b);
 	const [a0, a1] = [anios[0], anios.at(-1)!];
 	const vs = pts.map((p) => p.valor);
-	const marcas = marcasRedondas(Math.min(...vs), Math.max(...vs));
+	const marcas = marcasRedondas(Math.min(...vs), Math.max(...vs), vs.every(Number.isInteger));
 	const [y0, y1] = [marcas[0], marcas.at(-1)!];
 	const x = (a: number) => m.izq + ((a - a0) * (ancho - m.izq - m.der)) / Math.max(1, a1 - a0);
 	const y = (v: number) => alto - m.abajo - ((v - y0) * (alto - m.arriba - m.abajo)) / (y1 - y0 || 1);
@@ -430,6 +432,37 @@ export function geometriaDetalle(
 		etiquetasX: [...new Set(etiquetas)].map((a) => ({ anio: String(a), x: x(a) })),
 		empiezaEnCero: y0 <= 0
 	};
+}
+
+/**
+ * M14.6 (#362, AC-V20): la altura (línea de base) del valor escrito en el primer o el último punto, sin tapar ninguna
+ * línea: pegado arriba del punto; si ahí pasa una línea, pegado abajo; si tampoco, arriba de lo más alto que haya en su
+ * ancho. `hacia` es 1 si el texto va a la derecha del punto y -1 si va a la izquierda.
+ */
+export function alturaRotulo(
+	p: { cx: number; cy: number },
+	ancho: number,
+	hacia: 1 | -1,
+	series: { cx: number; cy: number }[][],
+	limites: { arriba: number; abajo: number }
+): number {
+	const [x0, x1] = hacia === 1 ? [p.cx, p.cx + ancho] : [p.cx - ancho, p.cx];
+	// el tramo vertical que ocupa cada segmento (o punto suelto) dentro del ancho del texto, con el radio del punto
+	const ocupado = series.flatMap((s) =>
+		s.flatMap((a, i) => {
+			const b = s[i + 1] ?? a;
+			const [d, h] = [Math.max(x0, a.cx), Math.min(x1, b.cx)];
+			if (d > h) return [];
+			const y = (x: number) => (b.cx === a.cx ? a.cy : a.cy + ((b.cy - a.cy) * (x - a.cx)) / (b.cx - a.cx));
+			return [[Math.min(y(d), y(h)) - 4, Math.max(y(d), y(h)) + 4]];
+		})
+	);
+	const ALTO = 11; // alto de las cifras sobre la línea de base
+	const libre = (y: number) =>
+		y - ALTO >= limites.arriba && y <= limites.abajo && ocupado.every(([a, b]) => y <= a || y - ALTO >= b);
+	const pegado = p.cy - 9;
+	const encima = Math.min(pegado, ...ocupado.map(([a]) => a - 3));
+	return [pegado, p.cy + 19, encima].find(libre) ?? pegado;
 }
 
 /**

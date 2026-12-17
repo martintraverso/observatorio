@@ -88,6 +88,7 @@ for (const { nombre, ruta } of RUTAS_AC_V31) {
 // de Flores (`ficha-educacion-flores.json`, la misma de los e2e de la ficha).
 const MAPA_EDU = JSON.parse(readFileSync('e2e/fixtures/mapa-educacion.json', 'utf-8'));
 const EDU_FLORES = JSON.parse(readFileSync('e2e/fixtures/ficha-educacion-flores.json', 'utf-8'));
+const EDU_PAIS = JSON.parse(readFileSync('e2e/fixtures/ficha-educacion-pais.json', 'utf-8'));
 
 async function conEducacion(page: Page) {
 	const sumar = (archivo: string, agregar: (j: Record<string, unknown>) => Record<string, unknown>) =>
@@ -100,13 +101,15 @@ async function conEducacion(page: Page) {
 	await page.route('**/datos-web/valores/pais.json', (route) =>
 		route.fulfill({ json: { nivel: 'pais', indicadores: MAPA_EDU.pais, estimados: {} } })
 	);
-	await sumar('fichas/departamento/07.json', (f) => ({
-		...f,
-		educacion: true,
-		capturas: { ...(f.capturas as object), ...EDU_FLORES.capturas },
-		fuentes: { ...(f.fuentes as object), ...EDU_FLORES.fuentes }
-	}));
-	await page.route('**/datos-web/fichas/departamento/07/educacion.json', (route) => route.fulfill({ json: EDU_FLORES }));
+	for (const [ficha, edu] of [['departamento/07', EDU_FLORES], ['pais/UY', EDU_PAIS]] as const) {
+		await sumar(`fichas/${ficha}.json`, (f) => ({
+			...f,
+			educacion: true,
+			capturas: { ...(f.capturas as object), ...edu.capturas },
+			fuentes: { ...(f.fuentes as object), ...edu.fuentes }
+		}));
+		await page.route(`**/datos-web/fichas/${ficha}/educacion.json`, (route) => route.fulfill({ json: edu }));
+	}
 }
 
 /**
@@ -170,31 +173,35 @@ test('AC-V53: captura mapa-educacion-seleccion', async ({ page }) => {
 	await capturar(page, 'mapa-educacion-seleccion');
 });
 
-// La sección Educación de la ficha de Flores (selects, resumen, gráfico y pie con la fuente; M14.4a) con el detalle plegado. Se
-// captura la sección sola: la ficha entera ya está en `ficha-departamento`. Se llega desde /fichas para que la app
+// La sección Educación de la ficha de Flores y de la del país (AC-V63, con la serie 2002–2024): selects, resumen, gráfico
+// y pie con la fuente (M14.4a), con el detalle plegado. Se captura la sección sola: la ficha entera ya está en `ficha-departamento`. Se llega desde /fichas para que la app
 // pida el JSON de la ficha (la carga directa viene prerenderizada, sin `educacion: true`).
-test('AC-V53: captura ficha-departamento-educacion', async ({ page }) => {
-	test.skip(!ES_FIXTURE, 'las capturas de referencia son del fixture (el CI de cada PR)');
-	await conEducacion(page);
-	const seccion = page.locator('#educacion');
-	// sin hidratar, el clic carga la ficha prerenderizada (sin educación): se reintenta hasta que lleguen las tarjetas
-	await expect(async () => {
-		await page.goto('fichas');
-		await page.getByRole('link', { name: 'Flores', exact: true }).first().click();
-		await expect(page).toHaveURL(/territorio\/departamento\/07$/);
-		await seccion.scrollIntoViewIfNeeded();
-		// la sección pide su archivo al acercarse a la pantalla
-		await expect(seccion.locator('.resumen')).toBeVisible({ timeout: 5_000 });
-	}).toPass({ timeout: 45_000 });
-	await expect(seccion.getByText('Cargando…')).toHaveCount(0);
-	await esperarQuieta(page);
-	await mapasQuietos(page);
-	await fechasFijas(page);
-	// el índice de secciones es fijo arriba y taparía el comienzo de la sección según el desplazamiento (ya está en
-	// la captura `ficha-departamento`)
-	expect(await detectarDesbordes(page)).toEqual([]); // R4 / AC-V5, con los datos de educación
-	// AC-V64 (M14.4a): con el detalle plegado, la sección de Flores mide como mucho 900 px de alto a 1440
-	if (page.viewportSize()!.width >= 1440) expect((await seccion.boundingBox())!.height).toBeLessThanOrEqual(900);
-	await page.getByRole('navigation', { name: 'Secciones de la ficha' }).evaluate((n) => (n.style.visibility = 'hidden'));
-	await expect(seccion).toHaveScreenshot('ficha-departamento-educacion.png', OPCIONES);
-});
+for (const [ac, nivel, codigo, nombre, cual] of [
+	['AC-V53', 'departamento', '07', 'Flores', 'first'],
+	['AC-V63', 'pais', 'UY', 'Uruguay', 'last']
+] as const)
+	test(`${ac}: captura ficha-${nivel}-educacion`, async ({ page }) => {
+		test.skip(!ES_FIXTURE, 'las capturas de referencia son del fixture (el CI de cada PR)');
+		await conEducacion(page);
+		const seccion = page.locator('#educacion');
+		// sin hidratar, el clic carga la ficha prerenderizada (sin educación): se reintenta hasta que lleguen las tarjetas
+		await expect(async () => {
+			await page.goto('fichas');
+			await page.getByRole('link', { name: nombre, exact: true })[cual]().click();
+			await expect(page).toHaveURL(new RegExp(`territorio/${nivel}/${codigo}$`));
+			await seccion.scrollIntoViewIfNeeded();
+			// la sección pide su archivo al acercarse a la pantalla
+			await expect(seccion.locator('.resumen')).toBeVisible({ timeout: 5_000 });
+		}).toPass({ timeout: 45_000 });
+		await expect(seccion.getByText('Cargando…')).toHaveCount(0);
+		await esperarQuieta(page);
+		await mapasQuietos(page);
+		await fechasFijas(page);
+		// el índice de secciones es fijo arriba y taparía el comienzo de la sección según el desplazamiento (ya está en
+		// la captura `ficha-departamento`)
+		expect(await detectarDesbordes(page)).toEqual([]); // R4 / AC-V5, con los datos de educación
+		// AC-V64 (M14.4a): con el detalle plegado, la sección de Flores mide como mucho 900 px de alto a 1440
+		if (page.viewportSize()!.width >= 1440) expect((await seccion.boundingBox())!.height).toBeLessThanOrEqual(900);
+		await page.getByRole('navigation', { name: 'Secciones de la ficha' }).evaluate((n) => (n.style.visibility = 'hidden'));
+		await expect(seccion).toHaveScreenshot(`ficha-${nivel}-educacion.png`, OPCIONES);
+	});
