@@ -1,11 +1,11 @@
 // Lógica del mapa sin DOM (M6): temas, niveles según el catálogo (M11), clases de la coropleta y estado en la URL.
 
 import type { Indicador } from '../datos.ts';
-import { numero } from '../formato.ts';
+import { numero, publicado } from '../formato.ts';
 import { ATRIBUCION_MAPA } from './colores.ts';
 
 /** Temas de la app, en orden (SYSTEM.md §8). */
-export const TEMAS = ['Población', 'Vivienda', 'Hogares', 'Trabajo', 'Ingresos', 'Educación'] as const;
+export const TEMAS = ['Población', 'Vivienda', 'Hogares', 'Trabajo', 'Ingresos', 'Educación', 'Seguridad'] as const;
 export type Tema = (typeof TEMAS)[number];
 
 /** Un nivel del catálogo que escribe el pipeline en niveles.json (M11.1, AC-N1). */
@@ -145,9 +145,10 @@ export function indicadoresDelTema(indicadores: IndicadorMapa[], tema: string): 
 	return indicadores.filter((i) => i.tema === tema);
 }
 
-/** El indicador con que abre cada tema; si no está, el primero del tema. Educación: D3 (#214). */
+/** El indicador con que abre cada tema; si no está, el primero del tema. Educación: D3 (#214). Seguridad: AC-C24 (#313). */
 export const INDICADOR_POR_DEFECTO: Record<string, string> = {
-	Educación: 'edu_ii_2_2_13_rendimiento_escolar_tasa_promocion_total'
+	Educación: 'edu_ii_2_2_13_rendimiento_escolar_tasa_promocion_total',
+	Seguridad: 'crim_homicidios_tasa'
 };
 
 /** Orden de los niveles educativos en el selector (#214). */
@@ -291,7 +292,7 @@ export function etiquetasLeyenda(c: Clases): string[] {
 	const f = (v: number) => numero(v, d);
 	if (!c.cortes.length) return [c.min === c.max ? f(c.min) : `${f(c.min)} a ${f(c.max)}`];
 	return [
-		`Hasta ${f(c.cortes[0])}`,
+		c.min === 0 && c.cortes[0] === 0 ? '0' : `Hasta ${f(c.cortes[0])}`,
 		...c.cortes.slice(1).map((corte, i) => `${f(c.cortes[i] + paso)} a ${f(corte)}`),
 		`Más de ${f(c.cortes.at(-1)!)}`
 	];
@@ -390,8 +391,12 @@ type ConFamilia = Pick<IndicadorMapa, 'codigo' | 'familia' | 'apertura'>;
 
 const DIMENSIONES_FEMENINAS = new Set(['Área', 'Administración']);
 
-/** «Todas» o «Todos» según la dimensión («Todas» las áreas, «Todos» los sexos). */
+/** D8 (#313): dimensiones en las que el total de la familia es una opción más y no «Todos»: la tasa, frente a la cantidad. */
+const TOTAL_CON_NOMBRE: Record<string, string> = { Medida: 'Tasa' };
+
+/** «Todas» o «Todos» según la dimensión («Todas» las áreas, «Todos» los sexos), o el nombre del total («Tasa»). */
 export function todasLas(dimension: string): string {
+	if (TOTAL_CON_NOMBRE[dimension]) return TOTAL_CON_NOMBRE[dimension];
 	return DIMENSIONES_FEMENINAS.has(dimension) ? 'Todas' : 'Todos';
 }
 
@@ -400,7 +405,8 @@ export function todasLas(dimension: string): string {
  * aperturas, con «Todas/Todos» primero y después solo los valores que existen en la familia y tienen datos en el nivel
  * y el período actuales (`conDatos`). Cada opción dice qué indicador dibuja; si la combinación con los otros filtros no
  * existe, va a la que más se parece y nombra las dimensiones que vuelven a «Todas» (nunca ofrece una que no existe).
- * Una dimensión con un solo valor no se muestra, salvo que sea la elegida (para poder volver al total).
+ * Una dimensión con un solo valor no se muestra, salvo que sea la elegida (para poder volver al total) o que el total
+ * sea también una opción («Medida»: Tasa | Cantidad, D8).
  */
 export function verPor(indicadores: ConFamilia[], actual: ConFamilia | undefined, conDatos: (codigo: string) => boolean): FiltroVerPor[] {
 	if (!actual) return [];
@@ -433,7 +439,7 @@ export function verPor(indicadores: ConFamilia[], actual: ConFamilia | undefined
 	const filtros: FiltroVerPor[] = [];
 	for (const d of dimensiones) {
 		const valores = [...new Set([...aperturas].filter(([c]) => conDatosAqui.has(c)).map(([, ap]) => ap[d]).filter((v): v is string => !!v))];
-		if (valores.length < 2 && !elegido[d]) continue;
+		if (valores.length < (TOTAL_CON_NOMBRE[d] ? 1 : 2) && !elegido[d]) continue;
 		const opciones: OpcionVerPor[] = [];
 		for (const v of [null, ...valores]) {
 			const a = destino(d, v);
@@ -473,6 +479,30 @@ export function textoMargen(margen: number | null | undefined): string | null {
  */
 export function codigoReferenciaIne(ind: Pick<IndicadorMapa, 'codigo' | 'es_calculado'> | undefined): string | null {
 	return ind?.es_calculado && ind.codigo.endsWith('_calc') ? ind.codigo.slice(0, -'_calc'.length) : null;
+}
+
+export const POR_100_MIL = 'por 100.000 habitantes';
+
+/** AC-C14 (#313): las tasas por 100.000 habitantes se calculan con toda la precisión y se muestran con un decimal. */
+export function valorConDecimales(valor: number | null | undefined, unidad: string | undefined): string {
+	return unidad === POR_100_MIL ? numero(valor, 1) : publicado(valor);
+}
+
+const SINGULAR: Record<string, string> = { víctimas: 'víctima', denuncias: 'denuncia' };
+
+/** «1 víctima», «2 víctimas» (#313). */
+export function unidadDe(valor: number | null | undefined, unidad: string): string {
+	return valor === 1 ? (SINGULAR[unidad] ?? unidad) : unidad;
+}
+
+/**
+ * AC-C15 (#313): la cantidad de la familia de una tasa, para mostrarla donde no hay tasa por tener menos de 1.000
+ * habitantes. null si el indicador no es una tasa por 100.000.
+ */
+export function cantidadDeLaTasa(ind: IndicadorMapa | undefined, indicadores: IndicadorMapa[]): IndicadorMapa | null {
+	if (ind?.unidad !== POR_100_MIL) return null;
+	const esCantidad = (i: IndicadorMapa) => i.apertura?.length === 1 && i.apertura[0].dimension === 'Medida' && i.apertura[0].valor === 'Cantidad';
+	return indicadores.find((i) => i.familia === ind.codigo && esCantidad(i)) ?? null;
 }
 
 /**

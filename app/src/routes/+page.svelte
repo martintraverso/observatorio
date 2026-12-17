@@ -692,6 +692,17 @@
 		font-size: var(--texto-s);
 	}
 
+	/* los siete temas en tres filas del panel (#313): una cuarta saca de la pantalla la lista de Educación (AC-V37) */
+	@media (min-width: 901px) {
+		.chips {
+			gap: var(--espacio-1);
+		}
+
+		.chip {
+			padding: 0 var(--espacio-2);
+		}
+	}
+
 	.chip.activo {
 		background: var(--primario);
 		border-color: var(--primario);

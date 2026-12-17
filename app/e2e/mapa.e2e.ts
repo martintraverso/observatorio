@@ -176,7 +176,7 @@ test('segmentos: pide acercar el mapa', async ({ page }) => {
 test('tema sin fuentes lo dice', async ({ page }) => {
 	// un tema sin indicadores en el mapa con estos datos (con la vista previa del MEC, Educación ya no lo es)
 	const indicadores = JSON.parse(readFileSync('build/datos-web/indicadores.json', 'utf-8')) as { tema: string; mapa?: boolean }[];
-	const vacio = ['Hogares', 'Educación', 'Ingresos', 'Trabajo', 'Vivienda'].find((t) => !indicadores.some((i) => i.tema === t && i.mapa !== false));
+	const vacio = ['Hogares', 'Seguridad', 'Educación', 'Ingresos', 'Trabajo', 'Vivienda'].find((t) => !indicadores.some((i) => i.tema === t && i.mapa !== false));
 	test.skip(!vacio, 'todos los temas tienen datos');
 	await page.goto('');
 	await abrirOpciones(page);
