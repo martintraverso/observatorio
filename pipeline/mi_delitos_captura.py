@@ -33,11 +33,9 @@ from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 from urllib.parse import unquote, urlparse
 
-import yaml
-
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from comun.capturas import captura_id  # noqa: E402
-from comun.registro import RAIZ  # noqa: E402
+from comun.registro import RAIZ, leer_yaml  # noqa: E402
 
 FUENTE_ID = "mi_delitos"
 CARPETA = "mi_delitos"
@@ -73,7 +71,7 @@ def recursos(fuentes: Path = RAIZ / "fuentes") -> list[Recurso]:
     """Los recursos a capturar, en el orden de los registros."""
     lista = []
     for nombre in REGISTROS:
-        reg = yaml.safe_load((fuentes / nombre).read_text(encoding="utf-8"))
+        reg = leer_yaml(fuentes / nombre)
         for ds in reg.get("ckan", {}).values():
             lista += [Recurso(ds["dataset"], r["id"], r["nombre"]) for r in ds["recursos"]
                       if str(r.get("formato", "")).upper() in FORMATOS]

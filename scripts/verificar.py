@@ -35,6 +35,8 @@ PY = sys.executable
 PYTHON = ("pipeline/", "tests/", "fuentes/", "scripts/", "pyproject.toml", "requirements")
 DATOS = ("pipeline/", "fuentes/")
 APP = ("app/", "pipeline/web.py")
+# como CI: cada archivo de tests entero en un proceso. Con datos completos, en serie (no se midió su memoria en paralelo)
+PARALELO = ["-n", "4", "--dist", "loadfile"]
 
 
 @dataclass
@@ -64,7 +66,7 @@ def plan(g: set[str], e2e: bool = True) -> list[Paso]:
     pasos = []
     if "python" in g:
         pasos += [Paso("ruff", [PY, "-m", "ruff", "check", "."]),
-                  Paso("pytest (fixture)", [PY, "-m", "pytest", "-q"], env={"OBS_DATOS": "fixture"})]
+                  Paso("pytest (fixture)", [PY, "-m", "pytest", "-q", *PARALELO], env={"OBS_DATOS": "fixture"})]
     if "datos" in g:
         pasos += [Paso("web.py", [PY, "pipeline/web.py"]),
                   Paso("pytest (completo)", [PY, "-m", "pytest", "-q"], env={"OBS_DATOS": "completo"},

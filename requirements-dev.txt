@@ -1,4 +1,5 @@
 -r requirements.txt
 ruff==0.17.5
+pytest-xdist==3.9.0  # los tests en paralelo, un archivo por proceso (CI y scripts/verificar.py)
 pmtiles==3.8.1
 mcp==2.3.0  # M13 (D-MCP.6): el servidor MCP (servidor_mcp/) y sus tests; no es del pipeline

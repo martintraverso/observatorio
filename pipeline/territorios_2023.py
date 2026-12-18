@@ -37,14 +37,13 @@ from pathlib import Path
 import geopandas as gpd
 import pandas as pd
 import shapely
-import yaml
 
 from comun.capturas import Historial, ahora, nueva_captura
 from comun.controles import Controles
 from comun.entrada import carpeta_con, extraer_zip
 from comun.huella import huella_entrada
 from comun.periodos import TIPOS_PERIODO, censo
-from comun.registro import cargar_fuentes
+from comun.registro import cargar_fuentes, leer_yaml
 from comun.salida import combinar, escribir_fuente, reconstruir_carpetas
 
 RAIZ = Path(__file__).resolve().parents[1]
@@ -305,7 +304,7 @@ def construir_correspondencias(capas) -> pd.DataFrame:
 
 def cargar_esperado(path: Path) -> dict:
     """Valores esperados para los controles (por defecto, los del paquete completo del INE)."""
-    esperado = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
+    esperado = leer_yaml(path)
     faltan = {"territorios_por_nivel", "departamentos_con_secciones"} - set(esperado)
     if faltan:
         raise ValueError(f"{path}: faltan claves {sorted(faltan)}")
