@@ -167,8 +167,8 @@ def controles(obs: pd.DataFrame, fuente: dict, manual: dict, derivados: set[str]
             w[t] = float("nan")
 
     # AC-E18 primero: lo que saltea ya no lo miran los demás controles
-    if not hay_interior:
-        for ind, per in w[w[INTERIOR].notna()].index:
+    if not hay_interior:  # también las categorías del Interior: ningún otro control las mira
+        for ind, per in conteos[conteos.territorio_id == INTERIOR][["indicador", "periodo"]].itertuples(index=False):
             res.region_salteada.add((ind, per))
         res.advertencias.append(f"AC-E18 el territorio {INTERIOR} no existe: se saltean las {len(res.region_salteada)} "
                                 "filas de «RESTO DEL PAÍS»")
@@ -253,7 +253,9 @@ def controles(obs: pd.DataFrame, fuente: dict, manual: dict, derivados: set[str]
                     else:
                         fallas.append(texto)
     particiones = manual.get("particiones") or {}
-    cat = conteos[conteos.indicador.str.contains("__")].assign(
+    # #245 (revisión): una categoría del Interior salteada por AC-E18 no entra en las particiones del Interior
+    salteada = pd.Series([(i, p) in res.region_salteada for i, p in zip(conteos.indicador, conteos.periodo)], index=conteos.index)
+    cat = conteos[conteos.indicador.str.contains("__") & ~(salteada & (conteos.territorio_id == INTERIOR))].assign(
         base=lambda d: d.indicador.str.split("__").str[0], categoria=lambda d: d.indicador.str.split("__", n=1).str[1])
     no_aditivos = manual.get("no_aditivos") or {}
     for (b, terr, per), g in cat.groupby(["base", "territorio_id", "periodo"]):

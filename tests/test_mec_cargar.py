@@ -308,6 +308,27 @@ def test_ac_e18_tambien_en_las_categorias_y_los_promedios_no_se_restan(grupos, p
     assert len([a for a in r.advertencias if a.startswith("AC-E18")]) == len(salteadas)
 
 
+def test_ac_e18_una_categoria_del_interior_salteada_no_frena_las_particiones():
+    """#245 (revisión): la categoría del Interior que AC-E18 saltea tampoco la suma AC-E19 (pública + privada = total,
+    diurna + cuarto turno = pública): se saltea y se reporta, y la carga sigue."""
+    import mec_anuario_controles as mc
+
+    manual = yaml.safe_load((RAIZ / "fuentes" / "mec_anuario" / "mapeo_manual.yml").read_text(encoding="utf-8"))
+    base = "edu_ii_3_4_1_forma_de_administracion_grupos_en_educacion_media_basica_general__"
+    valores = {"total": (900, 300, 600), "media_basica_publica": (700, 200, 490), "media_basica_privada": (200, 100, 100),
+               "diurna": (600, 150, 450), "cuarto_turno": (100, 50, 50)}  # el Interior público: 490 ≠ 700 − 200
+    terr = (PAIS, "INE-2023/departamento/01", "INE-2023/region/interior")
+    obs = pd.DataFrame([{"indicador": base + c, "territorio_id": t, "periodo": "2024", "valor": v}
+                        for c, vs in valores.items() for t, v in zip(terr, vs)])
+    r = mc.controles(obs, FUENTE, manual, set())
+    assert r.region_salteada == {(base + "media_basica_publica", "2024")}
+    assert not [f for f in r.controles.fallas if f["control"].startswith("AC-E19")], r.controles.fallas
+    # sin la salteada, las particiones del país y de Montevideo se siguen probando: una que no cierra frena
+    r = mc.controles(obs.assign(valor=obs.valor.where(~((obs.indicador == base + "diurna") & (obs.territorio_id == PAIS)), 601)),
+                     FUENTE, manual, set())
+    assert [f for f in r.controles.fallas if f["control"].startswith("AC-E19")]
+
+
 def test_ac_e20_un_conteo_negativo_frena_la_carga(entorno):
     import mec_anuario_controles as mc
 
