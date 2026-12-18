@@ -14,6 +14,14 @@ ESTADOS = ("activa", "en preparación", "a relevar")
 CAMPOS_ACTIVA = ["archivo_original", "script"]
 COLUMNAS = [*CAMPOS_OBLIGATORIOS[:9], "contacto", "version_geo", *CAMPOS_OBLIGATORIOS[9:], *CAMPOS_ACTIVA]
 RAIZ = Path(__file__).resolve().parents[2]
+# El lector de YAML en C (libyaml) da lo mismo que el de Python y es 8 veces más rápido: el registro del MEC pesa 1 MB y
+# lo lee cada paso del pipeline. Sin libyaml, el de Python.
+LECTOR = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
+
+
+def leer_yaml(path: Path):
+    """Como `yaml.safe_load` del archivo, con el lector en C si está."""
+    return yaml.load(Path(path).read_text(encoding="utf-8"), Loader=LECTOR)
 
 
 def validar_fuente(f: dict, archivo: str) -> list[str]:
@@ -47,7 +55,7 @@ def cargar_fuentes(carpeta: Path) -> dict[str, dict]:
     """Lee todos los fuentes/*.yml; falla si alguno no cumple el formato."""
     fuentes, errores = {}, []
     for path in sorted(Path(carpeta).glob("*.yml")):
-        f = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+        f = leer_yaml(path) or {}
         errores += validar_fuente(f, path.name)
         if f.get("id") in fuentes:
             errores.append(f"{path.name}: id repetido '{f['id']}'")

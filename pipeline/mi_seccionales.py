@@ -23,13 +23,12 @@ from pathlib import Path
 import geopandas as gpd
 import pandas as pd
 import shapely
-import yaml
 from territorios_2023 import NOMBRES_DEPTO, PROYECCION_AREAS
 
 from comun.capturas import Historial, ahora, nueva_captura
 from comun.controles import Controles
 from comun.huella import sha256_archivo
-from comun.registro import RAIZ, cargar_fuentes
+from comun.registro import RAIZ, cargar_fuentes, leer_yaml
 from comun.salida import COLUMNAS_INDICADOR, COLUMNAS_OBSERVACION, combinar, escribir_fuente
 
 FUENTE_ID = "mi_seccionales"
@@ -197,7 +196,7 @@ def main(argv=None) -> int:
         return 0
     resultado = "reprocesado" if mismo else "nuevo"
     try:
-        controles, resumen = procesar(args.kml, args.salida, yaml.safe_load(args.esperado.read_text(encoding="utf-8")), fuentes, captura,
+        controles, resumen = procesar(args.kml, args.salida, leer_yaml(args.esperado), fuentes, captura,
                                       resultado)
     except Exception as e:
         historial.agregar(captura, "error", f"{type(e).__name__}: {e}")
