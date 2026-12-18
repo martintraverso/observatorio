@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cambioDelito, delitosDeFicha, hastaElAnio, notasDeSeguridad, textoDelito } from './seguridad.ts';
+import { cambioDelito, delitosDeFicha, hastaElAnio, homicidiosEnCarceles, notasDeSeguridad, textoDelito } from './seguridad.ts';
 
 const ind = (codigo: string, nombre: string, unidad: string) => [codigo, { codigo, nombre, unidad, tema: 'Seguridad' }];
 const obs = (indicador: string, periodo: string, valor: number | null, es_estimado = false) => ({ indicador, periodo, valor, es_estimado });
@@ -37,6 +37,17 @@ describe('F5.10b (#415): la sección Seguridad', () => {
 		expect(cambioDelito([p('2024', 10.76), p('2025', 10.84)], 'tasa')).toEqual({ flecha: '', texto: 'igual que en 2024' });
 		expect(cambioDelito([p('2025', 3)], 'cantidad').texto).toBe('sin año anterior');
 		expect(cambioDelito([p('2022', 3), p('2025', 4)], 'cantidad').texto).toBe('sin año anterior');
+	});
+
+	it('AC-C25 (#416): los homicidios en cárceles van aparte, no como otro delito', () => {
+		const indicadores = Object.fromEntries([
+			ind('crim_homicidios', 'Homicidios dolosos consumados', 'víctimas'),
+			ind('crim_homicidios_carceles', 'Homicidios dolosos consumados en cárceles', 'víctimas')
+		]);
+		const pais = { indicadores, observaciones: [obs('crim_homicidios', '2025', 376), obs('crim_homicidios_carceles', '2025', 17), obs('crim_homicidios_carceles', '2024', 16)] } as never;
+		expect(homicidiosEnCarceles(pais).map((p) => [p.anio, p.valor])).toEqual([['2024', 16], ['2025', 17]]);
+		expect(delitosDeFicha(pais).map((d) => d.codigo)).toEqual(['crim_homicidios']);
+		expect(homicidiosEnCarceles(FICHA)).toEqual([]);
 	});
 
 	it('la tasa va con un decimal y la cantidad entera', () => {

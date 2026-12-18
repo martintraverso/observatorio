@@ -13,7 +13,7 @@ en `<salida>/fuentes/mi_delitos/` y arma las tablas compartidas con `comun.salid
   ya cargada. Sin esa población (`ine_poblacion.py` corre antes), la carga frena.
 - **Controles (F5.7, #311):** sumas, años completos y valores ≥ 0 (`mi_delitos_controles.py`) se miran antes de
   publicar: si uno falla, la carga frena y queda lo anterior. Las diferencias con las cifras oficiales son advertencias.
-- **Sin cambios:** si las capturas, las seccionales y las tasas (o sea, la población) son las mismas que las publicadas,
+- **Sin cambios:** si las capturas, las seccionales, los indicadores y las tasas (o sea, la población) son los publicados,
   no se vuelven a contar los archivos (el de otros delitos pesa 383 MB).
 
 Uso:
@@ -161,7 +161,9 @@ def cargar(crudo: Path, salida: Path, fuentes: dict, forzar: bool = False) -> di
         i.removeprefix(PREFIJO_SECC) for i in obs_prev.territorio_id.unique() if i.startswith(PREFIJO_SECC)}
     resumen = {"capturas": {n: c["id"] for n, c in elegidas.items()}}
     mismos = publicadas == {(c["id"], c["vigente"]) for c in registro} and secc_prev == secc
-    if not forzar and mismos and tasas_al_dia(obs_prev, pob):
+    # un indicador nuevo del catálogo (p. ej. #416) entra sin esperar otro archivo del MI
+    nuevos = sorted(set(indicadores().codigo) - (set() if obs_prev is None else set(obs_prev.indicador)))
+    if not forzar and mismos and not nuevos and tasas_al_dia(obs_prev, pob):
         return {**resumen, "resultado": "sin cambios", "_procesadas": []}
 
     barrios = barrios_ine()
@@ -210,7 +212,8 @@ def cargar(crudo: Path, salida: Path, fuentes: dict, forzar: bool = False) -> di
             "_sin_seccional": sin_secc, "_sin_barrio": sin_barrio, "_tasas": len(calculadas), "_sin_tasa": sin_tasa,
             "_tasas_entran": entran, "_tasas_salen": salen, "_descartados": descartados,
             "_controles": c, "_oficiales": oficiales, "_ultimos": ctl.ultimos_valores(obs),
-            "_detalle": "" if forzar or not mismos else "mismas capturas: cambió la población de las tasas"}
+            "_detalle": "" if forzar or not mismos else f"mismas capturas: indicadores nuevos {', '.join(nuevos)}" if nuevos
+            else "mismas capturas: cambió la población de las tasas"}
 
 
 def seccion_reporte(r: dict) -> list[str]:

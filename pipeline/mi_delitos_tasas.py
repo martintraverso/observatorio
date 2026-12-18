@@ -70,6 +70,7 @@ def poblacion(salida: Path) -> pd.DataFrame:
 
 def calcular(conteos: pd.DataFrame, pob: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, float]]:
     """(tasas con la forma de `observaciones`, {territorio sin tasa: su población, 0 si no tiene})."""
+    conteos = conteos[conteos.indicador.isin(CONTEOS)]  # sin tasa de los homicidios en cárceles (#416)
     anual = conteos.territorio_id.str.contains(ANUAL)
     a = conteos[anual].merge(pob[pob.periodo.notna()], on=["territorio_id", "periodo"], how="left")
     sin_anio = a[a.poblacion.isna()]

@@ -13,7 +13,7 @@ import pytest
 import territorios_2023 as tp
 import yaml
 from conftest import MODO
-from mi_delitos import INDICADORES
+from mi_delitos import HOMICIDIOS_CARCELES, INDICADORES
 from mi_delitos_tasas import codigo_tasa
 from test_ech_cargar import completar_departamentos
 from test_mi_seccionales import ESPERADO, KML, quitar_mi
@@ -120,7 +120,7 @@ def test_carga_los_conteos_con_la_captura_de_cada_archivo(entorno, capsys):
     o, cap = obs_mi(salida)
     reg = {c["nombre"]: c["id"] for c in json.loads((crudo / "mi_delitos" / "capturas.json").read_text())["capturas"]}
     # cada valor lleva la captura del archivo del que salió
-    homicidios = o.indicador.isin(["crim_homicidios", "crim_homicidios_tasa"])
+    homicidios = o.indicador.isin(["crim_homicidios", "crim_homicidios_tasa", HOMICIDIOS_CARCELES])
     assert set(o[homicidios].captura_id) == {reg[HOM]}
     assert set(o[~homicidios].captura_id) == {reg[OTROS]}
     assert sorted(cap.id) == sorted(reg.values()) and cap.vigente.all()
@@ -137,7 +137,8 @@ def test_carga_los_conteos_con_la_captura_de_cada_archivo(entorno, capsys):
     m = f5.merge(o, on=["indicador", "territorio_id", "periodo"], suffixes=("_f5", ""))
     assert len(m) == len(f5) and (m.valor == m.valor_f5).all()
     ind = pd.read_parquet(salida / "indicadores.parquet")
-    assert set(ind[ind.fuente_id == "mi_delitos"].codigo) == set(INDICADORES) | {codigo_tasa(c) for c in INDICADORES}
+    assert set(ind[ind.fuente_id == "mi_delitos"].codigo) == {HOMICIDIOS_CARCELES} | set(INDICADORES) | {
+        codigo_tasa(c) for c in INDICADORES}
     assert Historial(salida).ultima_procesada("mi_delitos")["resultado"] == "nuevo"
     # el reporte tiene la sección del MI
     reporte = (salida / "reporte_validacion.md").read_text(encoding="utf-8")
@@ -150,6 +151,22 @@ def test_sin_cambios_no_vuelve_a_contar(entorno, capsys, monkeypatch):
     monkeypatch.setattr(mc, "contar_archivo", lambda *a, **k: pytest.fail("no tenía que contar"))
     assert correr(crudo, salida) == 0
     assert json.loads(capsys.readouterr().out.strip().splitlines()[-1])["resultado"] == "sin cambios"
+
+
+def test_un_indicador_nuevo_entra_con_las_mismas_capturas(entorno, capsys):
+    """#416: una salida cargada antes de que existiera el indicador lo recibe en la corrida siguiente, sin --forzar."""
+    crudo, salida = entorno
+    assert correr(crudo, salida) == 0
+    completa, _ = obs_mi(salida)
+    for p in (salida / "observaciones.parquet", salida / "fuentes" / "mi_delitos" / "observaciones.parquet"):
+        o = pd.read_parquet(p)
+        o[o.indicador != HOMICIDIOS_CARCELES].to_parquet(p, index=False)
+    capsys.readouterr()
+    assert correr(crudo, salida) == 0
+    assert json.loads(capsys.readouterr().out.strip().splitlines()[-1])["resultado"] == "reprocesado"
+    ahora_, _ = obs_mi(salida)
+    assert len(ahora_) == len(completa) and HOMICIDIOS_CARCELES in set(ahora_.indicador)
+    assert HOMICIDIOS_CARCELES in Historial(salida).ultima_procesada("mi_delitos")["detalle"]
 
 
 # AC-C7
