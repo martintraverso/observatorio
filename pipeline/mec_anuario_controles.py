@@ -254,8 +254,11 @@ def controles(obs: pd.DataFrame, fuente: dict, manual: dict, derivados: set[str]
                         fallas.append(texto)
     particiones = manual.get("particiones") or {}
     # #245 (revisión): una categoría del Interior salteada por AC-E18 no entra en las particiones del Interior
-    salteada = pd.Series([(i, p) in res.region_salteada for i, p in zip(conteos.indicador, conteos.periodo)], index=conteos.index)
-    cat = conteos[conteos.indicador.str.contains("__") & ~(salteada & (conteos.territorio_id == INTERIOR))].assign(
+    # (la partición por defecto, «total = todas las categorías», ya no se puede probar sin ella)
+    fuera = pd.Series([(i, p) in res.region_salteada for i, p in zip(conteos.indicador, conteos.periodo)], index=conteos.index)
+    fuera &= conteos.territorio_id == INTERIOR
+    incompletos_interior = {(i.split("__")[0], p) for i, p in zip(conteos.indicador[fuera], conteos.periodo[fuera])}
+    cat = conteos[conteos.indicador.str.contains("__") & ~fuera].assign(
         base=lambda d: d.indicador.str.split("__").str[0], categoria=lambda d: d.indicador.str.split("__", n=1).str[1])
     no_aditivos = manual.get("no_aditivos") or {}
     for (b, terr, per), g in cat.groupby(["base", "territorio_id", "periodo"]):
@@ -265,6 +268,8 @@ def controles(obs: pd.DataFrame, fuente: dict, manual: dict, derivados: set[str]
         cod = cuadro_de[b]
         if (na := no_aditivos.get(cod)) and na["patron"] in b:
             continue  # #225: un promedio publicado no se suma entre categorías
+        if cod not in particiones and terr == INTERIOR and (b, per) in incompletos_interior:
+            continue
         for tot, partes in particiones.get(cod) or [["total", [k for k in v if k != "total"]]]:
             if tot in v and all(p in v for p in partes):
                 probados += 1

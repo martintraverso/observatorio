@@ -327,6 +327,17 @@ def test_ac_e18_una_categoria_del_interior_salteada_no_frena_las_particiones():
     r = mc.controles(obs.assign(valor=obs.valor.where(~((obs.indicador == base + "diurna") & (obs.territorio_id == PAIS)), 601)),
                      FUENTE, manual, set())
     assert [f for f in r.controles.fallas if f["control"].startswith("AC-E19")]
+    # sin particiones declaradas, la de siempre (total = todas las categorías) no se prueba en el Interior incompleto
+    sin = {**manual, "particiones": {k: v for k, v in manual["particiones"].items() if k != "II-3.4.1"}}
+    planos = {"total": (900, 300, 600), "media_basica_publica": (700, 200, 500), "media_basica_privada": (200, 100, 90)}
+    r = mc.controles(pd.DataFrame([{"indicador": base + c, "territorio_id": t, "periodo": "2024", "valor": v}
+                                   for c, vs in planos.items() for t, v in zip(terr, vs)]), FUENTE, sin, set())
+    assert r.region_salteada == {(base + "media_basica_privada", "2024")}  # 90 ≠ 200 − 100
+    assert not [f for f in r.controles.fallas if f["control"].startswith("AC-E19")], r.controles.fallas
+    # sin el territorio del Interior, también sus categorías quedan fuera de los controles
+    r = mc.controles(obs, FUENTE, manual, set(), hay_interior=False)
+    assert r.region_salteada == {(base + c, "2024") for c in valores}
+    assert not [f for f in r.controles.fallas if f["control"].startswith("AC-E19")], r.controles.fallas
 
 
 def test_ac_e20_un_conteo_negativo_frena_la_carga(entorno):
