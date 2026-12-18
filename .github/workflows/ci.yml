@@ -41,7 +41,8 @@ jobs:
         env:
           OBS_DATOS: fixture
           OBS_REQUIERE_PMTILES: "1"
-        run: pytest -q
+        # 4 procesos (los núcleos del runner); cada archivo de tests entero en uno solo
+        run: pytest -q -n 4 --dist loadfile
 
   app:
     runs-on: ubuntu-latest

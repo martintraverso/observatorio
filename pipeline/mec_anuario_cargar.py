@@ -31,14 +31,13 @@ from pathlib import Path
 import mec_anuario as mec
 import mec_ine_control
 import pandas as pd
-import yaml
 from ech_ingresos_captura import leer_completo, verificar
 from ech_ingresos_cargar import _num, resumen_cambios
 from mec_anuario_captura import CARPETA, FUENTE_ID
 from mec_anuario_controles import controles, lineas_saltos
 
 from comun.capturas import Historial, ahora, nueva_captura
-from comun.registro import RAIZ, cargar_fuentes
+from comun.registro import RAIZ, cargar_fuentes, leer_yaml
 from comun.salida import carpeta_fuente, combinar, escribir_fuente
 
 CLAVE = ["indicador", "territorio_id", "periodo"]
@@ -328,7 +327,7 @@ def cargar(crudo: Path, salida: Path, fuentes: dict, forzar: bool = False, fuent
     sin_cambios = (not forzar and cap_prev is not None
                    and sorted(zip(cap_prev.id, cap_prev.vigente)) == sorted((c["id"], c["vigente"]) for c in registro))
     manual_path = Path(fuentes_dir) / "mec_anuario" / "mapeo_manual.yml"
-    manual = yaml.safe_load(manual_path.read_text(encoding="utf-8")) if manual_path.exists() else {}
+    manual = leer_yaml(manual_path) if manual_path.exists() else {}
     archivos = {int(c["codigo"]): (crudo / c["archivo"]).read_bytes() for c in vigentes}
     hay_interior = _hay_interior(salida)
     if sin_cambios:  # AC-P8: nada nuevo, no se vuelve a parsear ni a publicar; el reporte sale de lo publicado
