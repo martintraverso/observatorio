@@ -7,6 +7,9 @@
 	import { numero, publicado } from '#lib/formato.ts';
 	import { etiquetaPeriodo } from '#lib/mapa/estado.ts';
 	import AdvertenciasFuente from '#lib/AdvertenciasFuente.svelte';
+	import { browser } from '$app/env';
+	import { untrack } from 'svelte';
+	import { selectAnticipado } from '#lib/anticipado.ts';
 	import { decimalesComunes, indicesEtiquetas, marcasRedondas, puntosSerie } from './logica.ts';
 
 	let {
@@ -15,6 +18,7 @@
 		pais,
 		fuenteDe,
 		titulo,
+		seccion,
 		ordenar
 	}: {
 		ficha: Ficha;
@@ -22,6 +26,8 @@
 		pais: Ficha | null;
 		fuenteDe: (o: Observacion) => string;
 		titulo: string;
+		/** La sección de la ficha: una ficha puede tener una serie en más de una, y cada selector necesita su id. */
+		seccion: string;
 		/** Orden propio de los indicadores del selector (p. ej. la serie de educación: el total primero). */
 		ordenar?: (codigos: string[]) => string[];
 	} = $props();
@@ -32,11 +38,12 @@
 	const codigos = $derived(
 		ordenar ? ordenar([...series.keys()]) : [...series.keys()].sort((a, b) => rango_(a) - rango_(b) || a.localeCompare(b))
 	);
-	let elegido = $state<string | null>(null);
+	// #408: el indicador elegido antes de que la página responda (ver anticipado.ts)
+	let elegido = $state<string | null>(browser ? untrack(() => selectAnticipado(`serie-${seccion}-${ficha.nivel}-${ficha.codigo}`)) : null);
 	let indicador = $derived(elegido && series.has(elegido) ? elegido : (codigos[0] ?? ''));
 	let info = $derived(ficha.indicadores[indicador]);
 	let p = $derived(puntosSerie(series.get(indicador) ?? [], ficha.nivel === 'pais' ? null : pais, indicador));
-	const idSelector = $derived(`serie-${ficha.nivel}-${ficha.codigo}`);
+	const idSelector = $derived(`serie-${seccion}-${ficha.nivel}-${ficha.codigo}`);
 
 	// Geometría del gráfico (viewBox; el SVG escala al ancho disponible).
 	const W = 640;
@@ -90,7 +97,7 @@
 	{#if codigos.length > 1}
 		<div class="campo">
 			<label for={idSelector}>Indicador</label>
-			<select id={idSelector} value={indicador} onchange={(e) => (elegido = e.currentTarget.value)}>
+			<select id={idSelector} autocomplete="off" value={indicador} onchange={(e) => (elegido = e.currentTarget.value)}>
 				{#each codigos as c (c)}<option value={c}>{ficha.indicadores[c]?.nombre ?? c}</option>{/each}
 			</select>
 		</div>

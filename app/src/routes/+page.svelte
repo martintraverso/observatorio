@@ -2,10 +2,12 @@
 	// Pantalla Mapa (M6): tema → indicador → nivel → período; coropleta; panel del territorio.
 	import VerPor from '#lib/VerPor.svelte';
 	import { onMount, tick, untrack } from 'svelte';
+	import { browser } from '$app/env';
 	import { replaceState } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { cargarCuadroEducacion, cargarEducacion, cargarFicha, esNivel, hrefFicha, hrefMetodo, leerJson, unirEducacion, type Ficha } from '#lib/datos.ts';
 	import { NOMBRE_SITIO } from '#lib/sitio.ts';
+	import { radioAnticipado, selectAnticipado } from '#lib/anticipado.ts';
 	import Mapa from '#lib/mapa/Mapa.svelte';
 	import Leyenda from '#lib/mapa/Leyenda.svelte';
 	import PanelTerritorio from '#lib/mapa/PanelTerritorio.svelte';
@@ -44,6 +46,11 @@
 	} from '#lib/mapa/estado.ts';
 
 	let { data } = $props();
+
+	// #408: tema, indicador y nivel elegidos antes de que la página responda; se aplican al montar (ver anticipado.ts)
+	const anticipado = browser
+		? { tema: radioAnticipado('tema'), indicador: radioAnticipado('indicador') ?? selectAnticipado('indicador-movil'), nivel: radioAnticipado('nivel') }
+		: null;
 
 	interface ValoresNivel {
 		nivel: string;
@@ -143,6 +150,12 @@
 		estado = estadoDesdeUrl(new URLSearchParams(location.search), data.indicadores, data.catalogo);
 		tema = indicador?.tema ?? TEMAS[0];
 		grupo = indicador?.grupo || null;
+		if (anticipado?.tema && anticipado.tema !== tema) elegirTema(anticipado.tema);
+		// la lista de indicadores en pantalla era la del tema inicial: vale solo si es del tema que quedó
+		const ind = data.indicadores.find((i) => i.codigo === anticipado?.indicador);
+		if (ind && ind.tema === tema) elegirIndicador(ind.codigo);
+		const nivel = anticipado?.nivel as NivelMapa | null;
+		if (nivel && nivel !== estado.nivel && niveles.includes(nivel)) elegirNivel(nivel);
 		enfocarAlCargar = !!estado.territorio;
 		montado = true;
 	});
@@ -410,6 +423,7 @@
 						<input
 							type="radio"
 							name="tema"
+							autocomplete="off"
 							value={t}
 							checked={tema === t}
 							onchange={() => elegirTema(t)}
@@ -450,6 +464,7 @@
 				<label class="visualmente-oculto" for="indicador-movil">Indicador</label>
 				<select
 					id="indicador-movil"
+					autocomplete="off"
 					class="solo-movil"
 					value={familiaDe(indicador)}
 					onchange={(e) => elegirIndicador(e.currentTarget.value)}
@@ -462,6 +477,7 @@
 							<input
 								type="radio"
 								name="indicador"
+								autocomplete="off"
 								value={i.codigo}
 								checked={familiaDe(indicador) === i.codigo}
 								onchange={() => estado.indicador !== i.codigo && elegirIndicador(i.codigo)}
@@ -500,7 +516,7 @@
 					{#each niveles as n (n)}
 						{@const opcion = opcionNivel(data.catalogo, n)}
 						<label class="nivel" class:activo={estado.nivel === n}>
-							<input type="radio" name="nivel" value={n} checked={estado.nivel === n} onchange={() => elegirNivel(n)} />
+							<input type="radio" name="nivel" autocomplete="off" value={n} checked={estado.nivel === n} onchange={() => elegirNivel(n)} />
 							<span class="nombre">{opcion.etiqueta}</span>
 							{#if opcion.ayuda}<span class="ayuda">{opcion.ayuda}</span>{/if}
 						</label>

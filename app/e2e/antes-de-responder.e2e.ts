@@ -119,3 +119,46 @@ test('#407: lo elegido en los filtros de Fuentes filtra la tabla cuando la pági
 	await page.getByRole('button', { name: 'Limpiar filtros' }).click();
 	await expect(filas).toHaveCount(todas);
 });
+
+// #408: lo mismo en el mapa (tema y nivel) y en el selector de la serie de las fichas
+test('#408: el tema y el nivel elegidos en el mapa antes de que la página responda se aplican', async ({ page }, info) => {
+	test.skip(info.project.name.includes('movil'), 'en el móvil las opciones del mapa están en una hoja que se abre con JavaScript');
+	// como el resto de los tests del mapa (SIN_MAPA en playwright.config.ts): en WebKit el panel no queda estable antes de responder
+	test.skip(info.project.name.startsWith('safari'), 'el mapa no se prueba en Safari');
+	const soltar = await abrirSinResponder(page, '');
+	const tema = page.getByRole('group', { name: 'Tema' }).getByRole('radio', { name: 'Vivienda' });
+	const nivel = page.locator('input[name="nivel"][value="seccion"]');
+	// como una persona: tocando la etiqueta (el radio del tema está oculto en su chip; WebKit no lo marca directo)
+	await page.locator('label.chip').filter({ has: page.locator('input[name="tema"][value="Vivienda"]') }).click();
+	await page.locator('label.nivel').filter({ has: page.locator('input[value="seccion"]') }).click();
+	await expect(tema).toBeChecked();
+	await expect(nivel).toBeChecked();
+	soltar();
+	await responde(page).waitFor({ state: 'attached' });
+	await expect(tema).toBeChecked();
+	await expect(nivel).toBeChecked();
+	await expect(page).toHaveURL(/nivel=seccion/);
+	await expect(page.getByRole('group', { name: 'Indicador' }).getByRole('radio', { checked: true })).toHaveCount(1);
+	expect(new URL(page.url()).searchParams.get('indicador') ?? '').toMatch(/^viv/);
+});
+
+const fichaPais = JSON.parse(readFileSync('build/datos-web/fichas/pais/UY.json', 'utf-8')) as { observaciones: { indicador: string; tipo_periodo: string }[] };
+const conSerie = new Set(fichaPais.observaciones.filter((o) => o.tipo_periodo !== 'censo').map((o) => o.indicador)).size > 1;
+
+test('#408: el indicador elegido en la serie de la ficha antes de que la página responda se conserva', async ({ page }) => {
+	test.skip(!conSerie, 'el build no trae series en la ficha del país (como en CI)');
+	const soltar = await abrirSinResponder(page, 'territorio/pais/UY');
+	// la ficha del país puede tener más de una serie: cada selector con su id, para que su etiqueta lo nombre
+	const ids = await page.locator('select[id^="serie-"]').evaluateAll((s) => s.map((x) => x.id));
+	expect(new Set(ids).size).toBe(ids.length);
+	const serie = page.locator('div.serie').filter({ has: page.locator('select') }).last();
+	const selector = serie.getByLabel('Indicador', { exact: true });
+	const segunda = selector.locator('option').nth(1);
+	const [valor, nombre] = [await segunda.getAttribute('value'), (await segunda.textContent())!.trim()];
+	await selector.selectOption(valor!);
+	soltar();
+	await responde(page).waitFor({ state: 'attached' });
+	await expect(selector).toHaveValue(valor!);
+	const literal = nombre.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+	await expect(serie.locator('figure svg')).toHaveAttribute('aria-label', new RegExp(`^${literal}:`));
+});
