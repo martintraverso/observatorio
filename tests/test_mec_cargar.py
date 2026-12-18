@@ -286,6 +286,60 @@ def test_ac_e18_un_resto_del_pais_que_no_cierra_saltea_solo_esa_fila(entorno):
     assert "Resto del país 4100 ≠ 6981 − 2799; no se carga la fila del Interior" in reporte
 
 
+@pytest.mark.parametrize("grupos, promedio, salteadas", [
+    ((900, 300, 600), (25.0, 27.0, 24.0), set()),  # cierran: el conteo es país − Montevideo y el promedio queda entre
+    ((900, 300, 590), (25.0, 27.0, 24.0), {"grupos"}),  # la categoría del Interior no es país − Montevideo
+    ((900, 300, 600), (25.0, 27.0, 26.0), {"promedio"}),  # el promedio del país no queda entre los otros dos
+])
+def test_ac_e18_tambien_en_las_categorias_y_los_promedios_no_se_restan(grupos, promedio, salteadas):
+    """#245: las categorías del Interior de un cuadro B (II-3.4.1) también son país − Montevideo; un promedio
+    (`no_aditivos`) no se resta, pero el del país tiene que quedar entre el de Montevideo y el del Interior."""
+    import mec_anuario_controles as mc
+
+    manual = yaml.safe_load((RAIZ / "fuentes" / "mec_anuario" / "mapeo_manual.yml").read_text(encoding="utf-8"))
+    base = "edu_ii_3_4_1_forma_de_administracion_"
+    ids = {"grupos": base + "grupos_en_educacion_media_basica_general__diurna",
+           "promedio": base + "promedio_alumnos_por_grupo_de_media_basica__diurna"}
+    terr = (PAIS, "INE-2023/departamento/01", "INE-2023/region/interior")
+    obs = pd.DataFrame([{"indicador": ids[k], "territorio_id": t, "periodo": "2024", "valor": v}
+                        for k, vs in (("grupos", grupos), ("promedio", promedio)) for t, v in zip(terr, vs)])
+    r = mc.controles(obs, FUENTE, manual, set())
+    assert r.region_salteada == {(ids[k], "2024") for k in salteadas}
+    assert len([a for a in r.advertencias if a.startswith("AC-E18")]) == len(salteadas)
+
+
+def test_ac_e18_una_categoria_del_interior_salteada_no_frena_las_particiones():
+    """#245 (revisión): la categoría del Interior que AC-E18 saltea tampoco la suma AC-E19 (pública + privada = total,
+    diurna + cuarto turno = pública): se saltea y se reporta, y la carga sigue."""
+    import mec_anuario_controles as mc
+
+    manual = yaml.safe_load((RAIZ / "fuentes" / "mec_anuario" / "mapeo_manual.yml").read_text(encoding="utf-8"))
+    base = "edu_ii_3_4_1_forma_de_administracion_grupos_en_educacion_media_basica_general__"
+    valores = {"total": (900, 300, 600), "media_basica_publica": (700, 200, 490), "media_basica_privada": (200, 100, 100),
+               "diurna": (600, 150, 450), "cuarto_turno": (100, 50, 50)}  # el Interior público: 490 ≠ 700 − 200
+    terr = (PAIS, "INE-2023/departamento/01", "INE-2023/region/interior")
+    obs = pd.DataFrame([{"indicador": base + c, "territorio_id": t, "periodo": "2024", "valor": v}
+                        for c, vs in valores.items() for t, v in zip(terr, vs)])
+    r = mc.controles(obs, FUENTE, manual, set())
+    assert r.region_salteada == {(base + "media_basica_publica", "2024")}
+    assert not [f for f in r.controles.fallas if f["control"].startswith("AC-E19")], r.controles.fallas
+    # sin la salteada, las particiones del país y de Montevideo se siguen probando: una que no cierra frena
+    r = mc.controles(obs.assign(valor=obs.valor.where(~((obs.indicador == base + "diurna") & (obs.territorio_id == PAIS)), 601)),
+                     FUENTE, manual, set())
+    assert [f for f in r.controles.fallas if f["control"].startswith("AC-E19")]
+    # sin particiones declaradas, la de siempre (total = todas las categorías) no se prueba en el Interior incompleto
+    sin = {**manual, "particiones": {k: v for k, v in manual["particiones"].items() if k != "II-3.4.1"}}
+    planos = {"total": (900, 300, 600), "media_basica_publica": (700, 200, 500), "media_basica_privada": (200, 100, 90)}
+    r = mc.controles(pd.DataFrame([{"indicador": base + c, "territorio_id": t, "periodo": "2024", "valor": v}
+                                   for c, vs in planos.items() for t, v in zip(terr, vs)]), FUENTE, sin, set())
+    assert r.region_salteada == {(base + "media_basica_privada", "2024")}  # 90 ≠ 200 − 100
+    assert not [f for f in r.controles.fallas if f["control"].startswith("AC-E19")], r.controles.fallas
+    # sin el territorio del Interior, también sus categorías quedan fuera de los controles
+    r = mc.controles(obs, FUENTE, manual, set(), hay_interior=False)
+    assert r.region_salteada == {(base + c, "2024") for c in valores}
+    assert not [f for f in r.controles.fallas if f["control"].startswith("AC-E19")], r.controles.fallas
+
+
 def test_ac_e20_un_conteo_negativo_frena_la_carga(entorno):
     import mec_anuario_controles as mc
 
