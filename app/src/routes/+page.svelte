@@ -423,6 +423,7 @@
 						<input
 							type="radio"
 							name="tema"
+							autocomplete="off"
 							value={t}
 							checked={tema === t}
 							onchange={() => elegirTema(t)}
@@ -463,6 +464,7 @@
 				<label class="visualmente-oculto" for="indicador-movil">Indicador</label>
 				<select
 					id="indicador-movil"
+					autocomplete="off"
 					class="solo-movil"
 					value={familiaDe(indicador)}
 					onchange={(e) => elegirIndicador(e.currentTarget.value)}
@@ -475,6 +477,7 @@
 							<input
 								type="radio"
 								name="indicador"
+								autocomplete="off"
 								value={i.codigo}
 								checked={familiaDe(indicador) === i.codigo}
 								onchange={() => estado.indicador !== i.codigo && elegirIndicador(i.codigo)}
@@ -513,7 +516,7 @@
 					{#each niveles as n (n)}
 						{@const opcion = opcionNivel(data.catalogo, n)}
 						<label class="nivel" class:activo={estado.nivel === n}>
-							<input type="radio" name="nivel" value={n} checked={estado.nivel === n} onchange={() => elegirNivel(n)} />
+							<input type="radio" name="nivel" autocomplete="off" value={n} checked={estado.nivel === n} onchange={() => elegirNivel(n)} />
 							<span class="nombre">{opcion.etiqueta}</span>
 							{#if opcion.ayuda}<span class="ayuda">{opcion.ayuda}</span>{/if}
 						</label>

@@ -97,7 +97,7 @@
 	{#if codigos.length > 1}
 		<div class="campo">
 			<label for={idSelector}>Indicador</label>
-			<select id={idSelector} value={indicador} onchange={(e) => (elegido = e.currentTarget.value)}>
+			<select id={idSelector} autocomplete="off" value={indicador} onchange={(e) => (elegido = e.currentTarget.value)}>
 				{#each codigos as c (c)}<option value={c}>{ficha.indicadores[c]?.nombre ?? c}</option>{/each}
 			</select>
 		</div>
