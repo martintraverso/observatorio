@@ -380,7 +380,7 @@
 			<!-- F5.10b (#415): con sus cantidades y tasas, no como una serie de un selector; otra ficha, otro delito elegido -->
 			{#key data.ficha.id}<SeguridadFicha ficha={f} pais={data.pais} />{/key}
 		{:else if series.size && s.id !== 'educacion'}
-			<SerieFicha ficha={f} {series} pais={data.pais} fuenteDe={fuenteDe} titulo={s.titulo} />
+			<SerieFicha ficha={f} {series} pais={data.pais} fuenteDe={fuenteDe} titulo={s.titulo} seccion={s.id} />
 		{/if}
 		{#if educacion.length}
 			<!-- otra ficha, otra sección: el nivel, el cuadro y el detalle abierto no pasan de una ficha a otra -->

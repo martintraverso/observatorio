@@ -2,10 +2,12 @@
 	// Pantalla Mapa (M6): tema → indicador → nivel → período; coropleta; panel del territorio.
 	import VerPor from '#lib/VerPor.svelte';
 	import { onMount, tick, untrack } from 'svelte';
+	import { browser } from '$app/env';
 	import { replaceState } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { cargarCuadroEducacion, cargarEducacion, cargarFicha, esNivel, hrefFicha, hrefMetodo, leerJson, unirEducacion, type Ficha } from '#lib/datos.ts';
 	import { NOMBRE_SITIO } from '#lib/sitio.ts';
+	import { radioAnticipado, selectAnticipado } from '#lib/anticipado.ts';
 	import Mapa from '#lib/mapa/Mapa.svelte';
 	import Leyenda from '#lib/mapa/Leyenda.svelte';
 	import PanelTerritorio from '#lib/mapa/PanelTerritorio.svelte';
@@ -44,6 +46,11 @@
 	} from '#lib/mapa/estado.ts';
 
 	let { data } = $props();
+
+	// #408: tema, indicador y nivel elegidos antes de que la página responda; se aplican al montar (ver anticipado.ts)
+	const anticipado = browser
+		? { tema: radioAnticipado('tema'), indicador: radioAnticipado('indicador') ?? selectAnticipado('indicador-movil'), nivel: radioAnticipado('nivel') }
+		: null;
 
 	interface ValoresNivel {
 		nivel: string;
@@ -143,6 +150,12 @@
 		estado = estadoDesdeUrl(new URLSearchParams(location.search), data.indicadores, data.catalogo);
 		tema = indicador?.tema ?? TEMAS[0];
 		grupo = indicador?.grupo || null;
+		if (anticipado?.tema && anticipado.tema !== tema) elegirTema(anticipado.tema);
+		// la lista de indicadores en pantalla era la del tema inicial: vale solo si es del tema que quedó
+		const ind = data.indicadores.find((i) => i.codigo === anticipado?.indicador);
+		if (ind && ind.tema === tema) elegirIndicador(ind.codigo);
+		const nivel = anticipado?.nivel as NivelMapa | null;
+		if (nivel && nivel !== estado.nivel && niveles.includes(nivel)) elegirNivel(nivel);
 		enfocarAlCargar = !!estado.territorio;
 		montado = true;
 	});

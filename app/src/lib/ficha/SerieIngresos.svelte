@@ -76,7 +76,7 @@
 	</fieldset>
 
 	{#if elegida.get(codigo)?.length}
-		<SerieFicha {ficha} series={elegida} {pais} {fuenteDe} {titulo} />
+		<SerieFicha {ficha} series={elegida} {pais} {fuenteDe} {titulo} seccion="ingresos" />
 	{:else}
 		<p class="info">Esta serie no está en los datos de {ficha.nombre}.</p>
 	{/if}
