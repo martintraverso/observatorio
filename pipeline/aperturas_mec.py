@@ -45,9 +45,7 @@ from collections import defaultdict
 from fnmatch import fnmatchcase
 from pathlib import Path
 
-import yaml
-
-from comun.registro import RAIZ
+from comun.registro import RAIZ, leer_yaml
 
 REGISTRO = RAIZ / "fuentes" / "mapa" / "aperturas_mec.yml"
 
@@ -108,7 +106,7 @@ def _par(conocido: tuple[str, str | None], clave: str, espera: list[str]) -> dic
 
 
 def leer_registro(path: Path) -> dict:
-    return (yaml.safe_load(path.read_text(encoding="utf-8")) or {}) if path.exists() else {}
+    return (leer_yaml(path) or {}) if path.exists() else {}
 
 
 def fila_de(nombre: str, ruta: str) -> str:

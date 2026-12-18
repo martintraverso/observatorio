@@ -91,6 +91,7 @@ Sin tippecanoe, `python pipeline/web.py --sin-pmtiles` arma todo lo demás y los
 ```bash
 ruff check .
 pytest -q                                   # sobre el fixture (lo mismo que corre CI)
+pytest -q -n 4 --dist loadfile              # lo mismo, en 4 procesos como CI (pytest-xdist, de requirements-dev)
 OBS_DATOS=completo pytest -q                # sobre datos/salida/ (correr antes el pipeline y web.py)
 python scripts/verificar.py                 # solo lo que tocan los cambios de la rama (--plan para ver, --todo para todo)
 ```

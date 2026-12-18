@@ -55,7 +55,7 @@ import shapely
 
 from comun.capturas import ARCHIVO_HISTORIAL, ahora
 from comun.huella import sha256_archivo
-from comun.registro import RAIZ, cargar_fuentes
+from comun.registro import LECTOR, RAIZ, cargar_fuentes, leer_yaml
 
 ATRIBUCION = "Límites: INE, unidades geoestadísticas 2023"
 # F5.3c (#321, AC-C3): la capa de seccionales es geometría del Ministerio del Interior, no del INE.
@@ -327,9 +327,8 @@ def con_corte(indicadores: pd.DataFrame, registro: Path | None = None) -> pd.Dat
     registro = registro or RAIZ / "fuentes" / "mec_anuario_educacion.yml"
     cortes: dict[str, str] = {}
     if registro.exists():
-        import yaml
 
-        for e in (yaml.safe_load(registro.read_text(encoding="utf-8")).get("cuadros") or {}).values():
+        for e in (leer_yaml(registro).get("cuadros") or {}).values():
             for m in (e.get("mapeo") or {}).values():
                 for x in m or []:
                     if "AC-E13" in (x.get("motivo_d6") or ""):
@@ -368,9 +367,8 @@ def catalogo_educacion(indicadores: pd.DataFrame, obs: pd.DataFrame, registro: P
     if ind.empty:
         return []
     registro = registro or RAIZ / "fuentes" / "mec_anuario_educacion.yml"
-    import yaml
 
-    cuadros = (yaml.safe_load(registro.read_text(encoding="utf-8")) or {}).get("cuadros", {}) if registro.exists() else {}
+    cuadros = (leer_yaml(registro) or {}).get("cuadros", {}) if registro.exists() else {}
     o = obs[obs.indicador.isin(ind.codigo)].assign(cuadro=lambda d: d.indicador.map(dict(zip(ind.codigo, ind.cuadro))))
     anios = o.groupby("cuadro").periodo.agg(lambda x: sorted(set(x)))
     depto = o[o.territorio_id.str.contains("/departamento/", regex=False)]
@@ -488,7 +486,7 @@ def leer_registro_mapa(registro: Path | None = None) -> tuple[dict[str, dict], d
     corto: hasta 48 caracteres, sin código de cuadro, «/», «·» ni «*») y AC-V35 (combinaciones únicas en la familia)."""
     import yaml
 
-    class SinRepetidas(yaml.SafeLoader):  # una clave repetida en el YAML se pisaría sin aviso
+    class SinRepetidas(LECTOR):  # una clave repetida en el YAML se pisaría sin aviso
         pass
 
     def mapa_sin_repetidas(loader, nodo):
@@ -531,9 +529,8 @@ def leer_registro_mapa(registro: Path | None = None) -> tuple[dict[str, dict], d
 
 def fuera_de_la_seccion(registro: Path | None = None) -> dict[str, str]:
     """#381: {código: motivo} de los indicadores que la sección de la ficha no muestra (fuentes/mapa/indicadores.yml)."""
-    import yaml
 
-    r = yaml.safe_load((registro or REGISTRO_MAPA).read_text(encoding="utf-8")) or {}
+    r = leer_yaml(registro or REGISTRO_MAPA) or {}
     return r.get("fuera_de_la_seccion") or {}
 
 
@@ -868,9 +865,8 @@ REGISTRO_CUADROS = RAIZ / "fuentes" / "mapa" / "cuadros.yml"
 
 def titulos_de_cuadros(registro: Path | None = None) -> dict[str, str]:
     """#279: los títulos cortos de los cuadros del MEC (≤ 48 caracteres, sin código, «/», «·» ni «*»)."""
-    import yaml
 
-    r = yaml.safe_load((registro or REGISTRO_CUADROS).read_text(encoding="utf-8")) or {}
+    r = leer_yaml(registro or REGISTRO_CUADROS) or {}
     malos = [c for c, t in r.items() if len(t) > MAX_NOMBRE_CORTO or any(x in t for x in "/·*") or "II-" in t]
     if malos:
         raise ErrorRegistroMapa(f"títulos de cuadro que no cumplen AC-V48: {malos[:5]}")
