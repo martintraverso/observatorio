@@ -77,8 +77,8 @@ def test_anio_distinto_de_fecha_es_advertencia(tmp_path):
 # AC-C11
 def test_indicadores_y_tentativas(conteos):
     ind = md.indicadores()
-    assert list(ind.codigo) == list(md.INDICADORES) and not ind.es_derivado.any()
-    assert set(ind.nota) == {md.NOTA} and "agregado por el observatorio a partir de los registros del mi" in md.NOTA.lower()
+    assert list(ind.codigo) == [*md.INDICADORES, md.HOMICIDIOS_CARCELES] and not ind.es_derivado.any()
+    assert ind.nota.str.startswith(md.NOTA).all() and "agregado por el observatorio a partir de los registros del mi" in md.NOTA.lower()
     assert dict(zip(ind.codigo, ind.unidad))["crim_homicidios"] == "víctimas"
     filas = pd.read_csv(OTROS.path, sep=";", encoding="utf-8-sig", dtype=str)
     filas = filas[filas["AÑO"].astype(int) <= 2025]
@@ -106,7 +106,20 @@ def test_pais_incluye_carceles_y_ningun_departamento_las_tiene(conteos):
         deptos = o[(o.indicador == "crim_homicidios") & o.territorio_id.str.contains("/departamento/")
                    & (o.periodo == str(anio))].valor.sum()
         assert deptos == total - carceles
+        assert valor(o, md.HOMICIDIOS_CARCELES, md.PAIS, anio) == carceles
     assert conteos.sin_seccional[md.CARCELES] > 0
+
+
+def test_ac_c25_los_homicidios_en_carceles_son_un_valor_propio_del_pais(conteos):
+    """#416: contados de sus filas, solo en el país, todos los años (0 donde no hay filas)."""
+    o = conteos.obs[conteos.obs.indicador == md.HOMICIDIOS_CARCELES].set_index("periodo")
+    assert set(o.territorio_id) == {md.PAIS} and o.index.is_unique and not o.es_estimado.any()
+    h = pd.read_csv(HOM.path, dtype=str)
+    filas = h[h.DEPARTAMENTO == md.CARCELES]["AÑO"].value_counts()
+    homicidios = conteos.obs[conteos.obs.indicador == "crim_homicidios"]
+    assert sorted(o.index) == sorted(homicidios.periodo.unique())
+    assert {a: int(v) for a, v in o.valor.items()} == {a: int(filas.get(a, 0)) for a in o.index}
+    assert o.valor.sum() > 0 and (o.valor == 0).any()
 
 
 def test_seccionales_por_departamento_y_numero(conteos):
@@ -219,7 +232,7 @@ def test_carceles_2024_solo_en_pais(conteos_completos):
     o = conteos_completos.obs
     deptos = o[(o.indicador == "crim_homicidios") & o.territorio_id.str.contains("/departamento/")
                & (o.periodo == "2024")].valor.sum()
-    assert valor(o, "crim_homicidios", md.PAIS, 2024) - deptos == 16
+    assert valor(o, "crim_homicidios", md.PAIS, 2024) - deptos == 16 == valor(o, md.HOMICIDIOS_CARCELES, md.PAIS, 2024)
     assert conteos_completos.anios == list(range(2013, 2026))
 
 

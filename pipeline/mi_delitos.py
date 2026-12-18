@@ -11,6 +11,8 @@ el archivo de 383 MB en memoria). La captura, la carga y las tasas son de F5.6.
   (cárceles en ninguno); seccional por (departamento, número) entre los códigos de la capa; barrio de Montevideo por
   `fuentes/mi_barrios_ine2023.csv` (solo otros delitos). Un departamento o barrio desconocido detiene la corrida.
   Las filas sin seccional o sin barrio se cuentan por tipo, para el reporte.
+- **Cárceles** (AC-C25, #416): las víctimas en centros carcelarios, que el país incluye y ningún departamento, son además
+  un indicador propio del país, contado de sus filas (no por resta). No tiene tasa ni entra al mapa.
 - **Ceros** (AC-C20): cada territorio del nivel lleva un valor por indicador y año cargado; sin casos, 0.
 - Los conteos son valores publicados (D5): `es_derivado = false`, con la nota de abajo.
 """
@@ -47,6 +49,10 @@ INDICADORES = {
     "crim_lesiones": ("Lesiones denunciadas", "denuncias", "LESIONES"),
     "crim_abigeatos": ("Abigeatos denunciados", "denuncias", "ABIGEATO"),
 }
+# Aparte de INDICADORES: no es otro delito sino una parte de los homicidios del país, sin tasa ni otros niveles
+HOMICIDIOS_CARCELES = "crim_homicidios_carceles"
+NOTA_CARCELES = (NOTA + " Son las víctimas que el archivo registra en «CENTROS CARCELARIOS»: están incluidas en los homicidios "
+                 "del país y en los de ningún departamento.")
 POR_DELITO = {d: c for c, (_, _, d) in INDICADORES.items() if d}
 
 
@@ -191,6 +197,11 @@ def agrupar(g: pd.DataFrame, anios: list[int], homicidios: bool, seccionales: se
         conteo = s.groupby(["indicador", "territorio_id", "anio"]).n.sum()
         completo = pd.MultiIndex.from_product([indicadores, universo, anios], names=conteo.index.names)
         partes.append(conteo.reindex(completo, fill_value=0))  # AC-C20: sin casos es 0
+    if homicidios:  # #416: contadas de sus filas; un año sin ninguna es 0 (AC-C20)
+        n = g[g.depto == CARCELES].groupby("anio").n.sum()
+        indice = pd.MultiIndex.from_product([[HOMICIDIOS_CARCELES], [PAIS], anios],
+                                            names=["indicador", "territorio_id", "anio"])
+        partes.append(pd.Series(n.reindex(anios, fill_value=0).to_numpy(), index=indice))
     obs = pd.concat(partes).rename("valor").reset_index()
     r = pd.concat(restos, ignore_index=True).groupby(RESTOS[:-1], as_index=False).n.sum()
     return Conteos(observaciones(obs), anios, advertencias, sin_seccional, sin_barrio, r)
@@ -223,7 +234,11 @@ def indicadores() -> pd.DataFrame:
     return pd.DataFrame([{"codigo": c, "nombre": n, "unidad": u, "tema": "Seguridad",
                           "columna_origen": "DELITO = " + d if d else "una fila por víctima",
                           "fuente_id": FUENTE_ID, "nota": NOTA, "es_derivado": False, "formula": ""}
-                         for c, (n, u, d) in INDICADORES.items()])
+                         for c, (n, u, d) in INDICADORES.items()]
+                        + [{"codigo": HOMICIDIOS_CARCELES, "nombre": "Homicidios dolosos consumados en cárceles",
+                            "unidad": "víctimas", "tema": "Seguridad",
+                            "columna_origen": f"una fila por víctima, DEPARTAMENTO = {CARCELES}", "fuente_id": FUENTE_ID,
+                            "nota": NOTA_CARCELES, "es_derivado": False, "formula": ""}])
 
 
 def codigos_de_seccional(texto: str) -> set[str]:
