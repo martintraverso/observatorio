@@ -102,6 +102,16 @@ def revisiones(antes: pd.DataFrame | None, ahora_: pd.DataFrame) -> pd.DataFrame
         ["indicador", "periodo"]).reset_index(drop=True)
 
 
+def anios_agregados(antes: pd.DataFrame | None, obs: pd.DataFrame) -> dict[str, list[str]]:
+    """AC-C23: los años que ninguna carga anterior tenía, con sus indicadores (los dos archivos se actualizan por
+    separado). En la primera carga no hay nada «agregado»."""
+    agregados: dict[str, list[str]] = {}
+    for ind in INDICADORES if antes is not None and not antes.empty else ():
+        for anio in sorted(set(obs[obs.indicador == ind].periodo) - set(antes[antes.indicador == ind].periodo)):
+            agregados.setdefault(anio, []).append(ind)
+    return agregados
+
+
 def tasas_que_entran_y_salen(antes: pd.DataFrame | None, ahora_: pd.DataFrame) -> tuple[int, int]:
     """Cuántas tasas aparecen y cuántas dejan de calcularse (p. ej. una población que cruza los 1.000 habitantes)."""
     if antes is None or antes.empty:
@@ -196,6 +206,7 @@ def cargar(crudo: Path, salida: Path, fuentes: dict, forzar: bool = False) -> di
     publicar(salida, fuentes, obs, capturas)
     return {**resumen, "resultado": "reprocesado" if forzar or mismos else "nuevo", "observaciones": len(obs),
             "valores_revisados": int(cambios.cambiaron.sum()) if not cambios.empty else 0,
+            "anios_agregados": anios_agregados(obs_prev, obs),
             "_procesadas": [c for c in capturas if c["id"] in procesadas], "_elegidas": elegidas, "_anios": anios,
             "_cambios": cambios, "_primera": obs_prev is None or obs_prev.empty, "_advertencias": advertencias,
             "_sin_seccional": sin_secc, "_sin_barrio": sin_barrio, "_tasas": len(calculadas), "_sin_tasa": sin_tasa,
@@ -213,6 +224,8 @@ def seccion_reporte(r: dict) -> list[str]:
         fuera = "; ".join(f"{x} ({_num(n)} filas)" for x, n in sorted(r["_descartados"][nombre].items()))
         lineas.append(f"| {nombre} | {c['last_modified']} | `{c['id']}` | {f'{a[0]}–{a[-1]}' if a else '—'} | "
                       f"{fuera or 'ninguno'} |")
+    agregados = "; ".join(f"{a} ({', '.join(i)})" for a, i in sorted(r["anios_agregados"].items()))
+    lineas += ["", f"Años agregados en esta carga: {agregados or 'ninguno'}."]
     lineas += ["", "### Advertencias", "", *([f"- {a}" for a in r["_advertencias"]] or ["- Ninguna."]),
                "", *r["_ultimos"], "", *ctl.seccion_controles(r["_controles"], r["_oficiales"])]
     cambios = r["_cambios"]

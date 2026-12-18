@@ -508,8 +508,10 @@ def test_mcp14_todo_valor_devuelto_esta_en_observaciones(servidor, base):
     publicadas = {(i, t, p): v for i, t, p, v in con.execute(
         "select indicador, territorio_id, periodo, valor from observaciones").fetchall()}
     indicadores = [c for (c,) in con.execute("select codigo from indicadores order by codigo").fetchall()]
-    territorios = [t for (t,) in con.execute("select id from territorios order by id").fetchall()]
-    indicadores, territorios = muestra(con, indicadores, territorios, 60, "depto = '07' or nivel = 'departamento'")
+    visible = busqueda.geografia_visible_sql(con)  # D-MCP.7: sin las seccionales mientras su fuente no es activa
+    territorios = [t for (t,) in con.execute(f"select id from territorios where {visible} order by id").fetchall()]
+    indicadores, territorios = muestra(con, indicadores, territorios, 60,
+                                       f"(depto = '07' or nivel = 'departamento') and {visible}")
     devueltos = []
 
     async def todos(c):
@@ -784,7 +786,8 @@ def test_mcp16_lista_todos_los_otros_indicadores_del_cuadro_sin_recortar(base, t
     territorio sin datos, el aviso del corte sigue."""
     con = duckdb.connect(str(base.ruta), read_only=True)
     # #350: con los datos completos, 30 (todos los indicadores en un cuadro no entran en 25 kB, ni existe ese cuadro)
-    otros = sorted(c for (c,) in con.execute("select codigo from indicadores_web where codigo <> 'pob_mujeres'").fetchall())[:30]
+    otros = sorted(c for (c,) in con.execute("select codigo from indicadores_web join indicadores i using (codigo) join fuentes f on f.id = i.fuente_id "
+                                           "where f.estado = 'activa' and codigo <> 'pob_mujeres'").fetchall())[:30]
     lista = ", ".join(f"'{c}'" for c in otros)
     s = crear_servidor(copia_de_base(
         base, tmp_path,
@@ -964,8 +967,12 @@ def _seccional(codigo, nombre):
 
 
 NIVELES_MI = "['barrio_mvd', 'departamento', 'pais', 'seccional_policial']"
-# una fuente del MI activa, con un conteo y su tasa, y tres seccionales de Flores que se superponen con la sección 0703
+# las seccionales, activas (D-MCP.7), y una fuente del MI activa, con un conteo y su tasa, y tres seccionales de Flores que se superponen con la sección 0703
 SEGURIDAD = [
+    # con los datos completos la base ya trae las 280 seccionales: se parte sin ellas, como en el fixture
+    f"delete from correspondencias where origen_id like '{SECC}%' or destino_id like '{SECC}%'",
+    f"delete from territorios where id like '{SECC}%'",
+    "update fuentes set estado = 'activa' where id = 'mi_seccionales'",
     "insert into fuentes by name select * replace ('mi_prueba' as id, 'Delitos' as nombre, 'activa' as estado) "
     "from fuentes where id = (select min(id) from fuentes)",
     "insert into capturas by name select * replace ('mi_prueba:1' as id, 'mi_prueba' as fuente_id) "
@@ -997,6 +1004,20 @@ def test_c33_las_seccionales_se_buscan_por_nombre_con_su_departamento(con_seguri
     assert t["contexto"].startswith("Seccional policial · Flores")
     r = llamar(con_seguridad, "obtener_valores", {"indicador": "crim_x", "territorios": ["seccional_policial/0701"]})
     assert r["valores"][0]["territorio"]["id"] == f"{SECC}0701"
+
+
+def test_mcp10_las_seccionales_no_se_ven_mientras_su_fuente_no_es_activa(base, tmp_path, con_seguridad):
+    """D-MCP.7 (#312): con la fuente de las seccionales «en preparación», quedan en el release y no en las respuestas."""
+    s = crear_servidor(copia_de_base(
+        base, tmp_path, *SEGURIDAD, "update fuentes set estado = 'en preparación' where id = 'mi_seccionales'"))
+    assert llamar(s, "buscar_territorios", {"texto": "seccional 10"})["total"] == 0
+    assert "No hay el nivel" in error_de(s, "buscar_territorios", {"nivel": "seccional_policial", "depto": "07"})
+    assert "No hay el territorio" in error_de(
+        s, "obtener_valores", {"indicador": "crim_x", "territorios": [f"{SECC}0701"]})
+    assert "seccionales_que_se_superponen" not in llamar(s, "resumen_territorio", {"territorio": "seccion/0703"})
+    def flores(x):
+        return llamar(x, "buscar_territorios", {"depto": "07", "nivel": "seccion"})["total"]
+    assert flores(s) == flores(con_seguridad) > 0  # la geografía del INE no cambia
 
 
 @pytest.fixture(scope="module")

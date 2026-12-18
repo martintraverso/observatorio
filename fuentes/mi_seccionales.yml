@@ -9,14 +9,19 @@ url_descarga: https://catalogodatos.gub.uy/api/3/action/package_show?id=tic-mini
 formato: >-
   KML (EPSG:4326, MultiPolygon con Z), 280 polígonos, con los atributos en una tabla HTML dentro de cada
   <description>: FID, NOMBRE, DEPARTAMEN, SECCION, NPUERTA, NOMBRE_1, CODIGODPTO, CODIGOSECC.
-archivo_original: seccionalespoliciales-kml.kml
+# El KML lo captura mi_delitos_captura.py con los delitos (datos/crudo/mi_delitos/). Solo se carga la captura aprobada:
+# si el MI publica otra capa, la corrida la guarda, no la carga y abre un issue (mi_seccionales_novedades.py, F5.8).
+carpeta_original: mi_delitos
+capa_aprobada:
+  sha256: b823b378bc8dd613d1187847278e9bdc9fb6a1d3d1bf7c71f6e87b3184849d97   # last_modified 2025-01-17
 script: pipeline/mi_seccionales.py
 licencia: Licencia de Datos Abiertos del Gobierno de Uruguay (Licencia DAG)
 cita: "Fuente: Ministerio del Interior, Seccionales policiales (datos abiertos, catalogodatos.gub.uy)."
 frecuencia: sin periodicidad (la capa se actualiza cuando cambian las seccionales)
-# Sin `cargar: true` por ahora (respuesta del mantenedor en #320): se prende cuando el KML se capture desde CKAN
-# (F5.6, #310) y la app conozca el nivel (#319, #307, #321).
+# `cargar: true` desde F5.8 (#312): el KML ya se captura desde CKAN y la app conoce el nivel, las dos condiciones de la
+# respuesta del mantenedor en #320.
 estado: en preparación     # activa | en preparación | a relevar
+cargar: true
 temas: [Seguridad]
 # Geografía, sin valores: la fuente agrega el nivel seccional_policial y sus correspondencias (D6).
 niveles_publicados: [seccional_policial]

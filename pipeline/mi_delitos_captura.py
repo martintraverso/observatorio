@@ -12,7 +12,9 @@ Por cada recurso registrado en `ckan.<dataset>.recursos` de fuentes/mi_delitos.y
   original, también cuando no se comprime).
 
 Un recurso que no se puede bajar se informa y no frena la corrida: queda vigente la última captura buena (AC-C8).
-Un recurso igual al vigente (mismo sha256 del original) no se vuelve a guardar.
+Un recurso igual al vigente (mismo sha256 del original) no se vuelve a guardar. Y si el `metadata_modified` del dataset
+es el de la última vez que se capturó bien ese recurso, no se baja (AC-C23: el archivo grande pesa 383 MB). Se anota por
+recurso: uno que falla siempre no hace bajar de nuevo los demás.
 
 Uso: python pipeline/mi_delitos_captura.py [--crudo datos/crudo]
 """
@@ -63,6 +65,7 @@ class Recurso:
 class Resumen:
     nuevas: int = 0
     sin_cambios: int = 0
+    sin_bajar: int = 0  # AC-C23: el dataset tiene el mismo metadata_modified
     revertidas: int = 0
     errores: list[dict] = field(default_factory=list)
 
@@ -202,6 +205,9 @@ def capturar(crudo: Path, lista: list[Recurso], ckan: Callable[[str], dict] = pa
         if c["vigente"] and sha256_archivo(crudo / c["archivo"]) != c["sha256"]:
             raise ErrorCaptura(f"el original {c['archivo']} no coincide con el sha256 de su captura {c['id']}")
     paquetes: dict[str, dict | Exception] = {}
+    # recurso → metadata_modified de su dataset cuando se capturó bien por última vez
+    al_dia = registro.setdefault("metadata_modified", {})
+    con_vigente = {c["recurso"] for c in registro["capturas"] if c["vigente"]}
     try:
         for rec in lista:
             try:
@@ -213,6 +219,9 @@ def capturar(crudo: Path, lista: list[Recurso], ckan: Callable[[str], dict] = pa
                 paquete = paquetes[rec.dataset]
                 if isinstance(paquete, Exception):
                     raise ErrorCaptura(f"package_show de {rec.dataset}: {type(paquete).__name__}: {paquete}")
+                if (m := paquete.get("metadata_modified")) and al_dia.get(rec.id) == m and rec.id in con_vigente:
+                    resumen.sin_bajar += 1
+                    continue
                 r = next((x for x in paquete.get("resources", []) if x.get("id") == rec.id), None)
                 if r is None:
                     raise ErrorCaptura(f"el recurso {rec.id} ya no está en el dataset {rec.dataset}")
@@ -220,6 +229,8 @@ def capturar(crudo: Path, lista: list[Recurso], ckan: Callable[[str], dict] = pa
                 if not url.startswith(DOMINIOS):
                     raise ErrorCaptura(f"solo se admiten URLs de {', '.join(DOMINIOS)}: {url}")
                 resultado = guardar(rec, url, r.get("last_modified"), crudo, registro, bajar_, hoy, umbral)
+                if m:
+                    al_dia[rec.id] = m
                 if resultado == "sin cambios":
                     resumen.sin_cambios += 1
                 else:
@@ -243,7 +254,7 @@ def main(argv=None) -> int:
     except ErrorCaptura as e:
         print(f"FALLA: {e}", file=sys.stderr)
         return 1
-    print(json.dumps({"nuevas": r.nuevas, "sin_cambios": r.sin_cambios, "revertidas": r.revertidas,
+    print(json.dumps({"nuevas": r.nuevas, "sin_cambios": r.sin_cambios, "sin_bajar": r.sin_bajar, "revertidas": r.revertidas,
                       "errores": r.errores}, ensure_ascii=False))
     for e in r.errores:
         print(f"::warning::MI: no se pudo bajar {e['nombre']}: {e['error']}")

@@ -81,7 +81,7 @@ def test_ac_e31_el_csv_trae_las_filas_de_educacion_con_cuadro_y_es_derivado(web)
     assert (tasa.unidad, tasa.cuadro, tasa.es_derivado) == ("%", "II-2.2.13", "true")
     serie = edu[edu.indicador == "edu_serie_total_sistema"]
     assert set(serie.territorio_id) == {PAIS} and (serie.cuadro == "").all()  # la serie nacional no es un cuadro
-    otras = csv[~csv.indicador.str.startswith("edu_")]
+    otras = csv[~csv.indicador.str.startswith(("edu_", "crim_"))]  # las tasas de delitos también son derivadas (F5.6c)
     assert (otras.cuadro == "").all() and (otras.es_derivado == "false").all()
 
 

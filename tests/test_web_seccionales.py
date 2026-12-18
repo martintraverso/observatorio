@@ -43,7 +43,8 @@ def salida_web(salida, tmp_path_factory):
     agregados = (t.nivel == "departamento") & ~t.codigo.isin(reales)
     t.loc[agregados, "geometry"] = [box(-50 + i * 0.1, -40, -49.95 + i * 0.1, -39.95) for i in range(agregados.sum())]
     t.to_parquet(copia / "territorios.parquet")
-    assert w.main(["--salida", str(copia), *([] if CON_PMTILES else ["--sin-pmtiles"])]) == 0
+    # Las seccionales están «en preparación» (F5.8): solo la vista previa las muestra.
+    assert w.main(["--salida", str(copia), "--incluir-en-preparacion", *([] if CON_PMTILES else ["--sin-pmtiles"])]) == 0
     return copia
 
 

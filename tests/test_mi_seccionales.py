@@ -1,5 +1,6 @@
 """F5.3a (#320): seccionales policiales como territorios y sus correspondencias (AC-C1, AC-C2, AC-C4, AC-C4b)."""
 
+import hashlib
 import json
 import shutil
 import subprocess
@@ -21,6 +22,27 @@ KML = FIX / "seccionalespoliciales-kml.kml"
 ESPERADO = FIX / "esperado_seccionales.yml"
 
 
+def quitar_mi(salida: Path) -> None:
+    """Con los datos completos la salida ya trae los del MI (F5.8): los tests parten de una copia sin ellos."""
+    tablas = {n: pd.read_parquet(salida / f"{n}.parquet")
+              for n in ("observaciones", "indicadores", "capturas", "correspondencias")}
+    cap = tablas["capturas"]
+    del_mi = cap.fuente_id.str.startswith("mi_")
+    if not del_mi.any():
+        return
+    corr = tablas["correspondencias"]
+    quedan = {"capturas": cap[~del_mi],
+              "observaciones": tablas["observaciones"].query("captura_id not in @ids", local_dict={"ids": set(cap.id[del_mi])}),
+              "indicadores": tablas["indicadores"].query("not fuente_id.str.startswith('mi_')"),
+              "correspondencias": corr[~(corr.origen_id.str.startswith("MI-") | corr.destino_id.str.startswith("MI-"))]}
+    for n, t in quedan.items():
+        t.to_parquet(salida / f"{n}.parquet", index=False)
+    t = gpd.read_parquet(salida / "territorios.parquet")
+    t[~t.version_geo.str.startswith("MI-")].reset_index(drop=True).to_parquet(salida / "territorios.parquet")
+    for d in (salida / "fuentes").glob("mi_*"):
+        shutil.rmtree(d)
+
+
 @pytest.fixture
 def entorno(salida, tmp_path):
     """Copia de la salida del Censo (solo tablas y carpetas de fuentes), con los 19 departamentos."""
@@ -32,11 +54,34 @@ def entorno(salida, tmp_path):
     shutil.copytree(salida, copia, ignore=ignorar)
     (copia / "reporte_validacion.md").write_text("# Reporte\n", encoding="utf-8")
     completar_departamentos(copia)
+    quitar_mi(copia)
     return copia
 
 
 def correr(entorno, *extra):
     return ms.main([str(KML), "--salida", str(entorno), "--esperado", str(ESPERADO), *extra])
+
+
+def carpeta_mi(tmp_path, *capas):
+    """Carpeta de originales del MI con una captura por capa (la última, vigente) y la primera como aprobada."""
+    d = tmp_path / "crudo" / "mi_delitos"
+    d.mkdir(parents=True)
+    capturas = []
+    for i, datos in enumerate(capas):
+        (d / f"capa{i}.kml").write_bytes(datos)
+        h = hashlib.sha256(datos).hexdigest()
+        capturas.append({"id": f"mi_delitos:{h[:12]}", "recurso": "4b7423bf-a1c2-49a5-9c36-7e5944d0e7f6",
+                         "archivo": f"mi_delitos/capa{i}.kml", "url": f"https://catalogodatos.gub.uy/capa{i}.kml",
+                         "sha256": h, "sha256_original": h, "last_modified": "2027-02-01", "descargado": "2027-02-02",
+                         "vigente": i == len(capas) - 1})
+    (d / "capturas.json").write_text(json.dumps({"capturas": capturas}), encoding="utf-8")
+    fuentes = tmp_path / "fuentes"
+    shutil.copytree(RAIZ / "fuentes", fuentes)
+    reg = fuentes / "mi_seccionales.yml"
+    r = yaml.safe_load(reg.read_text(encoding="utf-8"))
+    r["capa_aprobada"]["sha256"] = capturas[0]["sha256_original"]
+    reg.write_text(yaml.safe_dump(r, allow_unicode=True), encoding="utf-8")
+    return d, fuentes
 
 
 # AC-C1
@@ -150,19 +195,14 @@ def test_area_fuera_de_tolerancia_frena(entorno, tmp_path):
 
 # AC-C4b
 def test_correr_pasa_el_censo_y_despues_las_seccionales(tmp_path):
-    """AC-C4b con correr.py: el Censo reprocesado y en la misma corrida las seccionales. Registro de prueba con las dos
-    fuentes cargadas (en el real, mi_seccionales todavía no tiene `cargar: true`, respuesta del mantenedor en #320)."""
-    fuentes = tmp_path / "fuentes"
-    fuentes.mkdir()
-    for f in ("ine_unidades_geoestadisticas_2023.yml", "mi_seccionales.yml"):
-        r = yaml.safe_load((RAIZ / "fuentes" / f).read_text(encoding="utf-8"))
-        if r["id"] == "mi_seccionales":
-            r["cargar"] = True
-        (fuentes / f).write_text(yaml.safe_dump(r, allow_unicode=True), encoding="utf-8")
-    crudo = tmp_path / "crudo"
-    crudo.mkdir()
+    """AC-C4b con correr.py: el Censo reprocesado y en la misma corrida las seccionales. Registro de prueba solo con las
+    dos fuentes; la capa, desde la carpeta de originales del MI."""
+    d, fuentes = carpeta_mi(tmp_path, KML.read_bytes())
+    for f in fuentes.glob("*.yml"):
+        if f.stem not in ("ine_unidades_geoestadisticas_2023", "mi_seccionales"):
+            f.unlink()
+    crudo = d.parent
     shutil.copy(RAIZ / "tests" / "fixtures" / "ine_2023_mini.zip", crudo / "Unidades_Geoestadisticas_Censo_2023.zip")
-    shutil.copy(KML, crudo / KML.name)
     salida = tmp_path / "salida"
     censo = f"--esperado {RAIZ / 'tests' / 'fixtures' / 'esperado.yml'} --fuentes {fuentes}"
 
@@ -184,8 +224,47 @@ def test_correr_pasa_el_censo_y_despues_las_seccionales(tmp_path):
     assert set(corrida().values()) == {"sin cambios"}
 
 
-def test_registro_sin_cargar_por_ahora():
+def test_ac_c23_otra_capa_no_se_carga_y_sigue_la_aprobada(entorno, tmp_path, capsys):
+    """F5.8 (#312): CKAN trae otra capa (la captura vigente); se carga la aprobada, con su captura."""
+    d, fuentes = carpeta_mi(tmp_path, KML.read_bytes(), b"<kml>otra capa</kml>")
+    args = [str(d), "--salida", str(entorno), "--esperado", str(ESPERADO), "--fuentes", str(fuentes)]
+    assert ms.main(args) == 0
+    cap = pd.read_parquet(entorno / "capturas.parquet")
+    (c,) = cap[cap.fuente_id == "mi_seccionales"].to_dict("records")
+    assert c["archivo"] == "mi_delitos/capa0.kml" and c["url"].endswith("capa0.kml")
+    assert c["sha256"] == hashlib.sha256(KML.read_bytes()).hexdigest()
+    assert ms.main(args) == 0 and "sin cambios" in capsys.readouterr().out.strip().splitlines()[-1]
+    (d / "capa0.kml").write_bytes(b"alterada")
+    with pytest.raises(ms.ErrorSeccionales, match="sha256"):
+        ms.main(args)
+
+
+def test_ac_c23_otra_capa_abre_un_solo_issue(tmp_path):
+    import mi_seccionales_novedades as nov
+
+    d, fuentes = carpeta_mi(tmp_path, b"capa", b"otra capa")
+    fuente = yaml.safe_load((fuentes / "mi_seccionales.yml").read_text(encoding="utf-8"))
+    issues = []
+
+    def gh(*args):
+        if args[:2] == ("issue", "list"):
+            return json.dumps([{"title": t} for t, _ in issues])
+        assert args[:2] == ("issue", "create") and args[args.index("--label") + 1] == "necesita-humano"
+        issues.append((args[args.index("--title") + 1], args[args.index("--body") + 1]))
+        return ""
+    sha = hashlib.sha256(b"otra capa").hexdigest()
+    assert nov.novedades(d.parent, fuente, gh) == {"capa_nueva": sha, "issue": True}
+    assert nov.novedades(d.parent, fuente, gh) == {"capa_nueva": sha, "issue": False}
+    (titulo, cuerpo), = issues
+    assert sha[:12] in titulo and sha in cuerpo and "no se carga" in cuerpo
+    # con la capa aprobada como vigente no hay novedad
+    fuente["capa_aprobada"]["sha256"] = sha
+    assert nov.novedades(d.parent, fuente, gh) == {"capa_nueva": None, "issue": False} and len(issues) == 1
+
+
+def test_registro_se_carga_en_preparacion_con_la_capa_aprobada():
     r = yaml.safe_load((RAIZ / "fuentes" / "mi_seccionales.yml").read_text(encoding="utf-8"))
-    assert r["estado"] == "en preparación" and not r.get("cargar") and r["version_geo"] == "MI-2025"
+    assert r["estado"] == "en preparación" and r["cargar"] is True and r["version_geo"] == "MI-2025"
+    assert r["carpeta_original"] == "mi_delitos" and len(r["capa_aprobada"]["sha256"]) == 64
     assert r["script"] == "pipeline/mi_seccionales.py" and "package_show" in r["url_descarga"]
     assert yaml.safe_load(ms.ESPERADO_COMPLETO.read_text(encoding="utf-8"))["seccionales"] == 280

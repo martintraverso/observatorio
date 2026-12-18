@@ -10,10 +10,20 @@ import sys
 from pathlib import Path
 
 import geopandas as gpd
+import pandas as pd
 import pytest
 import shapely
 from pmtiles.reader import MmapSource, Reader, all_tiles
-from web import GEOJSON, GRUPOS_COBERTURA, PMTILES_MINZOOM, SIN_GEOMETRIA, agujeros, fuera_de_la_seccion, plegar
+from web import (
+    GEOJSON,
+    GRUPOS_COBERTURA,
+    PMTILES_MINZOOM,
+    SIN_GEOMETRIA,
+    agujeros,
+    fuera_de_la_seccion,
+    plegar,
+    territorios_visibles,
+)
 
 from comun.huella import sha256_archivo
 
@@ -24,7 +34,9 @@ MAX_INDICE_GZ = 1_000_000
 
 @pytest.fixture(scope="session")
 def territorios(salida):
-    return gpd.read_parquet(salida / "territorios.parquet")
+    """Los que ve la app: sin los de una fuente «en preparación» (F5.8)."""
+    tablas = (pd.read_parquet(salida / f"{n}.parquet") for n in ("correspondencias", "fuentes"))
+    return territorios_visibles(gpd.read_parquet(salida / "territorios.parquet"), *tablas)[0]
 
 
 @pytest.fixture(scope="session")
@@ -351,6 +363,44 @@ def test_la_app_muestra_solo_fuentes_activas():
     a_relevar = fuentes.assign(estado=["activa", "a relevar"])
     o, *_ = solo_activas(obs, indicadores, capturas, a_relevar, historial, incluir_en_preparacion=True)
     assert o.indicador.tolist() == ["x"]
+
+
+# F5.8 (#312): las seccionales cargadas con la fuente «en preparación» quedan en el release, no en la app
+def test_la_app_no_muestra_los_territorios_de_una_fuente_en_preparacion():
+    import pandas as pd
+    from web import territorios_visibles
+
+    fuentes = pd.DataFrame([{"id": "ine", "estado": "activa", "version_geo": "INE-2023"},
+                            {"id": "mi", "estado": "en preparación", "version_geo": "MI-2025"},
+                            {"id": "otra", "estado": "activa", "version_geo": None}])
+    t = pd.DataFrame([{"id": "INE-2023/seccion/1001", "version_geo": "INE-2023"},
+                      {"id": "MI-2025/seccional_policial/1001", "version_geo": "MI-2025"}])
+    c = pd.DataFrame([{"origen_id": t.id[1], "destino_id": t.id[0]}, {"origen_id": t.id[0], "destino_id": t.id[1]},
+                      {"origen_id": t.id[0], "destino_id": t.id[0]}])
+    vt, vc = territorios_visibles(t, c, fuentes)
+    assert vt.id.tolist() == [t.id[0]] and vc.index.tolist() == [2]
+    vt, vc = territorios_visibles(t, c, fuentes, incluir_en_preparacion=True)  # la vista previa local
+    assert len(vt) == 2 and len(vc) == 3
+    vt, vc = territorios_visibles(t, c, fuentes.assign(estado="activa"))
+    assert len(vt) == 2 and len(vc) == 3
+
+
+def test_las_tablas_de_la_web_no_traen_las_seccionales_en_preparacion(salida, tmp_path):
+    """#312: `preparar_tablas` aplica `territorios_visibles` (con el fixture, agregando una seccional a la salida)."""
+    from web import preparar_tablas
+
+    for p in salida.glob("*.parquet"):
+        (tmp_path / p.name).write_bytes(p.read_bytes())
+    f = pd.read_parquet(tmp_path / "fuentes.parquet")
+    f.loc[f.id == "mi_seccionales", "estado"] = "en preparación"
+    f.to_parquet(tmp_path / "fuentes.parquet", index=False)
+    t = gpd.read_parquet(tmp_path / "territorios.parquet")
+    t = t[t.version_geo != "MI-2025"]
+    secc = t[t.nivel == "seccion"].head(1).assign(id="MI-2025/seccional_policial/0799", nivel="seccional_policial",
+                                                  codigo="0799", version_geo="MI-2025")
+    pd.concat([t, secc], ignore_index=True).to_parquet(tmp_path / "territorios.parquet", index=False)
+    assert set(preparar_tablas(tmp_path)[0].id) == set(t.id)
+    assert set(preparar_tablas(tmp_path, incluir_en_preparacion=True)[0].id) == set(t.id) | set(secc.id)
 
 
 def test_vista_previa_es_una_opcion_de_web_py_que_no_usa_el_workflow():
