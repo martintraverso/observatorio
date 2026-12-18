@@ -1,7 +1,9 @@
 // Tema Seguridad en el mapa (F5.9, #313). La fuente del MI todavía está «en preparación» y el fixture no la trae: se suman
 // dos delitos con su tasa y su cantidad, con la forma que publica web.py, en Flores y en una seccional de Flores.
+import AxeBuilder from '@axe-core/playwright';
 import { readFileSync } from 'node:fs';
 import { stringify, unflatten } from 'devalue';
+import type { Route } from '@playwright/test';
 import { expect, test, type Page } from './base';
 import { abrirOpciones } from './visual/ayudas';
 
@@ -19,7 +21,7 @@ const DELITOS = [
 	delito('crim_homicidios', 'Homicidios: cantidad', 'víctimas', NIVELES, 'crim_homicidios_tasa'),
 	delito('crim_homicidios_tasa', 'Tasa de homicidios', POR_100_MIL, NIVELES)
 ];
-const FUENTE = { id: 'mi_delitos', nombre: 'Delitos denunciados en el Uruguay', organismo: 'Ministerio del Interior (MI)' };
+const FUENTE = { id: 'mi_delitos', nombre: 'Delitos denunciados en el Uruguay', organismo: 'Ministerio del Interior (MI)', licencia: 'Licencia DAG', pagina: 'https://catalogodatos.gub.uy/', url_descarga: 'https://catalogodatos.gub.uy/' };
 const SEC = { id: 'MI-2025/seccional_policial/0701', nivel: 'seccional_policial', codigo: '0701', nombre: 'Seccional 1' };
 const CAPTURA = 'mi_delitos:prueba';
 
@@ -29,7 +31,7 @@ const ficha = (valores: Record<string, number>) => ({
 		indicador, periodo: '2025', periodo_inicio: '2025-01-01', periodo_fin: '2025-12-31', tipo_periodo: 'anio', valor, es_estimado: false, captura_id: CAPTURA
 	})),
 	indicadores: Object.fromEntries(DELITOS.map((d) => [d.codigo, d])),
-	capturas: { [CAPTURA]: { id: CAPTURA, fuente_id: FUENTE.id } },
+	capturas: { [CAPTURA]: { id: CAPTURA, fuente_id: FUENTE.id, archivo: 'mi_delitos/prueba.csv.gz', sha256: 'a'.repeat(64), fecha_proceso: '2026-12-17T00:00:00+00:00', url: 'https://catalogodatos.gub.uy/prueba.csv', descargado: '2026-12-09', vigente: true } },
 	fuentes: { [FUENTE.id]: FUENTE }
 });
 
@@ -152,4 +154,111 @@ test('sin datos de delitos, la ficha no ofrece la sección Seguridad', async ({ 
 	await expect(page.locator('#educacion')).toBeVisible();
 	await expect(page.locator('#seguridad')).toHaveCount(0);
 	await expect(page.getByRole('navigation', { name: 'Secciones de la ficha' })).not.toContainText('Seguridad');
+});
+
+// F5.10b (#415): la sección Seguridad de la ficha
+const ANIOS = Array.from({ length: 13 }, (_, i) => 2013 + i);
+const serieDe = (indicador: string, valor: (anio: number) => number, es_estimado = false) =>
+	ANIOS.map((a) => ({ indicador, periodo: `${a}`, periodo_inicio: `${a}-01-01`, periodo_fin: `${a}-12-31`, tipo_periodo: 'anio', valor: valor(a), es_estimado, captura_id: CAPTURA }));
+
+const SIN_FECHAS =
+	/trimestre|semestre|\b(mes(es)?|horas?|enero|febrero|marzo|abril|mayo|junio|julio|agosto|setiembre|septiembre|octubre|noviembre|diciembre|lunes|martes|miércoles|jueves|viernes|sábado|domingo)\b/i;
+const SERIES_PAIS = [
+	...serieDe('crim_homicidios', () => 376), ...serieDe('crim_homicidios_tasa', (a) => (a === 2025 ? 10.8 : 11.5)),
+	...serieDe('crim_hurtos', () => 102841), ...serieDe('crim_hurtos_tasa', () => 2950.2)
+];
+
+async function abrirFicha(page: Page, ruta: string, observaciones: object[], mas: object = {}) {
+	const con = (obs: object[], extra: object = {}) => async (route: Route) => {
+		const origen = route.request().url().replace('seccional_policial/0701', 'seccion/0701');
+		const r = await route.fetch({ url: origen });
+		const f = await r.json();
+		const d = ficha({});
+		await route.fulfill({
+			response: r,
+			json: { ...f, ...extra, observaciones: [...f.observaciones, ...obs], indicadores: { ...f.indicadores, ...d.indicadores }, capturas: { ...f.capturas, ...d.capturas }, fuentes: { ...f.fuentes, ...d.fuentes } }
+		});
+	};
+	await page.route('**/datos-web/fichas/pais/UY.json', con(SERIES_PAIS));
+	await page.route(`**/datos-web/fichas/${ruta}.json`, con(observaciones, mas));
+	await page.goto('fichas');
+	await page.evaluate((destino) => {
+		const a = document.createElement('a');
+		a.href = destino;
+		document.body.append(a);
+		a.click();
+	}, new URL(`./territorio/${ruta}`, page.url()).href);
+	await expect(page.locator('#seguridad')).toBeVisible();
+	return page.locator('#seguridad');
+}
+
+test('AC-C25 y AC-C26: la ficha de un departamento muestra un delito a la vez desde 2013 y la tabla del último año', async ({ page }) => {
+	const s = await abrirFicha(page, 'departamento/07', [
+		...serieDe('crim_homicidios', (a) => (a === 2025 ? 1 : 2)),
+		...serieDe('crim_homicidios_tasa', (a) => (a === 2025 ? 3.848 : 7.7)),
+		...serieDe('crim_hurtos', (a) => a - 1680),
+		...serieDe('crim_hurtos_tasa', () => 1327.55)
+	]);
+	await expect(s.locator('.resumen .titulo')).toHaveText(`${DELITOS[2].nombre} (víctimas) · 2025`);
+	await expect(s.locator('.resumen .valor')).toHaveText(/^3,8\s*por 100\.000 habitantes\s*▼\s*3,9 menos que en 2024\s*País: 10,8\s*calculado\s*$/);
+	const grafico = s.locator('figure svg');
+	await expect(grafico).toHaveAttribute('aria-label', /2013: 7,7 por 100\.000 habitantes; .*2025: 3,8 .*Total del país: 2013: 11,5/);
+	const filas = s.locator('tbody tr');
+	await expect(filas).toHaveText([/\(víctimas\)\s*▼\s*1 menos que en 2024\s*1\s*3,8$/, /Hurtos.*\s*▲\s*1 más que en 2024\s*345\s*1\.327,6$/]);
+	await s.getByLabel('Delito', { exact: true }).selectOption('crim_hurtos');
+	await s.getByText('Cantidad', { exact: true }).first().click();
+	await expect(s.locator('.resumen .valor')).toHaveText(/^345\s*denuncias\s*▲\s*1 más que en 2024\s*$/);
+	await expect(s.locator('figure svg')).toHaveAttribute('aria-label', /^Evolución: 2013: 333 denuncias; /); // sin el total del país
+	await expect(s).toContainText('Las denuncias incluyen tentativas');
+	await expect(s).toContainText('Las tasas pueden diferir de las del Ministerio del Interior (que usa otra estimación de población)');
+	await expect(s.getByText('Fuente: Ministerio del Interior (AECA), datos abiertos · agregado por el observatorio')).toHaveCount(1);
+	// AC-C28: solo años
+	await expect(s).not.toContainText(SIN_FECHAS);
+	// nada desborda (R4)
+	expect(await s.evaluate((e) => [e, ...e.querySelectorAll('table, figure, .resumen')].filter((x) => x.scrollWidth > x.clientWidth + 1).length)).toBe(0);
+	expect((await new AxeBuilder({ page }).include('#seguridad').analyze()).violations).toEqual([]);
+});
+
+test('AC-C25: la ficha de una seccional enlaza a su departamento; sin tasa, muestra la cantidad; sin casos, no dibuja un gráfico vacío', async ({ page }) => {
+	const s = await abrirFicha(page, 'seccional_policial/0701', [...serieDe('crim_homicidios', () => 0), ...serieDe('crim_hurtos', () => 3)], { ...SEC, contenidos: {}, relaciones: [] });
+	await expect(s.getByRole('link', { name: 'Flores' })).toHaveAttribute('href', /territorio\/departamento\/07#seguridad$/);
+	await expect(s.locator('.resumen .valor')).toHaveText(/^0\s*víctimas\s*igual que en 2024\s*$/);
+	await expect(s.getByRole('radio')).toHaveCount(0);
+	await expect(s).toContainText('Ningún caso registrado desde 2013.');
+	await expect(s.locator('figure')).toHaveCount(0);
+	await expect(s).toContainText('Sin tasa: el territorio tiene menos de 1.000 habitantes.');
+	await expect(s).toContainText('seccionales que se suprimieron cuentan en el departamento y en el país, no en otra seccional');
+	await s.getByLabel('Delito', { exact: true }).selectOption('crim_hurtos');
+	await expect(s.locator('figure svg')).toBeVisible();
+});
+
+test('AC-C25: la ficha del país no se compara consigo misma y la de un barrio no tiene homicidios', async ({ page }) => {
+	const pais = await abrirFicha(page, 'pais/UY', SERIES_PAIS);
+	await expect(pais.locator('.resumen .valor')).toHaveText(/^10,8\s*por 100\.000 habitantes\s*▼\s*0,7 menos que en 2024\s*calculado\s*$/);
+	await expect(pais.locator('figure svg')).not.toHaveAttribute('aria-label', /Total del país/);
+
+	const { codigo } = indice.find((t) => t.nivel === 'barrio_mvd')!;
+	const barrio = await abrirFicha(page, `barrio_mvd/${codigo}`, [...serieDe('crim_hurtos', () => 438), ...serieDe('crim_hurtos_tasa', () => 3145.6)]);
+	await expect(barrio.getByLabel('Delito', { exact: true }).locator('option')).toHaveCount(1);
+	await expect(barrio.locator('.resumen .valor')).toContainText('País: 2.950,2');
+	await expect(barrio).toContainText('no publica los homicidios por barrio');
+	await expect(barrio).toContainText('población INE Censo 2023.');
+});
+
+test('AC-C26: una tasa de seccional dice «estimado», y el país se compara en el mismo año', async ({ page }) => {
+	const hasta2024 = (o: { periodo: string }) => o.periodo <= '2024';
+	const s = await abrirFicha(
+		page,
+		'seccional_policial/0701',
+		[
+			...serieDe('crim_homicidios', () => 1).filter(hasta2024),
+			...serieDe('crim_homicidios_tasa', () => 5, true).filter(hasta2024),
+			...serieDe('crim_hurtos', () => 3)
+		],
+		{ ...SEC, contenidos: {}, relaciones: [] }
+	);
+	await expect(s.locator('.resumen .valor')).toHaveText(/País: 11,5\s*calculado · estimado\s*$/);
+	// la tabla es de 2025: homicidios no llega a ese año
+	await expect(s.locator('caption')).toHaveText('Todos los delitos, 2025');
+	await expect(s.locator('tbody tr').first()).toHaveText(/sin dato de 2025\s*—\s*—\s*$/);
 });
