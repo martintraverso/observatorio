@@ -286,6 +286,28 @@ def test_ac_e18_un_resto_del_pais_que_no_cierra_saltea_solo_esa_fila(entorno):
     assert "Resto del país 4100 ≠ 6981 − 2799; no se carga la fila del Interior" in reporte
 
 
+@pytest.mark.parametrize("grupos, promedio, salteadas", [
+    ((900, 300, 600), (25.0, 27.0, 24.0), set()),  # cierran: el conteo es país − Montevideo y el promedio queda entre
+    ((900, 300, 590), (25.0, 27.0, 24.0), {"grupos"}),  # la categoría del Interior no es país − Montevideo
+    ((900, 300, 600), (25.0, 27.0, 26.0), {"promedio"}),  # el promedio del país no queda entre los otros dos
+])
+def test_ac_e18_tambien_en_las_categorias_y_los_promedios_no_se_restan(grupos, promedio, salteadas):
+    """#245: las categorías del Interior de un cuadro B (II-3.4.1) también son país − Montevideo; un promedio
+    (`no_aditivos`) no se resta, pero el del país tiene que quedar entre el de Montevideo y el del Interior."""
+    import mec_anuario_controles as mc
+
+    manual = yaml.safe_load((RAIZ / "fuentes" / "mec_anuario" / "mapeo_manual.yml").read_text(encoding="utf-8"))
+    base = "edu_ii_3_4_1_forma_de_administracion_"
+    ids = {"grupos": base + "grupos_en_educacion_media_basica_general__diurna",
+           "promedio": base + "promedio_alumnos_por_grupo_de_media_basica__diurna"}
+    terr = (PAIS, "INE-2023/departamento/01", "INE-2023/region/interior")
+    obs = pd.DataFrame([{"indicador": ids[k], "territorio_id": t, "periodo": "2024", "valor": v}
+                        for k, vs in (("grupos", grupos), ("promedio", promedio)) for t, v in zip(terr, vs)])
+    r = mc.controles(obs, FUENTE, manual, set())
+    assert r.region_salteada == {(ids[k], "2024") for k in salteadas}
+    assert len([a for a in r.advertencias if a.startswith("AC-E18")]) == len(salteadas)
+
+
 def test_ac_e20_un_conteo_negativo_frena_la_carga(entorno):
     import mec_anuario_controles as mc
 

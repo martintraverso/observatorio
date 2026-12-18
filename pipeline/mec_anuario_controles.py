@@ -2,8 +2,10 @@
 
 Sobre las observaciones cargadas por `mec_anuario_cargar.py`, antes de publicar. Una falla frena la carga, salvo:
 
-- AC-E18: si «RESTO DEL PAÍS» no es TOTAL − MONTEVIDEO en un indicador y año, esa fila del Interior se saltea y se
-  reporta (lo mismo si el territorio `region/interior` no existe); los demás controles ya no la miran;
+- AC-E18: si «RESTO DEL PAÍS» no es TOTAL − MONTEVIDEO en un indicador y año (también en cada categoría), esa fila
+  del Interior se saltea y se reporta (lo mismo si el territorio `region/interior` no existe); los demás controles ya
+  no la miran. Un promedio (`no_aditivos`) no se resta: el del país tiene que quedar entre el de Montevideo y el del
+  Interior (#245);
 - AC-E22: los cambios de más de ±20 % entre años son solo advertencia;
 - las excepciones de la fuente de `fuentes/mec_anuario/mapeo_manual.yml` (`controles_excepciones`), cada una
   acotada a sus indicadores (y territorios, si los dice) y con un motivo: lo publicado no cierra y se guarda tal
@@ -171,24 +173,27 @@ def controles(obs: pd.DataFrame, fuente: dict, manual: dict, derivados: set[str]
         res.advertencias.append(f"AC-E18 el territorio {INTERIOR} no existe: se saltean las {len(res.region_salteada)} "
                                 "filas de «RESTO DEL PAÍS»")
     else:
-        tres = w[w[[PAIS, MVD, INTERIOR]].notna().all(axis=1)]
-        for (ind, per), f in tres[tres[PAIS] - tres[MVD] != tres[INTERIOR]].iterrows():
+        # #245: también las categorías del Interior (`<id>__<categoría>`, en los A y en los B), cada una contra la
+        # misma categoría del país y de Montevideo (§4)
+        no_aditivos = manual.get("no_aditivos") or {}
+        ca = conteos[conteos.territorio_id.isin({PAIS, MVD, INTERIOR})]
+        wc = ca.pivot_table(index=["indicador", "periodo"], columns="territorio_id", values="valor", aggfunc="first")
+        for t in (PAIS, MVD, INTERIOR):
+            if t not in wc:
+                wc[t] = float("nan")
+        for (ind, per), f in wc[wc[[PAIS, MVD, INTERIOR]].notna().all(axis=1)].iterrows():
+            b = ind.split("__")[0]
+            if (na := no_aditivos.get(cuadro_de[b])) and na["patron"] in b:
+                # un promedio no se resta: el del país es un promedio ponderado del de Montevideo y el del Interior
+                if min(f[MVD], f[INTERIOR]) <= f[PAIS] <= max(f[MVD], f[INTERIOR]):
+                    continue
+                motivo = f"el promedio del país {f[PAIS]:g} no queda entre {f[MVD]:g} y {f[INTERIOR]:g}"
+            elif f[PAIS] - f[MVD] == f[INTERIOR]:
+                continue
+            else:
+                motivo = f"Resto del país {f[INTERIOR]:g} ≠ {f[PAIS]:g} − {f[MVD]:g}"
             res.region_salteada.add((ind, per))
-            res.advertencias.append(f"AC-E18 {cuadro_de[ind]} {per} `{ind}`: Resto del país {f[INTERIOR]:g} ≠ "
-                                    f"{f[PAIS]:g} − {f[MVD]:g}; no se carga la fila del Interior")
-        # #241 (revisión): en los cuadros A con categorías del territorio (PÚBLICO/PRIVADO bajo RESTO DEL PAÍS, II-7.1.x)
-        # la categoría del Interior también tiene que ser TOTAL − MONTEVIDEO de la misma categoría (§4)
-        con_cat = {c for c, e in fuente["cuadros"].items() if (e.get("filas_de_establecimiento") or {}).get("categorias")}
-        ca = conteos[conteos.indicador.str.contains("__") & conteos.territorio_id.isin({PAIS, MVD, INTERIOR})]
-        ca = ca[ca.indicador.str.split("__").str[0].map(cuadro_de).isin(con_cat)]
-        if len(ca):
-            wc = ca.pivot_table(index=["indicador", "periodo"], columns="territorio_id", values="valor", aggfunc="first")
-            if {PAIS, MVD, INTERIOR} <= set(wc.columns):
-                tres_c = wc[wc[[PAIS, MVD, INTERIOR]].notna().all(axis=1)]
-                for (ind, per), f in tres_c[tres_c[PAIS] - tres_c[MVD] != tres_c[INTERIOR]].iterrows():
-                    res.region_salteada.add((ind, per))
-                    res.advertencias.append(f"AC-E18 {cuadro_de[ind.split('__')[0]]} {per} `{ind}`: Resto del país "
-                                            f"{f[INTERIOR]:g} ≠ {f[PAIS]:g} − {f[MVD]:g}; no se carga la fila del Interior")
+            res.advertencias.append(f"AC-E18 {cuadro_de[b]} {per} `{ind}`: {motivo}; no se carga la fila del Interior")
     sin_probar18 = int((w[[PAIS, MVD]].notna().all(axis=1) & w[INTERIOR].isna()).sum())
     res.controles.chk("AC-E18 Resto del país = TOTAL − MONTEVIDEO", True,
                       "; ".join(x for x in (f"{len(res.region_salteada)} filas del Interior salteadas" if res.region_salteada else "",
