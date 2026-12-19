@@ -496,6 +496,14 @@ export function unidadDe(valor: number | null | undefined, unidad: string): stri
 }
 
 /**
+ * R3 (#345): en «Más de», una unidad más larga que «por 100.000 habitantes» («pesos corrientes por mes») le quita
+ * el ancho al nombre, que llegaba a 4 líneas: la fila va apilada, el nombre arriba y la cifra con su unidad abajo.
+ */
+export function filaApilada(unidad: string): boolean {
+	return unidad.length > 22;
+}
+
+/**
  * AC-C15 (#313): la cantidad de la familia de una tasa, para mostrarla donde no hay tasa por tener menos de 1.000
  * habitantes. null si el indicador no es una tasa por 100.000.
  */
@@ -525,12 +533,19 @@ export function cambioRespecto(valor: number, anterior: number | null | undefine
 /**
  * AC-V45: «Más de <tema> en <territorio>»: hasta 3 indicadores del mapa del mismo tema (y nivel educativo), con valor
  * en este territorio y este período (`tieneValor`), sin el elegido; primero los de su familia, después las otras
- * familias (sus totales; o la cantidad, si lo elegido es una cantidad y ahí no hay tasa, #313). Ninguno de otro tema o nivel, ni uno que no va al mapa.
+ * familias (sus totales; o la cantidad, si lo elegido es una cantidad y ahí no hay tasa, #313). Ninguno de otro tema o nivel, ni uno que no va al mapa,
+ * ni uno de otra fuente: los calculados con microdatos (con margen) no se mezclan con los que publica el INE (#345).
  */
 export function masDelTema(indicadores: IndicadorMapa[], actual: IndicadorMapa | undefined, tieneValor: (codigo: string) => boolean): IndicadorMapa[] {
 	if (!actual) return [];
 	const mismo = indicadores.filter(
-		(i) => i.mapa !== false && i.tema === actual.tema && (i.grupo ?? '') === (actual.grupo ?? '') && i.codigo !== actual.codigo && tieneValor(i.codigo)
+		(i) =>
+			i.mapa !== false &&
+			i.tema === actual.tema &&
+			(i.grupo ?? '') === (actual.grupo ?? '') &&
+			i.fuente_id === actual.fuente_id &&
+			i.codigo !== actual.codigo &&
+			tieneValor(i.codigo)
 	);
 	const familia = familiaDe(actual);
 	const deSuFamilia = mismo.filter((i) => familiaDe(i) === familia);

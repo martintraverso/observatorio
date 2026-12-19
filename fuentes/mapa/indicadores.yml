@@ -24,36 +24,12 @@ familias:
     nombre_corto: "Desocupados"
   tasa_no_registro:
     nombre_corto: "No registro a la seguridad social"
-  ing_hogar_medio_cagu_cvl:
-    nombre_corto: "Ingreso por hogar (con aguinaldo, con locativo)"
-    nota: "variante del INE (aguinaldo y valor locativo), no una apertura: no hay un total del que sea parte"
-  ing_hogar_medio_sagu_cvl:
-    nombre_corto: "Ingreso por hogar (sin aguinaldo, con locativo)"
-    nota: "variante del INE (aguinaldo y valor locativo), no una apertura: no hay un total del que sea parte"
-  ing_hogar_medio_cagu_svl:
-    nombre_corto: "Ingreso por hogar (con aguinaldo, sin locativo)"
-    nota: "variante del INE (aguinaldo y valor locativo), no una apertura: no hay un total del que sea parte"
   ing_hogar_medio_sagu_svl:
     nombre_corto: "Ingreso por hogar (sin aguinaldo, sin locativo)"
-    nota: "variante del INE (aguinaldo y valor locativo), no una apertura: no hay un total del que sea parte"
-  ing_hogar_medio_sagu_svl_ene2005:
-    nombre_corto: "Ingreso por hogar a precios de enero de 2005"
-    nota: "sin aguinaldo ni valor locativo, a precios constantes"
-  ing_pc_medio_cagu_cvl:
-    nombre_corto: "Ingreso per cápita (con aguinaldo, con locativo)"
-    nota: "variante del INE (aguinaldo y valor locativo), no una apertura: no hay un total del que sea parte"
-  ing_pc_medio_sagu_cvl:
-    nombre_corto: "Ingreso per cápita (sin aguinaldo, con locativo)"
-    nota: "variante del INE (aguinaldo y valor locativo), no una apertura: no hay un total del que sea parte"
-  ing_pc_medio_cagu_svl:
-    nombre_corto: "Ingreso per cápita (con aguinaldo, sin locativo)"
-    nota: "variante del INE (aguinaldo y valor locativo), no una apertura: no hay un total del que sea parte"
+    nota: "la variante principal del INE (sin aguinaldo ni valor locativo); las otras, fuera del mapa (mantenedor, #345)"
   ing_pc_medio_sagu_svl:
     nombre_corto: "Ingreso per cápita (sin aguinaldo, sin locativo)"
-    nota: "variante del INE (aguinaldo y valor locativo), no una apertura: no hay un total del que sea parte"
-  ing_pc_medio_sagu_svl_ene2005:
-    nombre_corto: "Ingreso per cápita a precios de enero de 2005"
-    nota: "sin aguinaldo ni valor locativo, a precios constantes"
+    nota: "la variante principal del INE (sin aguinaldo ni valor locativo); las otras, fuera del mapa (mantenedor, #345)"
   ing_hogar_medio_sagu_svl_calc:
     nombre_corto: "Ingreso por hogar por departamento (calculado)"
     nota: "F3.9: calculado por el observatorio con los microdatos de la ECH, sin aguinaldo ni valor locativo (#339)"
@@ -182,6 +158,15 @@ fuera_de_la_seccion:
   # #381: columna sin total y con los mismos valores en las cinco ediciones
   edu_ii_2_2_17_publica_sexo_m: "No se muestra la columna «M» bajo «Sexo» del anuario: no se sabe qué mide, no tiene total y repite los mismos valores todos los años. Está en el CSV."
 fuera_del_mapa:
+  # #345: Ingresos ofrecía 12 ítems (R10 pide hasta 8)
+  ing_hogar_medio_cagu_cvl: "otra variante del INE: el mapa ofrece solo la principal (sin aguinaldo ni valor locativo); está en las fichas (mantenedor, #345)"
+  ing_hogar_medio_sagu_cvl: "otra variante del INE: el mapa ofrece solo la principal (sin aguinaldo ni valor locativo); está en las fichas (mantenedor, #345)"
+  ing_hogar_medio_cagu_svl: "otra variante del INE: el mapa ofrece solo la principal (sin aguinaldo ni valor locativo); está en las fichas (mantenedor, #345)"
+  ing_hogar_medio_sagu_svl_ene2005: "precios de enero de 2005: la evolución se ve en las fichas (mantenedor, #345)"
+  ing_pc_medio_cagu_cvl: "otra variante del INE: el mapa ofrece solo la principal (sin aguinaldo ni valor locativo); está en las fichas (mantenedor, #345)"
+  ing_pc_medio_sagu_cvl: "otra variante del INE: el mapa ofrece solo la principal (sin aguinaldo ni valor locativo); está en las fichas (mantenedor, #345)"
+  ing_pc_medio_cagu_svl: "otra variante del INE: el mapa ofrece solo la principal (sin aguinaldo ni valor locativo); está en las fichas (mantenedor, #345)"
+  ing_pc_medio_sagu_svl_ene2005: "precios de enero de 2005: la evolución se ve en las fichas (mantenedor, #345)"
   edu_ii_2_2_14_rendimiento_escolar_tasa_promocion_total: "repite el total de II-2.2.13 (mismos valores); la familia usa ese (mantenedor, #248 P1)"
   edu_ii_3_2_12_rendimiento_tasa_promocion_sexo_mujer: "apertura sin total publicado en su familia (mantenedor, #248 P3)"
   edu_ii_3_2_12_rendimiento_tasa_promocion_sexo_varon: "apertura sin total publicado en su familia (mantenedor, #248 P3)"

@@ -9,6 +9,7 @@
 		cantidadDeLaTasa,
 		codigoReferenciaIne,
 		etiquetaPeriodo,
+		filaApilada,
 		fuenteCorta,
 		masDelTema,
 		minuscula,
@@ -190,7 +191,7 @@
 				{#each mas as m (m.codigo)}
 					{@const o = valorDe(m.codigo, periodo)}
 					<li>
-						<button type="button" class="fila" onclick={() => elegirFila(m.codigo)}>
+						<button type="button" class="fila" class:apilada={filaApilada(m.unidad)} onclick={() => elegirFila(m.codigo)}>
 							<span class="nombre-fila">{tituloPanel(m, indicadores)}</span>
 							<!-- R4: la cifra en una línea; una unidad larga («pesos corrientes por mes») baja debajo, no aplasta el nombre -->
 							<span class="valor-fila"><span class="cifra">{valorConDecimales(o?.valor, m.unidad)}</span> {unidadDe(o?.valor, m.unidad)}{#if o?.es_estimado}<span class="estimado">estimado</span>{/if}</span>
@@ -390,6 +391,17 @@
 
 	.nombre-fila {
 		overflow-wrap: anywhere;
+	}
+
+	/* R3 (#345): con una unidad larga, el nombre ocupa todo el ancho y la cifra va debajo */
+	.fila.apilada {
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--espacio-1);
+	}
+
+	.fila.apilada .valor-fila {
+		max-width: none;
+		text-align: left;
 	}
 
 	.valor-fila {
