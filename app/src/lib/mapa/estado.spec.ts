@@ -31,6 +31,7 @@ import {
 	valorConDecimales,
 	unidadDe,
 	masDelTema,
+	filaApilada,
 	indicadoresDelTema,
 	nivelAlCambiar,
 	nivelesDibujables,
@@ -533,6 +534,24 @@ describe('panel del territorio (M12.3, #251)', () => {
 		expect(masDelTema([TOT, { ...PRIV, tema: 'Trabajo', grupo: '' } as IndicadorMapa], TOT, todos)).toEqual([]); // otro tema: no
 		expect(masDelTema([TOT, { ...PRIV, mapa: false }], TOT, todos)).toEqual([]); // fuera del mapa: no
 		expect(masDelTema(TODOS, TOT, todos).some((i) => i.codigo === 'priv_m')).toBe(false); // apertura de otra familia: no
+	});
+	it('AC-V45 (#345): nunca de otra fuente; los calculados con microdatos no se mezclan con los del INE', () => {
+		const ing = (codigo: string, fuente_id: string) =>
+			({ ...ind(codigo, 'Ingresos', ['departamento']), familia: codigo, apertura: [], fuente_id }) as IndicadorMapa;
+		const HOGAR = ing('ing_hogar_medio_sagu_svl', 'ine_ech_ingresos_series');
+		const PC = ing('ing_pc_medio_sagu_svl', 'ine_ech_ingresos_series');
+		const HOGAR_CALC = ing('ing_hogar_medio_sagu_svl_calc', 'ine_ech_microdatos');
+		const PC_CALC = ing('ing_pc_medio_sagu_svl_calc', 'ine_ech_microdatos');
+		const ING = [HOGAR, PC, HOGAR_CALC, PC_CALC];
+		expect(masDelTema(ING, HOGAR, () => true)).toEqual([PC]);
+		expect(masDelTema(ING, PC_CALC, () => true)).toEqual([HOGAR_CALC]);
+	});
+	it('R3 (#345): la fila de «Más de» va apilada solo con una unidad larga', () => {
+		expect(filaApilada('pesos corrientes por mes')).toBe(true);
+		expect(filaApilada('pesos de enero de 2005 por mes')).toBe(true);
+		expect(filaApilada('por 100.000 habitantes')).toBe(false);
+		expect(filaApilada('miles de personas')).toBe(false);
+		expect(filaApilada('%')).toBe(false);
 	});
 });
 

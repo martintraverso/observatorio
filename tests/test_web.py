@@ -926,3 +926,19 @@ def test_381_fuera_de_la_seccion(web, modo, tmp_path):
         assert vistos >= 19  # la columna «M» de II-2.2.17 está en cada departamento
         catalogo = {i["codigo"] for i in json.loads((web / "indicadores.json").read_text(encoding="utf-8"))}
         assert set(ocultos) <= catalogo, "fuera_de_la_seccion nombra indicadores que no existen"
+
+
+def test_345_ingresos_ofrece_en_el_mapa_solo_la_variante_principal():
+    """#345 (R10, mantenedor): el tema Ingresos ofrece 4 ítems en la lista del mapa (la variante principal del INE,
+    sin aguinaldo ni valor locativo, por hogar y per cápita, y sus versiones calculadas por departamento). Las otras
+    variantes y las series a precios de enero de 2005 quedan fuera del mapa: siguen en fichas y descargas."""
+    from web import con_nombres_del_mapa, leer_registro_mapa
+
+    entradas, fuera = leer_registro_mapa()
+    principales = {"ing_hogar_medio_sagu_svl", "ing_pc_medio_sagu_svl",
+                   "ing_hogar_medio_sagu_svl_calc", "ing_pc_medio_sagu_svl_calc"}
+    assert {c for c in entradas if c.startswith("ing_")} == principales
+    otras = {f"ing_{m}_medio_{v}" for m in ("hogar", "pc") for v in ("cagu_cvl", "sagu_cvl", "cagu_svl", "sagu_svl_ene2005")}
+    assert otras <= set(fuera)
+    filas = con_nombres_del_mapa([{"codigo": c, "mapa": True} for c in principales | otras])
+    assert {f["codigo"] for f in filas if f["mapa"]} == principales
