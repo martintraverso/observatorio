@@ -236,15 +236,41 @@ def test_carceles_2024_solo_en_pais(conteos_completos):
     assert conteos_completos.anios == list(range(2013, 2026))
 
 
+# El pico de memoria (MB) del proceso hijo, que este código imprime al final. En Linux, `ru_maxrss` sobrevive al
+# `exec`: el hijo de pytest heredaba el RSS de pytest (4,3 GB en datos.yml, #440). `VmHWM` es solo del proceso.
+# En macOS no hay /proc y `ru_maxrss` viene en bytes, no en KB.
+IMPRIMIR_PICO_MB = """
+import resource, sys
+if sys.platform.startswith("linux"):
+    kb = next(int(l.split()[1]) for l in open("/proc/self/status") if l.startswith("VmHWM:"))
+    print(kb / 1024)
+else:
+    rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    print(rss / 1024 ** 2 if sys.platform == "darwin" else rss / 1024)
+"""
+
+
+def pico_mb(codigo: str) -> float:
+    """Corre `codigo` en un proceso nuevo y devuelve su pico de memoria en MB."""
+    r = subprocess.run([sys.executable, "-c", codigo + IMPRIMIR_PICO_MB], capture_output=True, text=True, timeout=900)
+    assert r.returncode == 0, r.stderr
+    return float(r.stdout.split()[-1])
+
+
+def test_440_el_pico_es_del_proceso_hijo_y_no_de_pytest():
+    """#440: con el proceso de pytest ocupando 300 MB, un hijo que no hace nada mide mucho menos que eso."""
+    lastre = bytearray(300 * 1024 ** 2)
+    lastre[::4096] = b"\x01" * len(range(0, len(lastre), 4096))  # tocar cada página para que cuente en el RSS
+    assert pico_mb("pass") < 150
+    del lastre
+
+
 def test_memoria_menor_a_1_gb_con_el_archivo_completo(completo):
     """AC-C6: el pico de memoria (RSS máximo) de un proceso que cuenta los dos archivos."""
     h, o, secc, lm = completo
-    codigo = (f"import datetime as dt, pathlib, resource, sys; sys.path.insert(0, {str(RAIZ / 'pipeline')!r}); "
+    codigo = (f"import datetime as dt, pathlib, sys; sys.path.insert(0, {str(RAIZ / 'pipeline')!r}); "
               f"import mi_delitos as md; "
               f"md.contar(md.Archivo(pathlib.Path({str(h)!r}), dt.datetime(2026, 10, 19)), "
-              f"md.Archivo(pathlib.Path({str(o)!r}), dt.datetime(2026, 10, 20)), {set(secc)!r}); "
-              f"print(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)")
-    r = subprocess.run([sys.executable, "-c", codigo], capture_output=True, text=True, timeout=900)
-    assert r.returncode == 0, r.stderr
-    pico_mb = int(r.stdout.split()[-1]) / 1024
-    assert pico_mb < 1024, f"pico de memoria {pico_mb:.0f} MB"
+              f"md.Archivo(pathlib.Path({str(o)!r}), dt.datetime(2026, 10, 20)), {set(secc)!r})")
+    pico = pico_mb(codigo)
+    assert pico < 1024, f"pico de memoria {pico:.0f} MB"
