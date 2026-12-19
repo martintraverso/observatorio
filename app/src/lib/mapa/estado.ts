@@ -500,7 +500,7 @@ export function unidadDe(valor: number | null | undefined, unidad: string): stri
  * el ancho al nombre, que llegaba a 4 líneas: la fila va apilada, el nombre arriba y la cifra con su unidad abajo.
  */
 export function filaApilada(unidad: string): boolean {
-	return unidad.length > 22;
+	return unidad.length > POR_100_MIL.length;
 }
 
 /**
