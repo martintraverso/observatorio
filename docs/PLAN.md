@@ -175,7 +175,7 @@ Country / Montevideo / Interior monthly series from the INE xlsx files (`series-
 ## Later phases (plan when M9 is done; confirm scope with the maintainer)
  
 - **F1 — Census 2023 microdata** at segment level (age structure, households, education). First read INE's "Microdatos Censo 2023.pdf"; respect statistical disclosure rules stated by INE. (AC-X1)
-- **F2b — Other ECH indicators** (income, poverty) following the same pattern as F2: published INE tables first; microdata only for what INE does not publish, labelled "calculado por el observatorio" (AC-X2).
+- **F2b — Other ECH indicators** (income, poverty) following the same pattern as F2: published INE tables first; microdata only for what INE does not publish, labelled "calculado por el observatorio" (AC-X2). Income: `docs/PLAN_ingresos.md` (F3). Poverty: `docs/PLAN_pobreza.md` (F6, planned 2026-12-19).
 - **F3 — First point source** (e.g. road accidents or education centres) into `eventos` with point-in-polygon assignment (AC-X4).
 - **F4 — 2011 geometries** + INE 2011–2023 correspondence table (AC-X3).
 - **Zones** — if Marco Censal 2023 or INE (cartogra@ine.gub.uy) provides zone geometries, add `zona` under `segmento` (AC-X5).

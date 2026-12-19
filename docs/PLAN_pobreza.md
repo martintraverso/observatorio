@@ -1,0 +1,74 @@
+# Observatorio Uruguay — Plan F6: Poverty (ECH)
+
+Read `docs/SYSTEM.md` (data rules §4, rule 7) and `docs/ACCEPTANCE_CRITERIA_pobreza.md` (AC-PB1…AC-PB30) first. One story per PR; list the AC-PB IDs in each PR. Stories are compatible with `/tomar-tarea` and `/trabajar`.
+
+## Context and decisions
+
+**Maintainer's decisions (2026-12-19):**
+- **D-PB.1 Region published, department computed.** By region (país, Montevideo, Interior, localities of 5,000 or more, small localities and rural areas) the observatory loads what INE publishes, with its margin of error. By department it computes poverty from the ECH microdata (rule 7, like F3.9 income), with its margin and the label «calculado por el observatorio». INE's department map is only a check. The municipalities of Montevideo are not computed (the sample is too small).
+- **D-PB.2 Series start decided after a spike.** F6.1 inventories the annual reports 2016–2025 (LP 2017 method). The maintainer then picks the first year.
+- **D-PB.3 Content.** Incidence of poverty and extreme poverty (indigencia), for persons and households. Also the country-only breakdowns of the report (age group, ethnic-racial ancestry, sex of the household head, the last one also by region) in the país ficha and downloads, and the per-capita poverty and extreme-poverty lines in pesos (Montevideo, Interior) in the region fichas.
+
+**What INE publishes (research of 2026-12-19, files read directly):**
+- *Estimación de la pobreza por el método del ingreso. Año 2025* (published 2026-04-20), an HTML report: https://www5.ine.gub.uy/documents/Demograf%C3%ADayEESS/HTML/ECH/Pobreza/2025/Informe%20pobreza%20Anual-2025.html. It is linked from https://www.gub.uy/instituto-nacional-estadistica/comunicacion/publicaciones/estimacion-pobreza-metodo-del-ingreso-ano-2025. Its tables are HTML (`<table>`):
+  - Cuadro 1: persons and households under the poverty line (LP) and the extreme-poverty line (LI), país, 2024 and 2025, with the 95 % margin in parentheses.
+  - Cuadros 2 and 6: poverty and extreme poverty, persons and households, by region (país, Montevideo, Interior, localities of 5,000 or more, smaller and rural).
+  - Cuadros 3 and 4: persons, by age group and by ancestry, país, with margin.
+  - Cuadro 5: households, by sex of the head, país, Montevideo and Interior.
+  - Cuadros 7 and 8: the poverty line by household size and tenure; the per-capita lines by month.
+  - Cuadros 9 and 10: households and persons by region, with the 95 % margin.
+  - **Mapa 1** (households by department) and **Mapa 2** (households by municipality of Montevideo) are PNG images with 3 classes («Hasta 8,9 %», «9,0 % – 14,9 %», «15,0 % – 23,9 %»), without numbers.
+- The page https://www.gub.uy/instituto-nacional-estadistica/datos-y-estadisticas/estadisticas/pobreza has only the lines: `CBA_LP_LI M2017.xls` (LP 2017, per capita, Montevideo and Interior, monthly since January 2016) and `CBA_LP_LI M.xls` (LP 2006). It has no incidence series.
+- Earlier annual reports: one per year, some HTML and some PDF (2020 is a PDF). F6.1 lists them.
+- There are also half-year reports (e.g. «Primer semestre 2025»). They are out of scope: the observatory loads years.
+- `docs/PLAN_ingresos.md` notes that MIDES publishes a department poverty series up to 2023 with INE's 2006 method. It is not used.
+
+**Rules for this source:**
+- Values stored exactly as published (one decimal, percent). The margin of error INE publishes is stored with its value (`margen_error_95`), as with the computed income.
+- Only the LP 2017 method. LP 2006 figures, which INE publishes alongside for comparison, are never loaded.
+- A revised report is a new capture whose values replace earlier ones for the same year (`vigente`), with a change summary in the report.
+- Poverty is never summed or averaged across territories (§4): the Interior is what INE publishes, never computed from the departments.
+
+## Goal
+
+INE's official poverty incidence by region, yearly, and the observatory's department estimate from the ECH microdata, in the database and the app (map, fichas, downloads, MCP). Criteria: `docs/ACCEPTANCE_CRITERIA_pobreza.md`.
+
+**Order:** F6.1 first. F6.2–F6.4 (published data) after F6.1 and the maintainer's choice of first year. F6.5 (department) needs a year of microdata, captured by hand (AC-I31). F6.7 (app) after F6.3 and F6.5. F6.8 activates the source.
+
+### F6.1 — Explore reports, lines and microdata (spike, time-boxed)
+1. List INE's annual poverty reports 2016–2025: URL (taken from the INE pages, never built), format (HTML or PDF), publication date and sha256. For each: which tables, which regions, whether it has margins, and the method (LP 2017; with or without the 2006 comparison).
+2. Check that the tables keep the same layout and meaning across years, and list every change.
+3. Read `CBA_LP_LI M2017.xls`: sheets, rows, units, last month.
+4. With the 2025 microdata (in `datos/crudo/ech_microdatos/`, not committed): find the variables INE uses for poverty (poverty line of the household, income concept, any `pobre`-like flag). Reproduce país, Montevideo and Interior for 2025 (persons and households) with `W_ANO`, and compare with Cuadros 9 and 10.
+5. Write `docs/investigacion/ine_pobreza.md` with all of the above, and save fixtures in `tests/fixtures/ine_pobreza/` (the 2025 report and one older report, and the lines file, cut by a committed script if large).
+
+Done when: inventory, fixtures and script committed; the PR lists the options for the first year (with the format each year would need) for the maintainer, and the microdata reproduction result.
+
+### F6.2 — Rules and registry
+1. Copy «Context and decisions» to `docs/SYSTEM.md` (§9 sources and §8 app; §4 does not change: rule 7 already covers computed values).
+2. `fuentes/ine_ech_pobreza.yml` (AC-PB1) with `estado: en preparación`, and the indicator catalogue: incidence × {persons, households} × {poverty, extreme poverty}, the country breakdowns and the lines.
+
+### F6.3 — Parser and load of the published tables
+`pipeline/ine_pobreza.py`: a pure function `parsear_informe(html_bytes, anio) -> DataFrame` (no network) reading the tables by their titles, not by position (AC-PB5…AC-PB9). Capture from the registry URLs (AC-PB2…AC-PB4), load through `pipeline/comun/`. Golden tests with the 2025 values (AC-PB10).
+
+### F6.4 — Poverty lines
+Parser and load of `CBA_LP_LI M2017.xls` (monthly, Montevideo and Interior; AC-PB11, AC-PB12).
+
+### F6.5 — Poverty by department, computed from the microdata
+In the microdata pipeline (`pipeline/ech_microdatos.py`): poverty incidence of persons and households for the 19 departments, with the same method and checks as F3.9 (AC-PB17…AC-PB24). Extreme poverty only where it passes the precision threshold.
+
+### F6.6 — Quality checks, report and automation
+AC-PB13…AC-PB16 as pipeline checks; poverty section in `reporte_validacion.md`; the weekly data workflow includes the source (AC-PB25). A PR that changes workflows waits for the maintainer.
+
+### F6.7 — App
+- Map: a topic for poverty. The list offers persons and households under the poverty line. By department they are the computed values; by region, the regional comparison as in Ingresos (AC-I20).
+- Fichas: país with the country breakdowns, region with the lines, department with the computed values.
+- Downloads and MCP.
+
+The topic name and its place in the topic pills are decided in this story with the maintainer (AC-PB26…AC-PB29). Run `/revisar-ui`.
+
+### F6.8 — Activate the source
+`estado: activa` when F6.3–F6.7 are merged and the maintainer agrees (AC-PB30).
+
+## Out of scope
+Half-year reports; LP 2006; the municipalities of Montevideo; poverty by department as INE's map classes (an interval is not a value: §4); MIDES series; inequality (Gini) and other distribution indicators, which are a separate decision.
