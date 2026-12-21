@@ -71,7 +71,7 @@ def test_sin_web_py_no_corren_los_pasos_que_la_necesitan(tmp_path, monkeypatch):
 def test_ci_saltea_pytest_si_todo_es_app_o_docs(archivos):
     corre, motivo = verificar.ci_corre_pytest(archivos)
     assert corre is False
-    assert "app" in motivo or "docs" in motivo
+    assert "no corre pytest" in motivo
 
 
 @pytest.mark.parametrize("archivos", [
@@ -121,3 +121,29 @@ def test_ci_si_git_no_puede_comparar_corre_todo(tmp_path, monkeypatch):
     monkeypatch.setattr(verificar, "cambiados", falla)
     assert verificar.main(["--ci", "--base", "origin/main"]) == 0
     assert salida.read_text(encoding="utf-8").strip() == "pytest=true"
+
+
+@pytest.mark.parametrize("commitear", [True, False])
+def test_mover_un_archivo_a_app_cuenta_la_ruta_vieja(tmp_path, monkeypatch, commitear):
+    # revisión de #445: sin --no-renames, git diff --name-only da solo la ruta nueva y saltearía pytest
+    import subprocess
+
+    def git(*a):
+        subprocess.run(["git", *a], cwd=tmp_path, check=True, capture_output=True)
+
+    git("init", "-q", "-b", "main")
+    git("config", "user.email", "t@t")
+    git("config", "user.name", "t")
+    (tmp_path / "pipeline").mkdir()
+    (tmp_path / "pipeline" / "web.py").write_text("x = 1\n" * 50)
+    git("add", ".")
+    git("commit", "-q", "-m", "base")
+    git("switch", "-q", "-c", "rama")
+    (tmp_path / "app").mkdir()
+    git("mv", "pipeline/web.py", "app/web.py")
+    if commitear:
+        git("commit", "-q", "-m", "mover")
+    monkeypatch.setattr(verificar, "RAIZ", tmp_path)
+    archivos = verificar.cambiados("main")
+    assert {"pipeline/web.py", "app/web.py"} <= set(archivos)
+    assert verificar.ci_corre_pytest(archivos)[0] is True

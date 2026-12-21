@@ -121,8 +121,9 @@ def cambiados(base: str) -> list[str]:
         r = subprocess.run(["git", *args], cwd=RAIZ, capture_output=True, text=True, check=True)
         return r.stdout.splitlines()
 
-    commits = git("diff", "--name-only", f"{base}...HEAD")
-    sin_commit = [linea[3:].split(" -> ")[-1] for linea in git("status", "--porcelain", "--untracked-files=all")]
+    # --no-renames: un archivo movido cuenta por su ruta vieja y por la nueva (mover pipeline/x.py a app/ no es «solo app»)
+    commits = git("diff", "--name-only", "--no-renames", f"{base}...HEAD")
+    sin_commit = [ruta for linea in git("status", "--porcelain", "--untracked-files=all") for ruta in linea[3:].split(" -> ")]
     return sorted(set(commits) | set(sin_commit))
 
 
