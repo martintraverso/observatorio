@@ -163,6 +163,7 @@
 		const nivel = anticipado?.nivel as NivelMapa | null;
 		if (nivel && nivel !== estado.nivel && niveles.includes(nivel)) elegirNivel(nivel);
 		// #429: solo si la opción existe en los filtros de la familia, el nivel y el período que quedaron; si no, queda el total
+		// (cada código es la combinación con el total de las otras dimensiones: hoy el prerender trae una sola, Sexo)
 		for (const codigo of anticipado?.verPor ?? []) {
 			const o = filtros.flatMap((f) => f.opciones).find((x) => x.codigo === codigo && !x.activo);
 			const ind = o && data.indicadores.find((i) => i.codigo === o.codigo);

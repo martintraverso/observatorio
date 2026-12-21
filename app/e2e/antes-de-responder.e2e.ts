@@ -158,19 +158,20 @@ test('#429: el «Ver por» elegido en el mapa antes de que la página responda s
 	await expect(page.locator('label.segmento.activo')).toHaveText('Mujeres');
 });
 
-test('#429: una opción de «Ver por» que no existe en el nivel elegido se ignora: queda el total, sin error', async ({ page }, info) => {
+test('#429: una opción de «Ver por» que no es de la familia que quedó se ignora: queda el indicador del tema, sin error', async ({ page }, info) => {
 	test.skip(info.project.name.includes('movil') || info.project.name.startsWith('safari'), 'como el test anterior');
+	// el tema pasa a Vivienda: «Sexo → Mujeres» era de Personas y no corresponde. (La condición de nivel y período no se
+	// puede armar con el fixture: Personas, Hombres y Mujeres tienen los mismos niveles y períodos.)
 	const errores: string[] = [];
 	page.on('pageerror', (e) => errores.push(e.message));
 	const soltar = await abrirSinResponder(page, '');
-	// el radio de una opción que ya no corresponde (como si la familia del indicador hubiera cambiado): se lo cambia de valor
-	const mujeres = page.locator('input[name="ver-por-Sexo"][value="pob_mujeres"]');
-	await mujeres.evaluate((i: HTMLInputElement) => (i.value = 'no_existe'));
-	await page.locator('label.segmento').filter({ has: page.locator('input[value="no_existe"]') }).click();
+	await page.locator('label.chip').filter({ has: page.locator('input[name="tema"][value="Vivienda"]') }).click();
+	await page.locator('label.segmento').filter({ has: page.locator('input[name="ver-por-Sexo"][value="pob_mujeres"]') }).click();
 	soltar();
 	await responde(page).waitFor({ state: 'attached' });
-	await expect(page).toHaveURL(/indicador=pob_total/);
-	await expect(page.locator('label.segmento.activo')).toHaveText('Todos');
+	await expect(page.getByRole('group', { name: 'Tema' }).getByRole('radio', { name: 'Vivienda' })).toBeChecked();
+	expect(new URL(page.url()).searchParams.get('indicador') ?? '').toMatch(/^viv/);
+	await expect(page.locator('input[name="ver-por-Sexo"]')).toHaveCount(0);
 	expect(errores).toEqual([]);
 });
 
