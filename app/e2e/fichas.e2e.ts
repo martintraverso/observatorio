@@ -786,7 +786,12 @@ test('AC-C30 y AC-C31 (#307): la pestaña de seccionales de Flores lleva a la fi
 test('#227 y AC-F6: la cita y «Fuentes de esta ficha» nombran al MEC sin bajar a la educación', async ({ page }) => {
 	await conEducacion(page, 'departamento/07', EDUCACION);
 	await irAFlores(page);
+	// #441: «Cómo citar» arranca plegado y el botón de arriba lo abre
+	await expect(page.locator('#citar')).not.toHaveAttribute('open');
 	await page.getByRole('link', { name: 'Cómo citar' }).click();
+	await expect(page.locator('#citar')).toHaveAttribute('open', '');
+	await expect(page.locator('blockquote.cita')).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'Cómo citar' })).toBeVisible();
 	await expect(page.locator('blockquote.cita')).toContainText('Ministerio de Educación y Cultura (MEC), Anuario Estadístico de Educación (MEC)');
 	await expect(page.locator('#fuentes')).toContainText('Anuario Estadístico de Educación (MEC)');
 });

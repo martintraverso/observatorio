@@ -179,9 +179,17 @@
 	// Guarda de qué ficha es: al pasar a otra ficha no se relee el «Cuadro: …» de la anterior.
 	let anuncioEdu = $state({ id: '', texto: '' });
 	let textoCita = $derived(url ? cita(f, url, new Date()) : '');
+	// #441 (AC-V18): «Cómo citar» va plegado; el botón de arriba lo abre
+	let citaAbierta = $state(false);
 
 	onMount(() => {
 		url = location.href;
+	});
+	// con `#citar` en la URL (enlace compartido, recarga) la cita se abre; en otra ficha vuelve plegada
+	// (un ancla a otra sección de la misma ficha no la cierra)
+	afterNavigate(({ from, to }) => {
+		if (location.hash === '#citar') citaAbierta = true;
+		else if (from?.url.pathname !== to?.url.pathname) citaAbierta = false;
 	});
 
 	// AC-V65 (#373): `#educacion?cuadro=…` no es el id de un elemento, así que el navegador no baja solo: se baja a la
@@ -295,7 +303,7 @@
 			{#if f.bbox}<a class="boton primario" href={hrefMapa(f)}>Ver en el mapa</a>{/if}
 			<button type="button" class="boton" onclick={bajarCsv}>Descargar CSV</button>
 			<button type="button" class="boton" onclick={() => copiar(location.href, 'Enlace copiado.')}>Copiar enlace</button>
-			<a class="boton" href="#citar">Cómo citar</a>
+			<a class="boton" href="#citar" onclick={() => (citaAbierta = true)}>Cómo citar</a>
 		</div>
 		<!-- también lo que cambia solo en la sección Educación (AC-V55: «Cuadro: …» al cambiar de nivel) -->
 		<p class="visualmente-oculto" role="status" aria-live="polite">{mensaje || (anuncioEdu.id === data.ficha.id ? anuncioEdu.texto : '')}</p>
@@ -594,13 +602,17 @@
 		{#each fuentesDeFicha(f) as g (g.id)}
 			{@const fu = g.fuente}
 			<li>
+				<!-- #441 (AC-V18): a la vista, el nombre y el organismo; la captura, los enlaces, la licencia y los archivos, plegados -->
 				<strong><a href={resolve('/fuentes/[id]', { id: g.id })}>{fu?.nombre ?? g.id}</a></strong>
-				({fu?.organismo}). Última captura procesada el {fecha(g.ultima.fecha_proceso)}.
-				{#if fu?.url_descarga}<a href={fu.url_descarga}>Original</a> ·{/if}
-				{#if fu?.pagina}<a href={fu.pagina}>Metodología y metadatos</a>.{/if}
-				Licencia: «{fu?.licencia}»
+				({fu?.organismo}).
 				<details class="archivos">
-					<summary>{g.capturas.length === 1 ? 'Ver el archivo' : `Ver los ${g.capturas.length} archivos`}</summary>
+					<summary>{g.capturas.length === 1 ? 'Ver el archivo' : `Ver los ${g.capturas.length} archivos`} y la licencia</summary>
+					<p>
+						Última captura procesada el {fecha(g.ultima.fecha_proceso)}.
+						{#if fu?.url_descarga}<a href={fu.url_descarga}>Original</a> ·{/if}
+						{#if fu?.pagina}<a href={fu.pagina}>Metodología y metadatos</a>.{/if}
+						Licencia: «{fu?.licencia}»
+					</p>
 					<ul>
 						{#each g.capturas as c (c.id)}
 							<li>
@@ -613,11 +625,13 @@
 		{/each}
 	</ul>
 
-	<h3 id="citar">Cómo citar</h3>
-	<blockquote class="cita">{textoCita || `Observatorio Uruguay. «${f.nombre}» (${NOMBRE_NIVEL[f.nivel].toLowerCase()}, ${rotuloCodigo(f.nivel).replace('Código', 'código')} ${f.codigo}).`}</blockquote>
-	<button type="button" class="boton" onclick={() => copiar(textoCita, 'Cita copiada.')} disabled={!textoCita}>
-		Copiar cita
-	</button>
+	<details class="citar" id="citar" bind:open={citaAbierta}>
+		<summary><h3>Cómo citar</h3></summary>
+		<blockquote class="cita">{textoCita || `Observatorio Uruguay. «${f.nombre}» (${NOMBRE_NIVEL[f.nivel].toLowerCase()}, ${rotuloCodigo(f.nivel).replace('Código', 'código')} ${f.codigo}).`}</blockquote>
+		<button type="button" class="boton" onclick={() => copiar(textoCita, 'Cita copiada.')} disabled={!textoCita}>
+			Copiar cita
+		</button>
+	</details>
 </section>
 
 <style>
@@ -889,8 +903,28 @@
 		font-size: var(--texto-xs);
 	}
 
+	/* #441 (AC-V18): en escritorio, una grilla de 2 o 3 columnas; en celular, una */
+	.fuentes {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+		column-gap: var(--espacio-5);
+		align-items: start;
+	}
+
 	.fuentes > li {
-		margin-bottom: var(--espacio-3);
+		margin-bottom: var(--espacio-2);
+		min-width: 0;
+	}
+
+	.citar summary {
+		cursor: pointer;
+		min-height: var(--toque-min);
+		display: flex;
+		align-items: center;
+	}
+
+	.citar h3 {
+		margin: 0;
 	}
 
 	.archivos summary {

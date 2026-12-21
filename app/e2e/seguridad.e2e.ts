@@ -207,7 +207,13 @@ test('AC-C25 y AC-C26: la ficha de un departamento muestra un delito a la vez de
 	await expect(s.locator('.resumen .valor')).toHaveText(/^3,8\s*por 100\.000 habitantes\s*▼\s*3,9 menos que en 2024\s*País: 10,8\s*calculado\s*$/);
 	const grafico = s.locator('figure svg');
 	await expect(grafico).toHaveAttribute('aria-label', /2013: 7,7 por 100\.000 habitantes; .*2025: 3,8 .*Total del país: 2013: 11,5/);
+	// #441 (AC-V18): la tabla del último año y las notas arrancan plegadas
+	const todos = s.locator('details.todos');
+	await expect(todos).not.toHaveAttribute('open');
+	await expect(todos.locator('summary')).toHaveText('Ver todos los delitos de 2025 y las notas');
+	await todos.locator('summary').click();
 	const filas = s.locator('tbody tr');
+	await expect(filas.first()).toBeVisible();
 	await expect(filas).toHaveText([/\(víctimas\)\s*▼\s*1 menos que en 2024\s*1\s*3,8$/, /Hurtos.*\s*▲\s*1 más que en 2024\s*345\s*1\.327,6$/]);
 	await s.getByLabel('Delito', { exact: true }).selectOption('crim_hurtos');
 	await s.getByText('Cantidad', { exact: true }).first().click();
