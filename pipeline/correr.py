@@ -10,7 +10,8 @@ Uso:
   python pipeline/correr.py [--crudo datos/crudo] [--salida datos/salida] [--forzar]
       [--resumen resumen.json] [--argumentos FUENTE_ID="--opcion valor"]... [--web] [--sin-pmtiles]
 
-Sale con código != 0 si falla una fuente activa o web.py; la falla de una fuente que no está activa (p. ej. «en
+Sale con código != 0 si falla una fuente activa o web.py (sin su original, una fuente activa falla solo si trae
+territorios —`version_geo`, el Censo—; las demás se omiten, #441); la falla de una fuente que no está activa (p. ej. «en
 preparación») se informa en el resumen (`errores_no_activas`) y no frena la publicación (decisión del mantenedor, #147).
 El resumen (stdout y --resumen) dice qué pasó con cada fuente y si hay algo nuevo para publicar.
 """

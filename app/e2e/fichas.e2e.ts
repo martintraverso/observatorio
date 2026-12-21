@@ -191,6 +191,10 @@ test('pestañas de "Dentro de": clic y flechas del teclado', async ({ page }) =>
 	await page.goto('territorio/departamento/07');
 	const pestanas = page.getByRole('tablist', { name: 'Unidades dentro de Flores' }).getByRole('tab');
 	await expect(pestanas.first()).toHaveAttribute('aria-selected', 'true');
+	// #441: abre en Sección; las seccionales del MI, si las hay, van al final
+	await expect(pestanas.first()).toHaveText(/^Sección censal/);
+	const seccionales = page.getByRole('tab', { name: /^Seccional policial/ });
+	if (await seccionales.count()) await expect(pestanas.last()).toHaveText(/^Seccional policial/);
 	await pestanas.first().focus();
 	await page.keyboard.press('ArrowRight');
 	await expect(pestanas.nth(1)).toHaveAttribute('aria-selected', 'true');

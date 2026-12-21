@@ -1121,9 +1121,12 @@ def test_c35_tasas_calculadas_y_conteos_agregados(con_seguridad):
     assert not any(v["calculado"] or v["es_estimado"] for v in r["valores"])
     assert "Agregado por el observatorio" in r["indicador"]["nota"]
     r = llamar(con_seguridad, "buscar_indicadores", {"tema": "seguridad", "limite": 100})
-    # con los datos completos, también los delitos reales (activos desde #441)
+    # con los datos completos, también los delitos reales (activos desde #441); con el fixture, solo los de la prueba
     codigos = {i["codigo"] for i in r["indicadores"]}
-    assert {"crim_x", "crim_x_tasa"} <= codigos and all(c.startswith("crim_") for c in codigos)
+    if os.environ.get("OBS_DATOS", "fixture") == "completo":
+        assert {"crim_x", "crim_x_tasa"} <= codigos and all(c.startswith("crim_") for c in codigos)
+    else:
+        assert codigos == {"crim_x", "crim_x_tasa"}
 
 
 def test_c36_las_reglas_dicen_de_quien_son_los_limites_y_los_codigos(con_seguridad):

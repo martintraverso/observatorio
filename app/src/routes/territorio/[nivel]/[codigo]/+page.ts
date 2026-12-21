@@ -24,7 +24,9 @@ export const load: PageLoad = async ({ params, fetch: fetchKit }) => {
 	try {
 		const ficha = await cargarFicha(params.nivel, params.codigo, fetch);
 		// F2.8c: si la ficha trae series (p. ej. la ECH), el total del país tal como lo publica la fuente.
-		const conSeries = ficha.nivel !== 'pais' && ficha.observaciones.some((o) => o.tipo_periodo !== 'censo');
+		// La población anual (#441) va en una tabla, sin comparar con el país: no cuenta.
+		const conSeries =
+			ficha.nivel !== 'pais' && ficha.observaciones.some((o) => o.tipo_periodo !== 'censo' && ficha.indicadores[o.indicador]?.tema !== 'Población');
 		const pais = conSeries ? await cargarFicha('pais', 'UY', fetch).catch(() => null) : null;
 		// M11.2: el zoom desde el que el nivel está en el PMTiles, del catálogo (lo usa el localizador de cerca).
 		const catalogo = await leerJson<NivelCatalogo[]>('niveles.json', fetch).catch(() => []);

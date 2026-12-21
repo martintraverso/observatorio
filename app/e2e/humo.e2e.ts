@@ -105,6 +105,12 @@ test('AC-G1 y AC-G2: valores en es-UY, con fuente y período', async ({ page }) 
 	// las del Censo; la población anual del INE va plegada aparte (#441)
 	const filas = page.locator('#poblacion tbody tr:not(details tr), #vivienda tbody tr:not(details tr)');
 	await expect(filas).toHaveCount(4);
+	// la población anual (con los datos completos), plegada: arranca cerrada
+	const anual = page.locator('#poblacion details.anual');
+	if (await anual.count()) {
+		await expect(anual).not.toHaveAttribute('open');
+		await expect(anual.locator('summary')).toHaveText(/^Población anual al 30 de junio, \d{4}–\d{4} \(INE, \d+ valores\)$/);
+	}
 	const personas = page.getByRole('row', { name: /^Personas / });
 	await expect(personas).toContainText('26.271 personas');
 	for (const fila of await filas.all()) {
