@@ -59,3 +59,65 @@ def test_sin_web_py_no_corren_los_pasos_que_la_necesitan(tmp_path, monkeypatch):
     assert r["web.py"] == "FALLA"
     assert r["pytest (completo)"] == r["app: build"] == r["app: e2e"] == "SALTEADO"
     assert len(llamadas) == 1
+
+
+# #427: en CI, un PR que solo toca la app o los docs no corre pytest (ruff sí, siempre)
+@pytest.mark.parametrize("archivos", [
+    ["app/src/lib/datos.ts"],
+    ["docs/SYSTEM.md", "app/e2e/fichas.e2e.ts"],
+    [".claude/skills/tomar-tarea/SKILL.md"],
+    ["README.md", "app/README.md", "CLAUDE.md"],
+])
+def test_ci_saltea_pytest_si_todo_es_app_o_docs(archivos):
+    corre, motivo = verificar.ci_corre_pytest(archivos)
+    assert corre is False
+    assert "app" in motivo or "docs" in motivo
+
+
+@pytest.mark.parametrize("archivos", [
+    ["pipeline/web.py"],
+    ["tests/test_web.py"],
+    ["fuentes/mi_delitos.yml"],
+    ["scripts/verificar.py"],
+    [".github/workflows/ci.yml"],
+    [".github/actions/tippecanoe/action.yml"],
+    ["app/src/lib/datos.ts", "pyproject.toml"],
+    ["docs/PLAN.md", "otra/ruta/desconocida.txt"],
+    ["requirements.txt"],
+])
+def test_ci_corre_pytest_si_hay_algo_fuera_de_app_y_docs(archivos):
+    corre, motivo = verificar.ci_corre_pytest(archivos)
+    assert corre is True
+    assert motivo
+
+
+def test_ci_sin_lista_de_archivos_corre_todo():
+    # ante la duda (p. ej. un push a main, o git no pudo comparar) corre la suite entera
+    assert verificar.ci_corre_pytest([])[0] is True
+    assert verificar.ci_corre_pytest(None)[0] is True
+
+
+def test_ci_escribe_la_decision_para_el_workflow(tmp_path, monkeypatch):
+    salida, resumen = tmp_path / "out", tmp_path / "resumen.md"
+    monkeypatch.setenv("GITHUB_OUTPUT", str(salida))
+    monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(resumen))
+    monkeypatch.setattr(verificar, "cambiados", lambda base: ["app/src/lib/datos.ts", "docs/SYSTEM.md"])
+    assert verificar.main(["--ci", "--base", "origin/main"]) == 0
+    assert salida.read_text(encoding="utf-8").strip() == "pytest=false"
+    assert "no corre pytest" in resumen.read_text(encoding="utf-8")
+    monkeypatch.setattr(verificar, "cambiados", lambda base: ["pipeline/web.py"])
+    assert verificar.main(["--ci", "--base", "origin/main"]) == 0
+    assert salida.read_text(encoding="utf-8").strip().splitlines()[-1] == "pytest=true"
+
+
+def test_ci_si_git_no_puede_comparar_corre_todo(tmp_path, monkeypatch):
+    salida = tmp_path / "out"
+    monkeypatch.setenv("GITHUB_OUTPUT", str(salida))
+    monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
+
+    def falla(base):
+        raise verificar.subprocess.CalledProcessError(128, ["git"])
+
+    monkeypatch.setattr(verificar, "cambiados", falla)
+    assert verificar.main(["--ci", "--base", "origin/main"]) == 0
+    assert salida.read_text(encoding="utf-8").strip() == "pytest=true"
