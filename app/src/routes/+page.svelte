@@ -7,7 +7,7 @@
 	import { resolve } from '$app/paths';
 	import { cargarCuadroEducacion, cargarEducacion, cargarFicha, esNivel, hrefFicha, hrefMetodo, leerJson, unirEducacion, type Ficha } from '#lib/datos.ts';
 	import { NOMBRE_SITIO } from '#lib/sitio.ts';
-	import { radioAnticipado, selectAnticipado } from '#lib/anticipado.ts';
+	import { radioAnticipado, radiosAnticipados, selectAnticipado } from '#lib/anticipado.ts';
 	import Mapa from '#lib/mapa/Mapa.svelte';
 	import Leyenda from '#lib/mapa/Leyenda.svelte';
 	import PanelTerritorio from '#lib/mapa/PanelTerritorio.svelte';
@@ -48,8 +48,14 @@
 	let { data } = $props();
 
 	// #408: tema, indicador y nivel elegidos antes de que la página responda; se aplican al montar (ver anticipado.ts)
+	// #429: también «Ver por» (cada opción es el código del indicador con esa apertura)
 	const anticipado = browser
-		? { tema: radioAnticipado('tema'), indicador: radioAnticipado('indicador') ?? selectAnticipado('indicador-movil'), nivel: radioAnticipado('nivel') }
+		? {
+				tema: radioAnticipado('tema'),
+				indicador: radioAnticipado('indicador') ?? selectAnticipado('indicador-movil'),
+				nivel: radioAnticipado('nivel'),
+				verPor: radiosAnticipados('ver-por-')
+			}
 		: null;
 
 	interface ValoresNivel {
@@ -156,6 +162,12 @@
 		if (ind && ind.tema === tema) elegirIndicador(ind.codigo);
 		const nivel = anticipado?.nivel as NivelMapa | null;
 		if (nivel && nivel !== estado.nivel && niveles.includes(nivel)) elegirNivel(nivel);
+		// #429: solo si la opción existe en los filtros de la familia, el nivel y el período que quedaron; si no, queda el total
+		for (const codigo of anticipado?.verPor ?? []) {
+			const o = filtros.flatMap((f) => f.opciones).find((x) => x.codigo === codigo && !x.activo);
+			const ind = o && data.indicadores.find((i) => i.codigo === o.codigo);
+			if (ind && ind.periodos.includes(estado.periodo) && nivelesOfrecidos(ind, data.catalogo).includes(estado.nivel)) elegirIndicador(ind.codigo);
+		}
 		enfocarAlCargar = !!estado.territorio;
 		montado = true;
 	});
