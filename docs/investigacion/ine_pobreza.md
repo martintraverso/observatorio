@@ -21,19 +21,20 @@ margen), o en **2024**, con los informes completos (cuadros por región, apertur
 
 | Año | Página del INE | Archivo | Formato | Publicación | sha256 del archivo | Método | Cuadros | Margen 95 % |
 |---|---|---|---|---|---|---|---|---|
-| 2016 | [estimacion-pobreza-metodo-del-ingreso-2016](https://www.gub.uy/instituto-nacional-estadistica/comunicacion/publicaciones/estimacion-pobreza-metodo-del-ingreso-2016) | [PDF](https://www5.ine.gub.uy/documents/Demograf%C3%ADayEESS/PDF/ECH/Pobreza/Estimaci%C3%B3n%20de%20la%20pobreza%20por%20el%20M%C3%A9todo%20del%20Ingreso%202016.pdf) | PDF (692 KB) | la página dice 12/03/2016 (no puede ser la del informe) | `9b6ec874…f9fef7e` | 2006 | ≥ 20 (lectura aproximada del PDF) | sin verificar |
-| 2017 | [estimacion-pobreza-metodo-del-ingreso-2017](https://www.gub.uy/instituto-nacional-estadistica/comunicacion/publicaciones/estimacion-pobreza-metodo-del-ingreso-2017) | [PDF](https://www5.ine.gub.uy/documents/Demograf%C3%ADayEESS/PDF/ECH/Pobreza/Estimaci%C3%B3n%20de%20la%20pobreza%20por%20el%20M%C3%A9todo%20del%20Ingreso%202017.pdf) | PDF (1,4 MB, 61 páginas) | 30/04/2018 | `ac8afdae…7bad75fb` | 2006 | ≥ 20 (lectura aproximada del PDF) | sin verificar |
+| 2016 | [estimacion-pobreza-metodo-del-ingreso-2016](https://www.gub.uy/instituto-nacional-estadistica/comunicacion/publicaciones/estimacion-pobreza-metodo-del-ingreso-2016) | [PDF](https://www5.ine.gub.uy/documents/Demograf%C3%ADayEESS/PDF/ECH/Pobreza/Estimaci%C3%B3n%20de%20la%20pobreza%20por%20el%20M%C3%A9todo%20del%20Ingreso%202016.pdf) | PDF (692 KB) | la página dice 12/03/2016 (no puede ser la del informe) | `9b6ec87420e16a95f6204859211bce3231c03cc8220719f7ccf9e67e9f9fef7e` | 2006 | ≥ 20 (lectura aproximada del PDF) | sin verificar |
+| 2017 | [estimacion-pobreza-metodo-del-ingreso-2017](https://www.gub.uy/instituto-nacional-estadistica/comunicacion/publicaciones/estimacion-pobreza-metodo-del-ingreso-2017) | [PDF](https://www5.ine.gub.uy/documents/Demograf%C3%ADayEESS/PDF/ECH/Pobreza/Estimaci%C3%B3n%20de%20la%20pobreza%20por%20el%20M%C3%A9todo%20del%20Ingreso%202017.pdf) | PDF (1,4 MB, 61 páginas) | 30/04/2018 | `ac8afdae7b0a5d4ff3f8f46aff889563be21afdbf147a09dca66d5627bad75fb` | 2006 | ≥ 20 (lectura aproximada del PDF) | sin verificar |
 | 2018 | **no aparece** en las páginas del tema Pobreza del INE (se recorrieron las 6) | — | — | — | — | (2006) | — | — |
-| 2019 | [estimacion-pobreza-metodo-del-ingreso-2019](https://www.gub.uy/instituto-nacional-estadistica/comunicacion/publicaciones/estimacion-pobreza-metodo-del-ingreso-2019) | [HTML](https://www5.ine.gub.uy/documents/Demograf%C3%ADayEESS/HTML/ECH/Pobreza/Estimaci%C3%B3n%20de%20la%20pobreza%20por%20el%20m%C3%A9todo%20del%20ingreso%202019.html) | HTML (2,6 MB), 8 tablas | 20/03/2020 | `3f58ad63…4c6f8eeb` | 2006 | 1–10, sin títulos en la tabla; compara 2018 y 2019 | sí |
-| 2020 | [estimacion-pobreza-partir-del-metodo-ingreso-2020](https://www.gub.uy/instituto-nacional-estadistica/comunicacion/publicaciones/estimacion-pobreza-partir-del-metodo-ingreso-2020) | [PDF](https://www5.ine.gub.uy/documents/Demograf%C3%ADayEESS/PDF/ECH/Pobreza/Estimaci%C3%B3n%20de%20la%20pobreza%20por%20el%20M%C3%A9todo%20del%20Ingreso%202020.pdf) | PDF (512 KB, 14 páginas) | 25/03/2021 | `11a51e02…8fd7265` | 2006; ECH telefónica desde abril de 2020 | 1–6 (lectura aproximada del PDF) | sin verificar |
-| 2021 | [estimacion-pobreza-metodo-del-ingreso-ano-2021](https://www.gub.uy/instituto-nacional-estadistica/comunicacion/publicaciones/estimacion-pobreza-metodo-del-ingreso-ano-2021) | [HTML](https://www5.ine.gub.uy/documents/Demograf%C3%ADayEESS/HTML/ECH/Pobreza/Estimaci%C3%B3n%20de%20la%20pobreza%20por%20el%20m%C3%A9todo%20del%20ingreso%202021.html) | HTML (4,7 MB), 14 tablas | 30/03/2022 | `33a14cf7…fc0337` | 2006 | 1–10 | Cuadros 9–10; el Cuadro 1, no |
-| 2022 | [estimacion-pobreza-metodo-del-ingreso-ano-2022](https://www.gub.uy/instituto-nacional-estadistica/comunicacion/publicaciones/estimacion-pobreza-metodo-del-ingreso-ano-2022) | [HTML](https://www5.ine.gub.uy/documents/Demograf%C3%ADayEESS/HTML/ECH/Pobreza/2022/Estimaci%C3%B3n%20de%20la%20pobreza%20por%20el%20m%C3%A9todo%20del%20ingreso%202022.html) | HTML (4,7 MB), 14 tablas | 27/03/2023 | `2480ba8f…c99ec69` | 2006 | 1–10 | sí |
-| 2023 | [estimacion-pobreza-metodo-del-ingreso-ano-2023](https://www.gub.uy/instituto-nacional-estadistica/comunicacion/publicaciones/estimacion-pobreza-metodo-del-ingreso-ano-2023) | [HTML](https://www5.ine.gub.uy/documents/Demograf%C3%ADayEESS/HTML/ECH/Pobreza/2023/Estimaci%C3%B3n%20de%20la%20pobreza%20por%20el%20m%C3%A9todo%20del%20ingreso%20anual%202023.html) | HTML (4,7 MB), 14 tablas | 01/04/2024 | `0831ed86…5d482a48` | 2006 | 1–10 | sí |
-| 2024 | [estimacion-pobreza-metodo-del-ingreso-ano-2024](https://www.gub.uy/instituto-nacional-estadistica/comunicacion/publicaciones/estimacion-pobreza-metodo-del-ingreso-ano-2024) | [HTML](https://www5.ine.gub.uy/documents/Demograf%C3%ADayEESS/HTML/ECH/Pobreza/2024/Estimacion%20de%20la%20pobreza%20por%20el%20metodo%20de%20ingreso%20anual%202024.html) | HTML (4,8 MB), 16 tablas | 09/05/2025 | `70e8ebe3…5c2198141` | **2017**, con la comparación 2006 | 1–12 | sí |
-| 2025 | [estimacion-pobreza-metodo-del-ingreso-ano-2025](https://www.gub.uy/instituto-nacional-estadistica/comunicacion/publicaciones/estimacion-pobreza-metodo-del-ingreso-ano-2025) | [HTML](https://www5.ine.gub.uy/documents/Demograf%C3%ADayEESS/HTML/ECH/Pobreza/2025/Informe%20pobreza%20Anual-2025.html) | HTML (4,8 MB), 15 tablas | 20/04/2026 | `ffeda08d…e9b69629` | **2017** | 1–10 | sí |
+| 2019 | [estimacion-pobreza-metodo-del-ingreso-2019](https://www.gub.uy/instituto-nacional-estadistica/comunicacion/publicaciones/estimacion-pobreza-metodo-del-ingreso-2019) | [HTML](https://www5.ine.gub.uy/documents/Demograf%C3%ADayEESS/HTML/ECH/Pobreza/Estimaci%C3%B3n%20de%20la%20pobreza%20por%20el%20m%C3%A9todo%20del%20ingreso%202019.html) | HTML (2,6 MB), 8 tablas | 20/03/2020 | `3f58ad638a70520cc4ad4dbdb6c0adddb40bd2f0044693452dc731696c4f8eeb` | 2006 | 1–10, sin títulos en la tabla; compara 2018 y 2019 | sí |
+| 2020 | [estimacion-pobreza-partir-del-metodo-ingreso-2020](https://www.gub.uy/instituto-nacional-estadistica/comunicacion/publicaciones/estimacion-pobreza-partir-del-metodo-ingreso-2020) | [PDF](https://www5.ine.gub.uy/documents/Demograf%C3%ADayEESS/PDF/ECH/Pobreza/Estimaci%C3%B3n%20de%20la%20pobreza%20por%20el%20M%C3%A9todo%20del%20Ingreso%202020.pdf) | PDF (512 KB, 14 páginas) | 25/03/2021 | `11a51e026279da1b8450047b2f25feee5ae31889b96bbe0c5502885b38fd7265` | 2006; ECH telefónica desde abril de 2020 | 1–6 (lectura aproximada del PDF) | sin verificar |
+| 2021 | [estimacion-pobreza-metodo-del-ingreso-ano-2021](https://www.gub.uy/instituto-nacional-estadistica/comunicacion/publicaciones/estimacion-pobreza-metodo-del-ingreso-ano-2021) | [HTML](https://www5.ine.gub.uy/documents/Demograf%C3%ADayEESS/HTML/ECH/Pobreza/Estimaci%C3%B3n%20de%20la%20pobreza%20por%20el%20m%C3%A9todo%20del%20ingreso%202021.html) | HTML (4,7 MB), 14 tablas | 30/03/2022 | `33a14cf79af845d6f559264eff479920d648a1fadf39e741439cfa40f13c0337` | 2006 | 1–10 | Cuadros 9–10; el Cuadro 1, no |
+| 2022 | [estimacion-pobreza-metodo-del-ingreso-ano-2022](https://www.gub.uy/instituto-nacional-estadistica/comunicacion/publicaciones/estimacion-pobreza-metodo-del-ingreso-ano-2022) | [HTML](https://www5.ine.gub.uy/documents/Demograf%C3%ADayEESS/HTML/ECH/Pobreza/2022/Estimaci%C3%B3n%20de%20la%20pobreza%20por%20el%20m%C3%A9todo%20del%20ingreso%202022.html) | HTML (4,7 MB), 14 tablas | 27/03/2023 | `2480ba8fdb0025d3ea8570c93d565a363d2eae86580310cf00bbf3380c99ec69` | 2006 | 1–10 | sí |
+| 2023 | [estimacion-pobreza-metodo-del-ingreso-ano-2023](https://www.gub.uy/instituto-nacional-estadistica/comunicacion/publicaciones/estimacion-pobreza-metodo-del-ingreso-ano-2023) | [HTML](https://www5.ine.gub.uy/documents/Demograf%C3%ADayEESS/HTML/ECH/Pobreza/2023/Estimaci%C3%B3n%20de%20la%20pobreza%20por%20el%20m%C3%A9todo%20del%20ingreso%20anual%202023.html) | HTML (4,7 MB), 14 tablas | 01/04/2024 | `0831ed86965222db529ba0caeb04a2c8ebc6ac841ef13aa481c72ca75d482a48` | 2006 | 1–10 | sí |
+| 2024 | [estimacion-pobreza-metodo-del-ingreso-ano-2024](https://www.gub.uy/instituto-nacional-estadistica/comunicacion/publicaciones/estimacion-pobreza-metodo-del-ingreso-ano-2024) | [HTML](https://www5.ine.gub.uy/documents/Demograf%C3%ADayEESS/HTML/ECH/Pobreza/2024/Estimacion%20de%20la%20pobreza%20por%20el%20metodo%20de%20ingreso%20anual%202024.html) | HTML (4,8 MB), 12 tablas | 09/05/2025 | `70e8ebe333770c3ae18be6bab3c90c889639f724edfc6e1aaf14c1a5b2198141` | **2017**, con la comparación 2006 | 1–12 | sí |
+| 2025 | [estimacion-pobreza-metodo-del-ingreso-ano-2025](https://www.gub.uy/instituto-nacional-estadistica/comunicacion/publicaciones/estimacion-pobreza-metodo-del-ingreso-ano-2025) | [HTML](https://www5.ine.gub.uy/documents/Demograf%C3%ADayEESS/HTML/ECH/Pobreza/2025/Informe%20pobreza%20Anual-2025.html) | HTML (4,8 MB), 10 tablas | 20/04/2026 | `ffeda08d045057e52073caf344461047164a522d1e11e91376234bcce9b69629` | **2017** | 1–10 | sí |
 
-Los sha256 completos están en el PR. Los PDF se leyeron descomprimiendo su texto, sin un lector de PDF: el número
-de cuadros es aproximado. Los HTML pesan ~4,7 MB porque traen los gráficos, los mapas y las fuentes
+Los PDF se leyeron descomprimiendo su texto, sin un lector de PDF: el número
+de cuadros es aproximado, y no se relevaron sus regiones porque usan el método 2006 y no se cargan. Las «tablas» de
+los HTML son las de primer nivel fuera de `<script>`: los de 2024 y 2025 traen además copias dentro de scripts. Los HTML pesan ~4,7 MB porque traen los gráficos, los mapas y las fuentes
 tipográficas embebidos; las tablas ocupan ~30 KB. Los informes semestrales («Primer semestre…») están fuera de alcance.
 
 ## Cuadros de los informes con el método 2017
@@ -82,15 +83,22 @@ tipográficas embebidos; las tablas ocupan ~30 KB. Los informes semestrales («P
   del XLS. Por ejemplo, la CBA de Montevideo de enero de 2025 en el informe es 6.309, la de diciembre de 2024 en el XLS.
   La de febrero de 2025 en el informe es 6.356, la de enero de 2025 en el XLS. Pasa igual en 2024. Probablemente el
   informe pone el mes de la entrevista, en el que se declara el ingreso del mes anterior. No se sabe cuál de las dos
-  fechas usar (pregunta 4).
+  fechas usar (pregunta 4). Lo fija `test_lineas_del_informe_2025_van_un_mes_despues_que_el_xls`.
+- **El informe no siempre coincide con el XLS.**
+  - En el Cuadro 10 de 2024, la CBNA de inquilinos del Interior difiere del XLS en unos 9 pesos los 12 meses (13.118
+    contra 13.109). Ahí el informe no cumple CBA + CBNA = CBT, y el XLS sí.
+  - En 2025, el Cuadro 7 (hogar de 1 persona, Montevideo, inquilinos: 23.446) no coincide con enero del Cuadro 8
+    (23.703); la columna de no inquilinos sí coincide.
+  - Si el informe se usa como control de las líneas, tiene que tolerar esto.
 
 ## Microdatos
 
 No se pudo reproducir país, Montevideo e Interior 2025 contra los Cuadros 9 y 10 (paso 4 del plan y AC-PB19): **los
-microdatos no están en esta máquina**. `datos/crudo/ech_microdatos/` está vacío y no hay ningún `ECH_2025_implantacion.csv`
+microdatos no están en esta máquina**. no existe `datos/crudo/ech_microdatos/` y no hay ningún `ECH_2025_implantacion.csv`
 en el disco. Se bajan a mano del catálogo del INE (https://www4.ine.gub.uy/anda/index.php/catalog/779, con sesión; ver
 `docs/investigacion/ech_microdatos.md`). Queda pendiente hasta que el mantenedor los vuelva a poner en
-`datos/crudo/ech_microdatos/`.
+`datos/crudo/ech_microdatos/`. También queda pendiente identificar en los microdatos las variables de pobreza (línea del
+hogar, concepto de ingreso, un indicador tipo `pobre`).
 
 Los valores contra los que comparar, del Cuadro 9 (hogares) y el Cuadro 10 (personas) de 2025, son:
 - total del país: 13,2 ± 0,5 y 16,6 ± 0,7;
@@ -102,7 +110,9 @@ Los fija `test_2025_cuadros_9_y_10_con_margen`.
 ## Qué haría falta para leer cada formato
 
 - **HTML 2024 y 2025 (método 2017):** se leen con la biblioteca estándar (`html.parser`). El `pandas.read_html` del
-  proyecto necesita `lxml`, que no está instalado. Los cuadros se buscan por el título que los precede.
+  proyecto necesita `lxml`, que no está instalado. Los cuadros se buscan por el título que los precede. AC-PB5 se va a
+  tener que ampliar con los encabezados de los fixtures: «Tot país», «Tot interior», «Total interior», «Loc. 5000 hab.
+  o más» y «Loc. menos de 5000 hab. y rural».
 - **Serie comparada 2015–2024 (Cuadros 7 y 8 de 2024):** el mismo lector. Son filas de años agrupadas por región, con
   una fila de título («Total país», «Montevideo», «Interior»). Se toma solo la columna 2017.
 - **HTML 2019–2023 y PDF 2016, 2017 y 2020:** usan el método 2006 y no se cargan. Si alguna vez hicieran falta, los PDF

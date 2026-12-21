@@ -40,6 +40,12 @@ def test_recortar_falla_si_cambiaria_una_tabla():
         recortar_pobreza.recortar(html)
 
 
+def test_recortar_falla_si_cambiaria_el_texto():
+    html = b"<p>Cuadro 9: src='data:image/png;base64,AAAA'</p><table><tr><td>1</td></tr></table>"
+    with pytest.raises(ValueError, match="cambió el texto"):
+        recortar_pobreza.recortar(html)
+
+
 def test_fixtures_chicos_y_sin_imagenes():
     for nombre in ("informe_pobreza_2025.html", "informe_pobreza_2024.html", "CBA_LP_LI M2017.xls"):
         assert (FIX / nombre).stat().st_size < 100_000, nombre
@@ -72,3 +78,20 @@ def test_lineas_2017_mensuales_desde_enero_2016():
               if hoja.cell(r, 0).ctype == xlrd.XL_CELL_DATE]
     assert (fechas[0].year, fechas[0].month) == (2016, 1)
     assert len(fechas) == (fechas[-1].year - 2016) * 12 + fechas[-1].month
+
+
+def test_lineas_del_informe_2025_van_un_mes_despues_que_el_xls():
+    # hallazgo de F6.1: el mes m del Cuadro 8 del informe es el mes m - 1 del XLS (enero 2025 del informe = diciembre 2024)
+    libro = xlrd.open_workbook(FIX / "CBA_LP_LI M2017.xls")
+    hoja = libro.sheet_by_index(0)
+    cba_mvd = {xlrd.xldate_as_datetime(hoja.cell_value(r, 0), libro.datemode).strftime("%Y-%m"): round(hoja.cell_value(r, 1))
+               for r in range(hoja.nrows) if hoja.cell(r, 0).ctype == xlrd.XL_CELL_DATE}
+    meses = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Setiembre", "Octubre",
+             "Noviembre", "Diciembre"]
+    ts = recortar_pobreza.tablas((FIX / "informe_pobreza_2025.html").read_bytes())
+    cuadro8 = next(t for t in ts if any(f and f[0] == "Enero" for f in t))
+    informe = {meses.index(f[0]) + 1: int(f[1].replace(".", "")) for f in cuadro8 if f and f[0] in meses}
+    assert len(informe) == 12
+    anterior = {m: f"{2025 - (m == 1)}-{(m - 2) % 12 + 1:02d}" for m in informe}
+    assert all(informe[m] == cba_mvd[anterior[m]] for m in informe)
+    assert informe[1] == 6309 and cba_mvd["2025-01"] == 6356

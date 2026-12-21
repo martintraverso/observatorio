@@ -45,7 +45,7 @@ class _Tablas(HTMLParser):
             self._celda = []
 
     def handle_endtag(self, tag):
-        if tag == "table":
+        if tag == "table" and self._prof:
             self._prof -= 1
         elif tag == "tr" and self._fila is not None:
             self.tablas[-1].append(self._fila)
@@ -59,6 +59,31 @@ class _Tablas(HTMLParser):
             self._celda.append(data)
 
 
+class _Texto(HTMLParser):
+    """El texto visible (fuera de `<script>` y `<style>`), con los espacios normalizados: títulos de cuadros y notas."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.partes: list[str] = []
+        self._oculto = 0
+
+    def handle_starttag(self, tag, attrs):
+        self._oculto += tag in ("script", "style")
+
+    def handle_endtag(self, tag):
+        self._oculto -= tag in ("script", "style") and self._oculto > 0
+
+    def handle_data(self, data):
+        if not self._oculto:
+            self.partes.append(data)
+
+
+def texto(html: bytes) -> str:
+    p = _Texto()
+    p.feed(html.decode("utf-8", errors="replace"))
+    return " ".join(" ".join(p.partes).split())
+
+
 def tablas(html: bytes) -> list[list[list[str]]]:
     p = _Tablas()
     p.feed(html.decode("utf-8", errors="replace"))
@@ -70,6 +95,8 @@ def recortar(html: bytes) -> bytes:
     recorte = ESTILO.sub(b"", SCRIPT.sub(b"", IMAGEN.sub(rb"\1\2\2", html)))
     if tablas(recorte) != tablas(html):
         raise ValueError("el recorte cambió las tablas del informe")
+    if texto(recorte) != texto(html):  # los títulos de los cuadros, con los que F6.3 los busca (AC-PB8)
+        raise ValueError("el recorte cambió el texto del informe")
     return recorte
 
 
