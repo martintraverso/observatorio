@@ -347,7 +347,11 @@ def test_mcp10_solo_fuentes_activas(base, tmp_path):
 def test_mcp10_filtra_por_tema_y_nivel(servidor):
     """AC-MCP10: por tema (sin importar tildes) y por nivel: solo los que tienen datos en ese nivel."""
     r = llamar(servidor, "buscar_indicadores", {"tema": "poblacion"})
-    assert r["total"] == 3 and {i["tema"] for i in r["indicadores"]} == {"Población"}
+    # los tres del Censo; con los datos completos, también la población anual del INE (activa desde #441)
+    codigos = {i["codigo"] for i in r["indicadores"]}
+    assert {"pob_total", "pob_hombres", "pob_mujeres"} <= codigos <= {
+        "pob_total", "pob_hombres", "pob_mujeres", "pob_estimada_30jun", "pob_proyectada_30jun"}
+    assert r["total"] == len(codigos) and {i["tema"] for i in r["indicadores"]} == {"Población"}
     r = llamar(servidor, "buscar_indicadores", {"nivel": "segmento"})
     assert r["total"] and all("segmento" in i["niveles"] for i in r["indicadores"])
     r = llamar(servidor, "buscar_indicadores", {"texto": "personas", "nivel": "pais"})
@@ -1116,8 +1120,13 @@ def test_c35_tasas_calculadas_y_conteos_agregados(con_seguridad):
     r = llamar(con_seguridad, "obtener_valores", {"indicador": "crim_x", "territorios": ids})
     assert not any(v["calculado"] or v["es_estimado"] for v in r["valores"])
     assert "Agregado por el observatorio" in r["indicador"]["nota"]
-    r = llamar(con_seguridad, "buscar_indicadores", {"tema": "seguridad"})
-    assert {i["codigo"] for i in r["indicadores"]} == {"crim_x", "crim_x_tasa"}
+    r = llamar(con_seguridad, "buscar_indicadores", {"tema": "seguridad", "limite": 100})
+    # con los datos completos, también los delitos reales (activos desde #441); con el fixture, solo los de la prueba
+    codigos = {i["codigo"] for i in r["indicadores"]}
+    if os.environ.get("OBS_DATOS", "fixture") == "completo":
+        assert {"crim_x", "crim_x_tasa"} <= codigos and all(c.startswith("crim_") for c in codigos)
+    else:
+        assert codigos == {"crim_x", "crim_x_tasa"}
 
 
 def test_c36_las_reglas_dicen_de_quien_son_los_limites_y_los_codigos(con_seguridad):

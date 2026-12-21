@@ -17,6 +17,7 @@ from pmtiles.reader import MmapSource, Reader, all_tiles
 from web import (
     GEOJSON,
     GRUPOS_COBERTURA,
+    LIMPIAR_COBERTURA,
     PMTILES_MINZOOM,
     SIN_GEOMETRIA,
     agujeros,
@@ -130,8 +131,16 @@ def test_simplificacion_mantiene_bordes_compartidos(geojson, territorios):
 
         assert shapely.coverage_is_valid(simple.geometry.values), grupo  # sin solapes, bordes iguales
 
-        assert len(agujeros(simple.geometry.values)) <= len(agujeros(original.geometry.values)), grupo
-        a0 = shapely.coverage_union_all(original.geometry.values).area
+        # #441: el original de las seccionales del MI no es una cobertura (tiene solapes; web.py lo limpia,
+        # LIMPIAR_COBERTURA): se une con union_all, que acepta solapes
+        if any(n in LIMPIAR_COBERTURA for n in presentes):
+            union = shapely.union_all(original.geometry.values)
+            huecos = [a for x in shapely.get_parts(union) for a in x.interiors]
+        else:
+            union = shapely.coverage_union_all(original.geometry.values)
+            huecos = agujeros(original.geometry.values)
+        assert len(agujeros(simple.geometry.values)) <= len(huecos), grupo
+        a0 = union.area
         a1 = shapely.coverage_union_all(simple.geometry.values).area
         assert abs(a1 - a0) / a0 < 0.001, grupo
 

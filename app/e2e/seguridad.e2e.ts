@@ -1,4 +1,4 @@
-// Tema Seguridad en el mapa (F5.9, #313). La fuente del MI todavía está «en preparación» y el fixture no la trae: se suman
+// Tema Seguridad en el mapa (F5.9, #313). El fixture no trae datos del MI (con los datos completos, sí: #441): se suman
 // dos delitos con su tasa y su cantidad, con la forma que publica web.py, en Flores y en una seccional de Flores.
 import AxeBuilder from '@axe-core/playwright';
 import { readFileSync } from 'node:fs';
@@ -179,7 +179,8 @@ async function abrirFicha(page: Page, ruta: string, observaciones: object[], mas
 		const d = ficha({});
 		await route.fulfill({
 			response: r,
-			json: { ...f, ...extra, observaciones: [...f.observaciones, ...obs], indicadores: { ...f.indicadores, ...d.indicadores, [CARCELES.codigo]: CARCELES }, capturas: { ...f.capturas, ...d.capturas }, fuentes: { ...f.fuentes, ...d.fuentes } }
+			// con la fuente activa (#441) la ficha ya trae delitos reales: los de la prueba los reemplazan
+			json: { ...f, ...extra, observaciones: [...f.observaciones.filter((o: { indicador: string }) => !o.indicador.startsWith('crim_')), ...obs], indicadores: { ...f.indicadores, ...d.indicadores, [CARCELES.codigo]: CARCELES }, capturas: { ...f.capturas, ...d.capturas }, fuentes: { ...f.fuentes, ...d.fuentes } }
 		});
 	};
 	await page.route('**/datos-web/fichas/pais/UY.json', con(SERIES_PAIS));

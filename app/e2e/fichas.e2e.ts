@@ -64,7 +64,8 @@ test('AC-F5: el CSV tiene exactamente los valores que muestra la ficha', async (
 	test.slow(); // con los datos completos compara unas 3500 filas; en Firefox se acerca a los 30 s (#352)
 	await page.goto('territorio/departamento/07');
 	// todas las secciones de temas: con la vista previa (F2.8a) también trae Trabajo
-	const filas = page.locator('section.seccion:not(#fuentes) tbody tr');
+	// la sección Seguridad muestra un delito a la vez (#441): se compara aparte, con su gráfico
+	const filas = page.locator('section.seccion:not(#fuentes):not(#seguridad) tbody tr');
 	const mostradas = await filas.evaluateAll((trs) =>
 		trs.map((tr) => [...tr.querySelectorAll('td')].slice(0, 3).map((td) => td.textContent!.trim().replace(/\s+/g, ' ')))
 	);
@@ -80,8 +81,9 @@ test('AC-F5: el CSV tiene exactamente los valores que muestra la ficha', async (
 	const campos = (l: string) => [...l.matchAll(/("(?:[^"]|"")*"|[^,]*)(?:,|$)/g)].map((m) => m[1]).slice(0, 20);
 	const calculadas = todas.filter((l) => campos(l)[17] === 'true');
 	const resto = todas.filter((l) => campos(l)[17] !== 'true');
-	const csv = resto.filter((l) => !l.split(',')[4].startsWith('edu_'));
-	expect(resto.length - csv.length).toBe(edu);
+	const csv = resto.filter((l) => !l.split(',')[4].startsWith('edu_') && !l.split(',')[4].startsWith('crim_'));
+	const delitos = resto.filter((l) => l.split(',')[4].startsWith('crim_'));
+	expect(resto.length - csv.length - delitos.length).toBe(edu);
 	// cuadro, es_derivado, es_calculado (false), sin método ni margen
 	for (const l of resto.filter((x) => x.split(',')[4].startsWith('edu_'))) expect(l).toMatch(/,anio,.*\.xlsx,[0-9a-f]{64},II-[\d.]+,(true|false),false,,$/);
 	const tarjetas = page.locator('.calculados .tarjeta-cifra');
@@ -94,15 +96,46 @@ test('AC-F5: el CSV tiene exactamente los valores que muestra la ficha', async (
 		expect(Number(c[19]), l).toBeGreaterThan(0); // el margen de error
 	}
 	expect(csv).toHaveLength(mostradas.length);
-	const es = new Intl.NumberFormat('es-UY', { useGrouping: 'always' });
+	// hasta dos decimales, como `publicado` (la población anual del INE trae más: 25684,8269… → 25.684,83)
+	const es = new Intl.NumberFormat('es-UY', { useGrouping: 'always', maximumFractionDigits: 2 });
+	// #441: cada valor de un delito está en el gráfico de su delito y su medida (desde 2013; la tasa con un decimal)
+	const s = page.locator('#seguridad');
+	const etiquetas = new Map<string, string>(); // «delito|medida» → la serie del aria-label ('' sin gráfico: todo en 0)
+	if (delitos.length) {
+		const selector = s.getByLabel('Delito', { exact: true });
+		for (const d of await selector.locator('option').evaluateAll((os) => os.map((o) => (o as HTMLOptionElement).value))) {
+			await selector.selectOption(d);
+			await expect(s.locator('.resumen')).toHaveAttribute('data-delito', d);
+			for (const medida of ['Tasa', 'Cantidad']) {
+				const opcion = s.getByText(medida, { exact: true });
+				if (await opcion.count()) await opcion.first().click();
+				else if (medida === 'Tasa') continue; // sin tasa: solo la cantidad
+				const svg = s.locator('figure svg');
+				if (medida === 'Tasa' && (await svg.count())) await expect(svg).toHaveAttribute('aria-label', /por 100\.000/);
+				if (medida === 'Cantidad' && (await svg.count())) await expect(svg).not.toHaveAttribute('aria-label', /por 100\.000/);
+				etiquetas.set(`${d}|${medida}`, (await svg.count()) ? (await svg.getAttribute('aria-label'))!.split('. Total del país:')[0] : '');
+			}
+		}
+	}
+	for (const l of delitos) {
+		const c = campos(l);
+		const tasa = c[4].endsWith('_tasa');
+		const etiqueta = etiquetas.get(`${tasa ? c[4].slice(0, -'_tasa'.length) : c[4]}|${tasa ? 'Tasa' : 'Cantidad'}`);
+		expect(etiqueta, l).toBeDefined();
+		const valor = tasa ? Math.round(Number(c[9]) * 10) / 10 : Number(c[9]);
+		if (etiqueta === '') expect(valor, l).toBe(0); // «Ningún caso registrado desde 2013»: sin gráfico
+		else expect(etiqueta, l).toContain(`${c[5]}: ${es.format(valor)} ${c[10]}`);
+	}
 	for (const linea of csv) {
-		const c = linea.split(',');
+		const c = campos(linea); // la fuente puede llevar comas (entre comillas): «…1996–2023, revisión 2025»
 		const fila = mostradas.find(([, valor, periodo]) => valor === `${es.format(Number(c[9]))} ${c[10]}` && periodo === c[5]);
 		expect(fila, linea).toBeTruthy();
 		expect(c[0]).toBe('INE-2023/departamento/07');
 		if (c[8] === 'censo') {
 			expect(c.slice(6, 9)).toEqual(['2023-01-01', '2023-01-01', 'censo']); // AC-L27
 			expect(c[13]).toMatch(/\.zip$/);
+		} else if (c[8] === 'anio') {
+			expect(c[13]).toMatch(/\.xlsx$/); // la población anual del INE (#441)
 		} else {
 			expect(c[8]).toBe('trimestre_movil'); // ECH, solo en la vista previa
 			expect(c[13]).toMatch(/\.html$/);
@@ -158,6 +191,10 @@ test('pestañas de "Dentro de": clic y flechas del teclado', async ({ page }) =>
 	await page.goto('territorio/departamento/07');
 	const pestanas = page.getByRole('tablist', { name: 'Unidades dentro de Flores' }).getByRole('tab');
 	await expect(pestanas.first()).toHaveAttribute('aria-selected', 'true');
+	// #441: abre en Sección; las seccionales del MI, si las hay, van al final
+	await expect(pestanas.first()).toHaveText(/^Sección censal/);
+	const seccionales = page.getByRole('tab', { name: /^Seccional policial/ });
+	if (await seccionales.count()) await expect(pestanas.last()).toHaveText(/^Seccional policial/);
 	await pestanas.first().focus();
 	await page.keyboard.press('ArrowRight');
 	await expect(pestanas.nth(1)).toHaveAttribute('aria-selected', 'true');

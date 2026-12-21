@@ -262,9 +262,9 @@ def test_ac_c23_otra_capa_abre_un_solo_issue(tmp_path):
     assert nov.novedades(d.parent, fuente, gh) == {"capa_nueva": None, "issue": False} and len(issues) == 1
 
 
-def test_registro_se_carga_en_preparacion_con_la_capa_aprobada():
+def test_registro_activo_con_la_capa_aprobada():
     r = yaml.safe_load((RAIZ / "fuentes" / "mi_seccionales.yml").read_text(encoding="utf-8"))
-    assert r["estado"] == "en preparación" and r["cargar"] is True and r["version_geo"] == "MI-2025"
+    assert r["estado"] == "activa" and r["cargar"] is True and r["version_geo"] == "MI-2025"
     assert r["carpeta_original"] == "mi_delitos" and len(r["capa_aprobada"]["sha256"]) == 64
     assert r["script"] == "pipeline/mi_seccionales.py" and "package_show" in r["url_descarga"]
     assert yaml.safe_load(ms.ESPERADO_COMPLETO.read_text(encoding="utf-8"))["seccionales"] == 280
