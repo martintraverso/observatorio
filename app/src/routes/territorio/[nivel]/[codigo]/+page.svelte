@@ -186,8 +186,10 @@
 		url = location.href;
 	});
 	// con `#citar` en la URL (enlace compartido, recarga) la cita se abre; en otra ficha vuelve plegada
-	afterNavigate(() => {
-		citaAbierta = location.hash === '#citar';
+	// (un ancla a otra sección de la misma ficha no la cierra)
+	afterNavigate(({ from, to }) => {
+		if (location.hash === '#citar') citaAbierta = true;
+		else if (from?.url.pathname !== to?.url.pathname) citaAbierta = false;
 	});
 
 	// AC-V65 (#373): `#educacion?cuadro=…` no es el id de un elemento, así que el navegador no baja solo: se baja a la
