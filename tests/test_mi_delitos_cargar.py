@@ -278,10 +278,10 @@ def test_ac_c23_un_anio_nuevo_completo_entra_solo_y_el_reporte_lo_dice(entorno, 
     assert "Años agregados en esta carga: 2026 (crim_homicidios)." in reporte
 
 
-def test_registro_se_carga_en_preparacion():
+def test_registro_activo():
     r = yaml.safe_load((RAIZ / "fuentes" / "mi_delitos.yml").read_text(encoding="utf-8"))
     assert r["script"] == "pipeline/mi_delitos_cargar.py" and r["carpeta_original"] == "mi_delitos"
-    assert r["cargar"] is True and r["estado"] == "en preparación"  # F5.8 (#312)
+    assert r["cargar"] is True and r["estado"] == "activa"  # F5.8 (#312), F5.12 (#441)
     assert "seccional_policial" in r["niveles_publicados"]
 
 

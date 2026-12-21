@@ -17,8 +17,8 @@ formato: >-
 licencia: "No publicada por el INE. Se cita la fuente según cada cuadro."
 cita: "Fuente: Instituto Nacional de Estadística – Estimaciones y proyecciones de población (Revisión 2025)."
 frecuencia: por revisión (la revisión 2025 reemplaza a la revisión 2013)
-# Se carga (cargar: true) pero la app no la muestra hasta que el mantenedor la active: la usan las tasas de F5.6.
-estado: en preparación     # activa | en preparación | a relevar
+# Activa desde F5.12 (#441): la usan las tasas de F5.6; fuera del mapa (D9), se ve en fichas, descargas y MCP.
+estado: activa     # activa | en preparación | a relevar  — activa desde 2026-12-21 (#441)
 cargar: true
 archivo_original: ine_poblacion_A12_departamentos_rev2025.xlsx
 script: pipeline/ine_poblacion.py

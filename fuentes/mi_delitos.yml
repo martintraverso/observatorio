@@ -18,8 +18,8 @@ formato: >-
 licencia: Licencia de Datos Abiertos del Gobierno de Uruguay (Licencia DAG)
 cita: "Fuente: Ministerio del Interior, Delitos denunciados en el Uruguay (datos abiertos, catalogodatos.gub.uy)."
 frecuencia: trimestral (cada actualización reemplaza el archivo entero y revisa años anteriores)
-# Se carga (cargar: true, F5.8) pero la app no la muestra hasta que el mantenedor la active.
-estado: en preparación     # activa | en preparación | a relevar
+# Activa desde F5.12 (#441): la app, las descargas y el MCP la publican.
+estado: activa     # activa | en preparación | a relevar  — activa desde 2026-12-21 (#441)
 cargar: true
 temas: [Seguridad]
 # Los niveles se cargan en F5.5/F5.6: país y departamento (todos los delitos) y barrio de Montevideo (todos menos

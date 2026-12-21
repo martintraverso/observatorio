@@ -20,7 +20,7 @@ cita: "Fuente: Ministerio del Interior, Seccionales policiales (datos abiertos, 
 frecuencia: sin periodicidad (la capa se actualiza cuando cambian las seccionales)
 # `cargar: true` desde F5.8 (#312): el KML ya se captura desde CKAN y la app conoce el nivel, las dos condiciones de la
 # respuesta del mantenedor en #320.
-estado: en preparación     # activa | en preparación | a relevar
+estado: activa     # activa | en preparación | a relevar  — activa desde 2026-12-21 (#441)
 cargar: true
 temas: [Seguridad]
 # Geografía, sin valores: la fuente agrega el nivel seccional_policial y sus correspondencias (D6).

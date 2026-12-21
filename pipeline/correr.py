@@ -35,11 +35,12 @@ def correr_fuente(fuente: dict, crudo: Path, salida: Path, forzar: bool, extra: 
     else:
         original = crudo / (fuente.get("archivo_original") or fuente["carpeta_original"])
     if not original.exists():
-        if fuente.get("estado") != "activa" or fuente.get("carpeta_original"):
-            # Sin sus originales, una fuente que no está activa, o una con carpeta de originales (que solo se
-            # arma desde el release crudos), se omite y se informa. En el workflow de datos no pasa en silencio:
-            # conseguir_originales.py falla antes si faltan en crudos. Sí es error una fuente activa de un
-            # archivo (p. ej. el Censo). Así CI («Datos del fixture», solo con el zip del Censo) corre igual.
+        if fuente.get("estado") != "activa" or fuente.get("carpeta_original") or not fuente.get("version_geo"):
+            # Sin sus originales, una fuente que no está activa, una con carpeta de originales (que solo se arma
+            # desde el release crudos) o una que no trae territorios (`version_geo`; p. ej. la población del INE,
+            # #441) se omite y se informa. En el workflow de datos no pasa en silencio: conseguir_originales.py
+            # falla antes si faltan en crudos. Sí es error una fuente activa de un archivo que trae territorios
+            # (el Censo): sin ella no hay nada. Así CI («Datos del fixture», solo con el zip del Censo) corre igual.
             return {"resultado": "omitida", "detalle": f"falta el original {original}"}
         return {"resultado": "error", "detalle": f"falta el original {original}"}
     cmd = [sys.executable, str(RAIZ / fuente["script"]), str(original), "--salida", str(salida), *extra]

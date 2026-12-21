@@ -16,7 +16,7 @@ def _registro(nombre):
 
 def test_c5_registro_con_los_ids_ckan_de_los_dos_datasets():
     r = _registro("mi_delitos.yml")
-    assert r["estado"] == "en preparación"
+    assert r["estado"] == "activa"  # F5.12 (#441)
     assert "package_show" in r["url_descarga"]  # las URL salen de la API, no se arman (AC-C5)
     assert r["ckan"]["delitos"]["dataset"] == "ministerio-del-interior-delitos_denunciados_en_el_uruguay"
     s = _registro("mi_seccionales.yml")  # la capa es su propia fuente (#320)
@@ -36,7 +36,7 @@ def test_poblacion_ine_son_dos_fuentes_una_por_planilla():
     # #308: estimaciones y proyecciones, cada una con su archivo_original (respuesta del mantenedor)
     for nombre in ("ine_poblacion_estimaciones_rev2025.yml", "ine_poblacion_proyecciones_rev2025.yml"):
         r = _registro(nombre)
-        assert r["estado"] == "en preparación" and r["cargar"] is True
+        assert r["estado"] == "activa" and r["cargar"] is True  # F5.12 (#441)
         assert r["niveles_publicados"] == ["pais", "departamento"] and r["archivo_original"].endswith(".xlsx")
 
 

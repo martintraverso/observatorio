@@ -439,6 +439,8 @@ def test_una_fuente_con_carpeta_sin_originales_se_omite_y_una_activa_de_un_archi
     assert r.returncode == 0, r.stderr
     res = json.loads(r.stdout.strip().splitlines()[-1])
     assert res["fuentes"][FUENTE]["resultado"] == "nuevo" and res["fuentes"][ECH]["resultado"] == "omitida"
+    # #441: una fuente activa de un archivo que no trae territorios (la población del INE) también se omite
+    assert res["fuentes"]["ine_poblacion_estimaciones_rev2025"]["resultado"] == "omitida"
     assert res["errores"] == [] and res["web"]
     (crudo / ORIGINAL).unlink()  # una fuente activa sin original sí es un error
     r = correr("pipeline/correr.py", "--crudo", crudo, "--salida", tmp_path / "salida2", "--sin-pmtiles")
