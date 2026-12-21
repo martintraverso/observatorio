@@ -15,7 +15,8 @@ const fuentes = JSON.parse(readFileSync('build/datos-web/fuentes.json', 'utf-8')
 const indicadores = JSON.parse(readFileSync('build/datos-web/indicadores.json', 'utf-8')) as Parameters<typeof nivelesOfrecidos>[0][];
 const catalogo = JSON.parse(readFileSync('build/datos-web/niveles.json', 'utf-8')) as Parameters<typeof nivelesOfrecidos>[1];
 // M11.4: el selector muestra los niveles del indicador elegido (al abrir, el primero)
-const NIVELES_INICIO = nivelesOfrecidos(indicadores[0], catalogo);
+// el primero que va en el mapa (#441: la población anual del INE, primera en la lista, no va)
+const NIVELES_INICIO = nivelesOfrecidos(indicadores.find((i) => (i as { mapa?: boolean }).mapa !== false)!, catalogo);
 
 // Tacuarembó es la ficha de referencia de AC-V18; con el fixture (sin Tacuarembó), Flores.
 const DEPTO = indice.find((t) => t.nivel === 'departamento' && t.codigo === '18') ?? indice.find((t) => t.nivel === 'departamento' && t.codigo === '07')!;
@@ -241,7 +242,7 @@ test(`AC-V18: «Fuentes de esta ficha» muestra una entrada por fuente (${DEPTO.
 		const n = capturasDepto.filter((c) => c.fuente_id === id).length;
 		// la lista de archivos, plegada
 		const archivos = entrada.locator('details');
-		await expect(archivos.locator('summary')).toHaveText(n === 1 ? 'Ver el archivo' : `Ver los ${n} archivos`);
+		await expect(archivos.locator('summary')).toHaveText(`${n === 1 ? 'Ver el archivo' : `Ver los ${n} archivos`} y la licencia`);
 		await expect(archivos).not.toHaveAttribute('open');
 		await expect(archivos.locator('li').first()).toBeHidden();
 	}

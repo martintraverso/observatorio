@@ -74,6 +74,17 @@
 			<GraficoCuadro tramos={[tramo(puntos)]} {unidad} maximo={4000} alto={ancho >= 600 ? 320 : 220} pais={delPais.length ? [tramo(delPais)] : []} nombre={ficha.nombre} />
 		{/if}
 
+		{#if carceles.length}
+			<p class="carceles">
+				<strong>Homicidios en cárceles, {carceles.at(-1)?.anio}:</strong>
+				{textoDelito(carceles.at(-1)?.valor, 'cantidad')} {carceles.at(-1)?.valor === 1 ? 'víctima' : 'víctimas'}
+				({cambioCarceles.texto}). Están en el total del país y en el de ningún departamento.
+			</p>
+		{/if}
+
+		<!-- #441 (AC-V18): la tabla del último año y las notas, plegadas -->
+		<details class="todos">
+		<summary>Ver todos los delitos de {anio} y las notas</summary>
 		<!-- tres columnas que entran a 390 px sin apilar: el cambio va debajo de cada nombre -->
 		<table>
 			<caption>Todos los delitos, {anio}</caption>
@@ -100,22 +111,23 @@
 			</tbody>
 		</table>
 
-		{#if carceles.length}
-			<p class="carceles">
-				<strong>Homicidios en cárceles, {carceles.at(-1)?.anio}:</strong>
-				{textoDelito(carceles.at(-1)?.valor, 'cantidad')} {carceles.at(-1)?.valor === 1 ? 'víctima' : 'víctimas'}
-				({cambioCarceles.texto}). Están en el total del país y en el de ningún departamento.
-			</p>
-		{/if}
-
 		<ul class="notas suave">
 			{#each notas as n (n)}<li>{n}</li>{/each}
 		</ul>
+		</details>
 		<p class="suave fuente">Fuente: Ministerio del Interior (AECA), datos abiertos · agregado por el observatorio.</p>
 	</div>
 {/if}
 
 <style>
+	.todos summary {
+		cursor: pointer;
+		min-height: var(--toque-min);
+		display: flex;
+		align-items: center;
+		color: var(--primario);
+	}
+
 	.control {
 		display: flex;
 		flex-direction: column;
