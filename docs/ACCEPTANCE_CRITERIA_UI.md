@@ -80,7 +80,7 @@ Severity: **A** = broken or misleading, **B** = clearly wrong/awkward, **C** = p
 
 ### Fichas
 
-- **AC-V18** [auto] *(V-14)* "Fuentes de esta ficha" shows **one entry per source** (name, organismo, license once, last capture, link to `/fuentes/<id>`), with the capture list collapsed behind "Ver los N archivos". The Tacuarembó ficha is ≤ 6,000 px tall at 1440 and ≤ 15,000 px at 390 with all sections collapsed by default.
+- **AC-V18** [auto] *(V-14)* "Fuentes de esta ficha" shows **one entry per source** (name, organismo, license once, last capture, link to `/fuentes/<id>`), with the capture list collapsed behind "Ver los N archivos". *(Maintainer decision, 2026-12-21, #441: only the name, organismo and link stay visible; the last capture, the Original and Metodología links, the license and the capture list are collapsed behind "Ver los N archivos y la licencia". On desktop the entries form a 2–3 column grid. "Cómo citar" is collapsed too, and the "Cómo citar" button opens it.)* The Tacuarembó ficha is ≤ 6,000 px tall at 1440 and ≤ 15,000 px at 390 with all sections collapsed by default.
 - **AC-V19** [auto] *(V-15)* No rendered page contains maintainer-internal text (test for strings such as "Decisión del mantenedor", "se deja asentado", "TODO", "FIXME"). Internal notes stay in `fuentes/*.yml` under a field the app does not render (e.g. `notas_internas`).
 - **AC-V20** [auto] *(V-16)* Charts use round tick values (1, 2, 2.5, 5 × 10ⁿ), at least 4 x-axis labels on desktop, the same number of decimals for the territory and the national value, and a styled select consistent with the rest of the UI.
 - **AC-V21** [manual] *(V-16)* The national series legend reads "Total del país (INE, desde dic 2024–feb 2025)".

@@ -185,6 +185,10 @@
 	onMount(() => {
 		url = location.href;
 	});
+	// con `#citar` en la URL (enlace compartido, recarga) la cita se abre; en otra ficha vuelve plegada
+	afterNavigate(() => {
+		citaAbierta = location.hash === '#citar';
+	});
 
 	// AC-V65 (#373): `#educacion?cuadro=…` no es el id de un elemento, así que el navegador no baja solo: se baja a la
 	// sección (eso además pide su educación, #227). Al volver atrás no: ahí manda el scroll que restaura el router.
@@ -620,7 +624,7 @@
 	</ul>
 
 	<details class="citar" id="citar" bind:open={citaAbierta}>
-		<summary>Cómo citar</summary>
+		<summary><h3>Cómo citar</h3></summary>
 		<blockquote class="cita">{textoCita || `Observatorio Uruguay. «${f.nombre}» (${NOMBRE_NIVEL[f.nivel].toLowerCase()}, ${rotuloCodigo(f.nivel).replace('Código', 'código')} ${f.codigo}).`}</blockquote>
 		<button type="button" class="boton" onclick={() => copiar(textoCita, 'Cita copiada.')} disabled={!textoCita}>
 			Copiar cita
@@ -915,9 +919,10 @@
 		min-height: var(--toque-min);
 		display: flex;
 		align-items: center;
-		font-family: var(--fuente-titulos);
-		font-size: 1.17rem;
-		font-weight: 600;
+	}
+
+	.citar h3 {
+		margin: 0;
 	}
 
 	.archivos summary {

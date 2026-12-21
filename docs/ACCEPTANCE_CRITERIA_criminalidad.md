@@ -167,8 +167,10 @@ The Anuario AECA (PDF) is used only as a control.
   - a yearly series from 2013 (line chart) of counts and rates;
   - a table of the six crimes for the latest year, with the change from the previous year.
 
+  *(Maintainer decision, 2026-12-21, #441: the latest-year table is collapsed behind "Ver todos los delitos de <año> y las notas", so that the Tacuarembó ficha fits AC-V18.)*
+
   The país ficha also shows homicides in prisons as a separate line. The seccional ficha names its department and links to it.
-- **AC-C26** [manual] Labels and notes next to the values:
+- **AC-C26** [manual] Labels and notes next to the values (*maintainer decision, 2026-12-21, #441*: the notes go in the same collapsed block as the AC-C25 table; the "calculado"/"estimado" label and the source line stay visible):
   - "Homicidios dolosos consumados (víctimas)";
   - "Denuncias (incluye tentativas)";
   - "Fuente: Ministerio del Interior (AECA), datos abiertos · agregado por el observatorio";
