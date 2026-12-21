@@ -102,7 +102,8 @@ test('AC-G3: un territorio inexistente da 404 en español', async ({ page }) => 
 
 test('AC-G1 y AC-G2: valores en es-UY, con fuente y período', async ({ page }) => {
 	await page.goto('territorio/departamento/07');
-	const filas = page.locator('#poblacion tbody tr, #vivienda tbody tr');
+	// las del Censo; la población anual del INE va plegada aparte (#441)
+	const filas = page.locator('#poblacion tbody tr:not(details tr), #vivienda tbody tr:not(details tr)');
 	await expect(filas).toHaveCount(4);
 	const personas = page.getByRole('row', { name: /^Personas / });
 	await expect(personas).toContainText('26.271 personas');

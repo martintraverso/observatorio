@@ -140,7 +140,7 @@ test('la nota del total del país depende del período (nunca se suma)', async (
 const ficha = (nivel: string, codigo: string) =>
 	JSON.parse(readFileSync(`build/datos-web/fichas/${nivel}/${codigo}.json`, 'utf-8')) as {
 		observaciones: { indicador: string; periodo: string; tipo_periodo: string; valor: number | null }[];
-		indicadores?: Record<string, { es_calculado?: boolean }>;
+		indicadores?: Record<string, { es_calculado?: boolean; tema?: string }>;
 	};
 const nPeriodos = (nivel: string, codigo: string, indicador: string) =>
 	ficha(nivel, codigo).observaciones.filter((o) => o.indicador === indicador && o.tipo_periodo !== 'censo' && o.valor !== null).length;
@@ -161,7 +161,8 @@ test('AC-L25: la ficha de un departamento muestra la serie desde 2022 frente al 
 	// los ingresos calculados con microdatos van en tarjetas, no en la tabla (#344, #352)
 	const f = ficha('departamento', '10');
 	await expect(seccion.locator('details tbody tr')).toHaveCount(
-		f.observaciones.filter((o) => o.tipo_periodo !== 'censo' && !f.indicadores?.[o.indicador]?.es_calculado).length
+		// solo los de la sección (#441: la ficha trae también la población anual y los delitos)
+		f.observaciones.filter((o) => o.tipo_periodo !== 'censo' && !f.indicadores?.[o.indicador]?.es_calculado && ['Trabajo', 'Ingresos'].includes(f.indicadores?.[o.indicador]?.tema ?? '')).length
 	);
 	expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });

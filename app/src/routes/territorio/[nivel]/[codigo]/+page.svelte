@@ -167,7 +167,9 @@
 		pais: 'Pertenece al país:',
 		region: 'Pertenece a la región:'
 	};
-	let contenidos = $derived(NIVELES.filter((n) => f.contenidos[n]?.length).map((n) => [n, f.contenidos[n]!] as const));
+	// #441: las seccionales del MI van después de las unidades del INE, y la ficha abre como antes (en Sección)
+	const ORDEN_DENTRO = [...NIVELES.filter((n) => n !== 'seccional_policial'), 'seccional_policial' as Nivel];
+	let contenidos = $derived(ORDEN_DENTRO.filter((n) => f.contenidos[n]?.length).map((n) => [n, f.contenidos[n]!] as const));
 	let pestana = $state<Nivel | null>(null);
 	let activa = $derived(pestana && f.contenidos[pestana]?.length ? pestana : (contenidos[0]?.[0] ?? null));
 	let nota = $derived(notaNoAditiva(f));
@@ -336,6 +338,8 @@
 	<!-- F4.7b1 (#210): la educación va por cuadro del anuario, no como serie de un selector -->
 	{@const educacion = s.id === 'educacion' ? cuadrosEducacion(f) : []}
 	{@const series = new Map([...todas].filter(([c]) => !c.startsWith('ing_') && !esCalculado(f, c) && !(educacion.length && f.indicadores[c]?.cuadro) && f.indicadores[c]?.en_seccion !== false))}
+	<!-- #441: la población anual del INE va plegada debajo del Censo, sin gráfico (el país no se compara con un depto.) -->
+	{@const anual = s.id === 'poblacion' ? [...series.values()].flat().sort((a, b) => a.periodo_fin.localeCompare(b.periodo_fin) || a.indicador.localeCompare(b.indicador)) : []}
 	{@const enRegion = datosEnRegion(f, s.temas)}
 	<section
 		id={s.id}
@@ -379,7 +383,7 @@
 		{#if s.id === 'seguridad'}
 			<!-- F5.10b (#415): con sus cantidades y tasas, no como una serie de un selector; otra ficha, otro delito elegido -->
 			{#key data.ficha.id}<SeguridadFicha ficha={f} pais={data.pais} />{/key}
-		{:else if series.size && s.id !== 'educacion'}
+		{:else if series.size && s.id !== 'educacion' && s.id !== 'poblacion'}
 			<SerieFicha ficha={f} {series} pais={data.pais} fuenteDe={fuenteDe} titulo={s.titulo} seccion={s.id} />
 		{/if}
 		{#if educacion.length}
@@ -446,6 +450,43 @@
 		{/if}
 		{#if s.id === 'poblacion'}
 			{#if nota}<p class="info nota">{nota}</p>{/if}
+			{#if anual.length}
+				<details class="anual">
+					<summary>Población anual al 30 de junio, {anual[0].periodo}–{anual.at(-1)?.periodo} (INE, {anual.length} valores)</summary>
+					<TablaDesplazable etiqueta="Población anual en {f.nombre}" clase="tabla-apilada">
+						<!-- svelte-ignore a11y_no_redundant_roles (las filas apiladas por CSS pierden la semántica de tabla) -->
+						<table role="table">
+							<caption class="visualmente-oculto">Población anual en {f.nombre}</caption>
+							<!-- svelte-ignore a11y_no_redundant_roles (las filas apiladas por CSS pierden la semántica de tabla) -->
+							<thead role="rowgroup">
+								<!-- svelte-ignore a11y_no_redundant_roles (las filas apiladas por CSS pierden la semántica de tabla) -->
+								<tr role="row">
+									<th role="columnheader" scope="col">Indicador</th>
+									<th role="columnheader" scope="col" class="num">Valor</th>
+									<th role="columnheader" scope="col">Período</th>
+									<th role="columnheader" scope="col">Fuente</th>
+								</tr>
+							</thead>
+							<!-- svelte-ignore a11y_no_redundant_roles (las filas apiladas por CSS pierden la semántica de tabla) -->
+							<tbody role="rowgroup">
+								{#each anual as o (o.indicador + o.periodo)}
+									<!-- svelte-ignore a11y_no_redundant_roles (las filas apiladas por CSS pierden la semántica de tabla) -->
+									<tr role="row">
+										<td role="cell" data-etiqueta="Indicador">{ind(o)?.nombre ?? o.indicador}</td>
+										<td role="cell" class="num" data-etiqueta="Valor">
+											{publicado(o.valor)}
+											{ind(o)?.unidad}
+											{#if o.es_estimado}<span class="estimado">estimado</span>{/if}
+										</td>
+										<td role="cell" data-etiqueta="Período">{o.periodo}</td>
+										<td role="cell" data-etiqueta="Fuente">{fuenteDe(o)}</td>
+									</tr>
+								{/each}
+							</tbody>
+						</table>
+					</TablaDesplazable>
+				</details>
+			{/if}
 			<p class="suave">Pirámide de población: todavía no hay datos por edad cargados.</p>
 		{/if}
 	</section>
@@ -580,6 +621,13 @@
 </section>
 
 <style>
+	.anual summary {
+		cursor: pointer;
+		min-height: var(--toque-min);
+		display: flex;
+		align-items: center;
+	}
+
 	section {
 		margin-top: var(--espacio-5);
 	}
