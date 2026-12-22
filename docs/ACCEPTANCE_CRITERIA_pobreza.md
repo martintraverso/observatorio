@@ -46,12 +46,12 @@ Territories: `pais/UY`, `departamento/01` (Montevideo), the `region` level (`int
 - **AC-PB16** [manual] `reporte_validacion.md` has a poverty section: reports, status, years, changes and the latest values per territory.
 
 **Department values computed from the microdata (rule 7)**
-- **AC-PB17** [auto] Department values are computed only from INE's annual ECH microdata, with the annual weight. They are stored as their own indicators (e.g. `pobreza_personas_calc`), never mixed with the published ones (AC-I26).
+- **AC-PB17** [auto] Department values are computed only from INE's annual ECH microdata, with the annual weight. They are stored as their own indicators (e.g. `pobreza_personas_calc`), never mixed with the published ones (AC-I26). They belong to the sibling source `ine_ech_microdatos_pobreza`, not to `ine_ech_microdatos` (income) nor to `ine_ech_pobreza` (maintainer, 2026-12-22, #432).
 - **AC-PB18** [auto] The method reproduces INE's: the same income concept, the same household poverty line (by region, size and tenure, as in Cuadro 7) and the same unit (persons or households), as found in F6.5 (moved from F6.1, #431). It is written in the source registry.
 - **AC-PB19** [auto] Check against INE: with the same microdata and method, the computed país, Montevideo and Interior for that year fall inside INE's published 95 % margin (Cuadros 9 and 10). Otherwise the year is not loaded.
 - **AC-PB20** [auto] Every computed value is flagged `es_calculado = true`. It names its method and carries its margin of error (95 %, the approximation of AC-I27) and the unweighted number of households.
 - **AC-PB21** [auto] A department value whose coefficient of variation exceeds 15 % (as AC-I29) is not published. Extreme poverty by department is published only where it passes this threshold.
-- **AC-PB22** [auto] Check against INE's department map: the registry transcribes, by hand and from the image, the class of each department in Mapa 1. A computed household value in another class is a warning in the report. If it is two classes away, the year is not loaded. These classes are never loaded as values.
+- **AC-PB22** [auto] Check against INE's department map: the registry transcribes, by hand and from the image, the class of each department in Mapa 1. A computed household value in another class is a warning in the report. If it is two classes away, the year is not loaded. These classes are never loaded as values. The transcription goes in the registry of `ine_ech_microdatos_pobreza`. Confirmed by the maintainer on 2026-12-22 (#432).
 - **AC-PB23** [auto] The microdata are never stored in the repository or in public releases (AC-I31). Each capture keeps the URL, the sha256 and the download date.
 - **AC-PB24** [auto] CSV rows of computed values include `es_calculado`, the method and the margin of error (AC-I33).
 
