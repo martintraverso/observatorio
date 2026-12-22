@@ -21,15 +21,23 @@ Territories: `pais/UY`, `departamento/01` (Montevideo), the `region` level (`int
 - **AC-PB6** [auto] There is one indicator per measure: poverty or extreme poverty, persons or households, in percent. The country breakdowns are breakdowns of the persons (or households) indicator: age group, ethnic-racial ancestry, sex of the head. The yearly rows are `tipo_periodo = anio`.
 - **AC-PB7** [auto] A value with its margin in parentheses («17,3 (0,9)») stores the value and `margen_error_95` apart. A value whose margin is published in another table of the same report takes it from there. A value without a published margin has none: the observatory never invents one.
 - **AC-PB8** [auto] Tables are found by their title («Incidencia de la pobreza en personas y hogares, por región»…), not by their position. A report without an expected table is reported and that year is not loaded.
-- **AC-PB9** [auto] Only LP 2017 figures are loaded. Tables comparing with LP 2006 are ignored.
+- **AC-PB9** [auto] Only LP 2017 figures are loaded.
+  - The comparison tables with LP 2006 are ignored, except Cuadros 7 and 8 of the 2024 report (D-PB.2).
+  - From those two, only the LP 2017 column is loaded, for 2015–2023: país, Montevideo and Interior, without margin. Their capture is the 2024 report.
+  - The 2024 value in force is the 2025 report's, with its margin.
 - **AC-PB10** [auto] Golden test on the 2025 fixture:
   - persons under the LP: país 16,6 (± 0,7), Montevideo 18,7 (± 1,3), Interior 15,3 (± 0,9);
   - households under the LP: país 13,2 (± 0,5);
   - persons under the LI: país 1,7 (± 0,2).
 
 **Poverty lines**
-- **AC-PB11** [auto] `CBA_LP_LI M2017.xls` loads the monthly per-capita poverty line and extreme-poverty line for Montevideo and the Interior, in current pesos (`tipo_periodo = mes`), exactly as published.
-- **AC-PB12** [auto] Golden test: January 2025, Montevideo, LI 6.309 and LP 14.584 (non-renters), the values of Cuadro 8 of the 2025 report. If the xls splits the lines differently (renters and non-renters), F6.1 says so and this test follows the file.
+- **AC-PB11** [auto] `CBA_LP_LI M2017.xls` loads the monthly per-capita poverty line (CBT of renters and of non-renters) and extreme-poverty line (CBA) for Montevideo and the Interior, by the month of the XLS (D-PB.4), in current pesos (`tipo_periodo = mes`), exactly as published.
+- **AC-PB12** [auto] Golden test on the XLS fixture: December 2024, Montevideo:
+  - LI 6.309,49;
+  - LP 14.583,84 for non-renters and 23.702,72 for renters.
+
+  These are the values of January 2025 in Cuadro 8 of the 2025 report. The report is one month later than the XLS (D-PB.4), and the test checks that shift.
+  Rewritten 2026-12-21 (#431): the earlier text used the report's month.
 
 **Quality checks**
 - **AC-PB13** [auto] Every incidence is between 0 and 100, and each extreme-poverty value is ≤ the poverty value for the same territory, year and unit.
@@ -39,7 +47,7 @@ Territories: `pais/UY`, `departamento/01` (Montevideo), the `region` level (`int
 
 **Department values computed from the microdata (rule 7)**
 - **AC-PB17** [auto] Department values are computed only from INE's annual ECH microdata, with the annual weight. They are stored as their own indicators (e.g. `pobreza_personas_calc`), never mixed with the published ones (AC-I26).
-- **AC-PB18** [auto] The method reproduces INE's: the same income concept, the same household poverty line (by region, size and tenure, as in Cuadro 7) and the same unit (persons or households), as found in F6.1. It is written in the source registry.
+- **AC-PB18** [auto] The method reproduces INE's: the same income concept, the same household poverty line (by region, size and tenure, as in Cuadro 7) and the same unit (persons or households), as found in F6.5 (moved from F6.1, #431). It is written in the source registry.
 - **AC-PB19** [auto] Check against INE: with the same microdata and method, the computed país, Montevideo and Interior for that year fall inside INE's published 95 % margin (Cuadros 9 and 10). Otherwise the year is not loaded.
 - **AC-PB20** [auto] Every computed value is flagged `es_calculado = true`. It names its method and carries its margin of error (95 %, the approximation of AC-I27) and the unweighted number of households.
 - **AC-PB21** [auto] A department value whose coefficient of variation exceeds 15 % (as AC-I29) is not published. Extreme poverty by department is published only where it passes this threshold.
