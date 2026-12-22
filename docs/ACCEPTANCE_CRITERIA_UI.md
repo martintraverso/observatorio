@@ -105,4 +105,4 @@ Severity: **A** = broken or misleading, **B** = clearly wrong/awkward, **C** = p
 ### Brand (#455)
 
 - **AC-V67** [auto] The header shows the observatory's mark, option B «Mosaico» of `docs/logo/Logo Observatorio Uruguay.html` (maintainer's choice, #455), in its header application: the 8 colour tiles with a white stroke, 31 × 34 px, `aria-hidden`, next to the site name, which stays available to screen readers on mobile (AC-V14). Its colours are the tokens `--primario`, `--azul-3`, `--azul-4`, `--acento` and `--tarjeta`.
-- **AC-V68** [auto] The favicon is the mark's icon application (rounded `#1f4e8c` square with the light mosaic). No file served by the app is the Svelte template logo.
+- **AC-V68** [auto] The favicon is the mark's icon application (rounded `#1f4e8c` square with the light mosaic). No file served by the app contains the Svelte template logo (`svelte-logo`, `#ff3e00`).

@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from './base.ts';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 
 // Territorios reales del build (sirve igual con el fixture que con los datos completos).
 const indice = JSON.parse(readFileSync('build/datos-web/territorios_index.json', 'utf-8')) as {
@@ -163,4 +163,12 @@ test('el encabezado y el favicon usan la marca del observatorio, no la de Svelte
 		: await (await request.get(new URL(href!, page.url()).toString())).text();
 	expect(favicon).toContain('<title>Observatorio Uruguay</title>');
 	expect(favicon).not.toMatch(/svelte|#ff3e00/i);
+});
+
+// AC-V68: ningún archivo de texto servido (el build) trae el logo de la plantilla de Svelte
+test('ningún archivo servido trae el logo de Svelte', () => {
+	const conLogo = (readdirSync('build', { recursive: true }) as string[])
+		.filter((f) => /\.(html|js|css|svg|json|webmanifest)$/.test(f) && !f.startsWith('datos-web'))
+		.filter((f) => /svelte-logo|#ff3e00/i.test(readFileSync(`build/${f}`, 'utf-8')));
+	expect(conLogo).toEqual([]);
 });
