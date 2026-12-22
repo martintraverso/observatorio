@@ -36,6 +36,8 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "pipeline"))
 import mec_anuario as mec  # noqa: E402
+from mec_anuario_captura import extraer_xlsm  # noqa: E402
+from mec_anuario_novedades import ARCHIVO  # noqa: E402
 
 from comun.xlsx import nombres_de_hojas  # noqa: E402
 
@@ -44,6 +46,9 @@ PAGINA = "https://www.gub.uy/ministerio-educacion-cultura/datos-y-estadisticas/d
 PAGINA_ANIO = PAGINA + "/anuario-estadistico-educacion-{anio}"
 OFICIAL = "https://www.gub.uy/ministerio-educacion-cultura/"
 ANIOS = [2020, 2021, 2022, 2023, 2024]
+# F4.9b (#450; decisión del mantenedor en #176): 2017–2019 se publican en .rar. Entran en `anuarios` del registro para
+# capturarlos; su mapeo es F4.9c (#451), y hasta entonces la carga no los lee. 2015–2016 no se capturan.
+ANIOS_RAR = [2017, 2018, 2019]
 AGENTE = "Mozilla/5.0 (observatorio-uruguay; inventario)"
 DEPTOS = {"artigas", "canelones", "cerro largo", "colonia", "durazno", "flores", "florida", "lavalleja", "maldonado",
           "paysandu", "rio negro", "rivera", "rocha", "salto", "san jose", "soriano", "tacuarembo", "treinta y tres",
@@ -124,12 +129,12 @@ def bajar(url: str) -> bytes:
 
 
 def archivo_del_anio(anio: int) -> dict:
-    """URL del xlsx y fechas, leídas de la página del anuario (nunca se arma la URL)."""
+    """URL del archivo (xlsx, o .rar en ANIOS_RAR) y fechas, leídas de la página del anuario (nunca se arma la URL)."""
     pag = PAGINA_ANIO.format(anio=anio)
     t = bajar(pag).decode("utf-8")
-    urls = sorted(set(re.findall(r'https://www\.gub\.uy/ministerio-educacion-cultura/sites/[^"]+\.xlsx', t)))
+    urls = sorted(set(ARCHIVO.findall(t)))
     if len(urls) != 1:
-        raise SystemExit(f"{anio}: la página enlaza {len(urls)} xlsx; se espera uno")
+        raise SystemExit(f"{anio}: la página enlaza {len(urls)} archivos xlsx o rar; se espera uno")
     texto = " ".join(html.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"<(script|style)\b.*?</\1>", "", t, flags=re.S))).split())
     pub = re.search(r"Datos (\d{2}/\d{2}/\d{4})", texto)
     act = re.search(r"Actualiz\w* (\d{1,2}(?:/| de )\w+(?:/| )\d{4})", texto)
@@ -521,14 +526,20 @@ def main(argv=None) -> int:
     args.dir.mkdir(parents=True, exist_ok=True)
     hoy = dt.date.today().isoformat()
     archivos = {}
-    for a in ANIOS:
+    for a in sorted(ANIOS_RAR + ANIOS):
         info = archivo_del_anio(a)
-        destino = args.dir / f"{a}.xlsx"
+        formato = "rar" if a in ANIOS_RAR else "xlsx"
+        if not info["url"].endswith(f".{formato}"):
+            raise SystemExit(f"{a}: se esperaba un .{formato}: {info['url']}")
+        destino = args.dir / f"{a}.{formato}"
         http, datos = pedir(info["url"])  # siempre: el sha256 es el de lo que sirve hoy la URL
         if destino.exists() and destino.read_bytes() != datos:
             print(f"aviso: {destino} difiere de lo publicado; se reemplaza", file=sys.stderr)
         destino.write_bytes(datos)
         archivos[a] = {**info, "http": http, "sha256": hashlib.sha256(datos).hexdigest(), "bytes": len(datos), "revisado": hoy}
+        if formato == "rar":
+            archivos[a]["formato"] = "rar"
+            extraer_xlsm(datos, a)  # un solo .xlsm adentro, o el inventario no sigue
     ex = extraer(args.dir)
     cuadros = escribir_registro(ex, archivos)
     escribir_inventario(ex, archivos, cuadros)
@@ -792,7 +803,8 @@ def escribir_registro(ex: dict, archivos: dict) -> None:
         "organismo": "Ministerio de Educación y Cultura (MEC)",
         "pagina": PAGINA,
         "url_descarga": archivos[ANIOS[-1]]["url"],
-        "formato": ("Una planilla xlsx por año lectivo (2020–2024; 2015–2019 en .rar, F4.9). Más de 100 hojas: presentación, "
+        "formato": ("Una planilla xlsx por año lectivo desde 2020; 2017–2019, un .rar con un .xlsm adentro (se guarda el .rar y se "
+                    "lee el .xlsm). Más de 100 hojas: presentación, "
                     "serie «MATRÍCULA DEL SISTEMA 2002-<año>», una hoja separadora (índice) por nivel, hojas CONTROL y un cuadro por "
                     "hoja (II-<nivel>.<tema>.<n>). Cada cuadro: título con el año, 2–4 filas de encabezado con celdas combinadas, "
                     "filas y pie con «Fuente:» y «Nota:». Muchas celdas son fórmulas con su valor calculado guardado."),
@@ -814,7 +826,8 @@ def escribir_registro(ex: dict, archivos: dict) -> None:
                            "D5: las columnas `repetida` y los totales mal etiquetados por `completar_grupos` se mapean a mano en F4.3.",
                            "D6: los conceptos siguen la vista de cuadros del último anuario (2024); los años anteriores se mapean a esos conceptos donde significan lo mismo.",
                            "RESTO DEL PAÍS = TOTAL − MONTEVIDEO (confirmado por el mantenedor); el control AC-E18 sigue."],
-        "anuarios": {a: {k: archivos[a][k] for k in ("pagina", "url", "http", "sha256", "bytes", "publicado", "actualizado", "revisado")} for a in ANIOS},
+        "anuarios": {a: {k: archivos[a][k] for k in ("pagina", "url", "formato", "http", "sha256", "bytes", "publicado", "actualizado",
+                                                     "revisado") if k in archivos[a]} for a in sorted(archivos)},
         "serie_nacional": {"hoja": "MATRÍCULA DEL SISTEMA 2002-<año>", "tipo": "B", "ola": 1, "unidad": "estudiantes",
                            "nota": "Se lee del anuario más reciente (F4.3, parsear_serie_matricula); el mapeo va en F4.3."},
         "cuadros": cuadros,

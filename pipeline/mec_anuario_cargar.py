@@ -34,6 +34,7 @@ import pandas as pd
 from ech_ingresos_captura import leer_completo, verificar
 from ech_ingresos_cargar import _num, resumen_cambios
 from mec_anuario_captura import CARPETA, FUENTE_ID
+from mec_anuario_captura import contenido as libro
 from mec_anuario_controles import controles, lineas_saltos
 
 from comun.capturas import Historial, ahora, nueva_captura
@@ -311,15 +312,25 @@ def solapes(obs: pd.DataFrame) -> list[str]:
     return avisos
 
 
+def anios_con_mapeo(fuente: dict) -> set[int]:
+    """Los años que tienen mapeo de algún cuadro en el registro: los únicos que se cargan."""
+    return {int(a) for e in fuente["cuadros"].values() for a, m in (e.get("mapeo") or {}).items() if m}
+
+
 def cargar(crudo: Path, salida: Path, fuentes: dict, forzar: bool = False, fuentes_dir: Path = RAIZ / "fuentes") -> dict:
     crudo, salida = Path(crudo), Path(salida)
     fuente = fuentes[FUENTE_ID]
     contenido = leer_completo(crudo, CARPETA)
-    registro = contenido["capturas"]
-    if not registro:
+    capturadas = contenido["capturas"]
+    if not capturadas:
         raise ErrorCarga(f"No hay capturas en {crudo / CARPETA / 'capturas.json'}")
-    for c in registro:
+    for c in capturadas:
         verificar(crudo, c)
+    # F4.9b (#450): un año capturado cuyo mapeo todavía no está en el registro (2017–2019 hasta F4.9c) no se carga:
+    # ni sus valores ni su captura llegan a la salida; el reporte lo nombra.
+    mapeados = anios_con_mapeo(fuente)
+    registro = [c for c in capturadas if int(c["codigo"]) in mapeados]
+    sin_mapeo = sorted({c["codigo"] for c in capturadas if c["vigente"]} - {c["codigo"] for c in registro})
     vigentes = sorted((c for c in registro if c["vigente"]), key=lambda c: int(c["codigo"]))
     if not vigentes:
         raise ErrorCarga("No hay capturas vigentes")
@@ -328,13 +339,13 @@ def cargar(crudo: Path, salida: Path, fuentes: dict, forzar: bool = False, fuent
                    and sorted(zip(cap_prev.id, cap_prev.vigente)) == sorted((c["id"], c["vigente"]) for c in registro))
     manual_path = Path(fuentes_dir) / "mec_anuario" / "mapeo_manual.yml"
     manual = leer_yaml(manual_path) if manual_path.exists() else {}
-    archivos = {int(c["codigo"]): (crudo / c["archivo"]).read_bytes() for c in vigentes}
+    archivos = {int(c["codigo"]): libro(crudo, c) for c in vigentes}
     hay_interior = _hay_interior(salida)
     if sin_cambios:  # AC-P8: nada nuevo, no se vuelve a parsear ni a publicar; el reporte sale de lo publicado
         i_prev = pd.read_parquet(salida / "indicadores.parquet")
         deriv_prev = set(i_prev[(i_prev.fuente_id == FUENTE_ID) & i_prev.es_derivado].codigo)
         return {"resultado": "sin cambios", "capturas": len(registro), "vigentes": len(vigentes), "parseadas": 0,
-                "_registro": registro, "_ultima": contenido.get("ultima_corrida") or {}, "_obs": obs_prev,
+                "_registro": registro, "_sin_mapeo": sin_mapeo, "_ultima": contenido.get("ultima_corrida") or {}, "_obs": obs_prev,
                 "_revision": controles(obs_prev, fuente, manual, deriv_prev, set(), set(), hay_interior),
                 "_fuente": fuente, "_faltantes": faltantes(fuente, archivos),
                 "_ine": control_ine(crudo, obs_prev, deriv_prev, manual)}
@@ -357,7 +368,7 @@ def cargar(crudo: Path, salida: Path, fuentes: dict, forzar: bool = False, fuent
                 codigo_cuadro=previas.indicador.str.split("__").str[0].map(cuadro_de), celda=""))
             continue
         cats: dict = {}
-        datos, p, a = leer_anuario((crudo / c["archivo"]).read_bytes(), anio, fuente, sin_dato, cats)
+        datos, p, a = leer_anuario(archivos[anio], anio, fuente, sin_dato, cats)
         # #224: el rótulo de cada categoría, del año más nuevo que se parsea
         for k, v in cats.items():
             if anio >= categorias_anio.get(k, (0, ""))[0]:
@@ -369,9 +380,9 @@ def cargar(crudo: Path, salida: Path, fuentes: dict, forzar: bool = False, fuent
         avisos += a
         parseadas.append(c["id"])
     ultimo = vigentes[-1]
-    serie = mec.parsear_serie_matricula((crudo / ultimo["archivo"]).read_bytes()).assign(captura_id=ultimo["id"])
+    serie = mec.parsear_serie_matricula(archivos[int(ultimo["codigo"])]).assign(captura_id=ultimo["id"])
     # #269 (mantenedor en #243): II-7.2.8, la serie por institución, solo del anuario más reciente
-    inst = mec.parsear_serie_instituciones((crudo / ultimo["archivo"]).read_bytes(), int(ultimo["codigo"]))
+    inst = mec.parsear_serie_instituciones(archivos[int(ultimo["codigo"])], int(ultimo["codigo"]))
     pies[mec.SERIE_INSTITUCIONES] = inst.attrs["pie"]
     inst = inst.assign(captura_id=ultimo["id"])
     cuadro_de["edu_ii_7_2_8_matricula"] = mec.SERIE_INSTITUCIONES
@@ -435,7 +446,8 @@ def cargar(crudo: Path, salida: Path, fuentes: dict, forzar: bool = False, fuent
     publicar(salida, fuentes, obs.drop(columns=["codigo_cuadro", "celda"]).assign(es_estimado=False), capturas, ind)
     return {"resultado": "reprocesado" if forzar else "nuevo", "capturas": len(registro), "vigentes": len(vigentes),
             "parseadas": len(parseadas), "observaciones": len(obs), "derivadas": len(deriv), "cambios": cambios,
-            "_registro": registro, "_ultima": contenido.get("ultima_corrida") or {}, "_obs": obs, "_avisos": avisos,
+            "_registro": registro, "_sin_mapeo": sin_mapeo, "_ultima": contenido.get("ultima_corrida") or {}, "_obs": obs,
+            "_avisos": avisos,
             "_solapes": solapes(obs), "_capturas": capturas, "_parseadas": parseadas, "_revision": revision,
             "_fuente": fuente, "_faltantes": faltantes(fuente, archivos), "_ine": control_ine(crudo, obs, set(formulas), manual)}
 
@@ -449,6 +461,8 @@ def seccion_reporte(r: dict) -> list[str]:
     for c in sorted((c for c in r["_registro"] if c["vigente"]), key=lambda c: int(c["codigo"])):
         n = int((obs.captura_id == c["id"]).sum()) if obs is not None else "—"
         lineas.append(f"| {c['codigo']} | {c['descargado']} | `{c['sha256'][:12]}` | {n} |")
+    if r.get("_sin_mapeo"):
+        lineas += ["", f"Capturados sin mapeo en el registro, no se cargan: {', '.join(r['_sin_mapeo'])}."]
     errores = r["_ultima"].get("errores", [])
     lineas += ["", f"Última captura: {r['_ultima'].get('fecha', '—')}. "
                + ("Años con error (no se actualizaron; si ya tenían una captura, siguen sus valores):" if errores

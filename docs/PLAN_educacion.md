@@ -57,7 +57,7 @@ Load every table of the MEC anuario 2020–2024 into the database and the app, p
   - 2022: `…/files/2023-12/…2022_0.xlsx`
   - 2021: `…/files/2023-01/…2021.xlsx`
   - 2020: `…/files/2022-09/…2020_0.xlsx`
-  - 2015–2019: `.rar` (out of scope, F4.9)
+  - 2017–2019: `.rar`, captured from F4.9b (#450); 2015–2016 are not captured (#176)
 - Control: INE Anuario Estadístico Nacional 2025, cap. 3 → 3.1 "Educación e investigación": https://www.gub.uy/instituto-nacional-estadistica/comunicacion/publicaciones/anuario-estadistico-nacional-2025-vol-102/capitulo-3-aspectos-sociales
 **Findings from the research** (2026-11-23; the 2024 and 2023 files were read directly):
  
@@ -244,4 +244,9 @@ Done when every table code of every year is either mapped in the registry or lis
   - stop the series at 2020.
 - Check first that the 2015–2019 table codes and layout match the 2020+ files.
 - Do not implement without approval.
+
+*Decided 2026-12-22 (#176), after the spike #426 (`docs/investigacion/mec_anuario_2015_2019.md`):* load only the 2017–2019 tables that match 2020 or only change labels; extract with `bsdtar` (`libarchive-tools` in `datos.yml`, approved). 2015–2016 are not captured. Split into:
+- **F4.9b (#450):** capture and extraction (AC-E34, AC-E35). The registry lists 2017–2019 with `formato: rar` (`scripts/inventario_mec.py`, `ANIOS_RAR`); the capture keeps the `.rar` and checks that it holds one `.xlsm`; the load reads the `.xlsm` and skips a captured year without mapping. `mec_anuario_novedades.py` reads the `.rar` link of those years' pages. Until F4.9d installs `bsdtar` in `datos.yml`, a weekly run whose machine lacks it reports those three years as capture errors, and nothing else changes.
+- **F4.9c (#451):** the mapping of the matching tables, with the year equivalences (AC-E36, AC-E37).
+- **F4.9d (#452):** load, checks, app and `libarchive-tools` in `datos.yml` (AC-E38–AC-E40).
  

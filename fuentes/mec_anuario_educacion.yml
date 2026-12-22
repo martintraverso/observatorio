@@ -5,9 +5,9 @@ nombre: Anuario Estadístico de Educación (MEC)
 organismo: Ministerio de Educación y Cultura (MEC)
 pagina: https://www.gub.uy/ministerio-educacion-cultura/datos-y-estadisticas/datos
 url_descarga: https://www.gub.uy/ministerio-educacion-cultura/sites/ministerio-educacion-cultura/files/2026-02/Anuario%20Estad%C3%ADstico%20de%20Educaci%C3%B3n%202024.xlsx
-formato: 'Una planilla xlsx por año lectivo (2020–2024; 2015–2019 en .rar, F4.9). Más de 100 hojas: presentación, serie «MATRÍCULA DEL SISTEMA 2002-<año>», una hoja
-  separadora (índice) por nivel, hojas CONTROL y un cuadro por hoja (II-<nivel>.<tema>.<n>). Cada cuadro: título con el año, 2–4 filas de encabezado con celdas combinadas,
-  filas y pie con «Fuente:» y «Nota:». Muchas celdas son fórmulas con su valor calculado guardado.'
+formato: 'Una planilla xlsx por año lectivo desde 2020; 2017–2019, un .rar con un .xlsm adentro (se guarda el .rar y se lee el .xlsm). Más de 100 hojas: presentación,
+  serie «MATRÍCULA DEL SISTEMA 2002-<año>», una hoja separadora (índice) por nivel, hojas CONTROL y un cuadro por hoja (II-<nivel>.<tema>.<n>). Cada cuadro: título
+  con el año, 2–4 filas de encabezado con celdas combinadas, filas y pie con «Fuente:» y «Nota:». Muchas celdas son fórmulas con su valor calculado guardado.'
 licencia: No publicada por el MEC en la página del anuario. Se cita la fuente según cada cuadro.
 cita: 'Fuente: MEC, Anuario Estadístico de Educación <año> (pie de cada cuadro).'
 frecuencia: anual (un anuario por año lectivo, publicado al año siguiente o el otro)
@@ -33,6 +33,36 @@ notas_internas:
 - 'D6: los conceptos siguen la vista de cuadros del último anuario (2024); los años anteriores se mapean a esos conceptos donde significan lo mismo.'
 - RESTO DEL PAÍS = TOTAL − MONTEVIDEO (confirmado por el mantenedor); el control AC-E18 sigue.
 anuarios:
+  2017:
+    pagina: https://www.gub.uy/ministerio-educacion-cultura/datos-y-estadisticas/datos/anuario-estadistico-educacion-2017
+    url: https://www.gub.uy/ministerio-educacion-cultura/sites/ministerio-educacion-cultura/files/2020-01/Anuario%202017.rar
+    formato: rar
+    http: 200
+    sha256: cc89eb2d115dba28f568c1abd465ab7586b0b471aa7c56eb128252d0628495b4
+    bytes: 2472779
+    publicado: 01/12/2017
+    actualizado: null
+    revisado: '2026-12-22'
+  2018:
+    pagina: https://www.gub.uy/ministerio-educacion-cultura/datos-y-estadisticas/datos/anuario-estadistico-educacion-2018
+    url: https://www.gub.uy/ministerio-educacion-cultura/sites/ministerio-educacion-cultura/files/2021-08/Anuario%20Estad%C3%ADstico%20de%20Educaci%C3%B3n%202018_0.rar
+    formato: rar
+    http: 200
+    sha256: 229c0033fbe66f7b9fede43fa28f9fd48db3a7cacb68f3f0c3a18d46cf0cd3c8
+    bytes: 2554698
+    publicado: 27/12/2019
+    actualizado: null
+    revisado: '2026-12-22'
+  2019:
+    pagina: https://www.gub.uy/ministerio-educacion-cultura/datos-y-estadisticas/datos/anuario-estadistico-educacion-2019
+    url: https://www.gub.uy/ministerio-educacion-cultura/sites/ministerio-educacion-cultura/files/2021-08/Anuario%20Estad%C3%ADstico%20de%20Educaci%C3%B3n%202019.rar
+    formato: rar
+    http: 200
+    sha256: 0870d16ef4cebc8788335f683f81a141981bc6b99ffe0aa90c451bd2543e0014
+    bytes: 3952681
+    publicado: 29/12/2020
+    actualizado: null
+    revisado: '2026-12-22'
   2020:
     pagina: https://www.gub.uy/ministerio-educacion-cultura/datos-y-estadisticas/datos/anuario-estadistico-educacion-2020
     url: https://www.gub.uy/ministerio-educacion-cultura/sites/ministerio-educacion-cultura/files/2022-09/Anuario%20Estad%C3%ADstico%20de%20Educaci%C3%B3n%202020_0.xlsx
@@ -41,7 +71,7 @@ anuarios:
     bytes: 1577158
     publicado: 20/12/2021
     actualizado: 29 de setiembre 2022
-    revisado: '2026-12-04'
+    revisado: '2026-12-22'
   2021:
     pagina: https://www.gub.uy/ministerio-educacion-cultura/datos-y-estadisticas/datos/anuario-estadistico-educacion-2021
     url: https://www.gub.uy/ministerio-educacion-cultura/sites/ministerio-educacion-cultura/files/2023-01/Anuario%20Estad%C3%ADstico%20de%20Educaci%C3%B3n%202021.xlsx
@@ -50,7 +80,7 @@ anuarios:
     bytes: 2353845
     publicado: 18/01/2023
     actualizado: null
-    revisado: '2026-12-04'
+    revisado: '2026-12-22'
   2022:
     pagina: https://www.gub.uy/ministerio-educacion-cultura/datos-y-estadisticas/datos/anuario-estadistico-educacion-2022
     url: https://www.gub.uy/ministerio-educacion-cultura/sites/ministerio-educacion-cultura/files/2023-12/Anuario%20Estad%C3%ADstico%20de%20Educaci%C3%B3n%202022_0.xlsx
@@ -59,7 +89,7 @@ anuarios:
     bytes: 2311783
     publicado: 18/12/2023
     actualizado: null
-    revisado: '2026-12-04'
+    revisado: '2026-12-22'
   2023:
     pagina: https://www.gub.uy/ministerio-educacion-cultura/datos-y-estadisticas/datos/anuario-estadistico-educacion-2023
     url: https://www.gub.uy/ministerio-educacion-cultura/sites/ministerio-educacion-cultura/files/2025-04/Anuario%20Estad%C3%ADstico%20de%20Educaci%C3%B3n%202023.xlsx
@@ -68,7 +98,7 @@ anuarios:
     bytes: 2353734
     publicado: 15/11/2024
     actualizado: 02/04/2025
-    revisado: '2026-12-04'
+    revisado: '2026-12-22'
   2024:
     pagina: https://www.gub.uy/ministerio-educacion-cultura/datos-y-estadisticas/datos/anuario-estadistico-educacion-2024
     url: https://www.gub.uy/ministerio-educacion-cultura/sites/ministerio-educacion-cultura/files/2026-02/Anuario%20Estad%C3%ADstico%20de%20Educaci%C3%B3n%202024.xlsx
@@ -77,7 +107,7 @@ anuarios:
     bytes: 1706786
     publicado: 02/01/2026
     actualizado: 13/02/2026
-    revisado: '2026-12-04'
+    revisado: '2026-12-22'
 serie_nacional:
   hoja: MATRÍCULA DEL SISTEMA 2002-<año>
   tipo: B

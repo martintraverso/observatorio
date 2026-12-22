@@ -103,4 +103,8 @@ The general criteria (AC-P*, AC-T*, AC-W*, AC-G*) and the visual criteria in `do
 **Wave 2 and completeness**
 - **AC-E32** [manual] The page "Catálogo de educación" lists every table, with code, title, type, years available and a link to where it is shown.
 - **AC-E33** [auto] Every table code of every year 2020–2024 is either mapped in the registry or listed there with a reason (e.g. "sin datos numéricos", "duplicado de II-x.y.z"). A table with neither fails the test.
+
+**2017–2019 (F4.9, maintainer's decision in #176 on 2026-12-22: only the tables of 2017–2019 that match 2020; 2015–2016 are not loaded)**
+- **AC-E34** [auto] The capture saves the 2017–2019 `.rar` files unchanged as `datos/crudo/mec_anuario/<anio>.rar`, with their URL (taken from each year's page) and sha256. Values loaded from them carry the `captura_id` of the `.rar`. The `.xlsm` inside is not a separate capture. A captured year that has no mapping in the registry is not loaded: neither its values nor its capture reach the output, and the report names it (F4.9b, #450).
+- **AC-E35** [auto] The `.xlsm` is extracted with `bsdtar` (libarchive) into a new temporary directory. A `.rar` with no `.xlsm`, with more than one, that does not open, or a machine without `bsdtar` fails with a message that names the year. At capture time that year is an error of the run and the other years are still captured (AC-E5) (F4.9b, #450).
  
