@@ -2,6 +2,7 @@
 	import '#lib/global.css';
 	import { onMount } from 'svelte';
 	import Buscador from '#lib/Buscador.svelte';
+	import Marca from '#lib/Marca.svelte';
 	import favicon from '#lib/assets/favicon.svg';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
@@ -35,11 +36,7 @@
 <header class="encabezado">
 	<div class="contenedor fila">
 		<a class="marca" href={resolve('/')}>
-			<svg aria-hidden="true" width="28" height="28" viewBox="0 0 28 28">
-				<rect width="28" height="28" rx="8" fill="var(--primario)" />
-				<path d="M7 18 L12 9 L16 15 L19 11 L22 18 Z" fill="var(--azul-2)" />
-				<circle cx="19" cy="8" r="2.5" fill="var(--acento)" />
-			</svg>
+			<Marca />
 			<span class="nombre">{NOMBRE_SITIO}</span>
 		</a>
 

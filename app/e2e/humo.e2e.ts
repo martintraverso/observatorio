@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from './base.ts';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 
 // Territorios reales del build (sirve igual con el fixture que con los datos completos).
 const indice = JSON.parse(readFileSync('build/datos-web/territorios_index.json', 'utf-8')) as {
@@ -147,4 +147,28 @@ test('AC-G6: las páginas de listado pesan poco (no incrustan el índice ni el m
 		const cuerpo = await (await request.get(ruta)).body();
 		expect(cuerpo.length, `/${ruta}`).toBeLessThan(150_000);
 	}
+});
+
+// #455 (AC-V67, AC-V68): la marca del observatorio, opción B «Mosaico» de docs/logo/, en el encabezado y en el favicon
+test('el encabezado y el favicon usan la marca del observatorio, no la de Svelte', async ({ page, request }) => {
+	await page.goto('');
+	const simbolo = page.locator('header a.marca svg.simbolo');
+	await expect(simbolo).toHaveAttribute('aria-hidden', 'true');
+	await expect(simbolo.locator('path')).toHaveCount(8); // las 8 teselas del mosaico
+	await expect(page.locator('header a.marca .nombre')).toHaveText('Observatorio Uruguay');
+	const href = await page.locator('link[rel="icon"]').getAttribute('href');
+	// Vite incrusta los SVG chicos como data: URI; si no, es un archivo servido
+	const favicon = href!.startsWith('data:')
+		? decodeURIComponent(href!.slice(href!.indexOf(',') + 1))
+		: await (await request.get(new URL(href!, page.url()).toString())).text();
+	expect(favicon).toContain('<title>Observatorio Uruguay</title>');
+	expect(favicon).not.toMatch(/svelte|#ff3e00/i);
+});
+
+// AC-V68: ningún archivo de texto servido (el build) trae el logo de la plantilla de Svelte
+test('ningún archivo servido trae el logo de Svelte', () => {
+	const conLogo = (readdirSync('build', { recursive: true }) as string[])
+		.filter((f) => /\.(html|js|css|svg|json|webmanifest)$/.test(f) && !f.startsWith('datos-web'))
+		.filter((f) => /svelte-logo|#ff3e00/i.test(readFileSync(`build/${f}`, 'utf-8')));
+	expect(conLogo).toEqual([]);
 });
