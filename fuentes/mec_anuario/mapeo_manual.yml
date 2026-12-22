@@ -1159,7 +1159,7 @@ cuadros_sin_cargar:
     2018: "no pasa AC-E17 (país 1408, departamentos 1391) y AC-E19 (Florida: total 42, V + M = 59) en ese año: se revisa a mano (mantenedor, #458)"
     2019: "no pasa AC-E17 (país 1277, departamentos 1252) y AC-E19 (Florida: total 34, V + M = 59) en ese año: se revisa a mano (mantenedor, #458)"
   II-4.2.3:
-    2019: "una fila sin rótulo de edad (5.212 estudiantes, lo que falta para el TOTAL) no tiene categoría y no pasa AC-V61 en el mapa: se revisa a mano (criterio de la respuesta 1 del mantenedor en #458, a confirmar)"
+    2019: "una fila sin rótulo de edad (5.212 estudiantes, lo que falta para el TOTAL) no tiene categoría y no pasa AC-V61 en el mapa: se revisa a mano (mantenedor, #458)"
   II-4.1.1:
     2017: "no pasa AC-E17 (país 617, departamentos 612) en ese año: se revisa a mano (mantenedor, #458)"
   II-5.2.1:
