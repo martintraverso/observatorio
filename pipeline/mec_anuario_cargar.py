@@ -583,7 +583,9 @@ def main(argv=None) -> int:
     try:
         r = cargar(args.entrada.parent, args.salida, fuentes, args.forzar, args.fuentes)
     except Exception as e:
-        registro = leer_completo(args.entrada.parent, CARPETA)["capturas"]
+        fuente = fuentes[FUENTE_ID]  # el error va contra la última captura que se carga, no contra un año sin mapeo
+        registro = [c for c in leer_completo(args.entrada.parent, CARPETA)["capturas"]
+                    if int(c["codigo"]) in anios_con_mapeo(fuente)]
         if registro:
             c = registro[-1]
             historial.agregar(nueva_captura(FUENTE_ID, c["archivo"], c["sha256"], ahora()), "error", f"{type(e).__name__}: {e}")

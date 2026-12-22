@@ -55,10 +55,15 @@ def extraer_xlsm(rar: bytes, anio) -> bytes:
         archivo, destino = Path(d) / "anuario.rar", Path(d) / "extraido"
         archivo.write_bytes(rar)
         destino.mkdir()
-        r = subprocess.run([bsdtar, "-xf", str(archivo), "-C", str(destino)], capture_output=True, text=True, timeout=300)
+        try:
+            r = subprocess.run([bsdtar, "-xf", str(archivo), "-C", str(destino)], capture_output=True, text=True,
+                               errors="replace", timeout=300)
+        except (subprocess.TimeoutExpired, OSError) as e:  # un error de este año, no de la corrida (AC-E5)
+            raise ErrorExtraccion(f"{anio}: bsdtar no pudo abrir el .rar: {type(e).__name__}: {e}") from e
         if r.returncode != 0:
             raise ErrorExtraccion(f"{anio}: bsdtar no pudo abrir el .rar: {r.stderr.strip()[:300]}")
-        xlsm = [p for p in destino.rglob("*") if p.is_file() and p.suffix.lower() == ".xlsm"]
+        # un enlace simbólico podría apuntar fuera del directorio temporal: no cuenta como .xlsm
+        xlsm = [p for p in destino.rglob("*") if p.is_file() and not p.is_symlink() and p.suffix.lower() == ".xlsm"]
         if len(xlsm) != 1:
             raise ErrorExtraccion(f"{anio}: el .rar trae {len(xlsm)} archivos .xlsm; se espera uno")
         return xlsm[0].read_bytes()

@@ -59,7 +59,7 @@ ARCHIVO = re.compile(r"""https://www\.gub\.uy/ministerio-educacion-cultura/sites
 
 
 def archivo_de_pagina(html: str, anio: int) -> str:
-    """La URL del archivo (xlsx, o .rar en 2015–2019, F4.9b) que enlaza la página del anuario (nunca se arma la URL);
+    """La URL del archivo (xlsx, o .rar en 2017–2019, F4.9b) que enlaza la página del anuario (nunca se arma la URL);
     se espera uno solo. Los .rar se enlazan con comillas simples."""
     urls = sorted(set(ARCHIVO.findall(html)))
     if len(urls) != 1:

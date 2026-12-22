@@ -9,6 +9,7 @@ from __future__ import annotations
 import hashlib
 import json
 import struct
+import subprocess
 import urllib.error
 import zlib
 
@@ -68,6 +69,39 @@ def test_un_rar_roto_o_sin_bsdtar_falla_nombrando_el_anio(monkeypatch):
     monkeypatch.setattr(mec_anuario_captura.shutil, "which", lambda _: None)
     with pytest.raises(ErrorExtraccion, match=r"^2019: falta bsdtar \(paquete libarchive-tools\)"):
         extraer_xlsm(rar4({"a.xlsm": XLSM}), 2019)
+
+
+@pytest.mark.parametrize("falla", [subprocess.TimeoutExpired(["bsdtar"], 300), PermissionError("no ejecutable")])
+def test_un_bsdtar_colgado_o_que_no_se_ejecuta_es_error_del_anio_y_no_frena_la_captura(monkeypatch, tmp_path, falla):
+    """AC-E35 + AC-E5: el error no es solo de extraer_xlsm; la captura sigue con los demás años."""
+    def correr(*a, **k):
+        raise falla
+    monkeypatch.setattr(mec_anuario_captura.subprocess, "run", correr)
+    with pytest.raises(ErrorExtraccion, match=r"^2017: bsdtar no pudo abrir el \.rar"):
+        extraer_xlsm(rar4({"a.xlsm": XLSM}), 2017)
+    r = capturar_anuarios(tmp_path, FUENTE, sitio({URL[2017]: rar4({"a.xlsm": XLSM}), URL[2024]: fix(2024)}),
+                          hoy="2026-12-22")
+    assert r.nuevas == 1 and (tmp_path / "mec_anuario" / "2024.xlsx").exists()
+    assert {e["codigo"]: e["error"] for e in r.errores}["2017"].startswith("2017: bsdtar no pudo abrir")
+
+
+def test_un_enlace_simbolico_xlsm_no_cuenta(tmp_path):
+    """Un .rar con un enlace «x.xlsm» a otro archivo no hace leer nada fuera del directorio temporal."""
+    import os
+    import shutil as sh
+    import tarfile
+
+    # bsdtar lee tar igual que rar: alcanza para probar el filtro de enlaces sin escribir un RAR con symlinks
+    fuera = tmp_path / "secreto.txt"
+    fuera.write_text("no")
+    tar = tmp_path / "a.tar"
+    with tarfile.open(tar, "w") as tf:
+        info = tarfile.TarInfo("x.xlsm")
+        info.type, info.linkname = tarfile.SYMTYPE, str(fuera)
+        tf.addfile(info)
+    assert sh.which("bsdtar") and os.path.exists(tar)
+    with pytest.raises(ErrorExtraccion, match="trae 0 archivos"):
+        extraer_xlsm(tar.read_bytes(), 2017)
 
 
 # AC-E34 y AC-E35 en la captura
