@@ -430,6 +430,12 @@ etiquetados con su comprobación con sumas (D5), y columnas con datos de otro a�
   - AY `PÚBLICA/INICIAL EN ESCUELAS` omitir: columna vacía: separador del encabezado, sin datos
   - BF `PÚBLICA/INICIAL EN ESCUELAS` omitir: columna vacía: separador del encabezado, sin datos
   - BM `PÚBLICA/INICIAL EN ESCUELAS` omitir: columna vacía: separador del encabezado, sin datos
+- **II-1.2.3 2017:**
+  - C `MODALIDAD/Total` → `MODALIDAD/JARDINES PRIVADOS/TOTAL` (C = D + E + F + G + H)
+- **II-1.2.3 2018:**
+  - C `MODALIDAD/Total` → `MODALIDAD/JARDINES PRIVADOS/TOTAL` (C = D + E + F + G + H)
+- **II-1.2.3 2019:**
+  - C `MODALIDAD/Total` → `MODALIDAD/JARDINES PRIVADOS/TOTAL` (C = D + E + F + G + H)
 - **II-1.2.3 2020:**
   - C `MODALIDAD/Total` → `MODALIDAD/JARDINES PRIVADOS/TOTAL` (C = D + E + F + G + H)
 - **II-1.2.3 2021:**
@@ -452,6 +458,8 @@ etiquetados con su comprobación con sumas (D5), y columnas con datos de otro a�
   - C `MODALIDAD/Total` → `MODALIDAD/JARDINES PRIVADOS/TOTAL` (C = D + E + F + G + H + I; no cierra en 3 filas (TOTAL 1584≠1560, MONTEVIDEO 1072≠1057, RESTO DEL PAÍS 512≠503): 24 estudiantes de jardines privados sin información por edad (pie): 15 en Montevideo y 9 en el resto)
 - **II-1.2.3 2024:**
   - C `MODALIDAD/Total` → `MODALIDAD/JARDINES PRIVADOS/TOTAL` (C = D + E + F + G + H + I)
+- **II-1.2.4 2018:**
+  - D `FORMA DE ADMINISTRACIÓN/TOTAL/SEXO/MUJER` → `TOTAL/SEXO/MUJER` (D = F + H)
 - **II-1.2.4 2020:**
   - D `FORMA DE ADMINISTRACIÓN/TOTAL/SEXO/MUJER` → `TOTAL/SEXO/MUJER` (D = F + H)
 - **II-1.2.4 2021:**
@@ -485,6 +493,12 @@ etiquetados con su comprobación con sumas (D5), y columnas con datos de otro a�
 - **II-2.1.1 2021:**
   - E `FORMA DE ADMINISTRACIÓN/TIPO DE EDUCACIÓN/PRIVADA/Común` omitir: ya cargado desde el anuario 2020, con los mismos valores (D4)
   - F `FORMA DE ADMINISTRACIÓN/TIPO DE EDUCACIÓN/PRIVADA/Especial` omitir: ya cargado desde el anuario 2020, con los mismos valores (D4)
+- **II-2.1.4 2017:**
+  - C `TIPO DE EDUCACIÓN/Total` → `TIPO DE EDUCACIÓN/EDUCACIÓN COMÚN/TOTAL` (C = D + E)
+- **II-2.1.4 2018:**
+  - C `TIPO DE EDUCACIÓN/Total` → `TIPO DE EDUCACIÓN/EDUCACIÓN COMÚN/TOTAL` (C = D + E)
+- **II-2.1.4 2019:**
+  - C `TIPO DE EDUCACIÓN/Total` → `TIPO DE EDUCACIÓN/EDUCACIÓN COMÚN/TOTAL` (C = D + E)
 - **II-2.1.4 2020:**
   - C `TIPO DE EDUCACIÓN/Total` → `TIPO DE EDUCACIÓN/EDUCACIÓN COMÚN/TOTAL` (C = D + E)
 - **II-2.1.4 2022:**
@@ -725,6 +739,18 @@ etiquetados con su comprobación con sumas (D5), y columnas con datos de otro a�
   - X `SEXO/Mujer` → `PRIVADA/SEXO/Mujer` (V = W + X)
 - **II-4.2.14 2024:**
   - G `FORMA DE ADMINISTRACIÓN/TOTAL/NO PROMOVIDO/SEXO/Mujer` → `TOTAL/NO PROMOVIDO/SEXO/Mujer` (E = F + G)
+- **II-5.2.1 2017:**
+  - B `TOTAL` → `INGRESADOS/TOTAL` (B = C + D)
+  - E `TOTAL` → `MATRICULADOS/TOTAL` (E = F + G)
+  - H `TOTAL` → `EGRESADOS/TOTAL` (H = I + J)
+- **II-5.2.1 2018:**
+  - B `TOTAL` → `INGRESADOS/TOTAL` (B = C + D)
+  - E `TOTAL` → `MATRICULADOS/TOTAL` (E = F + G)
+  - H `TOTAL` → `EGRESADOS/TOTAL` (H = I + J)
+- **II-5.2.1 2019:**
+  - B `TOTAL` → `INGRESADOS/TOTAL` (B = C + D)
+  - E `TOTAL` → `MATRICULADOS/TOTAL` (E = F + G)
+  - H `TOTAL` → `EGRESADOS/TOTAL` (H = I + J)
 - **II-5.2.1 2020:**
   - B `TOTAL` → `INGRESADOS/TOTAL` (B = C + D)
   - E `TOTAL` → `MATRICULADOS/TOTAL` (E = F + G)
@@ -742,6 +768,10 @@ etiquetados con su comprobación con sumas (D5), y columnas con datos de otro a�
   - E `TOTAL` → `MATRICULADOS/TOTAL` (E = F + G)
   - H `TOTAL` → `EGRESADOS/TOTAL` (H = I + J)
 - **II-5.2.1 2024:**
+  - B `TOTAL` → `INGRESADOS/TOTAL` (B = C + D)
+  - E `TOTAL` → `MATRICULADOS/TOTAL` (E = F + G)
+  - H `TOTAL` → `EGRESADOS/TOTAL` (H = I + J)
+- **II-5.2.2 2017:**
   - B `TOTAL` → `INGRESADOS/TOTAL` (B = C + D)
   - E `TOTAL` → `MATRICULADOS/TOTAL` (E = F + G)
   - H `TOTAL` → `EGRESADOS/TOTAL` (H = I + J)
@@ -765,6 +795,18 @@ etiquetados con su comprobación con sumas (D5), y columnas con datos de otro a�
   - B `TOTAL` → `INGRESADOS/TOTAL` (B = C + D; salvo DGETP: 9845 publicado contra 9861 sumado (error de la fuente))
   - E `TOTAL` → `MATRICULADOS/TOTAL` (E = F + G)
   - H `TOTAL` → `EGRESADOS/TOTAL` (H = I + J)
+- **II-5.3.1 2017:**
+  - C `HORAS SEMANALES/Total` → `HORAS SEMANALES/20 horas o menos/TOTAL` (C = D + E)
+  - F `HORAS SEMANALES/Total` → `HORAS SEMANALES/Entre 21 y 30 horas/TOTAL` (F = G + H)
+  - I `HORAS SEMANALES/Total` → `HORAS SEMANALES/31 horas y más/TOTAL` (I = J + K)
+- **II-5.3.1 2018:**
+  - C `HORAS SEMANALES/Total` → `HORAS SEMANALES/20 horas o menos/TOTAL` (C = D + E)
+  - F `HORAS SEMANALES/Total` → `HORAS SEMANALES/Entre 21 y 30 horas/TOTAL` (F = G + H)
+  - I `HORAS SEMANALES/Total` → `HORAS SEMANALES/31 horas y más/TOTAL` (I = J + K)
+- **II-5.3.1 2019:**
+  - C `HORAS SEMANALES/Total` → `HORAS SEMANALES/20 horas o menos/TOTAL` (C = D + E)
+  - F `HORAS SEMANALES/Total` → `HORAS SEMANALES/Entre 21 y 30 horas/TOTAL` (F = G + H)
+  - I `HORAS SEMANALES/Total` → `HORAS SEMANALES/31 horas y más/TOTAL` (I = J + K)
 - **II-5.3.1 2020:**
   - C `HORAS SEMANALES/Total` → `HORAS SEMANALES/20 horas o menos/TOTAL` (C = D + E)
   - F `HORAS SEMANALES/Total` → `HORAS SEMANALES/Entre 21 y 30 horas/TOTAL` (F = G + H)
@@ -805,6 +847,18 @@ etiquetados con su comprobación con sumas (D5), y columnas con datos de otro a�
   - C `HORAS SEMANALES/Total` → `HORAS SEMANALES/20 horas o menos/TOTAL` (C = D + E)
   - F `HORAS SEMANALES/Total` → `HORAS SEMANALES/Entre 21 y 30 horas/TOTAL` (F = G + H)
   - I `HORAS SEMANALES/Total` → `HORAS SEMANALES/31 horas y más/TOTAL` (I = J + K)
+- **II-6.2.2 2017:**
+  - B `TOTAL` → `INGRESADOS/TOTAL` (B = C + D)
+  - E `TOTAL` → `MATRICULADOS/TOTAL` (E = F + G)
+  - H `TOTAL` → `EGRESADOS/TOTAL` (H = I + J)
+- **II-6.2.2 2018:**
+  - B `TOTAL` → `INGRESADOS/TOTAL` (B = C + D)
+  - E `TOTAL` → `MATRICULADOS/TOTAL` (E = F + G)
+  - H `TOTAL` → `EGRESADOS/TOTAL` (H = I + J)
+- **II-6.2.2 2019:**
+  - B `TOTAL` → `INGRESADOS/TOTAL` (B = C + D)
+  - E `TOTAL` → `MATRICULADOS/TOTAL` (E = F + G)
+  - H `TOTAL` → `EGRESADOS/TOTAL` (H = I + J)
 - **II-6.2.2 2020:**
   - B `TOTAL` → `INGRESADOS/TOTAL` (B = C + D)
   - E `TOTAL` → `MATRICULADOS/TOTAL` (E = F + G)
@@ -833,6 +887,16 @@ etiquetados con su comprobación con sumas (D5), y columnas con datos de otro a�
   - B `TOTAL` → `INGRESADOS/TOTAL` (B = C + D)
   - E `TOTAL` → `MATRICULADOS/TOTAL` (E = F + G)
   - H `TOTAL` → `EGRESADOS/TOTAL` (H = I + J)
+- **II-6.3.2 2017:**
+  - C `HORAS SEMANALES/Total` → `HORAS SEMANALES/20 horas o menos/TOTAL` (C = D + E)
+  - D `HORAS SEMANALES/20 horas o menos/SEXO/M` → `HORAS SEMANALES/20 horas o menos/SEXO/V` (como en 2020: renombre a mano: el archivo rotula el sexo «M» (masculino) y «F» (femenino); desde 2023, «V» y «M». En 2020, 5 «M» y 39 «F» de 44 docentes del CENFORES: «M» es varón. Sin el renombre, la «M» de 2020–2022 (varones) se uniría a la «M» de 2023–2024 (mujeres).)
+  - E `HORAS SEMANALES/20 horas o menos/SEXO/F` → `HORAS SEMANALES/20 horas o menos/SEXO/M` (como en 2020: renombre a mano: el archivo rotula el sexo «M» (masculino) y «F» (femenino); desde 2023, «V» y «M». En 2020, 5 «M» y 39 «F» de 44 docentes del CENFORES: «M» es varón. Sin el renombre, la «M» de 2020–2022 (varones) se uniría a la «M» de 2023–2024 (mujeres).)
+  - F `HORAS SEMANALES/Total` → `HORAS SEMANALES/Entre 21 y 30 horas/TOTAL` (F = G + H)
+  - G `HORAS SEMANALES/Entre 21 y 30 horas/SEXO/M` → `HORAS SEMANALES/Entre 21 y 30 horas/SEXO/V` (como en 2020: renombre a mano: el archivo rotula el sexo «M» (masculino) y «F» (femenino); desde 2023, «V» y «M». En 2020, 5 «M» y 39 «F» de 44 docentes del CENFORES: «M» es varón. Sin el renombre, la «M» de 2020–2022 (varones) se uniría a la «M» de 2023–2024 (mujeres).)
+  - H `HORAS SEMANALES/Entre 21 y 30 horas/SEXO/F` → `HORAS SEMANALES/Entre 21 y 30 horas/SEXO/M` (como en 2020: renombre a mano: el archivo rotula el sexo «M» (masculino) y «F» (femenino); desde 2023, «V» y «M». En 2020, 5 «M» y 39 «F» de 44 docentes del CENFORES: «M» es varón. Sin el renombre, la «M» de 2020–2022 (varones) se uniría a la «M» de 2023–2024 (mujeres).)
+  - I `HORAS SEMANALES/Total` → `HORAS SEMANALES/31 horas y más/TOTAL` (I = J + K)
+  - J `HORAS SEMANALES/31 horas y más/SEXO/M` → `HORAS SEMANALES/31 horas y más/SEXO/V` (como en 2020: renombre a mano: el archivo rotula el sexo «M» (masculino) y «F» (femenino); desde 2023, «V» y «M». En 2020, 5 «M» y 39 «F» de 44 docentes del CENFORES: «M» es varón. Sin el renombre, la «M» de 2020–2022 (varones) se uniría a la «M» de 2023–2024 (mujeres).)
+  - K `HORAS SEMANALES/31 horas y más/SEXO/F` → `HORAS SEMANALES/31 horas y más/SEXO/M` (como en 2020: renombre a mano: el archivo rotula el sexo «M» (masculino) y «F» (femenino); desde 2023, «V» y «M». En 2020, 5 «M» y 39 «F» de 44 docentes del CENFORES: «M» es varón. Sin el renombre, la «M» de 2020–2022 (varones) se uniría a la «M» de 2023–2024 (mujeres).)
 - **II-6.3.2 2020:**
   - C `HORAS SEMANALES/Total` → `HORAS SEMANALES/20 horas o menos/TOTAL` (C = D + E)
   - D `HORAS SEMANALES/20 horas o menos/SEXO/M` → `HORAS SEMANALES/20 horas o menos/SEXO/V` (renombre a mano: el archivo rotula el sexo «M» (masculino) y «F» (femenino); desde 2023, «V» y «M». En 2020, 5 «M» y 39 «F» de 44 docentes del CENFORES: «M» es varón. Sin el renombre, la «M» de 2020–2022 (varones) se uniría a la «M» de 2023–2024 (mujeres).)
@@ -1250,6 +1314,9 @@ etiquetados con su comprobación con sumas (D5), y columnas con datos de otro a�
   - H `TOTAL` → `EGRESO/TOTAL` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
   - I `EGRESO/SEXO/V` → `EGRESO/SEXO/V` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
   - J `EGRESO/SEXO/M` → `EGRESO/SEXO/M` (renombre a mano: «INGRESADOS», «MATRICULADOS» y «EGRESADOS» son el «INGRESO», la «MATRÍCULA» y el «EGRESO» de 2024: mismo cuadro y misma medida (#256).)
+- **II-8.1.1 2019:**
+  - B `TOTAL/Total` omitir: columna vacía: separador del encabezado, sin datos
+  - C `TOTAL/Total` → `TOTAL/SEXO/TOTAL` (C = D + E)
 - **II-8.1.1 2020:**
   - B `TOTAL/Total` omitir: columna vacía: separador del encabezado, sin datos
   - C `TOTAL/Total` → `TOTAL/SEXO/TOTAL` (C = D + E)
@@ -1275,6 +1342,10 @@ etiquetados con su comprobación con sumas (D5), y columnas con datos de otro a�
   - G `18años` → `18 años` (renombre a mano: el mismo tramo de edad que 2021–2024, escrito distinto («18años», «19años», «30 años y más»))
   - H `19años` → `19 años` (renombre a mano: el mismo tramo de edad que 2021–2024, escrito distinto («18años», «19años», «30 años y más»))
   - K `30 años y más` → `30 y más años` (renombre a mano: el mismo tramo de edad que 2021–2024, escrito distinto («18años», «19años», «30 años y más»))
+- **II-8.1.5 2019:**
+  - B `TOTAL` → `INGRESADOS/TOTAL` (B = C + D)
+  - E `TOTAL` → `MATRICULADOS/TOTAL` (E = F + G)
+  - H `TOTAL` → `EGRESADOS/TOTAL` (H = I + J)
 - **II-8.1.5 2020:**
   - B `TOTAL` → `INGRESADOS/TOTAL` (B = C + D)
   - E `TOTAL` → `MATRICULADOS/TOTAL` (E = F + G)
@@ -1295,6 +1366,9 @@ etiquetados con su comprobación con sumas (D5), y columnas con datos de otro a�
   - B `TOTAL` → `INGRESADOS/TOTAL` (B = C + D)
   - E `TOTAL` → `MATRICULADOS/TOTAL` (E = F + G)
   - H `TOTAL` → `EGRESADOS/TOTAL` (H = I + J)
+- **II-8.1.6 2019:**
+  - B `TOTAL` → `EGRESO ANTICIPADO/TOTAL` (B = C + D)
+  - E `TOTAL` → `DESVINCULADOS/TOTAL` (E = F + G)
 - **II-8.1.6 2020:**
   - B `TOTAL` → `EGRESO ANTICIPADO/TOTAL` (B = C + D)
   - E `TOTAL` → `DESVINCULADOS/TOTAL` (E = F + G)
@@ -1400,8 +1474,8 @@ de 2024 (`equivale_2024`); las demás conservan su id con un `motivo_d6`. Lo que
 
 - **II-1.1.1:** 1 equivalencias, 0 con motivo
   - 2021 H `FORMA DE ADMINISTRACIÓN/Jardines de Ciclo Inicial` → `edu_ii_1_1_1_forma_de_administracion_publica_jardines_de_ciclo_inicial` (en 2024 va bajo «PÚBLICA» y ni 2023 ni 2024 tienen parte privada: mismo concepto)
-- **II-1.1.2:** 0 equivalencias, 1 con motivo
-  - 1 × categoría o columna que 2024 no publica (discontinuada o reclasificada)
+- **II-1.1.2:** 0 equivalencias, 3 con motivo
+  - 3 × categoría o columna que 2024 no publica (discontinuada o reclasificada)
 - **II-1.2.1:** 0 equivalencias, 86 con motivo
   - 64 × 2024 reclasifica las escuelas en «URBANA COMÚN», «RURAL», «TIEMPO COMPLETO» y «TIEMPO EXTENDIDO» (no se suma: decisión del mantenedor)
   - 8 × 2024 publica por separado «JARDÍN DE INFANTES» y «JARDÍN DE JORNADA COMPLETA» (no se suma: decisión del mantenedor)
@@ -1412,34 +1486,34 @@ de 2024 (`equivale_2024`); las demás conservan su id con un `motivo_d6`. Lo que
   - 16 × 2024 publica por separado «JARDÍN DE INFANTES» y «JARDÍN DE JORNADA COMPLETA» (no se suma: decisión del mantenedor)
   - 16 × 2024 la agrupa con «Jardín de Ciclo Inicial» en «JARDÍN DE INFANTES» (no se suma: decisión del mantenedor)
   - 12 × 2024 la agrupa con «Jardín común» en «JARDÍN DE INFANTES» (no se suma: decisión del mantenedor)
-- **II-1.2.4:** 0 equivalencias, 4 con motivo
-  - 4 × categoría o columna que 2024 no publica (discontinuada o reclasificada)
-- **II-1.2.5:** 0 equivalencias, 2 con motivo
-  - 2 × categoría o columna que 2024 no publica (discontinuada o reclasificada)
+- **II-1.2.4:** 0 equivalencias, 8 con motivo
+  - 8 × categoría o columna que 2024 no publica (discontinuada o reclasificada)
+- **II-1.2.5:** 0 equivalencias, 6 con motivo
+  - 6 × categoría o columna que 2024 no publica (discontinuada o reclasificada)
 - **II-1.2.7:** 0 equivalencias, 1 con motivo
   - 1 × categoría o columna que 2024 no publica (discontinuada o reclasificada)
 - **II-1.3.5:** 0 equivalencias, 8 con motivo
   - 8 × categoría o columna que 2024 no publica (discontinuada o reclasificada)
-- **II-2.1.2:** 0 equivalencias, 20 con motivo
-  - 20 × categoría o columna que 2024 no publica (discontinuada o reclasificada)
-- **II-2.2.1:** 0 equivalencias, 8 con motivo
-  - 8 × concepto distinto (AC-E13): en 2024 esta columna cambia de significado y no se carga (D7)
-- **II-2.2.3:** 0 equivalencias, 28 con motivo
-  - 28 × categoría o columna que 2024 no publica (discontinuada o reclasificada)
-- **II-2.2.4:** 0 equivalencias, 12 con motivo
-  - 12 × categoría o columna que 2024 no publica (discontinuada o reclasificada)
-- **II-2.2.5:** 0 equivalencias, 4 con motivo
-  - 4 × categoría o columna que 2024 no publica (discontinuada o reclasificada)
+- **II-2.1.2:** 0 equivalencias, 25 con motivo
+  - 25 × categoría o columna que 2024 no publica (discontinuada o reclasificada)
+- **II-2.2.1:** 0 equivalencias, 14 con motivo
+  - 14 × concepto distinto (AC-E13): en 2024 esta columna cambia de significado y no se carga (D7)
+- **II-2.2.3:** 0 equivalencias, 35 con motivo
+  - 35 × categoría o columna que 2024 no publica (discontinuada o reclasificada)
+- **II-2.2.4:** 0 equivalencias, 15 con motivo
+  - 15 × categoría o columna que 2024 no publica (discontinuada o reclasificada)
+- **II-2.2.5:** 0 equivalencias, 16 con motivo
+  - 16 × categoría o columna que 2024 no publica (discontinuada o reclasificada)
 - **II-2.2.7:** 0 equivalencias, 22 con motivo
   - 22 × categoría o columna que 2024 no publica (discontinuada o reclasificada)
-- **II-2.2.12:** 0 equivalencias, 34 con motivo
+- **II-2.2.12:** 0 equivalencias, 52 con motivo
   - 28 × categoría o columna que 2024 no publica (discontinuada o reclasificada)
-  - 4 × 2024 publica este grupo con otro desglose (p. ej. por sexo): sin columna equivalente
-  - 2 × concepto distinto (AC-E13): hasta 2022 el total no incluye privados; desde 2023 sí
-- **II-2.2.17:** 0 equivalencias, 7 con motivo
-  - 4 × en 2024 esta columna se renombra a mano a otro concepto: los años anteriores conservan su id
-  - 3 × categoría o columna que 2024 no publica (discontinuada o reclasificada)
-- **II-3.1.1:** 10 equivalencias, 11 con motivo
+  - 16 × 2024 publica este grupo con otro desglose (p. ej. por sexo): sin columna equivalente
+  - 8 × concepto distinto (AC-E13): hasta 2022 el total no incluye privados; desde 2023 sí
+- **II-2.2.17:** 0 equivalencias, 19 con motivo
+  - 12 × categoría o columna que 2024 no publica (discontinuada o reclasificada)
+  - 7 × en 2024 esta columna se renombra a mano a otro concepto: los años anteriores conservan su id
+- **II-3.1.1:** 10 equivalencias, 20 con motivo
   - 2020 C `MODALIDAD/TOTAL LICEOS PÚBLICOS` → `edu_ii_3_1_1_dges_total_liceos_publicos` (misma columna dentro de otro grupo del encabezado)
   - 2020 K `MODALIDAD/DGEIP/FORMA DE ADMINISTRACIÓN/Escuelas con Ciclo Básico Rural` → `edu_ii_3_1_1_modalidad_dgeip_escuelas_con_ciclo_basico_rural` (misma columna dentro de otro grupo del encabezado)
   - 2021 C `MODALIDAD/TOTAL LICEOS PÚBLICOS` → `edu_ii_3_1_1_dges_total_liceos_publicos` (misma columna dentro de otro grupo del encabezado)
@@ -1450,10 +1524,10 @@ de 2024 (`equivale_2024`); las demás conservan su id con un `motivo_d6`. Lo que
   - 2023 O `MODALIDAD/FORMA DE ADMINISTRACIÓN/TOTAL PÚBLICOS` → `edu_ii_3_1_1_modalidad_dgetp_forma_de_administracion_total_publicos` (misma columna dentro de otro grupo del encabezado)
   - 2023 Q `MODALIDAD/FORMA DE ADMINISTRACIÓN/Escuelas de CBT y Técnica/Reparticiones` → `edu_ii_3_1_1_modalidad_dgetp_forma_de_administracion_escuelas_de_cbt_y_tecnica_reparticiones` (misma columna dentro de otro grupo del encabezado)
   - 2023 R `MODALIDAD/FORMA DE ADMINISTRACIÓN/TOTAL PRIVADOS` → `edu_ii_3_1_1_modalidad_dgetp_forma_de_administracion_total_privados` (misma columna dentro de otro grupo del encabezado)
-  - 6 × concepto distinto (AC-E13): hasta 2022 el total no incluye privados; desde 2023 sí
-  - 5 × 2024 publica este grupo con otro desglose (p. ej. por sexo): sin columna equivalente
-- **II-3.1.2:** 0 equivalencias, 3 con motivo
-  - 3 × categoría o columna que 2024 no publica (discontinuada o reclasificada)
+  - 12 × concepto distinto (AC-E13): hasta 2022 el total no incluye privados; desde 2023 sí
+  - 8 × 2024 publica este grupo con otro desglose (p. ej. por sexo): sin columna equivalente
+- **II-3.1.2:** 0 equivalencias, 6 con motivo
+  - 6 × categoría o columna que 2024 no publica (discontinuada o reclasificada)
 - **II-3.2.2:** 12 equivalencias, 39 con motivo
   - 2020 C `EDUCACIÓN MEDIA BÁSICA TECNOLÓGICA/ARTICULACIÓN EDUCACIÓN MEDIA BÁSICA/TOTAL` → `edu_ii_3_2_2_publica_articulacion_educacion_media_basica_total` (en 2024 va bajo «PÚBLICA» y ni 2023 ni 2024 tienen parte privada: mismo concepto)
   - 2020 D `EDUCACIÓN MEDIA BÁSICA TECNOLÓGICA/ARTICULACIÓN EDUCACIÓN MEDIA BÁSICA/Sexo/V` → `edu_ii_3_2_2_publica_articulacion_educacion_media_basica_sexo_v` (en 2024 va bajo «PÚBLICA» y ni 2023 ni 2024 tienen parte privada: mismo concepto)
@@ -1469,17 +1543,17 @@ de 2024 (`equivale_2024`); las demás conservan su id con un `motivo_d6`. Lo que
   - 2022 Q `FORMACIÓN PROFESIONAL BÁSICA/Sexo/M` → `edu_ii_3_2_2_publica_formacion_profesional_basica_sexo_m` (en 2024 va bajo «PÚBLICA» y ni 2023 ni 2024 tienen parte privada: mismo concepto)
   - 36 × categoría o columna que 2024 no publica (discontinuada o reclasificada)
   - 3 × concepto distinto (AC-E13): hasta 2022 el total no incluye privados; desde 2023 sí
-- **II-3.2.7:** 6 equivalencias, 39 con motivo
+- **II-3.2.7:** 6 equivalencias, 45 con motivo
   - 2021 E `TIPO DE CURSO/ARTICULACIÓN EDUCACIÓN MEDIA BÁSICA/Total` → `edu_ii_3_2_7_publica_articulacion_educacion_media_basica_total` (en 2024 va bajo «PÚBLICA» y ni 2023 ni 2024 tienen parte privada: mismo concepto)
   - 2021 F `TIPO DE CURSO/ARTICULACIÓN EDUCACIÓN MEDIA BÁSICA/Sexo/mujer` → `edu_ii_3_2_7_publica_articulacion_educacion_media_basica_sexo_m` (en 2024 va bajo «PÚBLICA» y ni 2023 ni 2024 tienen parte privada: mismo concepto)
   - 2021 G `TIPO DE CURSO/ARTICULACIÓN EDUCACIÓN MEDIA BÁSICA/Sexo/Varón` → `edu_ii_3_2_7_publica_articulacion_educacion_media_basica_sexo_v` (en 2024 va bajo «PÚBLICA» y ni 2023 ni 2024 tienen parte privada: mismo concepto)
   - 2022 E `TIPO DE CURSO/ARTICULACIÓN EDUCACIÓN MEDIA BÁSICA/Total` → `edu_ii_3_2_7_publica_articulacion_educacion_media_basica_total` (en 2024 va bajo «PÚBLICA» y ni 2023 ni 2024 tienen parte privada: mismo concepto)
   - 2022 F `TIPO DE CURSO/ARTICULACIÓN EDUCACIÓN MEDIA BÁSICA/Sexo/mujer` → `edu_ii_3_2_7_publica_articulacion_educacion_media_basica_sexo_m` (en 2024 va bajo «PÚBLICA» y ni 2023 ni 2024 tienen parte privada: mismo concepto)
   - 2022 G `TIPO DE CURSO/ARTICULACIÓN EDUCACIÓN MEDIA BÁSICA/Sexo/Varón` → `edu_ii_3_2_7_publica_articulacion_educacion_media_basica_sexo_v` (en 2024 va bajo «PÚBLICA» y ni 2023 ni 2024 tienen parte privada: mismo concepto)
-  - 31 × categoría o columna que 2024 no publica (discontinuada o reclasificada)
+  - 35 × categoría o columna que 2024 no publica (discontinuada o reclasificada)
+  - 4 × concepto distinto (AC-E13): hasta 2022 el total no incluye privados; desde 2023 sí
   - 4 × concepto distinto (AC-E13): hasta este año sin separar pública y privada; desde 2023 las separa
-  - 3 × concepto distinto (AC-E13): hasta 2022 el total no incluye privados; desde 2023 sí
-  - 1 × 2024 publica este grupo con otro desglose (p. ej. por sexo): sin columna equivalente
+  - 2 × 2024 publica este grupo con otro desglose (p. ej. por sexo): sin columna equivalente
 - **II-3.2.8:** 0 equivalencias, 20 con motivo
   - 13 × categoría o columna que 2024 no publica (discontinuada o reclasificada)
   - 4 × 2024 publica este grupo con otro desglose (p. ej. por sexo): sin columna equivalente
@@ -1488,15 +1562,15 @@ de 2024 (`equivale_2024`); las demás conservan su id con un `motivo_d6`. Lo que
   - 54 × 2024 publica este grupo con otro desglose (p. ej. por sexo): sin columna equivalente
 - **II-3.3.2:** 0 equivalencias, 6 con motivo
   - 6 × categoría o columna que 2024 no publica (discontinuada o reclasificada)
-- **II-4.1.1:** 6 equivalencias, 9 con motivo
+- **II-4.1.1:** 6 equivalencias, 18 con motivo
   - 2020 C `MODALIDAD/DGES/TOTAL LICEOS PÚBLICOS` → `edu_ii_4_1_1_dges_total_liceos_publicos` (misma columna dentro de otro grupo del encabezado)
   - 2020 M `MODALIDAD/DGETP/Escuelas de CBT y Técnica./Reparticiones` → `edu_ii_4_1_1_modalidad_dgetp_forma_de_administracion_escuelas_de_cbt_y_tecnica_reparticiones` (misma columna dentro de otro grupo del encabezado)
   - 2021 C `MODALIDAD/DGES/TOTAL LICEOS PÚBLICOS` → `edu_ii_4_1_1_dges_total_liceos_publicos` (misma columna dentro de otro grupo del encabezado)
   - 2021 M `MODALIDAD/DGETP/Escuelas de CBT y Técnica./Reparticiones` → `edu_ii_4_1_1_modalidad_dgetp_forma_de_administracion_escuelas_de_cbt_y_tecnica_reparticiones` (misma columna dentro de otro grupo del encabezado)
   - 2022 C `MODALIDAD/DGES/TOTAL LICEOS PÚBLICOS` → `edu_ii_4_1_1_dges_total_liceos_publicos` (misma columna dentro de otro grupo del encabezado)
   - 2022 M `MODALIDAD/DGETP/Escuelas de CBT y Técnica./Reparticiones` → `edu_ii_4_1_1_modalidad_dgetp_forma_de_administracion_escuelas_de_cbt_y_tecnica_reparticiones` (misma columna dentro de otro grupo del encabezado)
-  - 6 × concepto distinto (AC-E13): hasta 2022 el total no incluye privados; desde 2023 sí
-  - 3 × 2024 publica este grupo con otro desglose (p. ej. por sexo): sin columna equivalente
+  - 12 × concepto distinto (AC-E13): hasta 2022 el total no incluye privados; desde 2023 sí
+  - 6 × 2024 publica este grupo con otro desglose (p. ej. por sexo): sin columna equivalente
 - **II-4.2.2:** 27 equivalencias, 51 con motivo
   - 2020 E `BACHILLERATO FIGARI/TOTAL` → `edu_ii_4_2_2_publica_bachillerato_figari_total` (en 2024 va bajo «PÚBLICA» y ni 2023 ni 2024 tienen parte privada: mismo concepto)
   - 2020 F `BACHILLERATO FIGARI/Sexo/M` → `edu_ii_4_2_2_publica_bachillerato_figari_sexo_m` (en 2024 va bajo «PÚBLICA» y ni 2023 ni 2024 tienen parte privada: mismo concepto)
@@ -1528,7 +1602,7 @@ de 2024 (`equivale_2024`); las demás conservan su id con un `motivo_d6`. Lo que
   - 24 × categoría o columna que 2024 no publica (discontinuada o reclasificada)
   - 15 × concepto distinto (AC-E13): hasta 2022 el total no incluye privados; desde 2023 sí
   - 12 × concepto distinto (AC-E13): hasta este año sin separar pública y privada; desde 2023 las separa
-- **II-4.2.3:** 18 equivalencias, 44 con motivo
+- **II-4.2.3:** 18 equivalencias, 52 con motivo
   - 2021 E `TIPO DE CURSO/EDUCACIÓN MEDIA SUPERIOR TECNOLÓGICA/BACHILLERATO FIGARI/Total` → `edu_ii_4_2_3_publica_bachillerato_figari_total` (en 2024 va bajo «PÚBLICA» y ni 2023 ni 2024 tienen parte privada: mismo concepto)
   - 2021 F `TIPO DE CURSO/EDUCACIÓN MEDIA SUPERIOR TECNOLÓGICA/BACHILLERATO FIGARI/Sexo/Mujer` → `edu_ii_4_2_3_publica_bachillerato_figari_sexo_m` (en 2024 va bajo «PÚBLICA» y ni 2023 ni 2024 tienen parte privada: mismo concepto)
   - 2021 G `TIPO DE CURSO/EDUCACIÓN MEDIA SUPERIOR TECNOLÓGICA/BACHILLERATO FIGARI/Sexo/Varón` → `edu_ii_4_2_3_publica_bachillerato_figari_sexo_v` (en 2024 va bajo «PÚBLICA» y ni 2023 ni 2024 tienen parte privada: mismo concepto)
@@ -1547,18 +1621,18 @@ de 2024 (`equivale_2024`); las demás conservan su id con un `motivo_d6`. Lo que
   - 2022 W `TIPO DE CURSO/EDUCACIÓN MEDIA SUPERIOR TECNOLÓGICA/EDUCACIÓN MEDIA TECNOLÓGICA FINEST/Total` → `edu_ii_4_2_3_publica_educacion_media_tecnologica_finest_total` (en 2024 va bajo «PÚBLICA» y ni 2023 ni 2024 tienen parte privada: mismo concepto)
   - 2022 X `TIPO DE CURSO/EDUCACIÓN MEDIA SUPERIOR TECNOLÓGICA/EDUCACIÓN MEDIA TECNOLÓGICA FINEST/Sexo/Mujer` → `edu_ii_4_2_3_publica_educacion_media_tecnologica_finest_sexo_m` (en 2024 va bajo «PÚBLICA» y ni 2023 ni 2024 tienen parte privada: mismo concepto)
   - 2022 Y `TIPO DE CURSO/EDUCACIÓN MEDIA SUPERIOR TECNOLÓGICA/EDUCACIÓN MEDIA TECNOLÓGICA FINEST/Sexo/Varón` → `edu_ii_4_2_3_publica_educacion_media_tecnologica_finest_sexo_v` (en 2024 va bajo «PÚBLICA» y ni 2023 ni 2024 tienen parte privada: mismo concepto)
-  - 20 × categoría o columna que 2024 no publica (discontinuada o reclasificada)
+  - 22 × categoría o columna que 2024 no publica (discontinuada o reclasificada)
   - 12 × concepto distinto (AC-E13): hasta este año sin separar pública y privada; desde 2023 las separa
-  - 7 × concepto distinto (AC-E13): hasta 2022 el total no incluye privados; desde 2023 sí
-  - 5 × 2024 publica este grupo con otro desglose (p. ej. por sexo): sin columna equivalente
+  - 10 × 2024 publica este grupo con otro desglose (p. ej. por sexo): sin columna equivalente
+  - 8 × concepto distinto (AC-E13): hasta 2022 el total no incluye privados; desde 2023 sí
 - **II-4.2.4:** 0 equivalencias, 28 con motivo
   - 15 × 2024 publica este grupo con otro desglose (p. ej. por sexo): sin columna equivalente
   - 10 × categoría o columna que 2024 no publica (discontinuada o reclasificada)
   - 3 × concepto distinto (AC-E13): hasta 2022 el total no incluye privados; desde 2023 sí
-- **II-4.2.7:** 0 equivalencias, 5 con motivo
-  - 5 × categoría o columna que 2024 no publica (discontinuada o reclasificada)
-- **II-4.2.9:** 0 equivalencias, 1 con motivo
-  - 1 × categoría o columna que 2024 no publica (discontinuada o reclasificada)
+- **II-4.2.7:** 0 equivalencias, 20 con motivo
+  - 20 × categoría o columna que 2024 no publica (discontinuada o reclasificada)
+- **II-4.2.9:** 0 equivalencias, 4 con motivo
+  - 4 × categoría o columna que 2024 no publica (discontinuada o reclasificada)
 - **II-4.2.11:** 18 equivalencias, 0 con motivo
   - 2020 B `GRADO/CUARTO/SEXO/Mujeres` → `edu_ii_4_2_11_grado_cuarto_sexo_mujer` (misma columna, otro rótulo (tildes, plurales o llamadas de nota))
   - 2020 C `GRADO/CUARTO/SEXO/Varones` → `edu_ii_4_2_11_grado_cuarto_sexo_varon` (misma columna, otro rótulo (tildes, plurales o llamadas de nota))
@@ -1592,8 +1666,8 @@ de 2024 (`equivale_2024`); las demás conservan su id con un `motivo_d6`. Lo que
   - 2021 D `Promedio de alumnos por grupo de Media Superior` → `edu_ii_4_4_1_forma_de_administracion_promedio_de_alumnos_por_grupo_de_media_superior` (misma columna dentro de otro grupo del encabezado)
   - 2022 C `Total de Grupos en Educación Media General` → `edu_ii_4_4_1_forma_de_administracion_total_de_grupos_en_educacion_media_general` (misma columna dentro de otro grupo del encabezado)
   - 2022 D `Promedio de alumnos por grupo de Media Superior` → `edu_ii_4_4_1_forma_de_administracion_promedio_de_alumnos_por_grupo_de_media_superior` (misma columna dentro de otro grupo del encabezado)
-- **II-6.2.2:** 0 equivalencias, 8 con motivo
-  - 8 × categoría o columna que 2024 no publica (discontinuada o reclasificada)
+- **II-6.2.2:** 0 equivalencias, 14 con motivo
+  - 14 × categoría o columna que 2024 no publica (discontinuada o reclasificada)
 - **II-7.1.1:** 0 equivalencias, 4 con motivo
   - 4 × categoría o columna que 2024 no publica (discontinuada o reclasificada)
 - **II-7.1.2:** 0 equivalencias, 9 con motivo
@@ -1611,9 +1685,8 @@ de 2024 (`equivale_2024`); las demás conservan su id con un `motivo_d6`. Lo que
 
 ## 2017–2019 frente a 2020+ (F4.9c, #451)
 
-Cuadros de los .rar de 2017–2019 comparados con el mapeo del primer año de 2020+ (`mapeo_2017_2019`,
-`sin_cargar_2017_2019` y `cuadros_solo_2017_2019` del registro). «✓» = mapeado a los mismos ids; si no, el motivo.
-Todavía no se cargan (F4.9d, #452).
+Cuadros de los .rar de 2017–2019 comparados con el mapeo del primer año de 2020+ (`mapeo` y `sin_cargar` de esos
+años, y `cuadros_solo_2017_2019` del registro). «✓» = mapeado a los mismos ids y se carga (F4.9d1, #458); si no, el motivo.
 
 | Código | 2017 | 2018 | 2019 |
 |---|---|---|---|
@@ -1676,7 +1749,7 @@ Todavía no se cargan (F4.9d, #452).
 | II-4.2.5 | ✓ | ✓ | ✓ |
 | II-4.2.6 | ✓ | ✓ | ✓ |
 | II-4.2.7 | ✓ | ✓ | ✓ |
-| II-4.2.8 | ✓ | cambia respecto de 2020: 1 columnas nuevas (p. ej. «SEXTO GRADO/O P C I Ó N P L A N / 94/Sin especificar») | ✓ |
+| II-4.2.8 | ✓ | cambia respecto de 2017: 1 columnas nuevas (p. ej. «SEXTO GRADO/O P C I Ó N P L A N / 94/Sin especificar») | ✓ |
 | II-4.2.9 | ✓ | ✓ | ✓ |
 | II-4.2.10 | ✓ | ✓ | ✓ |
 | II-4.2.11 | ✓ | ✓ | ✓ |
@@ -1692,7 +1765,7 @@ Todavía no se cargan (F4.9d, #452).
 | II-6.2.1 | cambia respecto de 2020: 3 columnas nuevas (p. ej. «CARRERA/Asistente técnico en Primera Infancia/Ingr.») | cambia respecto de 2020: 3 columnas nuevas (p. ej. «CARRERA/Asistente técnico en Primera Infancia/Ingr.») | cambia respecto de 2020: 3 columnas nuevas (p. ej. «CARRERA/Asistente técnico en Primera Infancia/Ingr.») |
 | II-6.2.2 | ✓ | ✓ | ✓ |
 | II-6.3.1 | ✓ | el pie nombra otro año, puede traer datos de ese año (D4): no se mapea sin revisarlo a mano («Nota:*Último dat | ✓ |
-| II-6.3.2 | ✓ | ✓ | ✓ |
+| II-6.3.2 | ✓ | cambia respecto de 2017: D «HORAS SEMANALES/20 horas o menos/SEXO/M» no cierra como en 2017 (como en 2020: ren | cambia respecto de 2017: D «HORAS SEMANALES/20 horas o menos/SEXO/M» no cierra como en 2017 (como en 2020: ren |
 | II-6.3.3 | ✓ | ✓ | ✓ |
 | II-7.1.1 | el pie nombra otro año, puede traer datos de ese año (D4): no se mapea sin revisarlo a mano («* La matrícula d | cambia respecto de 2020: las columnas repetidas no cierran (E «TOTAL»: no es la suma del grupo «MATRÍCULA») | cambia respecto de 2020: las columnas repetidas no cierran (E «TOTAL»: no es la suma del grupo «MATRÍCULA») |
 | II-7.1.2 | el pie nombra otro año, puede traer datos de ese año (D4): no se mapea sin revisarlo a mano («* La matrícula d | el pie nombra otro año, puede traer datos de ese año (D4): no se mapea sin revisarlo a mano («* La matrícula d | el pie nombra otro año, puede traer datos de ese año (D4): no se mapea sin revisarlo a mano («* La matrícula d |

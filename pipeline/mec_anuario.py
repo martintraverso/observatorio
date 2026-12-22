@@ -59,11 +59,15 @@ def letra(columna: int) -> str:
 
 def numero(v):
     """Valor numérico de una celda; los números guardados como texto («7466», II-2.3.2) también cuentan. Un float
-    entero (así guarda el xlsx los conteos) queda como int."""
+    entero (así guarda el xlsx los conteos), o a menos de 1e-9 de serlo, queda como int."""
     if isinstance(v, bool):
         return None
     if isinstance(v, float):
-        return int(v) if v.is_integer() else v
+        # F4.9d1 (#458): los .xlsm de 2017–2019 guardan conteos calculados con ruido de punto flotante
+        # (1993.0000000000002): a menos de 1e-9 (relativo) de un entero, es ese entero
+        if v.is_integer() or abs(v - round(v)) <= 1e-9 * max(1.0, abs(v)):
+            return int(round(v))
+        return v
     if isinstance(v, int):
         return v
     if isinstance(v, str) and re.fullmatch(r"\s*\d+(\.\d+)?\s*", v):

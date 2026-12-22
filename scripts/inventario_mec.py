@@ -19,8 +19,8 @@ pública, que ya se carga.
 
 F4.9c (#451): 2017–2019 (`.rar`, decisión del mantenedor en #176, opción a) se comparan con el mapeo del primer año
 de 2020+ de cada cuadro. Un cuadro que coincide o solo cambia rótulos (`EQUIVALENCIAS`: sexo, consejos de ANEP,
-«alumnos») se mapea columna por columna a los mismos ids (D6) en `mapeo_2017_2019`; el resto queda en
-`sin_cargar_2017_2019` con su motivo. La carga todavía no los lee (F4.9d, #452).
+«alumnos») se mapea columna por columna a los mismos ids (D6); el resto queda en `sin_cargar` con su motivo. Desde
+F4.9d1 (#458) van en las mismas claves que 2020+ y la carga los lee.
 
 Uso: python scripts/inventario_mec.py [--dir datos/crudo/mec_anuario]
 """
@@ -797,14 +797,13 @@ def escribir_inventario(ex: dict, archivos: dict, cuadros: dict) -> None:
         L += [f"  - {x}" for x in eq]
         L += [f"  - {n} × {k}" for k, n in mot.most_common()]
     L += ["", "## 2017–2019 frente a 2020+ (F4.9c, #451)", "",
-          "Cuadros de los .rar de 2017–2019 comparados con el mapeo del primer año de 2020+ (`mapeo_2017_2019`,",
-          "`sin_cargar_2017_2019` y `cuadros_solo_2017_2019` del registro). «✓» = mapeado a los mismos ids; si no, el motivo.",
-          "Todavía no se cargan (F4.9d, #452).", "", "| Código | " + " | ".join(map(str, ANIOS_RAR)) + " |", "|---|" + "---|" * len(ANIOS_RAR)]
+          "Cuadros de los .rar de 2017–2019 comparados con el mapeo del primer año de 2020+ (`mapeo` y `sin_cargar` de esos",
+          "años, y `cuadros_solo_2017_2019` del registro). «✓» = mapeado a los mismos ids y se carga (F4.9d1, #458); si no, el motivo.", "", "| Código | " + " | ".join(map(str, ANIOS_RAR)) + " |", "|---|" + "---|" * len(ANIOS_RAR)]
     for cod in codigos:
         e = cuadros.get(cod, {})
-        if not e.get("mapeo_2017_2019") and not e.get("sin_cargar_2017_2019"):
+        if not set(e.get("anios") or []) & set(ANIOS_RAR):
             continue
-        celdas = ["✓" if a in (e.get("mapeo_2017_2019") or {}) else (e.get("sin_cargar_2017_2019") or {}).get(a, "·")[:110]
+        celdas = ["✓" if (e.get("mapeo") or {}).get(a) else (e.get("sin_cargar") or {}).get(a, "·")[:110]
                   for a in ANIOS_RAR]
         L.append(f"| {cod} | " + " | ".join(x.replace("|", "/") for x in celdas) + " |")
     L += ["", "## Encabezados completados (revisar)", "",
@@ -969,11 +968,16 @@ def escribir_registro(ex: dict, archivos: dict, previos: dict | None = None) -> 
                 solo_previos.setdefault(cod, {"titulo": re.sub(r"\s*\(Todo el país.*", "", c["titulo"]), "sin_cargar": {}})
                 solo_previos[cod]["sin_cargar"][a] = "el código no está desde 2020: sin conceptos con que mapearlo"
                 continue
-            m, motivo = mapear_previo(cod, c, cuadros[cod], a, manual)
+            e = cuadros[cod]
+            m, motivo = mapear_previo(cod, c, e, a, manual)
+            # F4.9d1 (#458): 2017–2019 van en las mismas claves que 2020+ (`anios`, `tipos`, `mapeo`, `sin_cargar`): la
+            # carga, los controles y web.py los leen igual que los demás años
+            e["anios"] = sorted({*e["anios"], a})
+            e["tipos"] = dict(sorted({**e["tipos"], a: c.get("tipo")}.items()))
+            if "mapeo" in e:
+                e["mapeo"] = dict(sorted({**e["mapeo"], a: m}.items()))
             if m is None:
-                cuadros[cod].setdefault("sin_cargar_2017_2019", {})[a] = motivo
-            else:
-                cuadros[cod].setdefault("mapeo_2017_2019", {})[a] = m
+                e["sin_cargar"] = dict(sorted({**(e.get("sin_cargar") or {}), a: motivo}.items()))
     reg = {
         "id": "mec_anuario_educacion",
         "nombre": "Anuario Estadístico de Educación (MEC)",
