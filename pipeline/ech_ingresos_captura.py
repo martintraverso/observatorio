@@ -110,10 +110,19 @@ def es_xlsx(datos: bytes) -> bool:
         return False
 
 
+def solo_xlsx(codigo: str, datos: bytes) -> str:
+    """La extensión con la que se guarda el archivo; `ValueError` si no es lo esperado (error de ese código)."""
+    if not es_xlsx(datos):
+        raise ValueError(f"el contenido no es una planilla xlsx ({len(datos)} bytes)")
+    return "xlsx"
+
+
 def capturar(lista: list[Planilla], crudo: Path, bajar: Callable[[str], bytes], hoy: str | None = None, *,
-             carpeta: str = CARPETA, fuente_id: str = FUENTE_ID, dominios: tuple[str, ...] = DOMINIOS_OFICIALES) -> ResumenCaptura:
+             carpeta: str = CARPETA, fuente_id: str = FUENTE_ID, dominios: tuple[str, ...] = DOMINIOS_OFICIALES,
+             validar: Callable[[str, bytes], str] = solo_xlsx) -> ResumenCaptura:
     """Baja cada planilla y actualiza el registro de capturas. `carpeta`, `fuente_id` y `dominios` permiten usarla
-    para otra fuente de planillas (F4.4: los anuarios del MEC, un código por año)."""
+    para otra fuente de planillas (F4.4: los anuarios del MEC, un código por año). `validar(codigo, datos)` da la
+    extensión con la que se guarda el archivo, o `ValueError` si no es lo esperado (F4.9b: los .rar del MEC)."""
     crudo, hoy = Path(crudo), hoy or dt.date.today().isoformat()
     fuera = [pl.url for pl in lista if not pl.url.startswith(dominios)]
     if fuera:
@@ -130,9 +139,10 @@ def capturar(lista: list[Planilla], crudo: Path, bajar: Callable[[str], bytes], 
             except Exception as e:  # noqa: BLE001 — cualquier falla de la descarga se informa y se sigue (AC-I5)
                 resumen.errores.append({"codigo": pl.codigo, "url": pl.url, "error": f"{type(e).__name__}: {e}"})
                 continue
-            if not es_xlsx(datos):
-                resumen.errores.append({"codigo": pl.codigo, "url": pl.url,
-                                        "error": f"el contenido no es una planilla xlsx ({len(datos)} bytes)"})
+            try:
+                extension = validar(pl.codigo, datos)
+            except ValueError as e:
+                resumen.errores.append({"codigo": pl.codigo, "url": pl.url, "error": str(e)})
                 continue
             huella = sha256(datos)
             del_codigo = [c for c in registro if c["codigo"] == pl.codigo]
@@ -152,9 +162,9 @@ def capturar(lista: list[Planilla], crudo: Path, bajar: Callable[[str], bytes], 
                 resumen.errores.append({"codigo": pl.codigo, "url": pl.url, "error": (
                     f"el contenido es el de la planilla {ya['codigo']} (captura {ya['id']}); no se captura")})
                 continue
-            destino = Path(carpeta) / f"{pl.codigo}.xlsx"
+            destino = Path(carpeta) / f"{pl.codigo}.{extension}"
             if (crudo / destino).exists():  # nunca se pisa un original
-                destino = destino.with_name(f"{pl.codigo}.{huella[:12]}.xlsx")
+                destino = destino.with_name(f"{pl.codigo}.{huella[:12]}.{extension}")
             if (crudo / destino).exists():
                 raise ErrorCaptura(f"Ya existe {destino} y no es de ninguna captura registrada")
             (crudo / destino).parent.mkdir(parents=True, exist_ok=True)

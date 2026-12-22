@@ -55,11 +55,15 @@ def anios_en_pagina(html: str) -> list[int]:
     return sorted({int(a) for a in re.findall(r"/anuario-estadistico-educacion-(\d{4})\b", html)})
 
 
-def xlsx_de_pagina(html: str, anio: int) -> str:
-    """La URL del xlsx que enlaza la página del anuario (nunca se arma la URL); se espera uno solo."""
-    urls = sorted(set(re.findall(r'https://www\.gub\.uy/ministerio-educacion-cultura/sites/[^"]+\.xlsx', html)))
+ARCHIVO = re.compile(r"""https://www\.gub\.uy/ministerio-educacion-cultura/sites/[^"'<>\s]+\.(?:xlsx|rar)\b""")
+
+
+def archivo_de_pagina(html: str, anio: int) -> str:
+    """La URL del archivo (xlsx, o .rar en 2017–2019, F4.9b) que enlaza la página del anuario (nunca se arma la URL);
+    se espera uno solo. Los .rar se enlazan con comillas simples."""
+    urls = sorted(set(ARCHIVO.findall(html)))
     if len(urls) != 1:
-        raise ValueError(f"{anio}: la página enlaza {len(urls)} xlsx; se espera uno")
+        raise ValueError(f"{anio}: la página enlaza {len(urls)} archivos xlsx o rar; se espera uno")
     return urls[0]
 
 
@@ -114,7 +118,7 @@ def novedades(crudo: Path, fuente: dict, pedir: Callable[[str], bytes] = pedir_o
     for anio, f in sorted((int(a), f) for a, f in (fuente.get("anuarios") or {}).items()):
         try:
             pagina = PAGINA_ANIO.format(anio=anio)
-            url = xlsx_de_pagina(pedir(pagina).decode("utf-8"), anio)
+            url = archivo_de_pagina(pedir(pagina).decode("utf-8"), anio)
             if url != f.get("url"):
                 resultado["actualizados"].append(anio)
                 if gh is not None and not issue_existe(titulo_actualizado(anio), gh):
@@ -128,7 +132,7 @@ def novedades(crudo: Path, fuente: dict, pedir: Callable[[str], bytes] = pedir_o
     for anio in [a for a in publicados if a > max(registrados, default=0)]:
         try:
             pagina = PAGINA_ANIO.format(anio=anio)
-            url = xlsx_de_pagina(pedir(pagina).decode("utf-8"), anio)
+            url = archivo_de_pagina(pedir(pagina).decode("utf-8"), anio)
             contenido = bajar(url)  # con tope de tamaño y solo del sitio oficial
             if not es_xlsx(contenido):
                 raise ValueError(f"{url} no es un xlsx")

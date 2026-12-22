@@ -27,7 +27,9 @@ def test_registro_valida_y_queda_activa():
 
 
 def test_ac_e1_un_anuario_por_anio_desde_la_pagina_oficial():
-    assert sorted(REG["anuarios"]) == [2020, 2021, 2022, 2023, 2024]
+    # F4.9b (#450): 2017–2019 en .rar, para capturarlos; su mapeo es F4.9c. 2015–2016 no (decisión en #176).
+    assert sorted(REG["anuarios"]) == [2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024]
+    assert [a for a, f in REG["anuarios"].items() if f.get("formato") == "rar"] == [2017, 2018, 2019]
     for a, f in REG["anuarios"].items():
         assert f["pagina"].startswith("https://www.gub.uy/ministerio-educacion-cultura/"), a
         assert f["url"].startswith("https://www.gub.uy/ministerio-educacion-cultura/sites/"), a
