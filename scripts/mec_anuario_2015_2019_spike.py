@@ -18,7 +18,6 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
-import difflib
 import hashlib
 import importlib.util
 import re
@@ -91,50 +90,10 @@ def cuadros(xlsx: bytes) -> tuple[list[str], dict[str, dict]]:
     return hojas, res
 
 
-# Rótulos que cambiaron de nombre sin cambiar de significado: el sexo (V, VARÓN, VARONES, MASCULINO…) y los consejos
-# de ANEP, que la Ley 19.889 (2020) pasó a direcciones generales (CEIP → DGEIP, CES → DGES, CETP → DGETP).
-# «M» depende del cuadro: junto a «F» es masculino (2015–2016), junto a «V» es mujer (2017+). Lo resuelve `normalizar`.
-SEXO = {"v": "hombres", "varon": "hombres", "varones": "hombres", "masculino": "hombres", "hombre": "hombres",
-        "f": "mujeres", "mujer": "mujeres", "femenino": "mujeres"}
-CONSEJOS = {"ceip": "dgeip", "ces": "dges", "cetp": "dgetp"}
-
-
-def normalizar(rutas: list[str]) -> list[str]:
-    """Las rutas de un cuadro con mayúsculas, tildes y espacios igualados, y los sinónimos de SEXO y CONSEJOS."""
-    segs = [[" ".join(inv.plegar(s).replace("e d a d", "edad").split()) for s in r.split("/")] for r in rutas]
-    con_f = any(s == "f" or s.endswith(" f") for r in segs for s in r)
-    sexo = {**SEXO, "m": "hombres" if con_f else "mujeres"}
-    res = []
-    for r in segs:
-        partes = []
-        for s in r:
-            s = re.sub(r"\b(ceip|ces|cetp)\b", lambda m: CONSEJOS[m.group(1)], s)
-            palabras = s.split()
-            if palabras and palabras[-1] in sexo and (len(palabras) == 1 or palabras[0] in ("total", "sexo")):
-                palabras[-1] = sexo[palabras[-1]]
-            partes.append(" ".join(palabras))
-        res.append("/".join(partes))
-    return res
-
-
-PARECIDO = 0.8  # títulos con al menos 80 % de las palabras en el mismo orden: el mismo cuadro con otra redacción
-
-
-def titulo_igual(a: str, b: str) -> bool:
-    """Mismo título (o casi: PARECIDO), sin el año («(Todo el país, 2019)» o «. AÑO 2015.»), la puntuación, los artículos, el nombre del
-    consejo de ANEP (CETP → DGETP…) ni «alumnos» por «estudiantes» (2015–2018)."""
-    def n(x: str) -> str:
-        x = re.sub(r"\((todo el pais)?[^)]*?\d{4}[^)]*\)|\(todo el pais\)|\bano \d{4}\b", " ", inv.plegar(x))
-        x = re.sub(r"\balumnos\b", "estudiantes", x)
-        x = re.sub(r"\b(ceip|ces|cetp)\b", lambda m: CONSEJOS[m.group(1)], x)
-        x = re.sub(r"\b(el|la|los|las|del|de)\b", " ", x)
-        return re.sub(r"[^a-z0-9 ]", " ", x).split()
-    return difflib.SequenceMatcher(None, n(a), n(b)).ratio() >= PARECIDO
-
-
-def referencia(reg: dict) -> int | None:
-    """El primer año de 2020+ con mapeo en el registro (2020, salvo cuadros que empiezan después)."""
-    return next((a for a in sorted(reg.get("mapeo") or {}) if reg["mapeo"][a]), None)
+# F4.9c (#451): las equivalencias (sexo, consejos de ANEP, «alumnos») y la comparación de títulos están en el inventario,
+# que las usa para mapear 2017–2019.
+SEXO, CONSEJOS, PARECIDO = inv.SEXO_PREVIO, inv.CONSEJOS, inv.PARECIDO
+normalizar, titulo_igual, referencia = inv.normalizar, inv.titulo_igual, inv.referencia
 
 
 def cobertura(c: dict | None, reg: dict) -> tuple[int, int]:
