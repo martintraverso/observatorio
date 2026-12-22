@@ -73,13 +73,14 @@ def test_cantidad_de_departamentos_del_interior(con, modo):
 
 def test_ningun_valor_se_calcula_desde_las_relaciones(con):
     """AC-I2: las relaciones no generan valores. Las regiones solo tienen observaciones de fuentes que publican
-    ese nivel: los ingresos de la ECH (F3.4) y el anuario del MEC, que publica «RESTO DEL PAÍS» (F4.4). Ninguna
+    ese nivel: los ingresos de la ECH (F3.4), el anuario del MEC, que publica «RESTO DEL PAÍS» (F4.4), y la pobreza del INE
+    (F6.2, D-PB.1: Interior y sus dos áreas). Ninguna
     otra fuente, ni nada estimado, tiene valores en region."""
     fuentes = {f for (f,) in con.execute("""select distinct c.fuente_id from observaciones o
                                              join territorios t on t.id = o.territorio_id
                                              join capturas c on c.id = o.captura_id where t.nivel = 'region'""").fetchall()}
     publican_region = {f for f, d in cargar_fuentes(RAIZ / "fuentes").items() if "region" in d["niveles_publicados"]}
-    assert publican_region == {"ine_ech_ingresos_series", "mec_anuario_educacion"}
+    assert publican_region == {"ine_ech_ingresos_series", "mec_anuario_educacion", "ine_ech_pobreza"}
     assert fuentes <= publican_region
     assert uno(con, """select count(*) from observaciones o join territorios t on t.id = o.territorio_id
                        where t.nivel = 'region' and o.es_estimado""") == 0
