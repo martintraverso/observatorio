@@ -30,7 +30,8 @@ estructura del parser). Los cuadros de la ola 1 se comparan con el mapeo de 2020
    - Un mapeo por rótulo que no mire el año invierte los sexos. Por eso el script resuelve «M» cuadro por cuadro.
 2. **El año del título.**
    - 2015–2016 dicen «… . AÑO 2015.»; 2017+ dicen «(Todo el país, 2019)».
-   - El parser saca `anio_titulo` del paréntesis, y en 2015–2016 no lo encuentra en 96 de 99 cuadros. La regla D4
+   - El parser saca `anio_titulo` del paréntesis, y no lo encuentra en 96 de 99 cuadros de 2015 ni en 96 de
+     100 de 2016. La regla D4
      (`datos_de_otro_anio`) depende de ese año.
 3. **Los consejos de ANEP.**
    - Hasta 2019 son CEIP, CES y CETP; desde 2020, DGEIP, DGES y DGETP (Ley 19.889).
@@ -45,12 +46,12 @@ estructura del parser). Los cuadros de la ola 1 se comparan con el mapeo de 2020
    II-1.2.2, o un nivel «Educación Inicial/INICIAL» de más en II-1.2.1 de 2017.
 6. Seis códigos están solo en 2015–2019 (II-7.2.9–11 y II-8.1.8–10). Ninguno es de la ola 1.
 
-**Cuánto se parece.** Columnas del mapeo de 2020 de la ola 1 que se encuentran (con las equivalencias de sexo y de
-consejo):
+**Cuánto se parece.** De las 970 columnas del mapeo de 2020 de la ola 1 (solo cuadros que ya están en 2020), las que
+se encuentran cada año con las equivalencias de sexo y de consejo:
 
 | 2015 | 2016 | 2017 | 2018 | 2019 |
 |---:|---:|---:|---:|---:|
-| 54 % | 65 % | 74 % | 76 % | 83 % |
+| 64 % | 75 % | 86 % | 88 % | 97 % |
 
 Detalle por cuadro y año en «Cuadros de la ola 1 frente a 2020». Los cuadros de 2019 que faltan son los 11 que
 empiezan en 2021 o después.
@@ -69,8 +70,8 @@ empiezan en 2021 o después.
     formación en educación.
 - Se usa una tabla de equivalencias por año (sexo, consejos) en el registro.
 - Para esos cuadros, la serie por departamento empieza en 2017 en vez de 2020.
-- 2015–2016 quedan afuera: «M» con otro significado, el año del título con otro formato y menos de dos tercios de
-  las columnas.
+- 2015–2016 quedan afuera: «M» con otro significado, el año del título con otro formato y menos columnas en común
+  (64 % y 75 %, frente a 86–97 % en 2017–2019).
 
 **C. Cargar todo, 2015–2019.**
 - Mapeo por año de cada cuadro: unas 1.100 columnas × 5 años, revisando a mano lo que «cambia».
@@ -351,11 +352,11 @@ Cuadros por año: 2015: 99, 2016: 100, 2017: 99, 2018: 101, 2019: 99. Códigos d
 
 **Resumen de la ola 1** (109 cuadros):
 
-- 2015: 29 coinciden, 15 solo cambian rótulos, 1 agregan columnas, 47 cambian, 6 faltan o no tienen datos, 11 empiezan después de 2020. Columnas del mapeo de 2020 que están: 616 de 1,134 (54 %).
-- 2016: 33 coinciden, 18 solo cambian rótulos, 1 agregan columnas, 41 cambian, 6 faltan o no tienen datos, 10 empiezan después de 2020. Columnas del mapeo de 2020 que están: 732 de 1,134 (65 %).
-- 2017: 50 coinciden, 4 solo cambian rótulos, 1 agregan columnas, 40 cambian, 3 faltan o no tienen datos, 11 empiezan después de 2020. Columnas del mapeo de 2020 que están: 837 de 1,134 (74 %).
-- 2018: 51 coinciden, 4 solo cambian rótulos, 5 agregan columnas, 37 cambian, 1 faltan o no tienen datos, 11 empiezan después de 2020. Columnas del mapeo de 2020 que están: 857 de 1,134 (76 %).
-- 2019: 65 coinciden, 4 solo cambian rótulos, 3 agregan columnas, 26 cambian, 0 faltan o no tienen datos, 11 empiezan después de 2020. Columnas del mapeo de 2020 que están: 943 de 1,134 (83 %).
+- 2015: 29 coinciden, 15 solo cambian rótulos, 1 agregan columnas, 47 cambian, 6 faltan o no tienen datos, 11 empiezan después de 2020. Columnas del mapeo de 2020 que están: 616 de 970 (64 %).
+- 2016: 33 coinciden, 18 solo cambian rótulos, 1 agregan columnas, 41 cambian, 6 faltan o no tienen datos, 10 empiezan después de 2020. Columnas del mapeo de 2020 que están: 731 de 970 (75 %).
+- 2017: 50 coinciden, 4 solo cambian rótulos, 1 agregan columnas, 40 cambian, 3 faltan o no tienen datos, 11 empiezan después de 2020. Columnas del mapeo de 2020 que están: 837 de 970 (86 %).
+- 2018: 51 coinciden, 4 solo cambian rótulos, 5 agregan columnas, 37 cambian, 1 faltan o no tienen datos, 11 empiezan después de 2020. Columnas del mapeo de 2020 que están: 857 de 970 (88 %).
+- 2019: 65 coinciden, 4 solo cambian rótulos, 3 agregan columnas, 26 cambian, 0 faltan o no tienen datos, 11 empiezan después de 2020. Columnas del mapeo de 2020 que están: 943 de 970 (97 %).
 
 ## «Resto del país» en los cuadros por departamento
 

@@ -213,8 +213,8 @@ def escribir(reg: dict, archivos: dict, extraidos: dict, por_anio: dict) -> None
     rc = reg["cuadros"]
     ola1 = sorted((c for c, v in rc.items() if v.get("ola") == 1), key=_orden)
     todos = sorted({*rc, *(c for _, cs in por_anio.values() for c in cs)}, key=_orden)
-    previo = SALIDA.read_text(encoding="utf-8").split(MARCA)[0] if SALIDA.exists() and MARCA in SALIDA.read_text(
-        encoding="utf-8") else "# Anuarios del MEC 2015–2019 frente a los de 2020+ (F4.9a, #426)\n\n"
+    actual = SALIDA.read_text(encoding="utf-8") if SALIDA.exists() else ""
+    previo = actual.split(MARCA)[0] if MARCA in actual else "# Anuarios del MEC 2015–2019 frente a los de 2020+ (F4.9a, #426)\n\n"
     L = [previo.rstrip("\n"), "", MARCA, "",
          f"Generado el {dt.date.today().isoformat()}. "
          "Solo para decidir #176: no hay parser, registro ni fixtures. Los cuadros se leen con la misma función que el "
@@ -271,9 +271,10 @@ def escribir(reg: dict, archivos: dict, extraidos: dict, por_anio: dict) -> None
             clase = r.split(":")[0]
             resumen[a][clase if clase in ("coincide", "rótulos", "agrega", "cambia")
                        else "posterior" if r.startswith("falta (") else "falta"] += 1
-            si, de = cobertura(x, rc[c])
-            cubre[a][0] += si
-            cubre[a][1] += de
+            if 2020 in rc[c].get("anios", []):  # solo los cuadros que ya están en 2020
+                si, de = cobertura(x, rc[c])
+                cubre[a][0] += si
+                cubre[a][1] += de
         ref = referencia(rc[c])
         L.append(f"| {c}{'' if ref == 2020 else f' (frente a {ref})'} | " + " | ".join(fila) + " |")
     L += ["", "**Resumen de la ola 1** (" + str(len(ola1)) + " cuadros):", ""]
