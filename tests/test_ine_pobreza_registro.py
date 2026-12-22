@@ -43,16 +43,19 @@ def test_la_planilla_de_lineas():
 
 
 def test_cada_encabezado_de_region_de_los_fixtures_tiene_territorio():
-    """AC-PB5: los encabezados de 2024 y 2025 difieren; los dos quedan en el registro."""
-    regiones = re.compile(r"pa[ií]s|interior|^loc", re.I)
+    """AC-PB5: los nombres de región de 2024 y 2025 difieren; los dos quedan en el registro. Se miran los encabezados
+    (las dos primeras filas) y la primera celda de cada fila, donde los cuadros con margen ponen la región."""
+    regiones = re.compile(r"pa[ií]s|interior|^loc|^montevideo$", re.I)
     vistos = set()
     for anio in (2024, 2025):
         for filas in recortar.tablas((FIX / f"informe_pobreza_{anio}.html").read_bytes()):
-            vistos |= {c for f in filas[:2] for c in f if regiones.search(c)}
+            celdas = {c for f in filas[:2] for c in f} | {f[0] for f in filas if f}
+            vistos |= {c for c in celdas if regiones.search(c) and not c.startswith("Fuente")}
     # «Interior» solo (grupo de columnas o fila de la serie comparada) e «Interior (no) inquilinos» (líneas) no son
     # una columna de incidencia: los resuelve F6.3.
     vistos -= {"Interior", "Interior inquilinos", "Interior no inquilinos"}
-    assert vistos and vistos <= set(F["columnas"]), vistos - set(F["columnas"])
+    assert {"Total interior", "Loc. 5000 hab. o más", "Loc. menos de 5000 hab. y rural", "Tot país"} <= vistos
+    assert vistos <= set(F["columnas"]), vistos - set(F["columnas"])
     assert set(F["columnas"].values()) == {"pais/UY", "departamento/01", "region/interior", "region/interior-5000",
                                            "region/interior-menores"}
 
@@ -70,6 +73,9 @@ def test_catalogo_de_indicadores():
 
 
 def test_las_decisiones_quedan_en_notas_internas_y_no_en_las_publicas():
-    """AC-V19: lo del mantenedor va en notas_internas."""
+    """AC-V19: lo del mantenedor va en notas_internas; nada de eso en lo que se publica (COLUMNAS de la tabla fuentes)."""
+    from comun.registro import COLUMNAS
+
     assert any("#432" in n for n in F["notas_internas"])
-    assert not any(re.search(r"#\d+|mantenedor", n) for n in F["notas"])
+    publico = [*F["notas"], *(str(F[c]) for c in COLUMNAS if c in F and c != "notas")]
+    assert not any(re.search(r"#\d+|mantenedor|AC-|D-PB", t) for t in publico)

@@ -37,17 +37,23 @@ metodo: >-
   Solo la línea de pobreza de 2017 (LP 2017). Las cifras con la línea de 2006, que el INE publica al lado para
   comparar, nunca se cargan (AC-PB9). Los informes 2016–2023 usan la línea de 2006 y no se capturan.
 
-# Columna del informe → territorio (AC-PB5), con los encabezados que aparecen en los fixtures de 2024 y 2025
-# (tests/fixtures/ine_pobreza/). «Interior» solo, que encabeza grupos de columnas y filas de la serie comparada, lo
-# resuelve el parser de F6.3 por su posición en el cuadro. Un encabezado que no está en esta lista frena el parser.
+# Región del informe → territorio (AC-PB5). Va en los encabezados de columna o, en los cuadros con margen (11–12 de
+# 2024, 9–10 de 2025), en la primera celda de cada fila; 2024 y 2025 usan nombres distintos (fixtures en
+# tests/fixtures/ine_pobreza/). «Interior / Total» es la combinación de dos filas de encabezado de 2025 («Interior»
+# arriba, «Total» abajo), como la nombra AC-PB5. «Interior» solo, que encabeza grupos de columnas y filas de la serie
+# comparada, lo resuelve el parser de F6.3 por su posición en el cuadro. Una región que no está en esta lista frena
+# el parser.
 columnas:
   Total país: pais/UY
   Tot país: pais/UY
   Montevideo: departamento/01
   Interior / Total: region/interior
   Tot interior: region/interior
+  Total interior: region/interior
   Loc 5000 hab o +: region/interior-5000
+  Loc. 5000 hab. o más: region/interior-5000
   Loc menos 5000 hab y rural: region/interior-menores
+  Loc. menos de 5000 hab. y rural: region/interior-menores
 
 # Una entrada por informe anual (AC-PB1). `url`: el archivo enlazado desde `pagina`; sha256 del archivo bajado el
 # 2026-12-21 en F6.1. `anios`: los años que se cargan de ese informe (D-PB.2).
