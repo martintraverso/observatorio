@@ -881,3 +881,20 @@ def test_237_el_total_de_grupos_es_el_mismo_en_los_dos_cuadros(anio):
     total_s, superior = grupos("II-4.4.1", {"educacion_media_superior_publica": "publica", "nocturna": "cuarto_turno",
                                             "educacion_media_superior_privada": "privada"})
     assert len(total_b) == 15 and total_b == total_s == {k: basica[k] + superior[k] for k in basica}
+
+
+def test_ac_e39_los_pares_de_control_serie_coinciden_en_2023_2024(cargado):
+    """F4.9d1 (#458): cada par de `control_serie` que los fixtures traen da lo mismo en el cuadro y en la serie nacional
+    (con los datos publicados se comprobó 2020–2024). Ninguna advertencia AC-E39 en el reporte."""
+    from mec_anuario_controles import PAIS, control_serie
+
+    _, salida = cargado
+    o, _, _ = tablas(salida)
+    manual = yaml.safe_load((RAIZ / "fuentes" / "mec_anuario" / "mapeo_manual.yml").read_text(encoding="utf-8"))
+    pais = o[o.territorio_id == PAIS]
+    hay = set(zip(pais.indicador, pais.periodo.astype(str)))
+    probados = [p for p in manual["control_serie"] for a in ("2023", "2024")
+                if (p["cuadro"], a) in hay and (p["serie"], a) in hay]
+    assert len(probados) >= 4
+    assert control_serie(o, manual) == []
+    assert "AC-E39" not in (salida / "reporte_validacion.md").read_text(encoding="utf-8")
