@@ -101,3 +101,8 @@ Severity: **A** = broken or misleading, **B** = clearly wrong/awkward, **C** = p
 
 - **AC-V31** [auto] Visual regression: Playwright `toHaveScreenshot` baselines for Mapa (level departamento, with and without selection; level municipio; level segmento), Ficha departamento, Ficha segmento, Fuentes and Datos at the four viewports. Baselines are updated only in PRs labelled `visual`, with before/after images attached.
 - **AC-V32** [auto] Existing criteria AC-G4 (no horizontal scroll), AC-G5 (axe), AC-G6 (Lighthouse ≥ 80) and AC-M1…M6 still pass.
+
+### Brand (#455)
+
+- **AC-V67** [auto] The header shows the observatory's mark, option B «Mosaico» of `docs/logo/Logo Observatorio Uruguay.html` (maintainer's choice, #455), in its header application: the 8 colour tiles with a white stroke, 31 × 34 px, `aria-hidden`, next to the site name, which stays available to screen readers on mobile (AC-V14). Its colours are the tokens `--primario`, `--azul-3`, `--azul-4`, `--acento` and `--tarjeta`.
+- **AC-V68** [auto] The favicon is the mark's icon application (rounded `#1f4e8c` square with the light mosaic). No file served by the app is the Svelte template logo.

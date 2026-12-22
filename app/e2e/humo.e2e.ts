@@ -148,3 +148,19 @@ test('AC-G6: las páginas de listado pesan poco (no incrustan el índice ni el m
 		expect(cuerpo.length, `/${ruta}`).toBeLessThan(150_000);
 	}
 });
+
+// #455 (AC-V67, AC-V68): la marca del observatorio, opción B «Mosaico» de docs/logo/, en el encabezado y en el favicon
+test('el encabezado y el favicon usan la marca del observatorio, no la de Svelte', async ({ page, request }) => {
+	await page.goto('');
+	const simbolo = page.locator('header a.marca svg.simbolo');
+	await expect(simbolo).toHaveAttribute('aria-hidden', 'true');
+	await expect(simbolo.locator('path')).toHaveCount(8); // las 8 teselas del mosaico
+	await expect(page.locator('header a.marca .nombre')).toHaveText('Observatorio Uruguay');
+	const href = await page.locator('link[rel="icon"]').getAttribute('href');
+	// Vite incrusta los SVG chicos como data: URI; si no, es un archivo servido
+	const favicon = href!.startsWith('data:')
+		? decodeURIComponent(href!.slice(href!.indexOf(',') + 1))
+		: await (await request.get(new URL(href!, page.url()).toString())).text();
+	expect(favicon).toContain('<title>Observatorio Uruguay</title>');
+	expect(favicon).not.toMatch(/svelte|#ff3e00/i);
+});

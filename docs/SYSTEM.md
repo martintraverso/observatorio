@@ -134,7 +134,7 @@ Design canvas: https://claude.ai/artifact/Ptk7RiGZ5N6KerdktAGkaz (may not be acc
  
 Visual system: Inter (body) + Space Grotesk (headings); ground `#F6F7F5`, cards `#FFFFFF` with `#DDE1E5` borders, radius 10–16 px; sequential blue ramp `#EAF1F8 #C3D7EC #8DB4DB #4F86C0 #1F5A96`; selection accent orange `#E07A1F`; primary button `#1F4E8C`. Touch targets ≥ 44 px. Text contrast ≥ 4.5:1.
  
-Global header: logo + "Observatorio Uruguay", nav (Mapa · Fichas · Datos · Fuentes), search box "Buscar departamento, localidad o código INE" (shorter placeholder "Buscar territorio o código" when the long one does not fit). On mobile (≤ 640 px) the header has two rows: logo (name for screen readers only) + nav; search.
+Global header: logo (the «Mosaico» mark, option B of `docs/logo/Logo Observatorio Uruguay.html`, header application; the favicon is its icon application — #455, AC-V67/V68) + "Observatorio Uruguay", nav (Mapa · Fichas · Datos · Fuentes), search box "Buscar departamento, localidad o código INE" (shorter placeholder "Buscar territorio o código" when the long one does not fit). On mobile (≤ 640 px) the header has two rows: logo (name for screen readers only) + nav; search.
 
 Global footer: every active source (from `fuentes.json`) with a link to its page; it sits at the bottom on short pages.
 
