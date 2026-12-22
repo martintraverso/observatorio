@@ -24,7 +24,7 @@ Territories: `pais/UY`, `departamento/01` (Montevideo), the `region` level (`int
 - **AC-PB9** [auto] Only LP 2017 figures are loaded.
   - The comparison tables with LP 2006 are ignored, except Cuadros 7 and 8 of the 2024 report (D-PB.2).
   - From those two, only the LP 2017 column is loaded, for 2015–2023: país, Montevideo and Interior, without margin. Their capture is the 2024 report.
-  - The 2024 value in force is the 2025 report's, with its margin.
+  - Where the 2025 report republishes 2024 (Cuadro 1, país), that value and its margin are the ones in force. The other 2024 values come from the 2024 report.
 - **AC-PB10** [auto] Golden test on the 2025 fixture:
   - persons under the LP: país 16,6 (± 0,7), Montevideo 18,7 (± 1,3), Interior 15,3 (± 0,9);
   - households under the LP: país 13,2 (± 0,5);

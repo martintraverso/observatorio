@@ -6,20 +6,20 @@ Read `docs/SYSTEM.md` (data rules §4, rule 7) and `docs/ACCEPTANCE_CRITERIA_pob
 
 **Maintainer's decisions (2026-12-19):**
 - **D-PB.1 Region published, department computed.** By region (país, Montevideo, Interior, localities of 5,000 or more, small localities and rural areas) the observatory loads what INE publishes, with its margin of error. By department it computes poverty from the ECH microdata (rule 7, like F3.9 income), with its margin and the label «calculado por el observatorio». INE's department map is only a check. The municipalities of Montevideo are not computed (the sample is too small).
-- **D-PB.2 Series start decided after a spike.** F6.1 inventories the annual reports 2016–2025 (LP 2017 method). The maintainer then picks the first year.
+- **D-PB.2 Series start decided after a spike.** F6.1 inventories the annual reports 2016–2025 (LP 2017 method). The maintainer then picks the first year. (The spike found LP 2017 only from the 2024 report.)
   - *Decided 2026-12-21 (#431), after the spike (`docs/investigacion/ine_pobreza.md`):* the series starts in **2015**.
   - 2015–2023 come from the comparison series of the 2024 report, Cuadros 7 and 8:
     - only the LP 2017 column;
     - LI and LP, persons and households, país, Montevideo and Interior;
     - no margin and no breakdowns.
     - Their capture is the 2024 report: years loaded from another year's report, like the D4 exception of education.
-  - 2024–2025 come from the full reports. For 2024 the value in force is the 2025 report's, with its margin.
-  - The reports 2016–2023 (LP 2006 method) are not captured.
+  - 2024–2025 come from the full reports. Where the 2025 report republishes 2024 (its Cuadro 1, país), that value and its margin are the ones in force. Montevideo, the Interior and the breakdowns of 2024 come from the 2024 report.
+  - The reports 2016–2023 (LP 2006 method) are not captured: the registry has only the 2024 and 2025 reports.
 - **D-PB.3 Content.** Incidence of poverty and extreme poverty (indigencia), for persons and households. Also the country-only breakdowns of the report (age group, ethnic-racial ancestry, sex of the household head, the last one also by region) in the país ficha and downloads, and the per-capita poverty and extreme-poverty lines in pesos (Montevideo, Interior) in the region fichas.
 - **D-PB.4 Poverty lines (decided 2026-12-21, #431).**
   - The region fichas show both tenures, renters and non-renters, as INE publishes them.
   - The lines are stored by the month of the XLS, which is INE's series.
-  - The report's Cuadro 8 is only a check. Its month *m* is the XLS month *m − 1*, and a tolerance is needed: in Cuadro 10 of 2024 one column differs by about 9 pesos.
+  - The report's table of monthly lines (Cuadro 8 in 2025, Cuadro 10 in 2024) is only a check. Its month *m* is the XLS month *m − 1*. A tolerance is needed: in 2024 the CBNA of renters in the Interior differs by about 9 pesos.
 
 **What INE publishes (research of 2026-12-19, files read directly):**
 - *Estimación de la pobreza por el método del ingreso. Año 2025* (published 2026-04-20), an HTML report: https://www5.ine.gub.uy/documents/Demograf%C3%ADayEESS/HTML/ECH/Pobreza/2025/Informe%20pobreza%20Anual-2025.html. It is linked from https://www.gub.uy/instituto-nacional-estadistica/comunicacion/publicaciones/estimacion-pobreza-metodo-del-ingreso-ano-2025. Its tables are HTML (`<table>`):
@@ -47,7 +47,7 @@ INE's official poverty incidence by region, yearly, and the observatory's depart
 
 **Order:** F6.1 first. F6.2–F6.4 (published data) after F6.1 and the maintainer's choice of first year. F6.5 (department) needs a year of microdata, captured by hand (AC-I31). F6.7 (app) after F6.3 and F6.5. F6.8 activates the source.
 
-### F6.1 — Explore reports, lines and microdata (spike, time-boxed)
+### F6.1 — Explore reports and lines (spike, time-boxed; the microdata step moved to F6.5)
 1. List INE's annual poverty reports 2016–2025: URL (taken from the INE pages, never built), format (HTML or PDF), publication date and sha256. For each: which tables, which regions, whether it has margins, and the method (LP 2017; with or without the 2006 comparison).
 2. Check that the tables keep the same layout and meaning across years, and list every change.
 3. Read `CBA_LP_LI M2017.xls`: sheets, rows, units, last month.
