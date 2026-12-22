@@ -326,7 +326,7 @@ def cargar(crudo: Path, salida: Path, fuentes: dict, forzar: bool = False, fuent
         raise ErrorCarga(f"No hay capturas en {crudo / CARPETA / 'capturas.json'}")
     for c in capturadas:
         verificar(crudo, c)
-    # F4.9b (#450): un año capturado cuyo mapeo todavía no está en el registro (2017–2019 hasta F4.9c) no se carga:
+    # F4.9b (#450): un año capturado cuyo mapeo todavía no está en el registro (2017–2019 hasta F4.9d1, #458) no se carga:
     # ni sus valores ni su captura llegan a la salida; el reporte lo nombra.
     mapeados = anios_con_mapeo(fuente)
     registro = [c for c in capturadas if int(c["codigo"]) in mapeados]

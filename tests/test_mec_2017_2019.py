@@ -201,14 +201,31 @@ def test_ac_e39_los_pares_son_indicadores_del_registro_y_de_la_serie():
         assert par["cuadro"] in ids or par["cuadro"].split("__")[0] in ids, par
 
 
-def test_ac_e24_un_cuadro_solo_de_2017_2019_no_es_faltante():
-    import mec_anuario as mec
+def test_ac_e24_un_cuadro_solo_de_2017_2019_no_es_faltante(monkeypatch):
     from mec_anuario_cargar import faltantes
 
     fuente = {"cuadros": {}, "cuadros_solo_2017_2019": {"II-8.1.8": {"sin_cargar": {2017: "solo 2017–2018"}}}}
-    original = mec.nombres_de_hojas
-    try:
-        mec.nombres_de_hojas = lambda xlsx: ["II-8.1.8", "II-8.1.9"]
-        assert faltantes(fuente, {2017: b""}) == ["II-8.1.9 2017: está en el anuario y no en el registro"]
-    finally:
-        mec.nombres_de_hojas = original
+    monkeypatch.setattr(mec, "nombres_de_hojas", lambda xlsx: ["II-8.1.8", "II-8.1.9"])
+    assert faltantes(fuente, {2017: b""}) == ["II-8.1.9 2017: está en el anuario y no en el registro"]
+
+
+def test_ac_e38_los_conteos_con_ruido_de_punto_flotante_son_enteros():
+    assert mec.numero(1993.0000000000002) == 1993 and isinstance(mec.numero(1993.0000000000002), int)
+    assert mec.numero(75.99999999999999) == 76 and isinstance(mec.numero(75.99999999999999), int)
+    for v in (12.3, 0.5000000000001, 36.214):
+        assert mec.numero(v) == v and isinstance(mec.numero(v), float)
+    assert mec.numero(float("inf")) == float("inf")
+
+
+@pytest.mark.parametrize("anio,cod", [(a, c) for a, x in XLSX.items() for c in codigos(x)
+                                      if (REG["cuadros"][c].get("mapeo") or {}).get(a)][:3])
+def test_ac_e38_un_cuadro_anio_en_cuadros_sin_cargar_no_se_mapea_y_lleva_su_motivo(anio, cod):
+    """La decisión del mantenedor en #458 (1a): un cuadro-año que no pasa los controles no se mapea, aunque el
+    generador lo mapearía; los demás cuadros de ese año no cambian."""
+    def leer(x):
+        return inv.cuadro(XLSX[anio], next(h for h in nombres_de_hojas(XLSX[anio]) if h.strip() == x))
+    motivo = "no pasa AC-E17 en ese año: se revisa a mano (mantenedor, #458)"
+    manual = {**MANUAL, "cuadros_sin_cargar": {**MANUAL["cuadros_sin_cargar"], cod: {anio: motivo}}}
+    assert inv.mapear_previo(cod, leer(cod), REG["cuadros"][cod], anio, manual) == (None, motivo)
+    otro = next(x for x in codigos(XLSX[anio]) if x != cod and (REG["cuadros"][x].get("mapeo") or {}).get(anio))
+    assert inv.mapear_previo(otro, leer(otro), REG["cuadros"][otro], anio, manual)[0] == REG["cuadros"][otro]["mapeo"][anio]

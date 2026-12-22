@@ -1159,7 +1159,7 @@ cuadros_sin_cargar:
     2018: "no pasa AC-E17 (país 1408, departamentos 1391) y AC-E19 (Florida: total 42, V + M = 59) en ese año: se revisa a mano (mantenedor, #458)"
     2019: "no pasa AC-E17 (país 1277, departamentos 1252) y AC-E19 (Florida: total 34, V + M = 59) en ese año: se revisa a mano (mantenedor, #458)"
   II-4.2.3:
-    2019: "una fila sin rótulo de edad (5.212 estudiantes, lo que falta para el TOTAL) no tiene categoría y no pasa AC-V61 en el mapa: se revisa a mano (mantenedor, #458)"
+    2019: "una fila sin rótulo de edad (5.212 estudiantes, lo que falta para el TOTAL) no tiene categoría y no pasa AC-V61 en el mapa: se revisa a mano (criterio de la respuesta 1 del mantenedor en #458, a confirmar)"
   II-4.1.1:
     2017: "no pasa AC-E17 (país 617, departamentos 612) en ese año: se revisa a mano (mantenedor, #458)"
   II-5.2.1:
@@ -1191,7 +1191,8 @@ categorias_segundas:
     2024: ["Otros cursos no reconocidos por el mec"]  # 2020–2023 publican solo «…por el MEC», que sigue su serie
 
 # control_serie (#458, AC-E39, mantenedor): indicador de un cuadro (país) → fila de la serie nacional «MATRÍCULA DEL
-# SISTEMA» con la misma matrícula. Cada par coincide en 2020–2024 (test); en otro año, una diferencia es advertencia.
+# SISTEMA» con la misma matrícula. Cada par coincide en 2020–2024 con los datos publicados (#458) y en 2023–2024 con los
+# fixtures (test); en cualquier año, una diferencia es advertencia en el reporte.
 control_serie:  # no van los SOLAPES de AC-E7 (II-2.2.1): no coinciden con la serie en 2020–2022
   - {cuadro: edu_ii_1_2_5_total__total, serie: edu_serie_total_edu_en_la_primera_infancia_e_inicial}
   - {cuadro: edu_ii_2_2_8_grado_total_privada__total, serie: edu_serie_total_educacion_primaria_primaria_comun_comun_privada}

@@ -165,7 +165,7 @@ def test_novedades_no_avisa_por_los_anios_en_rar(tmp_path):
 
 
 
-# Un año capturado sin mapeo no se carga (hasta F4.9c, #451)
+# Un año capturado sin mapeo no se carga (desde F4.9d1, #458, con un registro sin ese año)
 def test_un_anio_capturado_sin_mapeo_no_se_carga(salida, tmp_path, monkeypatch):
     # desde F4.9d1 (#458) 2017 tiene mapeo: el caso se arma con un registro que no lo tiene
     monkeypatch.setattr(mec_anuario_cargar, "anios_con_mapeo", lambda fuente: {2023, 2024})
@@ -196,6 +196,7 @@ def fuentes_con_2017_recortado(destino: Path) -> Path:
 
 
 def test_ac_e38_2017_se_carga_desde_el_rar_con_su_captura_id(salida, tmp_path):
+    salida_fixture = salida
     """F4.9d1 (#458, AC-E38): los cuadros mapeados de 2017 se cargan del .xlsm dentro del .rar; cada valor lleva el
     captura_id del .rar (sha256 del archivo publicado), y 2023–2024 no cambian."""
     crudo, salida = preparar(salida, tmp_path)
@@ -214,3 +215,11 @@ def test_ac_e38_2017_se_carga_desde_el_rar_con_su_captura_id(salida, tmp_path):
     assert not de_2017.indicador.str.startswith("edu_ii_2_2_8_").any()
     reporte = (salida / "reporte_validacion.md").read_text(encoding="utf-8")
     assert "Capturados sin mapeo" not in reporte
+    # 2023–2024 dan lo mismo que una carga sin el .rar de 2017
+    crudo_b, salida_b = preparar(salida_fixture, tmp_path / "sin_2017")
+    capturar_anuarios(crudo_b, FUENTE, sitio({URL[2023]: fix(2023), URL[2024]: fix(2024)}), hoy="2026-12-22")
+    correr(crudo_b, salida_b, "--fuentes", str(fuentes))
+    o_b, _, _ = tablas(salida_b)
+    clave = ["indicador", "territorio_id", "periodo", "valor", "captura_id"]
+    recientes = o[o.periodo.isin(["2023", "2024"])][clave].sort_values(clave).reset_index(drop=True)
+    assert recientes.equals(o_b[o_b.periodo.isin(["2023", "2024"])][clave].sort_values(clave).reset_index(drop=True))

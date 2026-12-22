@@ -19,6 +19,7 @@ quedan en el resultado, ligadas al código del cuadro, y nunca se leen como dato
 
 from __future__ import annotations
 
+import math
 import re
 import unicodedata
 from dataclasses import dataclass, field
@@ -59,13 +60,13 @@ def letra(columna: int) -> str:
 
 def numero(v):
     """Valor numérico de una celda; los números guardados como texto («7466», II-2.3.2) también cuentan. Un float
-    entero (así guarda el xlsx los conteos), o a menos de 1e-9 de serlo, queda como int."""
+    entero (así guarda el xlsx los conteos), o a menos de 1e-6 de serlo, queda como int."""
     if isinstance(v, bool):
         return None
     if isinstance(v, float):
         # F4.9d1 (#458): los .xlsm de 2017–2019 guardan conteos calculados con ruido de punto flotante
-        # (1993.0000000000002): a menos de 1e-9 (relativo) de un entero, es ese entero
-        if v.is_integer() or abs(v - round(v)) <= 1e-9 * max(1.0, abs(v)):
+        # (1993.0000000000002): a menos de 1e-6 de un entero, es ese entero
+        if v.is_integer() or (math.isfinite(v) and abs(v - round(v)) <= 1e-6):
             return int(round(v))
         return v
     if isinstance(v, int):
