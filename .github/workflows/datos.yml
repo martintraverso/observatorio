@@ -54,6 +54,10 @@ jobs:
 
       - uses: ./.github/actions/tippecanoe
 
+      # F4.9b (#450): bsdtar abre los anuarios 2017–2019 del MEC (.rar) al capturarlos y al cargarlos (aprobado en #176)
+      - name: bsdtar (libarchive-tools)
+        run: sudo apt-get update -q && sudo apt-get install -y -q libarchive-tools && bsdtar --version
+
       - name: Bajar la publicación anterior (historial y salidas)
         run: python scripts/publicar.py bajar --salida datos/salida
 

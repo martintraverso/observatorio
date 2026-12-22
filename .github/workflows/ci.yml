@@ -53,6 +53,11 @@ jobs:
       - uses: ./.github/actions/tippecanoe
         if: steps.decidir.outputs.pytest == 'true'
 
+      # F4.9b (#450): bsdtar abre los anuarios 2017–2019 del MEC (.rar); lo aprobó el mantenedor en #176
+      - name: bsdtar (libarchive-tools)
+        if: steps.decidir.outputs.pytest == 'true'
+        run: sudo apt-get update -q && sudo apt-get install -y -q libarchive-tools && bsdtar --version
+
       - name: Lint (ruff)
         run: ruff check --output-format=github .
 

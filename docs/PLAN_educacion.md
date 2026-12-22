@@ -246,7 +246,7 @@ Done when every table code of every year is either mapped in the registry or lis
 - Do not implement without approval.
 
 *Decided 2026-12-22 (#176), after the spike #426 (`docs/investigacion/mec_anuario_2015_2019.md`):* load only the 2017–2019 tables that match 2020 or only change labels; extract with `bsdtar` (`libarchive-tools` in `datos.yml`, approved). 2015–2016 are not captured. Split into:
-- **F4.9b (#450):** capture and extraction (AC-E34, AC-E35). The registry lists 2017–2019 with `formato: rar` (`scripts/inventario_mec.py`, `ANIOS_RAR`); the capture keeps the `.rar` and checks that it holds one `.xlsm`; the load reads the `.xlsm` and skips a captured year without mapping. `mec_anuario_novedades.py` reads the `.rar` link of those years' pages. Until F4.9d installs `bsdtar` in `datos.yml`, a weekly run whose machine lacks it reports those three years as capture errors, and nothing else changes.
+- **F4.9b (#450):** capture and extraction (AC-E34, AC-E35). The registry lists 2017–2019 with `formato: rar` (`scripts/inventario_mec.py`, `ANIOS_RAR`); the capture keeps the `.rar` and checks that it holds one `.xlsm`; the load reads the `.xlsm` and skips a captured year without mapping. `mec_anuario_novedades.py` reads the `.rar` link of those years' pages. The GitHub runner has no `bsdtar`, so this story also installs `libarchive-tools` in `ci.yml` (tests) and `datos.yml` (capture and load): its PR waits for the maintainer.
 - **F4.9c (#451):** the mapping of the matching tables, with the year equivalences (AC-E36, AC-E37).
-- **F4.9d (#452):** load, checks, app and `libarchive-tools` in `datos.yml` (AC-E38–AC-E40).
+- **F4.9d (#452):** load, checks and app (AC-E38–AC-E40).
  
