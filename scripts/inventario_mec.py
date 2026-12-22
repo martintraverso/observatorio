@@ -17,6 +17,11 @@ cuyo significado cambia entre años sin cambiar su ruta (II-2.2.1: en 2024 el se
 un sufijo propio en ese año (`_solo_publica`), para que nunca se mezclen (AC-E13), y `omitir`: repite la columna de
 pública, que ya se carga.
 
+F4.9c (#451): 2017–2019 (`.rar`, decisión del mantenedor en #176, opción a) se comparan con el mapeo del primer año
+de 2020+ de cada cuadro. Un cuadro que coincide o solo cambia rótulos (`EQUIVALENCIAS`: sexo, consejos de ANEP,
+«alumnos») se mapea columna por columna a los mismos ids (D6) en `mapeo_2017_2019`; el resto queda en
+`sin_cargar_2017_2019` con su motivo. La carga todavía no los lee (F4.9d, #452).
+
 Uso: python scripts/inventario_mec.py [--dir datos/crudo/mec_anuario]
 """
 
@@ -25,6 +30,7 @@ from __future__ import annotations
 import argparse
 import collections
 import datetime as dt
+import difflib
 import hashlib
 import html
 import re
@@ -58,6 +64,55 @@ CODIGO_HOJA = re.compile(r"^\s*II-\d+\.\d+\.\d+\s*$")
 
 
 numero, plegar, slug = mec.numero, mec.plegar, mec.slug
+
+# F4.9c (#451): rótulos que cambiaron de nombre sin cambiar de significado entre 2017–2019 y 2020+ (los del spike F4.9a).
+# El sexo: V, VARÓN, VARONES, MASCULINO… «M» depende del cuadro, igual que en 2020+: junto a «F» es masculino
+# (II-6.3.2 hasta 2022), junto a «V» es mujer. Los consejos de ANEP pasaron a direcciones generales por la Ley 19.889.
+SEXO_PREVIO = {"v": "hombres", "varon": "hombres", "varones": "hombres", "masculino": "hombres", "hombre": "hombres",
+               "f": "mujeres", "mujer": "mujeres", "mujeres": "mujeres", "femenino": "mujeres"}
+CONSEJOS = {"ceip": "dgeip", "ces": "dges", "cetp": "dgetp"}
+PALABRAS = {"alumnos": "estudiantes"}
+PARECIDO = 0.8  # títulos con al menos 80 % de las palabras en el mismo orden: el mismo cuadro con otra redacción
+EQUIVALENCIAS = {
+    "sexo": {**SEXO_PREVIO, "m": "mujeres junto a «V»; hombres junto a «F»"},
+    "consejos": CONSEJOS,
+    "palabras": PALABRAS,
+    "titulo": f"sin el año, la puntuación ni los artículos; al menos {PARECIDO:.0%} de las palabras en el mismo orden",
+}
+
+
+def normalizar(rutas: list[str]) -> list[str]:
+    """Las rutas de un cuadro con mayúsculas, tildes y espacios igualados, y los sinónimos de EQUIVALENCIAS."""
+    segs = [[" ".join(plegar(s).replace("e d a d", "edad").split()) for s in r.split("/")] for r in rutas]
+    con_f = any(s == "f" or s.endswith(" f") for r in segs for s in r)
+    sexo = {**SEXO_PREVIO, "m": "hombres" if con_f else "mujeres"}
+    res = []
+    for r in segs:
+        partes = []
+        for s in r:
+            s = re.sub(r"\b(ceip|ces|cetp)\b", lambda m: CONSEJOS[m.group(1)], s)
+            palabras = [PALABRAS.get(p, p) for p in s.split()]
+            if palabras and palabras[-1] in sexo and (len(palabras) == 1 or palabras[0] in ("total", "sexo")):
+                palabras[-1] = sexo[palabras[-1]]
+            partes.append(" ".join(palabras))
+        res.append("/".join(partes))
+    return res
+
+
+def titulo_igual(a: str, b: str) -> bool:
+    """Mismo título (o casi: PARECIDO), sin el año, la puntuación, los artículos, el consejo de ANEP ni «alumnos»."""
+    def n(x: str) -> list[str]:
+        x = re.sub(r"\((todo el pais)?[^)]*?\d{4}[^)]*\)|\(todo el pais\)|\bano \d{4}\b", " ", plegar(x))
+        x = re.sub(r"\balumnos\b", "estudiantes", x)
+        x = re.sub(r"\b(ceip|ces|cetp)\b", lambda m: CONSEJOS[m.group(1)], x)
+        x = re.sub(r"\b(el|la|los|las|del|de)\b", " ", x)
+        return re.sub(r"[^a-z0-9 ]", " ", x).split()
+    return difflib.SequenceMatcher(None, n(a), n(b)).ratio() >= PARECIDO
+
+
+def referencia(e: dict) -> int | None:
+    """El primer año de 2020+ con mapeo en el registro (2020, salvo cuadros que empiezan después)."""
+    return next((a for a in sorted(e.get("mapeo") or {}) if e["mapeo"][a]), None)
 
 
 def ola(codigo: str) -> int:
@@ -200,6 +255,87 @@ def extraer(d: Path) -> dict:
         res[a] = {"hojas": hojas, "cuadros": {c["codigo"]: c for c in cuadros}}
         print(a, len(cuadros), "cuadros", file=sys.stderr)
     return res
+
+
+def extraer_previos(d: Path) -> dict:
+    """F4.9c (#451): los cuadros de 2017–2019, leídos del .xlsm de cada .rar con la misma función que 2020+."""
+    res = {}
+    for a in ANIOS_RAR:
+        xlsx = extraer_xlsm((d / f"{a}.rar").read_bytes(), a)
+        hojas = nombres_de_hojas(xlsx)
+        cuadros = [x for h in hojas if CODIGO_HOJA.match(h) and (x := cuadro(xlsx, h))]
+        res[a] = {"hojas": hojas, "cuadros": {c["codigo"]: c for c in cuadros}}
+        print(a, len(cuadros), "cuadros", file=sys.stderr)
+    return res
+
+
+def _cierra(c: dict, ref: list[dict], x: dict) -> str | None:
+    """La comprobación con sumas de una columna de 2020 («B = C + D»), sobre los valores de este año: la prueba si
+    cierra, None si no. Las columnas se ubican por posición (mismas rutas en el mismo orden)."""
+    pos = {y["col"]: i for i, y in enumerate(ref)}
+    m = re.fullmatch(r"([A-Z]+) = ([A-Z]+(?: \+ [A-Z]+)*)", x["comprobado"].split(";")[0])
+    if not m or m.group(1) not in pos or any(y not in pos for y in m.group(2).split(" + ")):
+        return None
+    t, cols = pos[m.group(1)], [pos[y] for y in m.group(2).split(" + ")]
+    if not _igual(c["valores"][t], _suma(c["valores"], cols)):
+        return None
+    return f"{c['columnas'][t]} = " + " + ".join(c["columnas"][j] for j in cols)
+
+
+def mapear_previo(cod: str, c: dict, e: dict, a: int, manual: dict) -> tuple[list[dict] | None, str | None]:
+    """F4.9c (#451): el mapeo de un cuadro de 2017–2019 a los ids del primer año de 2020+ (`referencia`), o el motivo
+    por el que no se mapea. Solo se mapea lo que coincide o cambia rótulos (EQUIVALENCIAS); nada se adivina."""
+    if c.get("sin_datos"):
+        return None, "sin datos numéricos"
+    if not titulo_igual(c["titulo"], e["titulo"]):
+        return None, f"otro cuadro con el mismo código: «{c['titulo'][:120]}»"
+    ref = referencia(e)
+    if e.get("ola") != 1 or ref is None:
+        return None, "desde 2020 se carga aparte: 2017–2019 no entran en F4.9c" if e.get("se_carga_aparte") else \
+            "sin mapeo desde 2020 con que compararlo"
+    if c.get("anio_titulo") and c["anio_titulo"] != a:
+        return None, f"el título dice {c['anio_titulo']} (AC-E10: debe ser el año del archivo)"
+    if any(int(x) != a for n in c.get("pie", []) for x in re.findall(r"año (\d{4})", n)):
+        return None, "el pie dice que hay datos de otro año (D4): no se mapea sin revisarlo a mano"
+    if c["tipo"] != e["tipos"][ref]:
+        return None, f"cambia respecto de {ref}: tipo {c['tipo']} ({ref}: {e['tipos'][ref]})"
+    m_ref = e["mapeo"][ref]
+    rutas_ref = [x["ruta"] for x in m_ref]
+    if normalizar(c["rutas"]) != normalizar(rutas_ref):
+        n_ref, n_este = normalizar(rutas_ref), normalizar(c["rutas"])
+        faltan = [r for r, n in zip(rutas_ref, n_ref) if n not in n_este]
+        sobran = [r for r, n in zip(c["rutas"], n_este) if n not in n_ref]
+        detalle = "; ".join(([f"{len(faltan)} columnas de {ref} no están (p. ej. «{faltan[0]}»)"] if faltan else []) +
+                            ([f"{len(sobran)} columnas nuevas (p. ej. «{sobran[0]}»)"] if sobran else [])) or \
+            "las mismas columnas en otro orden"
+        return None, f"cambia respecto de {ref}: {detalle}"
+    hechas = {}
+    if cod in manual.get("repetidas", {}):  # D5: las repetidas tienen que cerrar con sumas también este año
+        hechas, fallas = resolver_repetidas(c, manual["repetidas"][cod])
+        if fallas:
+            return None, f"cambia respecto de {ref}: las columnas repetidas no cierran ({fallas[0]})"
+    m = []
+    for i, x in enumerate(m_ref):
+        y = {"col": c["columnas"][i], "ruta": c["rutas"][i], "id": x["id"]}
+        if c["rutas"][i] != x["ruta"]:
+            y["ruta_2020"] = x["ruta"]  # el rótulo equivalente (EQUIVALENCIAS), explícito
+        if x.get("repetida"):
+            y["repetida"] = True
+        if "concepto" in x:
+            y["concepto"] = x["concepto"]
+            if str(x["comprobado"]).startswith("renombre a mano"):
+                y["comprobado"] = f"como en {ref}: " + x["comprobado"]
+            else:
+                prueba = hechas[i][1] if i in hechas and hechas[i][0] is not None else _cierra(c, m_ref, x)
+                if prueba is None:
+                    return None, f"cambia respecto de {ref}: {y['col']} «{y['ruta']}» no cierra como en {ref} ({x['comprobado']})"
+                y["comprobado"] = prueba
+        if (x.get("omitir") or "").startswith(("columna vacía", "fuera del cuadro")):
+            if any(v not in (None, 0) for v in c["valores"][i]):
+                return None, f"cambia respecto de {ref}: {y['col']} «{y['ruta']}» tiene datos y en {ref} no"
+            y["omitir"] = x["omitir"]
+        m.append(y)
+    return m, None
 
 
 def id_indicador(codigo: str, ruta: str, sufijo: str = "") -> str:
@@ -541,7 +677,8 @@ def main(argv=None) -> int:
             archivos[a]["formato"] = "rar"
             extraer_xlsm(datos, a)  # un solo .xlsm adentro, o el inventario no sigue
     ex = extraer(args.dir)
-    cuadros = escribir_registro(ex, archivos)
+    previos = extraer_previos(args.dir)
+    cuadros = escribir_registro(ex, archivos, previos)
     escribir_inventario(ex, archivos, cuadros)
     return 0
 
@@ -645,6 +782,17 @@ def escribir_inventario(ex: dict, archivos: dict, cuadros: dict) -> None:
         L.append(f"- **{cod}:** {len(eq)} equivalencias, {sum(mot.values())} con motivo")
         L += [f"  - {x}" for x in eq]
         L += [f"  - {n} × {k}" for k, n in mot.most_common()]
+    L += ["", "## 2017–2019 frente a 2020+ (F4.9c, #451)", "",
+          "Cuadros de los .rar de 2017–2019 comparados con el mapeo del primer año de 2020+ (`mapeo_2017_2019`,",
+          "`sin_cargar_2017_2019` y `cuadros_solo_2017_2019` del registro). «✓» = mapeado a los mismos ids; si no, el motivo.",
+          "Todavía no se cargan (F4.9d, #452).", "", "| Código | " + " | ".join(map(str, ANIOS_RAR)) + " |", "|---|" + "---|" * len(ANIOS_RAR)]
+    for cod in codigos:
+        e = cuadros.get(cod, {})
+        if not e.get("mapeo_2017_2019") and not e.get("sin_cargar_2017_2019"):
+            continue
+        celdas = ["✓" if a in (e.get("mapeo_2017_2019") or {}) else (e.get("sin_cargar_2017_2019") or {}).get(a, "·")[:110]
+                  for a in ANIOS_RAR]
+        L.append(f"| {cod} | " + " | ".join(x.replace("|", "/") for x in celdas) + " |")
     L += ["", "## Encabezados completados (revisar)", "",
           "Celdas vacías de encabezado que heredaron un grupo combinado vecino, de la derecha si su rótulo es un total o",
           "de la izquierda si no (ver `completar_grupos`). Heurística: hay casos mal resueltos (PR #177), revisar.", ""]
@@ -674,7 +822,7 @@ def escribir_inventario(ex: dict, archivos: dict, cuadros: dict) -> None:
     (RAIZ / "docs" / "investigacion" / "mec_anuario_inventario.md").write_text("\n".join(L) + "\n", encoding="utf-8")
 
 
-def escribir_registro(ex: dict, archivos: dict) -> None:
+def escribir_registro(ex: dict, archivos: dict, previos: dict | None = None) -> None:
     manual = yaml.safe_load(MANUAL.read_text(encoding="utf-8")) if MANUAL.exists() else {}
     codigos = sorted({c for a in ex for c in ex[a]["cuadros"]}, key=lambda c: tuple(int(x) for x in c[3:].split(".")))
     # #173 (mantenedor): tipo y unidad decididos a mano donde la clasificación automática se equivoca (también en el
@@ -797,6 +945,21 @@ def escribir_registro(ex: dict, archivos: dict) -> None:
                 e["mapeo"][a] = m
         cuadros[cod] = e
     conceptos_2024(cuadros, manual)
+    solo_previos = {}
+    for a, p in sorted((previos or {}).items()):  # F4.9c (#451): después de D6, con los ids finales de 2020+
+        for cod in sorted(p["cuadros"], key=lambda c: tuple(int(x) for x in c[3:].split("."))):
+            c = p["cuadros"][cod]
+            if (tipo := (manual.get("tipos_a_mano") or {}).get(cod)) and c.get("tipo"):
+                c["tipo"] = tipo
+            if cod not in cuadros:  # II-7.2.9–11 y II-8.1.8–10: solo hasta 2019
+                solo_previos.setdefault(cod, {"titulo": re.sub(r"\s*\(Todo el país.*", "", c["titulo"]), "sin_cargar": {}})
+                solo_previos[cod]["sin_cargar"][a] = "el código no está desde 2020: sin conceptos con que mapearlo"
+                continue
+            m, motivo = mapear_previo(cod, c, cuadros[cod], a, manual)
+            if m is None:
+                cuadros[cod].setdefault("sin_cargar_2017_2019", {})[a] = motivo
+            else:
+                cuadros[cod].setdefault("mapeo_2017_2019", {})[a] = m
     reg = {
         "id": "mec_anuario_educacion",
         "nombre": "Anuario Estadístico de Educación (MEC)",
@@ -832,6 +995,9 @@ def escribir_registro(ex: dict, archivos: dict) -> None:
                            "nota": "Se lee del anuario más reciente (F4.3, parsear_serie_matricula); el mapeo va en F4.3."},
         "cuadros": cuadros,
     }
+    if previos:  # F4.9c (#451): equivalencias explícitas y los códigos que no siguen en 2020+
+        reg["equivalencias_2017_2019"] = EQUIVALENCIAS
+        reg["cuadros_solo_2017_2019"] = solo_previos
     encabezado = ("# Registro de fuente (AC-P9, AC-E1, AC-E2). Generado por scripts/inventario_mec.py (F4.1, #164);\n"
                   "# regenerar en lugar de editar a mano. Inventario: docs/investigacion/mec_anuario_inventario.md\n")
     (RAIZ / "fuentes" / "mec_anuario_educacion.yml").write_text(

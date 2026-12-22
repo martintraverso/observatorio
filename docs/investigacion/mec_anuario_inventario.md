@@ -1609,6 +1609,114 @@ de 2024 (`equivale_2024`); las demás conservan su id con un `motivo_d6`. Lo que
 - **II-8.4.2:** 0 equivalencias, 12 con motivo
   - 12 × categoría o columna que 2024 no publica (discontinuada o reclasificada)
 
+## 2017–2019 frente a 2020+ (F4.9c, #451)
+
+Cuadros de los .rar de 2017–2019 comparados con el mapeo del primer año de 2020+ (`mapeo_2017_2019`,
+`sin_cargar_2017_2019` y `cuadros_solo_2017_2019` del registro). «✓» = mapeado a los mismos ids; si no, el motivo.
+Todavía no se cargan (F4.9d, #452).
+
+| Código | 2017 | 2018 | 2019 |
+|---|---|---|---|
+| II-1.1.1 | cambia respecto de 2020: 1 columnas de 2020 no están (p. ej. «FORMA DE ADMINISTRACIÓN/PÚBLICA/Jardines de Tiem | cambia respecto de 2020: 1 columnas nuevas (p. ej. «FORMA DE ADMINISTRACIÓN/PÚBLICA/JICI») | cambia respecto de 2020: 1 columnas nuevas (p. ej. «FORMA DE ADMINISTRACIÓN/PÚBLICA/JICI») |
+| II-1.1.2 | cambia respecto de 2020: 2 columnas de 2020 no están (p. ej. «Centro de Primera Infancia (Supervisados por MEC | ✓ | ✓ |
+| II-1.2.1 | cambia respecto de 2020: 2 columnas de 2020 no están (p. ej. «FORMA DE ADMINISTRACIÓN/PÚBLICA/Educación Inicia | cambia respecto de 2020: 2 columnas nuevas (p. ej. «FORMA DE ADMINISTRACIÓN/PÚBLICA/Educación Inicial/JARDÍN D | cambia respecto de 2020: 2 columnas nuevas (p. ej. «FORMA DE ADMINISTRACIÓN/PÚBLICA/Educación Inicial/JARDÍN D |
+| II-1.2.2 | cambia respecto de 2020: 4 columnas de 2020 no están (p. ej. «PÚBLICA/EDUCACIÓN DE INICIAL/JARDÍN DE JORNADA C | cambia respecto de 2020: 4 columnas nuevas (p. ej. «PÚBLICA/EDUCACIÓN DE INICIAL/JARDÍN DE CICLO INICIAL/AÑOS/ | cambia respecto de 2020: 4 columnas nuevas (p. ej. «PÚBLICA/EDUCACIÓN DE INICIAL/JARDÍN DE CICLO INICIAL/AÑOS/ |
+| II-1.2.3 | ✓ | ✓ | ✓ |
+| II-1.2.4 | ✓ | ✓ | ✓ |
+| II-1.2.5 | ✓ | ✓ | ✓ |
+| II-1.2.6 | ✓ | ✓ | ✓ |
+| II-1.2.7 | cambia respecto de 2020: 1 columnas de 2020 no están (p. ej. «E D A D/Mayor de 6 años») | cambia respecto de 2020: 1 columnas de 2020 no están (p. ej. «E D A D/Mayor de 6 años») | cambia respecto de 2020: 1 columnas de 2020 no están (p. ej. «E D A D/Mayor de 6 años») |
+| II-1.3.1 | ✓ | ✓ | ✓ |
+| II-1.3.2 | ✓ | ✓ | ✓ |
+| II-1.3.3 | cambia respecto de 2020: 2 columnas de 2020 no están (p. ej. «FUNCIÓN/Profesores especiales»); 2 columnas nuev | ✓ | ✓ |
+| II-1.3.4 | · | ✓ | ✓ |
+| II-1.3.5 | · | otro cuadro con el mismo código: «PERSONAL DE DOCENIA DIRECTA EN EDUCACIÓN EN LA PRIMERA INFANCIA PRIVADA SUPE | otro cuadro con el mismo código: «PERSONAL DE DOCENIA DIRECTA EN EDUCACIÓN EN LA PRIMERA INFANCIA PRIVADA SUPE |
+| II-2.1.1 | ✓ | ✓ | ✓ |
+| II-2.1.2 | cambia respecto de 2020: 1 columnas de 2020 no están (p. ej. «ÁREA DEMOGRÁFICA/RURAL/CATEGORÍA/Tiempo Extendid | cambia respecto de 2020: 1 columnas de 2020 no están (p. ej. «ÁREA DEMOGRÁFICA/RURAL/CATEGORÍA/Tiempo Extendid | ✓ |
+| II-2.1.3 | ✓ | ✓ | ✓ |
+| II-2.1.4 | ✓ | ✓ | ✓ |
+| II-2.2.1 | ✓ | ✓ | ✓ |
+| II-2.2.2 | ✓ | ✓ | ✓ |
+| II-2.2.3 | cambia respecto de 2020: 1 columnas de 2020 no están (p. ej. «ÁREA DEMOGRÁFICA/RURAL/CATEGORÍA/Tiempo Extendid | cambia respecto de 2020: 1 columnas de 2020 no están (p. ej. «ÁREA DEMOGRÁFICA/RURAL/CATEGORÍA/Tiempo Extendid | ✓ |
+| II-2.2.4 | cambia respecto de 2020: 1 columnas nuevas (p. ej. «DISCAPACIDAD/Común») | cambia respecto de 2020: 1 columnas nuevas (p. ej. «DISCAPACIDAD/Común») | ✓ |
+| II-2.2.5 | ✓ | ✓ | ✓ |
+| II-2.2.6 | ✓ | ✓ | ✓ |
+| II-2.2.7 | cambia respecto de 2023: 14 columnas de 2023 no están (p. ej. «EDAD/Menos de 2 años/SEXO/V»); 2 columnas nueva | cambia respecto de 2023: 14 columnas de 2023 no están (p. ej. «EDAD/Menos de 2 años/SEXO/V»); 2 columnas nueva | el título dice 2018 (AC-E10: debe ser el año del archivo) |
+| II-2.2.8 | ✓ | ✓ | ✓ |
+| II-2.2.9 | ✓ | ✓ | ✓ |
+| II-2.2.10 | ✓ | ✓ | ✓ |
+| II-2.2.11 | ✓ | ✓ | ✓ |
+| II-2.2.12 | ✓ | ✓ | ✓ |
+| II-2.2.13 | ✓ | ✓ | ✓ |
+| II-2.2.14 | ✓ | ✓ | ✓ |
+| II-2.2.15 | ✓ | ✓ | ✓ |
+| II-2.2.16 | ✓ | ✓ | ✓ |
+| II-2.2.17 | ✓ | ✓ | ✓ |
+| II-2.2.18 | ✓ | ✓ | ✓ |
+| II-2.3.1 | cambia respecto de 2020: 3 columnas de 2020 no están (p. ej. «TIPO DE EDUCACIÓN/TOTAL»); 8 columnas nuevas (p. | cambia respecto de 2020: 3 columnas de 2020 no están (p. ej. «TIPO DE EDUCACIÓN/TOTAL»); 8 columnas nuevas (p. | ✓ |
+| II-2.3.2 | ✓ | ✓ | ✓ |
+| II-3.1.1 | ✓ | ✓ | ✓ |
+| II-3.1.2 | ✓ | ✓ | ✓ |
+| II-3.2.1 | ✓ | ✓ | ✓ |
+| II-3.2.2 | otro cuadro con el mismo código: «ESTUDIANTES MATRICULADOS EN EL CETP EN EDUCACIÓN MEDIA BÁSICA TECNOLÓGICA PO | otro cuadro con el mismo código: «ESTUDIANTES MATRICULADOS EN EL CETP EN EDUCACIÓN MEDIA BÁSICA TECNOLÓGICA PO | otro cuadro con el mismo código: «ESTUDIANTES MATRICULADOS EN EL CETP EN EDUCACIÓN MEDIA BÁSICA TECNOLÓGICA PO |
+| II-3.2.3 | ✓ | ✓ | ✓ |
+| II-3.2.4 | ✓ | ✓ | ✓ |
+| II-3.2.5 | ✓ | ✓ | ✓ |
+| II-3.2.6 | ✓ | ✓ | ✓ |
+| II-3.2.7 | cambia respecto de 2020: 3 columnas de 2020 no están (p. ej. «TIPO DE CURSO/C.B.T. AGRARIO»); 4 columnas nueva | cambia respecto de 2020: 3 columnas de 2020 no están (p. ej. «TIPO DE CURSO/C.B.T. AGRARIO»); 4 columnas nueva | ✓ |
+| II-3.2.8 | otro cuadro con el mismo código: «ESTUDIANTES MATRICULADOS EN EL CETP EN EDUCACIÓN MEDIA BÁSICA POR TIPO DE CU | otro cuadro con el mismo código: «ESTUDIANTES MATRICULADOS EN EL CETP EN EDUCACIÓN MEDIA BÁSICA POR TIPO DE CU | otro cuadro con el mismo código: «ESTUDIANTES MATRICULADOS EN EL CETP EN EDUCACIÓN MEDIA BÁSICA POR TIPO DE CU |
+| II-3.3.1 | ✓ | ✓ | ✓ |
+| II-3.3.2 | cambia respecto de 2020: tipo B (2020: C) | cambia respecto de 2020: tipo B (2020: C) | cambia respecto de 2020: 2 columnas de 2020 no están (p. ej. «SEXO/Mujeres») |
+| II-3.4.1 | ✓ | ✓ | ✓ |
+| II-4.1.1 | ✓ | ✓ | ✓ |
+| II-4.2.1 | ✓ | ✓ | ✓ |
+| II-4.2.2 | otro cuadro con el mismo código: «ESTUDIANTES MATRICULADOS EN EL CETP EN EDUCACIÓN MEDIA SUPERIOR TECNOLÓGICA  | otro cuadro con el mismo código: «ESTUDIANTES MATRICULADOS EN EL CETP EN EDUCACIÓN MEDIA SUPERIOR TECNOLÓGICA  | otro cuadro con el mismo código: «ESTUDIANTES MATRICULADOS EN EL CETP EN EDUCACIÓN MEDIA SUPERIOR TECNOLÓGICA  |
+| II-4.2.3 | cambia respecto de 2020: 1 columnas de 2020 no están (p. ej. «TIPO DE CURSO/EDUCACIÓN MEDIA SUPERIOR TECNOLÓGI | cambia respecto de 2020: 1 columnas de 2020 no están (p. ej. «TIPO DE CURSO/EDUCACIÓN MEDIA SUPERIOR TECNOLÓGI | ✓ |
+| II-4.2.4 | otro cuadro con el mismo código: «ESTUDIANTES MATRICULADOS EN EL CETP EN EDUCACIÓN MEDIA SUPERIOR TECNOLÓGICA  | otro cuadro con el mismo código: «ESTUDIANTES MATRICULADOS EN EL CETP EN EDUCACIÓN MEDIA SUPERIOR TECNOLÓGICA  | otro cuadro con el mismo código: «ESTUDIANTES MATRICULADOS EN EL CETP EN EDUCACIÓN MEDIA SUPERIOR TECNOLÓGICA  |
+| II-4.2.5 | ✓ | ✓ | ✓ |
+| II-4.2.6 | ✓ | ✓ | ✓ |
+| II-4.2.7 | ✓ | ✓ | ✓ |
+| II-4.2.8 | ✓ | cambia respecto de 2020: 1 columnas nuevas (p. ej. «SEXTO GRADO/O P C I Ó N P L A N / 94/Sin especificar») | ✓ |
+| II-4.2.9 | ✓ | ✓ | ✓ |
+| II-4.2.10 | ✓ | ✓ | ✓ |
+| II-4.2.11 | ✓ | ✓ | ✓ |
+| II-4.3.1 | ✓ | ✓ | ✓ |
+| II-4.3.2 | cambia respecto de 2020: 2 columnas de 2020 no están (p. ej. «SEXO/Mujeres») | cambia respecto de 2020: 2 columnas de 2020 no están (p. ej. «SEXO/Mujeres») | cambia respecto de 2020: 2 columnas de 2020 no están (p. ej. «SEXO/Mujeres») |
+| II-4.4.1 | ✓ | ✓ | ✓ |
+| II-5.1.1 | cambia respecto de 2020: 4 columnas de 2020 no están (p. ej. «TOTAL MATRÍCULA»); 4 columnas nuevas (p. ej. «TO | el pie dice que hay datos de otro año (D4): no se mapea sin revisarlo a mano | el pie dice que hay datos de otro año (D4): no se mapea sin revisarlo a mano |
+| II-5.2.1 | ✓ | ✓ | ✓ |
+| II-5.2.2 | ✓ | el pie dice que hay datos de otro año (D4): no se mapea sin revisarlo a mano | el pie dice que hay datos de otro año (D4): no se mapea sin revisarlo a mano |
+| II-5.3.1 | ✓ | ✓ | ✓ |
+| II-5.3.2 | cambia respecto de 2020: tipo B (2020: C) | cambia respecto de 2020: tipo B (2020: C) | el pie dice que hay datos de otro año (D4): no se mapea sin revisarlo a mano |
+| II-6.1.1 | el pie dice que hay datos de otro año (D4): no se mapea sin revisarlo a mano | el pie dice que hay datos de otro año (D4): no se mapea sin revisarlo a mano | el pie dice que hay datos de otro año (D4): no se mapea sin revisarlo a mano |
+| II-6.2.1 | cambia respecto de 2020: 3 columnas nuevas (p. ej. «CARRERA/Asistente técnico en Primera Infancia/Ingr.») | cambia respecto de 2020: 3 columnas nuevas (p. ej. «CARRERA/Asistente técnico en Primera Infancia/Ingr.») | cambia respecto de 2020: 3 columnas nuevas (p. ej. «CARRERA/Asistente técnico en Primera Infancia/Ingr.») |
+| II-6.2.2 | ✓ | ✓ | ✓ |
+| II-6.3.1 | ✓ | ✓ | ✓ |
+| II-6.3.2 | ✓ | ✓ | ✓ |
+| II-6.3.3 | ✓ | ✓ | ✓ |
+| II-7.1.1 | ✓ | cambia respecto de 2020: las columnas repetidas no cierran (E «TOTAL»: no es la suma del grupo «MATRÍCULA») | cambia respecto de 2020: las columnas repetidas no cierran (E «TOTAL»: no es la suma del grupo «MATRÍCULA») |
+| II-7.1.2 | ✓ | ✓ | ✓ |
+| II-7.2.1 | otro cuadro con el mismo código: «UNIVERSIDADES PÚBLICAS: ESTUDIANTES INGRESADOS A CARRERAS 2017 Y EGRESADOS P | otro cuadro con el mismo código: «UNIVERSIDADES PÚBLICAS: ESTUDIANTES INGRESADOS A CARRERAS 2018 Y EGRESADOS P | otro cuadro con el mismo código: «UNIVERSIDADES PÚBLICAS: ESTUDIANTES INGRESADOS A CARRERAS 2019 Y EGRESADOS P |
+| II-7.2.2 | cambia respecto de 2020: AB «columna 28» tiene datos y en 2020 no | cambia respecto de 2020: AB «columna 28» tiene datos y en 2020 no | cambia respecto de 2020: AB «columna 28» tiene datos y en 2020 no |
+| II-7.2.3 | otro cuadro con el mismo código: «ESTUDIANTES INGRESADOS, MATRICULADOS Y EGRESADOS EN PROGRAMAS DE GRADO DE IN | otro cuadro con el mismo código: «ESTUDIANTES INGRESADOS, MATRICULADOS Y EGRESADOS EN PROGRAMAS DE GRADO DE IN | ✓ |
+| II-7.2.4 | otro cuadro con el mismo código: «ESTUDIANTES INGRESADOS Y MATRICULADOS DE GRADO EN UNIVERSIDADES E INSTITUTOS | otro cuadro con el mismo código: «ESTUDIANTES INGRESADOS Y MATRICULADOS DE GRADO EN UNIVERSIDADES E INSTITUTOS | otro cuadro con el mismo código: «ESTUDIANTES INGRESADOS Y MATRICULADOS DE GRADO Y POSGRADO EN UNIVERSIDADES E |
+| II-7.2.5 | otro cuadro con el mismo código: «ESTUDIANTES INGRESADOS 2017 Y EGRESADOS PRELIMINARES 2017 EN PROGRAMAS DE PO | otro cuadro con el mismo código: «ESTUDIANTES INGRESADOS 2018 Y EGRESADOS PRELIMINARES 2018 EN PROGRAMAS DE PO | otro cuadro con el mismo código: «UNIVERSIDADES PÚBLICAS: ESTUDIANTES INGRESADOS 2019 Y EGRESADOS PRELIMINARES |
+| II-7.2.6 | otro cuadro con el mismo código: «ESTUDIANTES INGRESADOS, MATRICULADOS Y EGRESADOS EN PROGRAMAS DE POSTGRADO D | otro cuadro con el mismo código: «ESTUDIANTES INGRESADOS, MATRICULADOS Y EGRESADOS EN PROGRAMAS DE POSTGRADO D | otro cuadro con el mismo código: «ESTUDIANTES INGRESADOS, MATRICULADOS Y EGRESADOS EN PROGRAMAS DE POSTGRADO D |
+| II-7.2.7 | otro cuadro con el mismo código: «ESTUDIANTES INGRESADOS, MATRICULADOS Y EGRESADOS EN PROGRAMAS DE POSTGRADO D | otro cuadro con el mismo código: «ESTUDIANTES INGRESADOS, MATRICULADOS Y EGRESADOS EN PROGRAMAS DE POSTGRADO D | otro cuadro con el mismo código: «ESTUDIANTES INGRESADOS, MATRICULADOS Y EGRESADOS EN PROGRAMAS DE POSTGRADO D |
+| II-7.2.8 | otro cuadro con el mismo código: «EVOLUCIÓN DE LA MATRÍCULA DE LAS INSTITUCIONES UNIVERSITARIAS (Todo el país, | otro cuadro con el mismo código: «EVOLUCIÓN DE LA MATRÍCULA DE LAS INSTITUCIONES UNIVERSITARIAS (Todo el país, | otro cuadro con el mismo código: «EVOLUCIÓN DE LA MATRÍCULA DE LAS INSTITUCIONES UNIVERSITARIAS (Todo el país, |
+| II-7.3.1 | otro cuadro con el mismo código: «PERSONAL DOCENTE Y NO DOCENTE DE INSTITUCIONES UNIVERSITARIAS PÚBLICAS Y PRI | otro cuadro con el mismo código: «PERSONAL DOCENTE Y NO DOCENTE DE INSTITUCIONES UNIVERSITARIAS PÚBLICAS Y PRI | otro cuadro con el mismo código: «PERSONAL DOCENTE Y NO DOCENTE DE INSTITUCIONES UNIVERSITARIAS PÚBLICAS Y PRI |
+| II-8.1.1 | otro cuadro con el mismo código: «ESTUDIANTES MATRICULADOS EN EDUCACIÓN PRIMARIA POR SEXO SEGÚN GRANDES ÁREAS  | otro cuadro con el mismo código: «ESTUDIANTES MATRICULADOS EN EDUCACIÓN PRIMARIA POR SEXO SEGÚN GRANDES ÁREAS  | ✓ |
+| II-8.1.2 | otro cuadro con el mismo código: «ESTUDIANTES MATRICULADOS EN TALLERES POR SEXO SEGÚN GRANDES ÁREAS Y DEPARTAM | otro cuadro con el mismo código: «ESTUDIANTES MATRICULADOS EN TALLERES POR SEXO SEGÚN GRANDES ÁREAS Y DEPARTAM | ✓ |
+| II-8.1.3 | otro cuadro con el mismo código: «CANTIDAD DE PRUEBAS DE ACREDITACIÓN SEGÚN SEXO, GRANDES ÁREAS Y DEPARTAMENTO | otro cuadro con el mismo código: «CANTIDAD DE PRUEBAS DE ACREDITACIÓN SEGÚN SEXO, GRANDES ÁREAS Y DEPARTAMENTO | ✓ |
+| II-8.1.4 | otro cuadro con el mismo código: «ESTUDIANTES MATRICULADOS EN CURSOS DE EDUCACIÓN TÉCNICA PARA JÓVENES Y ADULT | otro cuadro con el mismo código: «ESTUDIANTES MATRICULADOS EN CURSOS DE EDUCACIÓN TÉCNICA PARA JÓVENES Y ADULT | ✓ |
+| II-8.1.5 | · | · | ✓ |
+| II-8.1.6 | otro cuadro con el mismo código: «ESTUDIANTES MATRICULADOS EN EDUCACIÓN TÉCNICA EN NIVEL DE FORMACIÓN PROFESIO | otro cuadro con el mismo código: «ESTUDIANTES MATRICULADOS EN EDUCACIÓN TÉCNICA EN NIVEL DE FORMACIÓN PROFESIO | ✓ |
+| II-8.1.7 | otro cuadro con el mismo código: «ESTUDIANTES MATRICULADOS EN EDUCACIÓN TÉCNICA POR TIPO DE CURSO SEGÚN ÁREAS  | otro cuadro con el mismo código: «ESTUDIANTES MATRICULADOS EN EDUCACIÓN TÉCNICA POR TIPO DE CURSO SEGÚN ÁREAS  | cambia respecto de 2020: las columnas repetidas no cierran (B «TOTAL»: no es la suma del grupo «INGRESADOS») |
+| II-8.2.1 | cambia respecto de 2020: 2 columnas de 2020 no están (p. ej. «DOCENTES/SEXO/V»); 6 columnas nuevas (p. ej. «DO | cambia respecto de 2020: 2 columnas de 2020 no están (p. ej. «DOCENTES/SEXO/V»); 6 columnas nuevas (p. ej. «DO | cambia respecto de 2020: 2 columnas de 2020 no están (p. ej. «DOCENTES/SEXO/V»); 6 columnas nuevas (p. ej. «DO |
+| II-8.3.1 | otro cuadro con el mismo código: «CANTIDAD DE CURSOS, DE HORAS Y DE ESTUDIANTES MATRICULADOS SEGÚN TIPO DE CUR | otro cuadro con el mismo código: «CANTIDAD DE CURSOS, DE HORAS Y DE ESTUDIANTES MATRICULADOS SEGÚN TIPO DE CUR | otro cuadro con el mismo código: «CANTIDAD DE CURSOS, DE HORAS Y DE ESTUDIANTES MATRICULADOS SEGÚN TIPO DE CUR |
+| II-8.4.1 | otro cuadro con el mismo código: «MATRÍCULA Y PERSONAL DOCENTE DEL RELEVAMIENTO DE INSTITUCIONES DE OFERTA DE  | otro cuadro con el mismo código: «MATRÍCULA Y PERSONAL DOCENTE DEL RELEVAMIENTO DE INSTITUCIONES DE OFERTA DE  | otro cuadro con el mismo código: «MATRÍCULA Y PERSONAL DOCENTE DEL RELEVAMIENTO DE INSTITUCIONES DE OFERTA DE  |
+| II-8.4.2 | otro cuadro con el mismo código: «INGRESADOS, MATRÍCULA Y EGRESADOS DEL RELEVAMIENTO DE INSTITUCIONES DE OFERT | otro cuadro con el mismo código: «MATRÍCULA DEL RELEVAMIENTO DE INSTITUCIONES DE OFERTA DE FORMACIÓN EN EDUCAC | otro cuadro con el mismo código: «MATRÍCULA DEL RELEVAMIENTO DE INSTITUCIONES DE OFERTA DE FORMACIÓN EN EDUCAC |
+
 ## Encabezados completados (revisar)
 
 Celdas vacías de encabezado que heredaron un grupo combinado vecino, de la derecha si su rótulo es un total o
