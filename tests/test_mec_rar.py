@@ -196,9 +196,9 @@ def fuentes_con_2017_recortado(destino: Path) -> Path:
 
 
 def test_ac_e38_2017_se_carga_desde_el_rar_con_su_captura_id(salida, tmp_path):
-    salida_fixture = salida
     """F4.9d1 (#458, AC-E38): los cuadros mapeados de 2017 se cargan del .xlsm dentro del .rar; cada valor lleva el
     captura_id del .rar (sha256 del archivo publicado), y 2023–2024 no cambian."""
+    salida_fixture = salida
     crudo, salida = preparar(salida, tmp_path)
     rar = rar4({"anuario-2017.xlsm": FIX_2017.read_bytes(), "relleno.txt": b" " * 70_000})
     capturar_anuarios(crudo, FUENTE, sitio({URL[2017]: rar, URL[2023]: fix(2023), URL[2024]: fix(2024)}), hoy="2026-12-22")
