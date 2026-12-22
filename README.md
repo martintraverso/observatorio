@@ -138,7 +138,7 @@ cd app && npm ci && npm run dev
 
 ### Automatización
 
-- `.github/workflows/ci.yml` corre `ruff check` y `pytest` (sobre el fixture, con PMTiles) en cada push y pull request.
+- `.github/workflows/ci.yml` corre `ruff check` y `pytest` (sobre el fixture, con PMTiles) en cada pull request y en cada push a `main`. Una rama sin PR no tiene CI. En un PR que solo toca `app/`, `docs/`, `.claude/` o `*.md`, `pytest` no corre (`python scripts/verificar.py --ci`, #427).
 - `.github/workflows/datos.yml` procesa y publica los datos: a mano (Actions → *Datos · procesar y publicar* → *Run workflow*, con la opción *forzar*), cada lunes, y al mergear a `main` cambios en `pipeline/` o `fuentes/` (reprocesa).
 
 Cada corrida de `datos.yml`:
