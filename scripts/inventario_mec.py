@@ -111,8 +111,9 @@ def titulo_igual(a: str, b: str) -> bool:
 
 
 def referencia(e: dict) -> int | None:
-    """El primer año de 2020+ con mapeo en el registro (2020, salvo cuadros que empiezan después)."""
-    return next((a for a in sorted(e.get("mapeo") or {}) if e["mapeo"][a]), None)
+    """El primer año de 2020+ con mapeo en el registro (2020, salvo cuadros que empiezan después). Nunca uno de
+    ANIOS_RAR: desde #458 2017–2019 están en el mismo `mapeo`, y se comparan siempre contra 2020+."""
+    return next((a for a in sorted(e.get("mapeo") or {}) if e["mapeo"][a] and a not in ANIOS_RAR), None)
 
 
 def ola(codigo: str) -> int:
@@ -287,6 +288,8 @@ def mapear_previo(cod: str, c: dict, e: dict, a: int, manual: dict) -> tuple[lis
     por el que no se mapea. Solo se mapea lo que coincide o cambia rótulos (EQUIVALENCIAS); nada se adivina."""
     if c.get("sin_datos"):
         return None, "sin datos numéricos"
+    if (motivo := (manual.get("cuadros_sin_cargar") or {}).get(cod, {}).get(a)):  # F4.9d1 (#458): no pasa los controles
+        return None, motivo
     if not titulo_igual(c["titulo"], e["titulo"]):
         return None, f"otro cuadro con el mismo código: «{c['titulo'][:120]}»"
     ref = referencia(e)

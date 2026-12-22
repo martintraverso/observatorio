@@ -515,7 +515,10 @@ def faltantes(fuente: dict, archivos: dict[int, bytes]) -> list[str]:
     for anio, xlsx in sorted(archivos.items()):
         hojas = {h.strip() for h in mec.nombres_de_hojas(xlsx) if re.fullmatch(r"\s*II-\d+\.\d+\.\d+\s*", h)}
         registrados = {c for c, e in fuente["cuadros"].items() if anio in e.get("anios", [])}
-        salida += [f"{c} {anio}: está en el anuario y no en el registro" for c in sorted(hojas - set(fuente["cuadros"]))]
+        # F4.9d1 (#458): los cuadros que solo publica 2017–2019 están en el registro, aparte y con su motivo
+        solos = {c for c, e in (fuente.get("cuadros_solo_2017_2019") or {}).items() if anio in (e.get("sin_cargar") or {})}
+        salida += [f"{c} {anio}: está en el anuario y no en el registro"
+                   for c in sorted(hojas - set(fuente["cuadros"]) - solos)]
         salida += [f"{c} {anio}: el registro lo mapea y el anuario no lo trae" for c in sorted(registrados - hojas)
                    if (fuente["cuadros"][c].get("mapeo") or {}).get(anio)]
     return salida

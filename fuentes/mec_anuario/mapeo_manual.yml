@@ -1153,6 +1153,27 @@ cuadros_sin_cargar:
     2021: "el MEC reparte el total por edad y sexo en proporción (la privada no tiene esos datos): publica estudiantes con decimales, que no son conteos (AC-E11) ni cierran por departamento (AC-E17); no se carga el cuadro de este año (mantenedor, #224)"
     2022: "el MEC reparte el total por edad y sexo en proporción (la privada no tiene esos datos): publica estudiantes con decimales, que no son conteos (AC-E11) ni cierran por departamento (AC-E17); no se carga el cuadro de este año (mantenedor, #224)"
 
+  # F4.9d1 (#458, mantenedor): los cuadros-año de 2017–2019 que no pasan los controles no se cargan
+  II-3.2.3:
+    2017: "no pasa AC-E17 (país 1470, departamentos 1456) y AC-E19 (Florida: total 44, V + M = 58) en ese año: se revisa a mano (mantenedor, #458)"
+    2018: "no pasa AC-E17 (país 1408, departamentos 1391) y AC-E19 (Florida: total 42, V + M = 59) en ese año: se revisa a mano (mantenedor, #458)"
+    2019: "no pasa AC-E17 (país 1277, departamentos 1252) y AC-E19 (Florida: total 34, V + M = 59) en ese año: se revisa a mano (mantenedor, #458)"
+  II-4.2.3:
+    2019: "una fila sin rótulo de edad (5.212 estudiantes, lo que falta para el TOTAL) no tiene categoría y no pasa AC-V61 en el mapa: se revisa a mano (mantenedor, #458)"
+  II-4.1.1:
+    2017: "no pasa AC-E17 (país 617, departamentos 612) en ese año: se revisa a mano (mantenedor, #458)"
+  II-5.2.1:
+    2018: "no pasa AC-E19 (el total no es la suma de las escuelas, 9 casos) en ese año: se revisa a mano (mantenedor, #458)"
+    2019: "no pasa AC-E19 (el total no es la suma de las escuelas, 9 casos) en ese año: se revisa a mano (mantenedor, #458)"
+  II-5.3.1:
+    2019: "no pasa AC-E19 (el total por horas semanales no es la suma de las escuelas, 6 casos) en ese año: se revisa a mano (mantenedor, #458)"
+  II-6.3.3:
+    2017: "no pasa AC-E21 (sin la fila del Interior) en ese año: se revisa a mano (mantenedor, #458)"
+  II-8.1.5:
+    2019: "no pasa AC-E21 (faltan los departamentos 04, 07, 14 y 16) en ese año: se revisa a mano (mantenedor, #458)"
+  II-8.1.6:
+    2019: "no pasa AC-E21 (faltan los departamentos 04, 07, 14 y 16) en ese año: se revisa a mano (mantenedor, #458)"
+
 # se_carga_aparte (#301, AC-E33): cuadros-año que no se mapean por columna porque se cargan de otra forma, con el
 # motivo. Se actualiza con cada anuario nuevo (la serie se lee del más reciente).
 se_carga_aparte:
@@ -1168,3 +1189,21 @@ se_carga_aparte:
 categorias_segundas:
   II-1.3.5:
     2024: ["Otros cursos no reconocidos por el mec"]  # 2020–2023 publican solo «…por el MEC», que sigue su serie
+
+# control_serie (#458, AC-E39, mantenedor): indicador de un cuadro (país) → fila de la serie nacional «MATRÍCULA DEL
+# SISTEMA» con la misma matrícula. Cada par coincide en 2020–2024 (test); en otro año, una diferencia es advertencia.
+control_serie:  # no van los SOLAPES de AC-E7 (II-2.2.1): no coinciden con la serie en 2020–2022
+  - {cuadro: edu_ii_1_2_5_total__total, serie: edu_serie_total_edu_en_la_primera_infancia_e_inicial}
+  - {cuadro: edu_ii_2_2_8_grado_total_privada__total, serie: edu_serie_total_educacion_primaria_primaria_comun_comun_privada}
+  - {cuadro: edu_ii_2_2_2_tipo_de_educacion_especial_total, serie: edu_serie_total_educacion_primaria_primaria_especial_especial_publica}
+  - {cuadro: edu_ii_3_2_3_total, serie: edu_serie_total_educacion_media_total_educacion_media_basica_ciclo_basico_rural_7o_8o_y_9o}
+  - {cuadro: edu_ii_3_2_1_grado_total__total, serie: edu_serie_total_educacion_media_total_educacion_media_basica_total_media_basica_general}
+  - {cuadro: edu_ii_3_2_1_grado_total__media_basica_publica, serie: edu_serie_total_educacion_media_total_educacion_media_basica_total_media_basica_general_publica}
+  - {cuadro: edu_ii_3_2_1_grado_total__media_basica_privada, serie: edu_serie_total_educacion_media_total_educacion_media_basica_total_media_basica_general_privada}
+  - {cuadro: edu_ii_4_2_1_total__total, serie: edu_serie_total_educacion_media_total_educacion_media_superior_total_media_superior_general}
+  - {cuadro: edu_ii_4_2_1_total__media_superior_publica, serie: edu_serie_total_educacion_media_total_educacion_media_superior_total_media_superior_general_publica}
+  - {cuadro: edu_ii_4_2_1_total__media_superior_privada, serie: edu_serie_total_educacion_media_total_educacion_media_superior_total_media_superior_general_privada}
+  - {cuadro: edu_ii_6_2_1_total_matr, serie: edu_serie_total_educacion_terciaria_formacion_en_educacion_publica_consejo_de_formacion_en_educacion_cfe}
+  - {cuadro: edu_ii_6_2_2_matriculados_total__inau_cenfores, serie: edu_serie_total_educacion_terciaria_formacion_en_educacion_publica_cenfores_inau}
+  - {cuadro: edu_ii_8_1_2_total__total, serie: edu_serie_total_edu_tecnica_s_cont_educativa}
+  - {cuadro: edu_ii_7_2_1_matricula_total__utec, serie: edu_serie_total_educacion_terciaria_total_educacion_universitaria_universidad_tecnologica_utec}

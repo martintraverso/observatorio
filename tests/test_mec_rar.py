@@ -8,18 +8,27 @@ from __future__ import annotations
 
 import hashlib
 import json
+import shutil
 import struct
 import subprocess
 import urllib.error
+import zipfile
 import zlib
+from pathlib import Path
 
 import mec_anuario_captura
+import mec_anuario_cargar
 import pytest
+import yaml
 from mec_anuario_captura import ErrorExtraccion, capturar_anuarios, contenido, es_rar, extraer_xlsm
 from mec_anuario_novedades import PAGINA, PAGINA_ANIO, archivo_de_pagina, novedades
-from test_mec_cargar import FUENTE, URL, correr, fix, preparar, tablas
+from test_mec_cargar import FIX, FUENTE, URL, correr, fix, preparar, tablas
+
+from comun.registro import RAIZ
+from comun.xlsx import _hojas
 
 XLSM = b"PK\x03\x04 libro de prueba"
+FIX_2017 = FIX / "2017.xlsx"
 
 
 def _bloque(tipo: int, flags: int, cuerpo: bytes = b"") -> bytes:
@@ -157,7 +166,9 @@ def test_novedades_no_avisa_por_los_anios_en_rar(tmp_path):
 
 
 # Un año capturado sin mapeo no se carga (hasta F4.9c, #451)
-def test_un_anio_capturado_sin_mapeo_no_se_carga(salida, tmp_path):
+def test_un_anio_capturado_sin_mapeo_no_se_carga(salida, tmp_path, monkeypatch):
+    # desde F4.9d1 (#458) 2017 tiene mapeo: el caso se arma con un registro que no lo tiene
+    monkeypatch.setattr(mec_anuario_cargar, "anios_con_mapeo", lambda fuente: {2023, 2024})
     crudo, salida = preparar(salida, tmp_path)
     rar = rar4({"anuario-2017.xlsm": fix(2023), "relleno.txt": b" " * 70_000})
     capturar_anuarios(crudo, FUENTE, sitio({URL[2017]: rar, URL[2023]: fix(2023), URL[2024]: fix(2024)}), hoy="2026-12-22")
@@ -169,3 +180,37 @@ def test_un_anio_capturado_sin_mapeo_no_se_carga(salida, tmp_path):
     assert id_2017 not in set(o.captura_id)  # 2017 sigue solo en la serie nacional de 2024, como antes
     reporte = (salida / "reporte_validacion.md").read_text(encoding="utf-8")
     assert "Capturados sin mapeo en el registro, no se cargan: 2017." in reporte
+
+
+def fuentes_con_2017_recortado(destino: Path) -> Path:
+    """Copia de fuentes/ donde el mapeo de 2017 queda solo en los cuadros que trae el fixture de 2017 (11 hojas)."""
+    shutil.copytree(RAIZ / "fuentes", destino)
+    hojas = {h.strip() for h in _hojas(zipfile.ZipFile(FIX_2017))}
+    ruta = destino / "mec_anuario_educacion.yml"
+    reg = yaml.safe_load(ruta.read_text(encoding="utf-8"))
+    for cod, e in reg["cuadros"].items():
+        if cod not in hojas and 2017 in (e.get("mapeo") or {}):
+            e["mapeo"][2017] = None
+    ruta.write_text(yaml.safe_dump(reg, allow_unicode=True, sort_keys=False), encoding="utf-8")
+    return destino
+
+
+def test_ac_e38_2017_se_carga_desde_el_rar_con_su_captura_id(salida, tmp_path):
+    """F4.9d1 (#458, AC-E38): los cuadros mapeados de 2017 se cargan del .xlsm dentro del .rar; cada valor lleva el
+    captura_id del .rar (sha256 del archivo publicado), y 2023–2024 no cambian."""
+    crudo, salida = preparar(salida, tmp_path)
+    rar = rar4({"anuario-2017.xlsm": FIX_2017.read_bytes(), "relleno.txt": b" " * 70_000})
+    capturar_anuarios(crudo, FUENTE, sitio({URL[2017]: rar, URL[2023]: fix(2023), URL[2024]: fix(2024)}), hoy="2026-12-22")
+    fuentes = fuentes_con_2017_recortado(tmp_path / "fuentes")
+    correr(crudo, salida, "--fuentes", str(fuentes))
+    o, c, _ = tablas(salida)
+    id_2017 = f"mec_anuario_educacion:{hashlib.sha256(rar).hexdigest()[:12]}"
+    assert set(c.url) == {URL[2017], URL[2023], URL[2024]}
+    de_2017 = o[o.captura_id == id_2017]
+    assert len(de_2017) > 0 and set(de_2017.periodo) == {"2017"}
+    # II-3.1.2 de 2017 lleva los ids de 2020+ (AC-E36): «CES» es la «DGES» de hoy
+    assert "edu_ii_3_1_2_modalidad_dges_liceos_publicos" in set(de_2017.indicador)
+    # un cuadro sin mapeo en 2017 (II-2.2.8, el pie nombra otro año) no tiene valores de 2017 de esta captura
+    assert not de_2017.indicador.str.startswith("edu_ii_2_2_8_").any()
+    reporte = (salida / "reporte_validacion.md").read_text(encoding="utf-8")
+    assert "Capturados sin mapeo" not in reporte

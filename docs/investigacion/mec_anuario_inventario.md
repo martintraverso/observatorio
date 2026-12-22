@@ -743,14 +743,6 @@ etiquetados con su comprobación con sumas (D5), y columnas con datos de otro a�
   - B `TOTAL` → `INGRESADOS/TOTAL` (B = C + D)
   - E `TOTAL` → `MATRICULADOS/TOTAL` (E = F + G)
   - H `TOTAL` → `EGRESADOS/TOTAL` (H = I + J)
-- **II-5.2.1 2018:**
-  - B `TOTAL` → `INGRESADOS/TOTAL` (B = C + D)
-  - E `TOTAL` → `MATRICULADOS/TOTAL` (E = F + G)
-  - H `TOTAL` → `EGRESADOS/TOTAL` (H = I + J)
-- **II-5.2.1 2019:**
-  - B `TOTAL` → `INGRESADOS/TOTAL` (B = C + D)
-  - E `TOTAL` → `MATRICULADOS/TOTAL` (E = F + G)
-  - H `TOTAL` → `EGRESADOS/TOTAL` (H = I + J)
 - **II-5.2.1 2020:**
   - B `TOTAL` → `INGRESADOS/TOTAL` (B = C + D)
   - E `TOTAL` → `MATRICULADOS/TOTAL` (E = F + G)
@@ -800,10 +792,6 @@ etiquetados con su comprobación con sumas (D5), y columnas con datos de otro a�
   - F `HORAS SEMANALES/Total` → `HORAS SEMANALES/Entre 21 y 30 horas/TOTAL` (F = G + H)
   - I `HORAS SEMANALES/Total` → `HORAS SEMANALES/31 horas y más/TOTAL` (I = J + K)
 - **II-5.3.1 2018:**
-  - C `HORAS SEMANALES/Total` → `HORAS SEMANALES/20 horas o menos/TOTAL` (C = D + E)
-  - F `HORAS SEMANALES/Total` → `HORAS SEMANALES/Entre 21 y 30 horas/TOTAL` (F = G + H)
-  - I `HORAS SEMANALES/Total` → `HORAS SEMANALES/31 horas y más/TOTAL` (I = J + K)
-- **II-5.3.1 2019:**
   - C `HORAS SEMANALES/Total` → `HORAS SEMANALES/20 horas o menos/TOTAL` (C = D + E)
   - F `HORAS SEMANALES/Total` → `HORAS SEMANALES/Entre 21 y 30 horas/TOTAL` (F = G + H)
   - I `HORAS SEMANALES/Total` → `HORAS SEMANALES/31 horas y más/TOTAL` (I = J + K)
@@ -888,6 +876,26 @@ etiquetados con su comprobación con sumas (D5), y columnas con datos de otro a�
   - E `TOTAL` → `MATRICULADOS/TOTAL` (E = F + G)
   - H `TOTAL` → `EGRESADOS/TOTAL` (H = I + J)
 - **II-6.3.2 2017:**
+  - C `HORAS SEMANALES/Total` → `HORAS SEMANALES/20 horas o menos/TOTAL` (C = D + E)
+  - D `HORAS SEMANALES/20 horas o menos/SEXO/M` → `HORAS SEMANALES/20 horas o menos/SEXO/V` (como en 2020: renombre a mano: el archivo rotula el sexo «M» (masculino) y «F» (femenino); desde 2023, «V» y «M». En 2020, 5 «M» y 39 «F» de 44 docentes del CENFORES: «M» es varón. Sin el renombre, la «M» de 2020–2022 (varones) se uniría a la «M» de 2023–2024 (mujeres).)
+  - E `HORAS SEMANALES/20 horas o menos/SEXO/F` → `HORAS SEMANALES/20 horas o menos/SEXO/M` (como en 2020: renombre a mano: el archivo rotula el sexo «M» (masculino) y «F» (femenino); desde 2023, «V» y «M». En 2020, 5 «M» y 39 «F» de 44 docentes del CENFORES: «M» es varón. Sin el renombre, la «M» de 2020–2022 (varones) se uniría a la «M» de 2023–2024 (mujeres).)
+  - F `HORAS SEMANALES/Total` → `HORAS SEMANALES/Entre 21 y 30 horas/TOTAL` (F = G + H)
+  - G `HORAS SEMANALES/Entre 21 y 30 horas/SEXO/M` → `HORAS SEMANALES/Entre 21 y 30 horas/SEXO/V` (como en 2020: renombre a mano: el archivo rotula el sexo «M» (masculino) y «F» (femenino); desde 2023, «V» y «M». En 2020, 5 «M» y 39 «F» de 44 docentes del CENFORES: «M» es varón. Sin el renombre, la «M» de 2020–2022 (varones) se uniría a la «M» de 2023–2024 (mujeres).)
+  - H `HORAS SEMANALES/Entre 21 y 30 horas/SEXO/F` → `HORAS SEMANALES/Entre 21 y 30 horas/SEXO/M` (como en 2020: renombre a mano: el archivo rotula el sexo «M» (masculino) y «F» (femenino); desde 2023, «V» y «M». En 2020, 5 «M» y 39 «F» de 44 docentes del CENFORES: «M» es varón. Sin el renombre, la «M» de 2020–2022 (varones) se uniría a la «M» de 2023–2024 (mujeres).)
+  - I `HORAS SEMANALES/Total` → `HORAS SEMANALES/31 horas y más/TOTAL` (I = J + K)
+  - J `HORAS SEMANALES/31 horas y más/SEXO/M` → `HORAS SEMANALES/31 horas y más/SEXO/V` (como en 2020: renombre a mano: el archivo rotula el sexo «M» (masculino) y «F» (femenino); desde 2023, «V» y «M». En 2020, 5 «M» y 39 «F» de 44 docentes del CENFORES: «M» es varón. Sin el renombre, la «M» de 2020–2022 (varones) se uniría a la «M» de 2023–2024 (mujeres).)
+  - K `HORAS SEMANALES/31 horas y más/SEXO/F` → `HORAS SEMANALES/31 horas y más/SEXO/M` (como en 2020: renombre a mano: el archivo rotula el sexo «M» (masculino) y «F» (femenino); desde 2023, «V» y «M». En 2020, 5 «M» y 39 «F» de 44 docentes del CENFORES: «M» es varón. Sin el renombre, la «M» de 2020–2022 (varones) se uniría a la «M» de 2023–2024 (mujeres).)
+- **II-6.3.2 2018:**
+  - C `HORAS SEMANALES/Total` → `HORAS SEMANALES/20 horas o menos/TOTAL` (C = D + E)
+  - D `HORAS SEMANALES/20 horas o menos/SEXO/M` → `HORAS SEMANALES/20 horas o menos/SEXO/V` (como en 2020: renombre a mano: el archivo rotula el sexo «M» (masculino) y «F» (femenino); desde 2023, «V» y «M». En 2020, 5 «M» y 39 «F» de 44 docentes del CENFORES: «M» es varón. Sin el renombre, la «M» de 2020–2022 (varones) se uniría a la «M» de 2023–2024 (mujeres).)
+  - E `HORAS SEMANALES/20 horas o menos/SEXO/F` → `HORAS SEMANALES/20 horas o menos/SEXO/M` (como en 2020: renombre a mano: el archivo rotula el sexo «M» (masculino) y «F» (femenino); desde 2023, «V» y «M». En 2020, 5 «M» y 39 «F» de 44 docentes del CENFORES: «M» es varón. Sin el renombre, la «M» de 2020–2022 (varones) se uniría a la «M» de 2023–2024 (mujeres).)
+  - F `HORAS SEMANALES/Total` → `HORAS SEMANALES/Entre 21 y 30 horas/TOTAL` (F = G + H)
+  - G `HORAS SEMANALES/Entre 21 y 30 horas/SEXO/M` → `HORAS SEMANALES/Entre 21 y 30 horas/SEXO/V` (como en 2020: renombre a mano: el archivo rotula el sexo «M» (masculino) y «F» (femenino); desde 2023, «V» y «M». En 2020, 5 «M» y 39 «F» de 44 docentes del CENFORES: «M» es varón. Sin el renombre, la «M» de 2020–2022 (varones) se uniría a la «M» de 2023–2024 (mujeres).)
+  - H `HORAS SEMANALES/Entre 21 y 30 horas/SEXO/F` → `HORAS SEMANALES/Entre 21 y 30 horas/SEXO/M` (como en 2020: renombre a mano: el archivo rotula el sexo «M» (masculino) y «F» (femenino); desde 2023, «V» y «M». En 2020, 5 «M» y 39 «F» de 44 docentes del CENFORES: «M» es varón. Sin el renombre, la «M» de 2020–2022 (varones) se uniría a la «M» de 2023–2024 (mujeres).)
+  - I `HORAS SEMANALES/Total` → `HORAS SEMANALES/31 horas y más/TOTAL` (I = J + K)
+  - J `HORAS SEMANALES/31 horas y más/SEXO/M` → `HORAS SEMANALES/31 horas y más/SEXO/V` (como en 2020: renombre a mano: el archivo rotula el sexo «M» (masculino) y «F» (femenino); desde 2023, «V» y «M». En 2020, 5 «M» y 39 «F» de 44 docentes del CENFORES: «M» es varón. Sin el renombre, la «M» de 2020–2022 (varones) se uniría a la «M» de 2023–2024 (mujeres).)
+  - K `HORAS SEMANALES/31 horas y más/SEXO/F` → `HORAS SEMANALES/31 horas y más/SEXO/M` (como en 2020: renombre a mano: el archivo rotula el sexo «M» (masculino) y «F» (femenino); desde 2023, «V» y «M». En 2020, 5 «M» y 39 «F» de 44 docentes del CENFORES: «M» es varón. Sin el renombre, la «M» de 2020–2022 (varones) se uniría a la «M» de 2023–2024 (mujeres).)
+- **II-6.3.2 2019:**
   - C `HORAS SEMANALES/Total` → `HORAS SEMANALES/20 horas o menos/TOTAL` (C = D + E)
   - D `HORAS SEMANALES/20 horas o menos/SEXO/M` → `HORAS SEMANALES/20 horas o menos/SEXO/V` (como en 2020: renombre a mano: el archivo rotula el sexo «M» (masculino) y «F» (femenino); desde 2023, «V» y «M». En 2020, 5 «M» y 39 «F» de 44 docentes del CENFORES: «M» es varón. Sin el renombre, la «M» de 2020–2022 (varones) se uniría a la «M» de 2023–2024 (mujeres).)
   - E `HORAS SEMANALES/20 horas o menos/SEXO/F` → `HORAS SEMANALES/20 horas o menos/SEXO/M` (como en 2020: renombre a mano: el archivo rotula el sexo «M» (masculino) y «F» (femenino); desde 2023, «V» y «M». En 2020, 5 «M» y 39 «F» de 44 docentes del CENFORES: «M» es varón. Sin el renombre, la «M» de 2020–2022 (varones) se uniría a la «M» de 2023–2024 (mujeres).)
@@ -1342,10 +1350,6 @@ etiquetados con su comprobación con sumas (D5), y columnas con datos de otro a�
   - G `18años` → `18 años` (renombre a mano: el mismo tramo de edad que 2021–2024, escrito distinto («18años», «19años», «30 años y más»))
   - H `19años` → `19 años` (renombre a mano: el mismo tramo de edad que 2021–2024, escrito distinto («18años», «19años», «30 años y más»))
   - K `30 años y más` → `30 y más años` (renombre a mano: el mismo tramo de edad que 2021–2024, escrito distinto («18años», «19años», «30 años y más»))
-- **II-8.1.5 2019:**
-  - B `TOTAL` → `INGRESADOS/TOTAL` (B = C + D)
-  - E `TOTAL` → `MATRICULADOS/TOTAL` (E = F + G)
-  - H `TOTAL` → `EGRESADOS/TOTAL` (H = I + J)
 - **II-8.1.5 2020:**
   - B `TOTAL` → `INGRESADOS/TOTAL` (B = C + D)
   - E `TOTAL` → `MATRICULADOS/TOTAL` (E = F + G)
@@ -1366,9 +1370,6 @@ etiquetados con su comprobación con sumas (D5), y columnas con datos de otro a�
   - B `TOTAL` → `INGRESADOS/TOTAL` (B = C + D)
   - E `TOTAL` → `MATRICULADOS/TOTAL` (E = F + G)
   - H `TOTAL` → `EGRESADOS/TOTAL` (H = I + J)
-- **II-8.1.6 2019:**
-  - B `TOTAL` → `EGRESO ANTICIPADO/TOTAL` (B = C + D)
-  - E `TOTAL` → `DESVINCULADOS/TOTAL` (E = F + G)
 - **II-8.1.6 2020:**
   - B `TOTAL` → `EGRESO ANTICIPADO/TOTAL` (B = C + D)
   - E `TOTAL` → `DESVINCULADOS/TOTAL` (E = F + G)
@@ -1562,15 +1563,15 @@ de 2024 (`equivale_2024`); las demás conservan su id con un `motivo_d6`. Lo que
   - 54 × 2024 publica este grupo con otro desglose (p. ej. por sexo): sin columna equivalente
 - **II-3.3.2:** 0 equivalencias, 6 con motivo
   - 6 × categoría o columna que 2024 no publica (discontinuada o reclasificada)
-- **II-4.1.1:** 6 equivalencias, 18 con motivo
+- **II-4.1.1:** 6 equivalencias, 15 con motivo
   - 2020 C `MODALIDAD/DGES/TOTAL LICEOS PÚBLICOS` → `edu_ii_4_1_1_dges_total_liceos_publicos` (misma columna dentro de otro grupo del encabezado)
   - 2020 M `MODALIDAD/DGETP/Escuelas de CBT y Técnica./Reparticiones` → `edu_ii_4_1_1_modalidad_dgetp_forma_de_administracion_escuelas_de_cbt_y_tecnica_reparticiones` (misma columna dentro de otro grupo del encabezado)
   - 2021 C `MODALIDAD/DGES/TOTAL LICEOS PÚBLICOS` → `edu_ii_4_1_1_dges_total_liceos_publicos` (misma columna dentro de otro grupo del encabezado)
   - 2021 M `MODALIDAD/DGETP/Escuelas de CBT y Técnica./Reparticiones` → `edu_ii_4_1_1_modalidad_dgetp_forma_de_administracion_escuelas_de_cbt_y_tecnica_reparticiones` (misma columna dentro de otro grupo del encabezado)
   - 2022 C `MODALIDAD/DGES/TOTAL LICEOS PÚBLICOS` → `edu_ii_4_1_1_dges_total_liceos_publicos` (misma columna dentro de otro grupo del encabezado)
   - 2022 M `MODALIDAD/DGETP/Escuelas de CBT y Técnica./Reparticiones` → `edu_ii_4_1_1_modalidad_dgetp_forma_de_administracion_escuelas_de_cbt_y_tecnica_reparticiones` (misma columna dentro de otro grupo del encabezado)
-  - 12 × concepto distinto (AC-E13): hasta 2022 el total no incluye privados; desde 2023 sí
-  - 6 × 2024 publica este grupo con otro desglose (p. ej. por sexo): sin columna equivalente
+  - 10 × concepto distinto (AC-E13): hasta 2022 el total no incluye privados; desde 2023 sí
+  - 5 × 2024 publica este grupo con otro desglose (p. ej. por sexo): sin columna equivalente
 - **II-4.2.2:** 27 equivalencias, 51 con motivo
   - 2020 E `BACHILLERATO FIGARI/TOTAL` → `edu_ii_4_2_2_publica_bachillerato_figari_total` (en 2024 va bajo «PÚBLICA» y ni 2023 ni 2024 tienen parte privada: mismo concepto)
   - 2020 F `BACHILLERATO FIGARI/Sexo/M` → `edu_ii_4_2_2_publica_bachillerato_figari_sexo_m` (en 2024 va bajo «PÚBLICA» y ni 2023 ni 2024 tienen parte privada: mismo concepto)
@@ -1602,7 +1603,7 @@ de 2024 (`equivale_2024`); las demás conservan su id con un `motivo_d6`. Lo que
   - 24 × categoría o columna que 2024 no publica (discontinuada o reclasificada)
   - 15 × concepto distinto (AC-E13): hasta 2022 el total no incluye privados; desde 2023 sí
   - 12 × concepto distinto (AC-E13): hasta este año sin separar pública y privada; desde 2023 las separa
-- **II-4.2.3:** 18 equivalencias, 52 con motivo
+- **II-4.2.3:** 18 equivalencias, 44 con motivo
   - 2021 E `TIPO DE CURSO/EDUCACIÓN MEDIA SUPERIOR TECNOLÓGICA/BACHILLERATO FIGARI/Total` → `edu_ii_4_2_3_publica_bachillerato_figari_total` (en 2024 va bajo «PÚBLICA» y ni 2023 ni 2024 tienen parte privada: mismo concepto)
   - 2021 F `TIPO DE CURSO/EDUCACIÓN MEDIA SUPERIOR TECNOLÓGICA/BACHILLERATO FIGARI/Sexo/Mujer` → `edu_ii_4_2_3_publica_bachillerato_figari_sexo_m` (en 2024 va bajo «PÚBLICA» y ni 2023 ni 2024 tienen parte privada: mismo concepto)
   - 2021 G `TIPO DE CURSO/EDUCACIÓN MEDIA SUPERIOR TECNOLÓGICA/BACHILLERATO FIGARI/Sexo/Varón` → `edu_ii_4_2_3_publica_bachillerato_figari_sexo_v` (en 2024 va bajo «PÚBLICA» y ni 2023 ni 2024 tienen parte privada: mismo concepto)
@@ -1621,10 +1622,10 @@ de 2024 (`equivale_2024`); las demás conservan su id con un `motivo_d6`. Lo que
   - 2022 W `TIPO DE CURSO/EDUCACIÓN MEDIA SUPERIOR TECNOLÓGICA/EDUCACIÓN MEDIA TECNOLÓGICA FINEST/Total` → `edu_ii_4_2_3_publica_educacion_media_tecnologica_finest_total` (en 2024 va bajo «PÚBLICA» y ni 2023 ni 2024 tienen parte privada: mismo concepto)
   - 2022 X `TIPO DE CURSO/EDUCACIÓN MEDIA SUPERIOR TECNOLÓGICA/EDUCACIÓN MEDIA TECNOLÓGICA FINEST/Sexo/Mujer` → `edu_ii_4_2_3_publica_educacion_media_tecnologica_finest_sexo_m` (en 2024 va bajo «PÚBLICA» y ni 2023 ni 2024 tienen parte privada: mismo concepto)
   - 2022 Y `TIPO DE CURSO/EDUCACIÓN MEDIA SUPERIOR TECNOLÓGICA/EDUCACIÓN MEDIA TECNOLÓGICA FINEST/Sexo/Varón` → `edu_ii_4_2_3_publica_educacion_media_tecnologica_finest_sexo_v` (en 2024 va bajo «PÚBLICA» y ni 2023 ni 2024 tienen parte privada: mismo concepto)
-  - 22 × categoría o columna que 2024 no publica (discontinuada o reclasificada)
+  - 20 × categoría o columna que 2024 no publica (discontinuada o reclasificada)
   - 12 × concepto distinto (AC-E13): hasta este año sin separar pública y privada; desde 2023 las separa
-  - 10 × 2024 publica este grupo con otro desglose (p. ej. por sexo): sin columna equivalente
-  - 8 × concepto distinto (AC-E13): hasta 2022 el total no incluye privados; desde 2023 sí
+  - 7 × concepto distinto (AC-E13): hasta 2022 el total no incluye privados; desde 2023 sí
+  - 5 × 2024 publica este grupo con otro desglose (p. ej. por sexo): sin columna equivalente
 - **II-4.2.4:** 0 equivalencias, 28 con motivo
   - 15 × 2024 publica este grupo con otro desglose (p. ej. por sexo): sin columna equivalente
   - 10 × categoría o columna que 2024 no publica (discontinuada o reclasificada)
@@ -1732,7 +1733,7 @@ años, y `cuadros_solo_2017_2019` del registro). «✓» = mapeado a los mismos 
 | II-3.1.2 | ✓ | ✓ | ✓ |
 | II-3.2.1 | ✓ | ✓ | ✓ |
 | II-3.2.2 | otro cuadro con el mismo código: «ESTUDIANTES MATRICULADOS EN EL CETP EN EDUCACIÓN MEDIA BÁSICA TECNOLÓGICA PO | otro cuadro con el mismo código: «ESTUDIANTES MATRICULADOS EN EL CETP EN EDUCACIÓN MEDIA BÁSICA TECNOLÓGICA PO | otro cuadro con el mismo código: «ESTUDIANTES MATRICULADOS EN EL CETP EN EDUCACIÓN MEDIA BÁSICA TECNOLÓGICA PO |
-| II-3.2.3 | ✓ | ✓ | ✓ |
+| II-3.2.3 | no pasa AC-E17 (país 1470, departamentos 1456) y AC-E19 (Florida: total 44, V + M = 58) en ese año: se revisa  | no pasa AC-E17 (país 1408, departamentos 1391) y AC-E19 (Florida: total 42, V + M = 59) en ese año: se revisa  | no pasa AC-E17 (país 1277, departamentos 1252) y AC-E19 (Florida: total 34, V + M = 59) en ese año: se revisa  |
 | II-3.2.4 | ✓ | ✓ | ✓ |
 | II-3.2.5 | ✓ | ✓ | ✓ |
 | II-3.2.6 | ✓ | ✓ | ✓ |
@@ -1741,15 +1742,15 @@ años, y `cuadros_solo_2017_2019` del registro). «✓» = mapeado a los mismos 
 | II-3.3.1 | ✓ | ✓ | el pie nombra otro año, puede traer datos de ese año (D4): no se mapea sin revisarlo a mano («Las horas refier |
 | II-3.3.2 | cambia respecto de 2020: tipo B (2020: C) | cambia respecto de 2020: tipo B (2020: C) | cambia respecto de 2020: 2 columnas de 2020 no están (p. ej. «SEXO/Mujeres») |
 | II-3.4.1 | ✓ | ✓ | ✓ |
-| II-4.1.1 | ✓ | ✓ | ✓ |
+| II-4.1.1 | no pasa AC-E17 (país 617, departamentos 612) en ese año: se revisa a mano (mantenedor, #458) | ✓ | ✓ |
 | II-4.2.1 | ✓ | ✓ | ✓ |
 | II-4.2.2 | otro cuadro con el mismo código: «ESTUDIANTES MATRICULADOS EN EL CETP EN EDUCACIÓN MEDIA SUPERIOR TECNOLÓGICA  | otro cuadro con el mismo código: «ESTUDIANTES MATRICULADOS EN EL CETP EN EDUCACIÓN MEDIA SUPERIOR TECNOLÓGICA  | otro cuadro con el mismo código: «ESTUDIANTES MATRICULADOS EN EL CETP EN EDUCACIÓN MEDIA SUPERIOR TECNOLÓGICA  |
-| II-4.2.3 | cambia respecto de 2020: 1 columnas de 2020 no están (p. ej. «TIPO DE CURSO/EDUCACIÓN MEDIA SUPERIOR TECNOLÓGI | cambia respecto de 2020: 1 columnas de 2020 no están (p. ej. «TIPO DE CURSO/EDUCACIÓN MEDIA SUPERIOR TECNOLÓGI | ✓ |
+| II-4.2.3 | cambia respecto de 2020: 1 columnas de 2020 no están (p. ej. «TIPO DE CURSO/EDUCACIÓN MEDIA SUPERIOR TECNOLÓGI | cambia respecto de 2020: 1 columnas de 2020 no están (p. ej. «TIPO DE CURSO/EDUCACIÓN MEDIA SUPERIOR TECNOLÓGI | una fila sin rótulo de edad (5.212 estudiantes, lo que falta para el TOTAL) no tiene categoría y no pasa AC-V6 |
 | II-4.2.4 | otro cuadro con el mismo código: «ESTUDIANTES MATRICULADOS EN EL CETP EN EDUCACIÓN MEDIA SUPERIOR TECNOLÓGICA  | otro cuadro con el mismo código: «ESTUDIANTES MATRICULADOS EN EL CETP EN EDUCACIÓN MEDIA SUPERIOR TECNOLÓGICA  | otro cuadro con el mismo código: «ESTUDIANTES MATRICULADOS EN EL CETP EN EDUCACIÓN MEDIA SUPERIOR TECNOLÓGICA  |
 | II-4.2.5 | ✓ | ✓ | ✓ |
 | II-4.2.6 | ✓ | ✓ | ✓ |
 | II-4.2.7 | ✓ | ✓ | ✓ |
-| II-4.2.8 | ✓ | cambia respecto de 2017: 1 columnas nuevas (p. ej. «SEXTO GRADO/O P C I Ó N P L A N / 94/Sin especificar») | ✓ |
+| II-4.2.8 | ✓ | cambia respecto de 2020: 1 columnas nuevas (p. ej. «SEXTO GRADO/O P C I Ó N P L A N / 94/Sin especificar») | ✓ |
 | II-4.2.9 | ✓ | ✓ | ✓ |
 | II-4.2.10 | ✓ | ✓ | ✓ |
 | II-4.2.11 | ✓ | ✓ | ✓ |
@@ -1757,16 +1758,16 @@ años, y `cuadros_solo_2017_2019` del registro). «✓» = mapeado a los mismos 
 | II-4.3.2 | cambia respecto de 2020: 2 columnas de 2020 no están (p. ej. «SEXO/Mujeres») | cambia respecto de 2020: 2 columnas de 2020 no están (p. ej. «SEXO/Mujeres») | cambia respecto de 2020: 2 columnas de 2020 no están (p. ej. «SEXO/Mujeres») |
 | II-4.4.1 | ✓ | ✓ | ✓ |
 | II-5.1.1 | cambia respecto de 2020: 4 columnas de 2020 no están (p. ej. «TOTAL MATRÍCULA»); 4 columnas nuevas (p. ej. «TO | el pie nombra otro año, puede traer datos de ese año (D4): no se mapea sin revisarlo a mano («Los datos de EMA | el pie nombra otro año, puede traer datos de ese año (D4): no se mapea sin revisarlo a mano («Los datos de EMA |
-| II-5.2.1 | ✓ | ✓ | ✓ |
+| II-5.2.1 | ✓ | no pasa AC-E19 (el total no es la suma de las escuelas, 9 casos) en ese año: se revisa a mano (mantenedor, #45 | no pasa AC-E19 (el total no es la suma de las escuelas, 9 casos) en ese año: se revisa a mano (mantenedor, #45 |
 | II-5.2.2 | ✓ | el pie nombra otro año, puede traer datos de ese año (D4): no se mapea sin revisarlo a mano («Nota: * Los dato | el pie nombra otro año, puede traer datos de ese año (D4): no se mapea sin revisarlo a mano («Los datos de EMA |
-| II-5.3.1 | ✓ | ✓ | ✓ |
+| II-5.3.1 | ✓ | ✓ | no pasa AC-E19 (el total por horas semanales no es la suma de las escuelas, 6 casos) en ese año: se revisa a m |
 | II-5.3.2 | cambia respecto de 2020: tipo B (2020: C) | el pie nombra otro año, puede traer datos de ese año (D4): no se mapea sin revisarlo a mano («Nota:*2017 es el | el pie nombra otro año, puede traer datos de ese año (D4): no se mapea sin revisarlo a mano («Los datos de EMA |
 | II-6.1.1 | el pie nombra otro año, puede traer datos de ese año (D4): no se mapea sin revisarlo a mano («Notas: 1) Matríc | el pie nombra otro año, puede traer datos de ese año (D4): no se mapea sin revisarlo a mano («Notas: 1) Matríc | el pie nombra otro año, puede traer datos de ese año (D4): no se mapea sin revisarlo a mano («Notas: 1) Matríc |
 | II-6.2.1 | cambia respecto de 2020: 3 columnas nuevas (p. ej. «CARRERA/Asistente técnico en Primera Infancia/Ingr.») | cambia respecto de 2020: 3 columnas nuevas (p. ej. «CARRERA/Asistente técnico en Primera Infancia/Ingr.») | cambia respecto de 2020: 3 columnas nuevas (p. ej. «CARRERA/Asistente técnico en Primera Infancia/Ingr.») |
 | II-6.2.2 | ✓ | ✓ | ✓ |
 | II-6.3.1 | ✓ | el pie nombra otro año, puede traer datos de ese año (D4): no se mapea sin revisarlo a mano («Nota:*Último dat | ✓ |
-| II-6.3.2 | ✓ | cambia respecto de 2017: D «HORAS SEMANALES/20 horas o menos/SEXO/M» no cierra como en 2017 (como en 2020: ren | cambia respecto de 2017: D «HORAS SEMANALES/20 horas o menos/SEXO/M» no cierra como en 2017 (como en 2020: ren |
-| II-6.3.3 | ✓ | ✓ | ✓ |
+| II-6.3.2 | ✓ | ✓ | ✓ |
+| II-6.3.3 | no pasa AC-E21 (sin la fila del Interior) en ese año: se revisa a mano (mantenedor, #458) | ✓ | ✓ |
 | II-7.1.1 | el pie nombra otro año, puede traer datos de ese año (D4): no se mapea sin revisarlo a mano («* La matrícula d | cambia respecto de 2020: las columnas repetidas no cierran (E «TOTAL»: no es la suma del grupo «MATRÍCULA») | cambia respecto de 2020: las columnas repetidas no cierran (E «TOTAL»: no es la suma del grupo «MATRÍCULA») |
 | II-7.1.2 | el pie nombra otro año, puede traer datos de ese año (D4): no se mapea sin revisarlo a mano («* La matrícula d | el pie nombra otro año, puede traer datos de ese año (D4): no se mapea sin revisarlo a mano («* La matrícula d | el pie nombra otro año, puede traer datos de ese año (D4): no se mapea sin revisarlo a mano («* La matrícula d |
 | II-7.2.1 | otro cuadro con el mismo código: «UNIVERSIDADES PÚBLICAS: ESTUDIANTES INGRESADOS A CARRERAS 2017 Y EGRESADOS P | otro cuadro con el mismo código: «UNIVERSIDADES PÚBLICAS: ESTUDIANTES INGRESADOS A CARRERAS 2018 Y EGRESADOS P | otro cuadro con el mismo código: «UNIVERSIDADES PÚBLICAS: ESTUDIANTES INGRESADOS A CARRERAS 2019 Y EGRESADOS P |
@@ -1782,8 +1783,8 @@ años, y `cuadros_solo_2017_2019` del registro). «✓» = mapeado a los mismos 
 | II-8.1.2 | otro cuadro con el mismo código: «ESTUDIANTES MATRICULADOS EN TALLERES POR SEXO SEGÚN GRANDES ÁREAS Y DEPARTAM | otro cuadro con el mismo código: «ESTUDIANTES MATRICULADOS EN TALLERES POR SEXO SEGÚN GRANDES ÁREAS Y DEPARTAM | G «18años» tiene un renombre a mano de 2020 que no se comprobó para este año: se revisa a mano |
 | II-8.1.3 | otro cuadro con el mismo código: «CANTIDAD DE PRUEBAS DE ACREDITACIÓN SEGÚN SEXO, GRANDES ÁREAS Y DEPARTAMENTO | otro cuadro con el mismo código: «CANTIDAD DE PRUEBAS DE ACREDITACIÓN SEGÚN SEXO, GRANDES ÁREAS Y DEPARTAMENTO | ✓ |
 | II-8.1.4 | otro cuadro con el mismo código: «ESTUDIANTES MATRICULADOS EN CURSOS DE EDUCACIÓN TÉCNICA PARA JÓVENES Y ADULT | otro cuadro con el mismo código: «ESTUDIANTES MATRICULADOS EN CURSOS DE EDUCACIÓN TÉCNICA PARA JÓVENES Y ADULT | ✓ |
-| II-8.1.5 | · | · | ✓ |
-| II-8.1.6 | otro cuadro con el mismo código: «ESTUDIANTES MATRICULADOS EN EDUCACIÓN TÉCNICA EN NIVEL DE FORMACIÓN PROFESIO | otro cuadro con el mismo código: «ESTUDIANTES MATRICULADOS EN EDUCACIÓN TÉCNICA EN NIVEL DE FORMACIÓN PROFESIO | ✓ |
+| II-8.1.5 | · | · | no pasa AC-E21 (faltan los departamentos 04, 07, 14 y 16) en ese año: se revisa a mano (mantenedor, #458) |
+| II-8.1.6 | otro cuadro con el mismo código: «ESTUDIANTES MATRICULADOS EN EDUCACIÓN TÉCNICA EN NIVEL DE FORMACIÓN PROFESIO | otro cuadro con el mismo código: «ESTUDIANTES MATRICULADOS EN EDUCACIÓN TÉCNICA EN NIVEL DE FORMACIÓN PROFESIO | no pasa AC-E21 (faltan los departamentos 04, 07, 14 y 16) en ese año: se revisa a mano (mantenedor, #458) |
 | II-8.1.7 | otro cuadro con el mismo código: «ESTUDIANTES MATRICULADOS EN EDUCACIÓN TÉCNICA POR TIPO DE CURSO SEGÚN ÁREAS  | otro cuadro con el mismo código: «ESTUDIANTES MATRICULADOS EN EDUCACIÓN TÉCNICA POR TIPO DE CURSO SEGÚN ÁREAS  | cambia respecto de 2020: las columnas repetidas no cierran (B «TOTAL»: no es la suma del grupo «INGRESADOS») |
 | II-8.2.1 | cambia respecto de 2020: 2 columnas de 2020 no están (p. ej. «DOCENTES/SEXO/V»); 6 columnas nuevas (p. ej. «DO | cambia respecto de 2020: 2 columnas de 2020 no están (p. ej. «DOCENTES/SEXO/V»); 6 columnas nuevas (p. ej. «DO | cambia respecto de 2020: 2 columnas de 2020 no están (p. ej. «DOCENTES/SEXO/V»); 6 columnas nuevas (p. ej. «DO |
 | II-8.3.1 | otro cuadro con el mismo código: «CANTIDAD DE CURSOS, DE HORAS Y DE ESTUDIANTES MATRICULADOS SEGÚN TIPO DE CUR | otro cuadro con el mismo código: «CANTIDAD DE CURSOS, DE HORAS Y DE ESTUDIANTES MATRICULADOS SEGÚN TIPO DE CUR | otro cuadro con el mismo código: «CANTIDAD DE CURSOS, DE HORAS Y DE ESTUDIANTES MATRICULADOS SEGÚN TIPO DE CUR |

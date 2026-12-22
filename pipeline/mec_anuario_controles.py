@@ -21,6 +21,8 @@ AC-E20  conteos ≥ 0, tasas entre 0 y 100, nada por debajo de departamento, B y
 AC-E21  cada indicador de un cuadro tipo A tiene sus 21 territorios (país, Interior y los 19 departamentos) en cada
         año; un territorio falta sin falla solo si el anuario lo publicó sin dato («s/d», «-») o si es la fila del
         Interior salteada por AC-E18 (o está en `huecos`). Solo en los años parseados en esta corrida.
+AC-E39  (advertencia) la matrícula del país de un cuadro es la de la serie nacional «MATRÍCULA DEL SISTEMA», en los
+        pares de `control_serie` del mapeo manual (F4.9d1, #458): sirve sobre todo para 2017–2019.
 """
 
 from __future__ import annotations
@@ -320,7 +322,25 @@ def controles(obs: pd.DataFrame, fuente: dict, manual: dict, derivados: set[str]
     res.saltos = serie[(serie.anio_antes == serie.anio - 1) & (serie.antes > 0)
                        & ((serie.valor - serie.antes).abs() / serie.antes > CAMBIO)]
     control_serie_instituciones(obs, manual, res, exc, no_corresponde or set())
+    res.advertencias += control_serie(obs, manual)
     return res
+
+
+def control_serie(obs: pd.DataFrame, manual: dict) -> list[str]:
+    """AC-E39 (#458): cada par `control_serie` (indicador de un cuadro → fila de la serie nacional) da lo mismo en el
+    país, año por año, donde están los dos. Una diferencia es advertencia: los dos los publica el MEC."""
+    pais = obs[obs.territorio_id == PAIS]
+    valor = dict(zip(zip(pais.indicador, pais.periodo.astype(str)), pais.valor.astype(float)))
+    salida = []
+    for par in manual.get("control_serie") or []:
+        for (ind, per), v in sorted(valor.items()):
+            if ind != par["cuadro"] or (par["serie"], per) not in valor:
+                continue
+            s = valor[(par["serie"], per)]
+            if v != s:
+                salida.append(f"AC-E39 {per} `{par['cuadro']}`: {v:g} en el cuadro, {s:g} en la serie nacional "
+                              f"(`{par['serie']}`)")
+    return salida
 
 
 def control_serie_instituciones(obs: pd.DataFrame, manual: dict, res: Resultado, exc: Excepciones,
