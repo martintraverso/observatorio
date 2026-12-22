@@ -39,7 +39,8 @@
 					<div class="segmentos">
 						{#each f.opciones as o (o.etiqueta)}
 							<label class="segmento" class:activo={o.activo}>
-								<input type="radio" name="ver-por-{f.dimension}" value={o.codigo} checked={o.activo} onchange={() => elegir(o)} />
+								<!-- autocomplete="off": #429 lo lee antes de responder (anticipado.ts) -->
+								<input type="radio" name="ver-por-{f.dimension}" value={o.codigo} checked={o.activo} autocomplete="off" onchange={() => elegir(o)} />
 								{o.etiqueta}
 							</label>
 						{/each}

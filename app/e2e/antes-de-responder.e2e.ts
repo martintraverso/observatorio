@@ -142,6 +142,48 @@ test('#408: el tema y el nivel elegidos en el mapa antes de que la página respo
 	expect(new URL(page.url()).searchParams.get('indicador') ?? '').toMatch(/^viv/);
 });
 
+// #429: «Ver por» (AC-V38). Antes de responder, la página prerenderizada trae solo el «Ver por» del indicador inicial
+// (Personas: Sexo); por eso se prueba con «Mujeres» y no con «Rural», que es de otra familia.
+test('#429: el «Ver por» elegido en el mapa antes de que la página responda se aplica y queda en la URL', async ({ page }, info) => {
+	test.skip(info.project.name.includes('movil'), 'en el móvil las opciones del mapa están en una hoja que se abre con JavaScript');
+	test.skip(info.project.name.startsWith('safari'), 'el mapa no se prueba en Safari');
+	const soltar = await abrirSinResponder(page, '');
+	const mujeres = page.locator('input[name="ver-por-Sexo"][value="pob_mujeres"]');
+	await page.locator('label.segmento').filter({ has: mujeres }).click();
+	await expect(mujeres).toBeChecked();
+	soltar();
+	await responde(page).waitFor({ state: 'attached' });
+	await expect(page).toHaveURL(/indicador=pob_mujeres/);
+	await expect(mujeres).toBeChecked();
+	await expect(page.locator('label.segmento.activo')).toHaveText('Mujeres');
+});
+
+test('#429: una opción de «Ver por» que no es de la familia que quedó se ignora: queda el indicador del tema, sin error', async ({ page }, info) => {
+	test.skip(info.project.name.includes('movil') || info.project.name.startsWith('safari'), 'como el test anterior');
+	// el tema pasa a Vivienda: «Sexo → Mujeres» era de Personas y no corresponde. (La condición de nivel y período no se
+	// puede armar con el fixture: Personas, Hombres y Mujeres tienen los mismos niveles y períodos.)
+	const errores: string[] = [];
+	page.on('pageerror', (e) => errores.push(e.message));
+	const soltar = await abrirSinResponder(page, '');
+	await page.locator('label.chip').filter({ has: page.locator('input[name="tema"][value="Vivienda"]') }).click();
+	await page.locator('label.segmento').filter({ has: page.locator('input[name="ver-por-Sexo"][value="pob_mujeres"]') }).click();
+	soltar();
+	await responde(page).waitFor({ state: 'attached' });
+	await expect(page.getByRole('group', { name: 'Tema' }).getByRole('radio', { name: 'Vivienda' })).toBeChecked();
+	expect(new URL(page.url()).searchParams.get('indicador') ?? '').toMatch(/^viv/);
+	await expect(page.locator('input[name="ver-por-Sexo"]')).toHaveCount(0);
+	expect(errores).toEqual([]);
+});
+
+test('#429: sin tocar nada, la URL no cambia al responder', async ({ page }, info) => {
+	test.skip(info.project.name.includes('movil') || info.project.name.startsWith('safari'), 'como el test anterior');
+	const soltar = await abrirSinResponder(page, '?indicador=pob_hombres');
+	soltar();
+	await responde(page).waitFor({ state: 'attached' });
+	await expect(page.locator('input[name="ver-por-Sexo"][value="pob_hombres"]')).toBeChecked();
+	expect(new URL(page.url()).searchParams.get('indicador')).toBe('pob_hombres');
+});
+
 const fichaPais = JSON.parse(readFileSync('build/datos-web/fichas/pais/UY.json', 'utf-8')) as { observaciones: { indicador: string; tipo_periodo: string }[] };
 const conSerie = new Set(fichaPais.observaciones.filter((o) => o.tipo_periodo !== 'censo').map((o) => o.indicador)).size > 1;
 

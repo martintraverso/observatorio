@@ -10,6 +10,13 @@ export function radioAnticipado(nombre: string): string | null {
 	return marcado && !marcado.defaultChecked ? marcado.value : null;
 }
 
+/** #429: los valores de los grupos de radios cuyo nombre empieza con `prefijo` (los de «Ver por») que no son los que venían. */
+export function radiosAnticipados(prefijo: string): string[] {
+	return [...document.querySelectorAll<HTMLInputElement>(`input[type="radio"][name^="${prefijo}"]`)]
+		.filter((i) => i.checked && !i.defaultChecked)
+		.map((i) => i.value);
+}
+
 /** El valor elegido en el `<select id={id}>`, si no es el que venía elegido; si no, null. */
 export function selectAnticipado(id: string): string | null {
 	const opcion = (document.getElementById(id) as HTMLSelectElement | null)?.selectedOptions[0];
