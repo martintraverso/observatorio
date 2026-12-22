@@ -1,11 +1,13 @@
 name: CI · lint y tests
 
-# En cada push y pull request: ruff + pytest sobre el fixture (tests/fixtures/),
+# En cada pull request y cada push a main: ruff + pytest sobre el fixture (tests/fixtures/),
 # incluido pipeline/web.py con PMTiles (tippecanoe).
 # No necesita el zip original del INE.
+# #427: una rama corre el CI solo por su PR (antes, cada commit corría dos veces); una rama sin PR no tiene CI.
+# En un PR que solo toca app/, docs/, .claude/ o *.md, lint-tests no corre pytest (regla en scripts/verificar.py --ci).
 on:
   push:
-    branches: ["**"]  # solo ramas: los tags de releases (crudos, datos-…) no disparan CI
+    branches: [main]  # solo main: los tags de releases (crudos, datos-…) no disparan CI
   pull_request:
 
 permissions:
@@ -21,6 +23,22 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # para comparar el PR con su base
+
+      # El job arranca y termina siempre (es un check obligatorio): lo que se saltea es el paso de pytest.
+      # Ante la duda corre todo: en main, o si verificar.py no puede comparar o ve una ruta fuera de la lista.
+      - name: ¿Corre pytest?
+        id: decidir
+        env:
+          BASE: ${{ github.base_ref }}
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            python3 scripts/verificar.py --ci --base "origin/$BASE"
+          else
+            echo "pytest=true" >> "$GITHUB_OUTPUT"
+            echo "**pytest:** push a main: corre la suite entera" >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       - uses: actions/setup-python@v5
         with:
@@ -33,11 +51,13 @@ jobs:
       - run: pip install -r requirements-dev.txt
 
       - uses: ./.github/actions/tippecanoe
+        if: steps.decidir.outputs.pytest == 'true'
 
       - name: Lint (ruff)
         run: ruff check --output-format=github .
 
       - name: Tests (fixture)
+        if: steps.decidir.outputs.pytest == 'true'
         env:
           OBS_DATOS: fixture
           OBS_REQUIERE_PMTILES: "1"
