@@ -32,7 +32,9 @@ EXTRA = {
 ANIOS = (2024, 2023)
 PREVIOS = {
     2017: ("II-1.2.3", "II-2.2.1", "II-2.2.12", "II-3.1.2", "II-6.3.2",  # mapeados; II-6.3.2 rotula el sexo M/F
-           "II-1.1.1", "II-3.2.2", "II-6.1.1"),  # cambia, otro cuadro con el mismo código, pie con otro año (D4)
+           "II-1.1.1", "II-3.2.2", "II-6.1.1",  # cambia, otro cuadro con el mismo código, pie con otro año (D4)
+           "II-2.2.8", "II-7.1.1",  # pies que nombran otro año (D4): «último año válido», el censo 2012 de la UdelaR
+           "II-7.2.2"),  # renombre a mano de 2020 que no se comprobó para 2017
     2019: ("II-2.2.1", "II-4.1.1", "II-2.2.7"),  # mapeados; el título dice 2018
 }
 

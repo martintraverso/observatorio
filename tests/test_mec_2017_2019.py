@@ -57,7 +57,13 @@ def test_ac_e36_cada_cuadro_de_los_fixtures_esta_mapeado_o_tiene_motivo():
         assert {c: tratamiento(c, anio) for c in codigos(xlsx) if not tratamiento(c, anio)} == {}, anio
     assert tratamiento("II-1.1.1", 2017).startswith("cambia respecto de 2020: ")
     assert tratamiento("II-3.2.2", 2017).startswith("otro cuadro con el mismo código: «ESTUDIANTES MATRICULADOS EN EL CETP")
-    assert tratamiento("II-6.1.1", 2017).startswith("el pie dice que hay datos de otro año (D4)")
+    assert tratamiento("II-6.1.1", 2017).startswith("el pie nombra otro año, puede traer datos de ese año (D4)")
+    # «se reporta 2016 como último año válido»: las columnas privadas de 2017 son las de 2016 (revisión de #457)
+    assert "último año válido" in tratamiento("II-2.2.8", 2017)
+    # II-7.1.1: en 2020 el TOTAL incluye a la UdelaR sin sexo (renombre a mano); en 2017 la UdelaR solo está en el pie,
+    # con el censo 2012, y TOTAL = V + M sin ella: no se mapea (revisión de #457)
+    assert "Censo de estudiantes de grado 2012" in tratamiento("II-7.1.1", 2017)
+    assert tratamiento("II-7.2.2", 2017).startswith("B «TOTAL» tiene un renombre a mano de 2020 que no se comprobó")
     assert tratamiento("II-2.2.7", 2019) == "el título dice 2018 (AC-E10: debe ser el año del archivo)"
 
 
@@ -70,10 +76,11 @@ def test_ac_e36_ningun_cuadro_anio_esta_mapeado_y_con_motivo_a_la_vez():
 
 
 def test_ac_e36_el_registro_cubre_lo_que_dijo_el_spike():
-    """54, 54 y 68 cuadros mapeados (el spike: 54, 55 y 69; lo que el pie dice de otro año ahora queda fuera), 51 en los tres."""
+    """48, 47 y 57 cuadros mapeados, 41 en los tres (el spike: 54, 55 y 69, 51). La diferencia: pies que nombran otro año
+    (D4) y renombres a mano de 2020 que no se comprobaron para ese año, que quedan para revisar a mano."""
     mapeados = {a: {c for c, e in REG["cuadros"].items() if a in (e.get("mapeo_2017_2019") or {})} for a in PREVIOS}
-    assert {a: len(m) for a, m in mapeados.items()} == {2017: 54, 2018: 54, 2019: 68}
-    assert len(mapeados[2017] & mapeados[2018] & mapeados[2019]) == 51
+    assert {a: len(m) for a, m in mapeados.items()} == {2017: 48, 2018: 47, 2019: 57}
+    assert len(mapeados[2017] & mapeados[2018] & mapeados[2019]) == 41
 
 
 @pytest.mark.skipif(not (CRUDO_MEC / "2017.rar").exists(), reason="sin los .rar completos en datos/crudo/mec_anuario")
@@ -104,6 +111,7 @@ def test_ac_e37_el_cuadro_mapeado_da_los_conceptos_de_2020_y_se_lee(anio, cod):
     cargables = {x["id"] for x in m if not x.get("omitir")}
     assert not c.datos.empty  # en los cuadros B y C el indicador lleva `__<categoría>` (como en 2020+)
     assert [i for i in set(c.datos.indicador) if not any(i == k or i.startswith(k + "__") for k in cargables)] == []
+    assert [k for k in cargables if not any(i == k or i.startswith(k + "__") for i in set(c.datos.indicador))] == []
     assert set(c.datos.periodo.astype(str)) == {str(anio)}
 
 
@@ -121,8 +129,13 @@ def test_ac_e37_el_registro_sale_del_inventario(anio, cod):
 def test_ac_e37_un_cuadro_que_cambia_no_tiene_mapeo():
     e = REG["cuadros"]["II-1.1.1"]
     assert 2017 not in (e.get("mapeo_2017_2019") or {})
-    assert all(not (motivo.startswith("cambia") and a in (e.get("mapeo_2017_2019") or {}))
-               for e in REG["cuadros"].values() for a, motivo in (e.get("sin_cargar_2017_2019") or {}).items())
+
+
+def test_un_renombre_a_mano_solo_se_copia_si_es_el_del_sexo_m_f():
+    """Los renombres a mano de 2020 se decidieron con sus datos: en 2017–2019 solo se copia el del rótulo M/F (II-6.3.2)."""
+    copiados = {x["comprobado"].split(":", 1)[1] for e in REG["cuadros"].values() for m in (e.get("mapeo_2017_2019") or {}).values()
+                for x in m if str(x.get("comprobado", "")).startswith("como en")}
+    assert copiados and all("rotula el sexo" in c for c in copiados)
 
 
 def test_ac_e37_los_rotulos_equivalentes_quedan_explicitos():

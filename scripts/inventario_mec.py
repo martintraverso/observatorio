@@ -295,8 +295,12 @@ def mapear_previo(cod: str, c: dict, e: dict, a: int, manual: dict) -> tuple[lis
             "sin mapeo desde 2020 con que compararlo"
     if c.get("anio_titulo") and c["anio_titulo"] != a:
         return None, f"el título dice {c['anio_titulo']} (AC-E10: debe ser el año del archivo)"
-    if any(int(x) != a for n in c.get("pie", []) for x in re.findall(r"año (\d{4})", n)):
-        return None, "el pie dice que hay datos de otro año (D4): no se mapea sin revisarlo a mano"
+    # D4, más estricto que en 2020+: un pie que nombra otro año («se reporta 2016 como último año válido», «Último dato
+    # disponible 2017», «al 01 de julio de 2018») puede traer datos de ese año; no se mapea sin revisarlo a mano
+    otro = next((n for n in c.get("pie", []) if any(int(x) != a for x in re.findall(r"(?<![\d.,])((?:19|20)\d{2})(?!\d|[.,]\d)", n))
+                 or re.search(r"ultimo (dato|ano)", plegar(n))), None)
+    if otro:
+        return None, f"el pie nombra otro año, puede traer datos de ese año (D4): no se mapea sin revisarlo a mano («{otro[:120]}»)"
     if c["tipo"] != e["tipos"][ref]:
         return None, f"cambia respecto de {ref}: tipo {c['tipo']} ({ref}: {e['tipos'][ref]})"
     m_ref = e["mapeo"][ref]
@@ -324,16 +328,26 @@ def mapear_previo(cod: str, c: dict, e: dict, a: int, manual: dict) -> tuple[lis
         if "concepto" in x:
             y["concepto"] = x["concepto"]
             if str(x["comprobado"]).startswith("renombre a mano"):
+                # un renombre a mano se decidió con los datos de su año: solo se copia el del rótulo del sexo M/F
+                # (II-6.3.2), y solo si este año también rotula con «F»; los demás piden revisarlo a mano
+                rotula_f = any(plegar(s).strip() == "f" for r in c["rutas"] for s in r.split("/"))
+                if not ("rotula el sexo" in x["comprobado"] and rotula_f):
+                    return None, (f"{y['col']} «{y['ruta']}» tiene un renombre a mano de {ref} que no se comprobó para "
+                                  f"este año: se revisa a mano")
                 y["comprobado"] = f"como en {ref}: " + x["comprobado"]
             else:
                 prueba = hechas[i][1] if i in hechas and hechas[i][0] is not None else _cierra(c, m_ref, x)
                 if prueba is None:
                     return None, f"cambia respecto de {ref}: {y['col']} «{y['ruta']}» no cierra como en {ref} ({x['comprobado']})"
                 y["comprobado"] = prueba
-        if (x.get("omitir") or "").startswith(("columna vacía", "fuera del cuadro")):
+        if x.get("omitir"):
+            if not x["omitir"].startswith(("columna vacía", "fuera del cuadro")):
+                return None, f"{y['col']} «{y['ruta']}»: en {ref} no se carga ({x['omitir'][:80]}); se revisa a mano"
             if any(v not in (None, 0) for v in c["valores"][i]):
                 return None, f"cambia respecto de {ref}: {y['col']} «{y['ruta']}» tiene datos y en {ref} no"
             y["omitir"] = x["omitir"]
+        if "motivo_d6" in x:
+            y["motivo_d6"] = x["motivo_d6"]
         m.append(y)
     return m, None
 

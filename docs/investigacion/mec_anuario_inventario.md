@@ -1622,14 +1622,14 @@ Todavía no se cargan (F4.9d, #452).
 | II-1.2.1 | cambia respecto de 2020: 2 columnas de 2020 no están (p. ej. «FORMA DE ADMINISTRACIÓN/PÚBLICA/Educación Inicia | cambia respecto de 2020: 2 columnas nuevas (p. ej. «FORMA DE ADMINISTRACIÓN/PÚBLICA/Educación Inicial/JARDÍN D | cambia respecto de 2020: 2 columnas nuevas (p. ej. «FORMA DE ADMINISTRACIÓN/PÚBLICA/Educación Inicial/JARDÍN D |
 | II-1.2.2 | cambia respecto de 2020: 4 columnas de 2020 no están (p. ej. «PÚBLICA/EDUCACIÓN DE INICIAL/JARDÍN DE JORNADA C | cambia respecto de 2020: 4 columnas nuevas (p. ej. «PÚBLICA/EDUCACIÓN DE INICIAL/JARDÍN DE CICLO INICIAL/AÑOS/ | cambia respecto de 2020: 4 columnas nuevas (p. ej. «PÚBLICA/EDUCACIÓN DE INICIAL/JARDÍN DE CICLO INICIAL/AÑOS/ |
 | II-1.2.3 | ✓ | ✓ | ✓ |
-| II-1.2.4 | ✓ | ✓ | ✓ |
-| II-1.2.5 | ✓ | ✓ | ✓ |
+| II-1.2.4 | el pie nombra otro año, puede traer datos de ese año (D4): no se mapea sin revisarlo a mano («CAIF y Centros D | ✓ | el pie nombra otro año, puede traer datos de ese año (D4): no se mapea sin revisarlo a mano («Para CAIF, CAPI  |
+| II-1.2.5 | ✓ | ✓ | el pie nombra otro año, puede traer datos de ese año (D4): no se mapea sin revisarlo a mano («De los Centros a |
 | II-1.2.6 | ✓ | ✓ | ✓ |
-| II-1.2.7 | cambia respecto de 2020: 1 columnas de 2020 no están (p. ej. «E D A D/Mayor de 6 años») | cambia respecto de 2020: 1 columnas de 2020 no están (p. ej. «E D A D/Mayor de 6 años») | cambia respecto de 2020: 1 columnas de 2020 no están (p. ej. «E D A D/Mayor de 6 años») |
-| II-1.3.1 | ✓ | ✓ | ✓ |
+| II-1.2.7 | cambia respecto de 2020: 1 columnas de 2020 no están (p. ej. «E D A D/Mayor de 6 años») | cambia respecto de 2020: 1 columnas de 2020 no están (p. ej. «E D A D/Mayor de 6 años») | el pie nombra otro año, puede traer datos de ese año (D4): no se mapea sin revisarlo a mano («El relevamiento  |
+| II-1.3.1 | ✓ | el pie nombra otro año, puede traer datos de ese año (D4): no se mapea sin revisarlo a mano («*Último dato dis | ✓ |
 | II-1.3.2 | ✓ | ✓ | ✓ |
-| II-1.3.3 | cambia respecto de 2020: 2 columnas de 2020 no están (p. ej. «FUNCIÓN/Profesores especiales»); 2 columnas nuev | ✓ | ✓ |
-| II-1.3.4 | · | ✓ | ✓ |
+| II-1.3.3 | cambia respecto de 2020: 2 columnas de 2020 no están (p. ej. «FUNCIÓN/Profesores especiales»); 2 columnas nuev | el pie nombra otro año, puede traer datos de ese año (D4): no se mapea sin revisarlo a mano («Nota: De los 331 | el pie nombra otro año, puede traer datos de ese año (D4): no se mapea sin revisarlo a mano («El relevamiento  |
+| II-1.3.4 | · | el pie nombra otro año, puede traer datos de ese año (D4): no se mapea sin revisarlo a mano («Nota:De los 331  | el pie nombra otro año, puede traer datos de ese año (D4): no se mapea sin revisarlo a mano («El relevamiento  |
 | II-1.3.5 | · | otro cuadro con el mismo código: «PERSONAL DE DOCENIA DIRECTA EN EDUCACIÓN EN LA PRIMERA INFANCIA PRIVADA SUPE | otro cuadro con el mismo código: «PERSONAL DE DOCENIA DIRECTA EN EDUCACIÓN EN LA PRIMERA INFANCIA PRIVADA SUPE |
 | II-2.1.1 | ✓ | ✓ | ✓ |
 | II-2.1.2 | cambia respecto de 2020: 1 columnas de 2020 no están (p. ej. «ÁREA DEMOGRÁFICA/RURAL/CATEGORÍA/Tiempo Extendid | cambia respecto de 2020: 1 columnas de 2020 no están (p. ej. «ÁREA DEMOGRÁFICA/RURAL/CATEGORÍA/Tiempo Extendid | ✓ |
@@ -1642,9 +1642,9 @@ Todavía no se cargan (F4.9d, #452).
 | II-2.2.5 | ✓ | ✓ | ✓ |
 | II-2.2.6 | ✓ | ✓ | ✓ |
 | II-2.2.7 | cambia respecto de 2023: 14 columnas de 2023 no están (p. ej. «EDAD/Menos de 2 años/SEXO/V»); 2 columnas nueva | cambia respecto de 2023: 14 columnas de 2023 no están (p. ej. «EDAD/Menos de 2 años/SEXO/V»); 2 columnas nueva | el título dice 2018 (AC-E10: debe ser el año del archivo) |
-| II-2.2.8 | ✓ | ✓ | ✓ |
+| II-2.2.8 | el pie nombra otro año, puede traer datos de ese año (D4): no se mapea sin revisarlo a mano («Primaria Privada | el pie nombra otro año, puede traer datos de ese año (D4): no se mapea sin revisarlo a mano («Primaria Privada | el pie nombra otro año, puede traer datos de ese año (D4): no se mapea sin revisarlo a mano («Primaria Privada |
 | II-2.2.9 | ✓ | ✓ | ✓ |
-| II-2.2.10 | ✓ | ✓ | ✓ |
+| II-2.2.10 | el pie nombra otro año, puede traer datos de ese año (D4): no se mapea sin revisarlo a mano («Debido a dificul | el pie nombra otro año, puede traer datos de ese año (D4): no se mapea sin revisarlo a mano («Debido a dificul | el pie nombra otro año, puede traer datos de ese año (D4): no se mapea sin revisarlo a mano («Nota: Se carece  |
 | II-2.2.11 | ✓ | ✓ | ✓ |
 | II-2.2.12 | ✓ | ✓ | ✓ |
 | II-2.2.13 | ✓ | ✓ | ✓ |
@@ -1653,8 +1653,8 @@ Todavía no se cargan (F4.9d, #452).
 | II-2.2.16 | ✓ | ✓ | ✓ |
 | II-2.2.17 | ✓ | ✓ | ✓ |
 | II-2.2.18 | ✓ | ✓ | ✓ |
-| II-2.3.1 | cambia respecto de 2020: 3 columnas de 2020 no están (p. ej. «TIPO DE EDUCACIÓN/TOTAL»); 8 columnas nuevas (p. | cambia respecto de 2020: 3 columnas de 2020 no están (p. ej. «TIPO DE EDUCACIÓN/TOTAL»); 8 columnas nuevas (p. | ✓ |
-| II-2.3.2 | ✓ | ✓ | ✓ |
+| II-2.3.1 | el pie nombra otro año, puede traer datos de ese año (D4): no se mapea sin revisarlo a mano («Fuente: DEE — CE | el pie nombra otro año, puede traer datos de ese año (D4): no se mapea sin revisarlo a mano («* último dato di | ✓ |
+| II-2.3.2 | el pie nombra otro año, puede traer datos de ese año (D4): no se mapea sin revisarlo a mano («Fuente: DEE — CE | ✓ | ✓ |
 | II-3.1.1 | ✓ | ✓ | ✓ |
 | II-3.1.2 | ✓ | ✓ | ✓ |
 | II-3.2.1 | ✓ | ✓ | ✓ |
@@ -1665,7 +1665,7 @@ Todavía no se cargan (F4.9d, #452).
 | II-3.2.6 | ✓ | ✓ | ✓ |
 | II-3.2.7 | cambia respecto de 2020: 3 columnas de 2020 no están (p. ej. «TIPO DE CURSO/C.B.T. AGRARIO»); 4 columnas nueva | cambia respecto de 2020: 3 columnas de 2020 no están (p. ej. «TIPO DE CURSO/C.B.T. AGRARIO»); 4 columnas nueva | ✓ |
 | II-3.2.8 | otro cuadro con el mismo código: «ESTUDIANTES MATRICULADOS EN EL CETP EN EDUCACIÓN MEDIA BÁSICA POR TIPO DE CU | otro cuadro con el mismo código: «ESTUDIANTES MATRICULADOS EN EL CETP EN EDUCACIÓN MEDIA BÁSICA POR TIPO DE CU | otro cuadro con el mismo código: «ESTUDIANTES MATRICULADOS EN EL CETP EN EDUCACIÓN MEDIA BÁSICA POR TIPO DE CU |
-| II-3.3.1 | ✓ | ✓ | ✓ |
+| II-3.3.1 | ✓ | ✓ | el pie nombra otro año, puede traer datos de ese año (D4): no se mapea sin revisarlo a mano («Las horas refier |
 | II-3.3.2 | cambia respecto de 2020: tipo B (2020: C) | cambia respecto de 2020: tipo B (2020: C) | cambia respecto de 2020: 2 columnas de 2020 no están (p. ej. «SEXO/Mujeres») |
 | II-3.4.1 | ✓ | ✓ | ✓ |
 | II-4.1.1 | ✓ | ✓ | ✓ |
@@ -1680,25 +1680,25 @@ Todavía no se cargan (F4.9d, #452).
 | II-4.2.9 | ✓ | ✓ | ✓ |
 | II-4.2.10 | ✓ | ✓ | ✓ |
 | II-4.2.11 | ✓ | ✓ | ✓ |
-| II-4.3.1 | ✓ | ✓ | ✓ |
+| II-4.3.1 | ✓ | ✓ | el pie nombra otro año, puede traer datos de ese año (D4): no se mapea sin revisarlo a mano («Las horas refier |
 | II-4.3.2 | cambia respecto de 2020: 2 columnas de 2020 no están (p. ej. «SEXO/Mujeres») | cambia respecto de 2020: 2 columnas de 2020 no están (p. ej. «SEXO/Mujeres») | cambia respecto de 2020: 2 columnas de 2020 no están (p. ej. «SEXO/Mujeres») |
 | II-4.4.1 | ✓ | ✓ | ✓ |
-| II-5.1.1 | cambia respecto de 2020: 4 columnas de 2020 no están (p. ej. «TOTAL MATRÍCULA»); 4 columnas nuevas (p. ej. «TO | el pie dice que hay datos de otro año (D4): no se mapea sin revisarlo a mano | el pie dice que hay datos de otro año (D4): no se mapea sin revisarlo a mano |
+| II-5.1.1 | cambia respecto de 2020: 4 columnas de 2020 no están (p. ej. «TOTAL MATRÍCULA»); 4 columnas nuevas (p. ej. «TO | el pie nombra otro año, puede traer datos de ese año (D4): no se mapea sin revisarlo a mano («Los datos de EMA | el pie nombra otro año, puede traer datos de ese año (D4): no se mapea sin revisarlo a mano («Los datos de EMA |
 | II-5.2.1 | ✓ | ✓ | ✓ |
-| II-5.2.2 | ✓ | el pie dice que hay datos de otro año (D4): no se mapea sin revisarlo a mano | el pie dice que hay datos de otro año (D4): no se mapea sin revisarlo a mano |
+| II-5.2.2 | ✓ | el pie nombra otro año, puede traer datos de ese año (D4): no se mapea sin revisarlo a mano («Nota: * Los dato | el pie nombra otro año, puede traer datos de ese año (D4): no se mapea sin revisarlo a mano («Los datos de EMA |
 | II-5.3.1 | ✓ | ✓ | ✓ |
-| II-5.3.2 | cambia respecto de 2020: tipo B (2020: C) | cambia respecto de 2020: tipo B (2020: C) | el pie dice que hay datos de otro año (D4): no se mapea sin revisarlo a mano |
-| II-6.1.1 | el pie dice que hay datos de otro año (D4): no se mapea sin revisarlo a mano | el pie dice que hay datos de otro año (D4): no se mapea sin revisarlo a mano | el pie dice que hay datos de otro año (D4): no se mapea sin revisarlo a mano |
+| II-5.3.2 | cambia respecto de 2020: tipo B (2020: C) | el pie nombra otro año, puede traer datos de ese año (D4): no se mapea sin revisarlo a mano («Nota:*2017 es el | el pie nombra otro año, puede traer datos de ese año (D4): no se mapea sin revisarlo a mano («Los datos de EMA |
+| II-6.1.1 | el pie nombra otro año, puede traer datos de ese año (D4): no se mapea sin revisarlo a mano («Notas: 1) Matríc | el pie nombra otro año, puede traer datos de ese año (D4): no se mapea sin revisarlo a mano («Notas: 1) Matríc | el pie nombra otro año, puede traer datos de ese año (D4): no se mapea sin revisarlo a mano («Notas: 1) Matríc |
 | II-6.2.1 | cambia respecto de 2020: 3 columnas nuevas (p. ej. «CARRERA/Asistente técnico en Primera Infancia/Ingr.») | cambia respecto de 2020: 3 columnas nuevas (p. ej. «CARRERA/Asistente técnico en Primera Infancia/Ingr.») | cambia respecto de 2020: 3 columnas nuevas (p. ej. «CARRERA/Asistente técnico en Primera Infancia/Ingr.») |
 | II-6.2.2 | ✓ | ✓ | ✓ |
-| II-6.3.1 | ✓ | ✓ | ✓ |
+| II-6.3.1 | ✓ | el pie nombra otro año, puede traer datos de ese año (D4): no se mapea sin revisarlo a mano («Nota:*Último dat | ✓ |
 | II-6.3.2 | ✓ | ✓ | ✓ |
 | II-6.3.3 | ✓ | ✓ | ✓ |
-| II-7.1.1 | ✓ | cambia respecto de 2020: las columnas repetidas no cierran (E «TOTAL»: no es la suma del grupo «MATRÍCULA») | cambia respecto de 2020: las columnas repetidas no cierran (E «TOTAL»: no es la suma del grupo «MATRÍCULA») |
-| II-7.1.2 | ✓ | ✓ | ✓ |
+| II-7.1.1 | el pie nombra otro año, puede traer datos de ese año (D4): no se mapea sin revisarlo a mano («* La matrícula d | cambia respecto de 2020: las columnas repetidas no cierran (E «TOTAL»: no es la suma del grupo «MATRÍCULA») | cambia respecto de 2020: las columnas repetidas no cierran (E «TOTAL»: no es la suma del grupo «MATRÍCULA») |
+| II-7.1.2 | el pie nombra otro año, puede traer datos de ese año (D4): no se mapea sin revisarlo a mano («* La matrícula d | el pie nombra otro año, puede traer datos de ese año (D4): no se mapea sin revisarlo a mano («* La matrícula d | el pie nombra otro año, puede traer datos de ese año (D4): no se mapea sin revisarlo a mano («* La matrícula d |
 | II-7.2.1 | otro cuadro con el mismo código: «UNIVERSIDADES PÚBLICAS: ESTUDIANTES INGRESADOS A CARRERAS 2017 Y EGRESADOS P | otro cuadro con el mismo código: «UNIVERSIDADES PÚBLICAS: ESTUDIANTES INGRESADOS A CARRERAS 2018 Y EGRESADOS P | otro cuadro con el mismo código: «UNIVERSIDADES PÚBLICAS: ESTUDIANTES INGRESADOS A CARRERAS 2019 Y EGRESADOS P |
-| II-7.2.2 | cambia respecto de 2020: AB «columna 28» tiene datos y en 2020 no | cambia respecto de 2020: AB «columna 28» tiene datos y en 2020 no | cambia respecto de 2020: AB «columna 28» tiene datos y en 2020 no |
-| II-7.2.3 | otro cuadro con el mismo código: «ESTUDIANTES INGRESADOS, MATRICULADOS Y EGRESADOS EN PROGRAMAS DE GRADO DE IN | otro cuadro con el mismo código: «ESTUDIANTES INGRESADOS, MATRICULADOS Y EGRESADOS EN PROGRAMAS DE GRADO DE IN | ✓ |
+| II-7.2.2 | B «TOTAL» tiene un renombre a mano de 2020 que no se comprobó para este año: se revisa a mano | B «TOTAL» tiene un renombre a mano de 2020 que no se comprobó para este año: se revisa a mano | B «TOTAL» tiene un renombre a mano de 2020 que no se comprobó para este año: se revisa a mano |
+| II-7.2.3 | otro cuadro con el mismo código: «ESTUDIANTES INGRESADOS, MATRICULADOS Y EGRESADOS EN PROGRAMAS DE GRADO DE IN | otro cuadro con el mismo código: «ESTUDIANTES INGRESADOS, MATRICULADOS Y EGRESADOS EN PROGRAMAS DE GRADO DE IN | B «TOTAL» tiene un renombre a mano de 2020 que no se comprobó para este año: se revisa a mano |
 | II-7.2.4 | otro cuadro con el mismo código: «ESTUDIANTES INGRESADOS Y MATRICULADOS DE GRADO EN UNIVERSIDADES E INSTITUTOS | otro cuadro con el mismo código: «ESTUDIANTES INGRESADOS Y MATRICULADOS DE GRADO EN UNIVERSIDADES E INSTITUTOS | otro cuadro con el mismo código: «ESTUDIANTES INGRESADOS Y MATRICULADOS DE GRADO Y POSGRADO EN UNIVERSIDADES E |
 | II-7.2.5 | otro cuadro con el mismo código: «ESTUDIANTES INGRESADOS 2017 Y EGRESADOS PRELIMINARES 2017 EN PROGRAMAS DE PO | otro cuadro con el mismo código: «ESTUDIANTES INGRESADOS 2018 Y EGRESADOS PRELIMINARES 2018 EN PROGRAMAS DE PO | otro cuadro con el mismo código: «UNIVERSIDADES PÚBLICAS: ESTUDIANTES INGRESADOS 2019 Y EGRESADOS PRELIMINARES |
 | II-7.2.6 | otro cuadro con el mismo código: «ESTUDIANTES INGRESADOS, MATRICULADOS Y EGRESADOS EN PROGRAMAS DE POSTGRADO D | otro cuadro con el mismo código: «ESTUDIANTES INGRESADOS, MATRICULADOS Y EGRESADOS EN PROGRAMAS DE POSTGRADO D | otro cuadro con el mismo código: «ESTUDIANTES INGRESADOS, MATRICULADOS Y EGRESADOS EN PROGRAMAS DE POSTGRADO D |
@@ -1706,7 +1706,7 @@ Todavía no se cargan (F4.9d, #452).
 | II-7.2.8 | otro cuadro con el mismo código: «EVOLUCIÓN DE LA MATRÍCULA DE LAS INSTITUCIONES UNIVERSITARIAS (Todo el país, | otro cuadro con el mismo código: «EVOLUCIÓN DE LA MATRÍCULA DE LAS INSTITUCIONES UNIVERSITARIAS (Todo el país, | otro cuadro con el mismo código: «EVOLUCIÓN DE LA MATRÍCULA DE LAS INSTITUCIONES UNIVERSITARIAS (Todo el país, |
 | II-7.3.1 | otro cuadro con el mismo código: «PERSONAL DOCENTE Y NO DOCENTE DE INSTITUCIONES UNIVERSITARIAS PÚBLICAS Y PRI | otro cuadro con el mismo código: «PERSONAL DOCENTE Y NO DOCENTE DE INSTITUCIONES UNIVERSITARIAS PÚBLICAS Y PRI | otro cuadro con el mismo código: «PERSONAL DOCENTE Y NO DOCENTE DE INSTITUCIONES UNIVERSITARIAS PÚBLICAS Y PRI |
 | II-8.1.1 | otro cuadro con el mismo código: «ESTUDIANTES MATRICULADOS EN EDUCACIÓN PRIMARIA POR SEXO SEGÚN GRANDES ÁREAS  | otro cuadro con el mismo código: «ESTUDIANTES MATRICULADOS EN EDUCACIÓN PRIMARIA POR SEXO SEGÚN GRANDES ÁREAS  | ✓ |
-| II-8.1.2 | otro cuadro con el mismo código: «ESTUDIANTES MATRICULADOS EN TALLERES POR SEXO SEGÚN GRANDES ÁREAS Y DEPARTAM | otro cuadro con el mismo código: «ESTUDIANTES MATRICULADOS EN TALLERES POR SEXO SEGÚN GRANDES ÁREAS Y DEPARTAM | ✓ |
+| II-8.1.2 | otro cuadro con el mismo código: «ESTUDIANTES MATRICULADOS EN TALLERES POR SEXO SEGÚN GRANDES ÁREAS Y DEPARTAM | otro cuadro con el mismo código: «ESTUDIANTES MATRICULADOS EN TALLERES POR SEXO SEGÚN GRANDES ÁREAS Y DEPARTAM | G «18años» tiene un renombre a mano de 2020 que no se comprobó para este año: se revisa a mano |
 | II-8.1.3 | otro cuadro con el mismo código: «CANTIDAD DE PRUEBAS DE ACREDITACIÓN SEGÚN SEXO, GRANDES ÁREAS Y DEPARTAMENTO | otro cuadro con el mismo código: «CANTIDAD DE PRUEBAS DE ACREDITACIÓN SEGÚN SEXO, GRANDES ÁREAS Y DEPARTAMENTO | ✓ |
 | II-8.1.4 | otro cuadro con el mismo código: «ESTUDIANTES MATRICULADOS EN CURSOS DE EDUCACIÓN TÉCNICA PARA JÓVENES Y ADULT | otro cuadro con el mismo código: «ESTUDIANTES MATRICULADOS EN CURSOS DE EDUCACIÓN TÉCNICA PARA JÓVENES Y ADULT | ✓ |
 | II-8.1.5 | · | · | ✓ |
