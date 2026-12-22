@@ -20,6 +20,7 @@ Read `docs/SYSTEM.md` (data rules §4, rule 7) and `docs/ACCEPTANCE_CRITERIA_pob
   - The region fichas show both tenures, renters and non-renters, as INE publishes them.
   - The lines are stored by the month of the XLS, which is INE's series.
   - The report's table of monthly lines (Cuadro 8 in 2025, Cuadro 10 in 2024) is only a check. Its month *m* is the XLS month *m − 1*. A tolerance is needed: in 2024 the CBNA of renters in the Interior differs by about 9 pesos.
+- **D-PB.5 Where the computed values go (decided 2026-12-22, #432).** The department values computed from the microdata (F6.5) get a sibling source, `fuentes/ine_ech_microdatos_pobreza.yml`, «en preparación» until F6.8. `ine_ech_microdatos` (income, active) does not change. The check against INE's Mapa 1 stays as AC-PB22 says: another class is a warning, two classes away stops the year.
 
 **What INE publishes (research of 2026-12-19, files read directly):**
 - *Estimación de la pobreza por el método del ingreso. Año 2025* (published 2026-04-20), an HTML report: https://www5.ine.gub.uy/documents/Demograf%C3%ADayEESS/HTML/ECH/Pobreza/2025/Informe%20pobreza%20Anual-2025.html. It is linked from https://www.gub.uy/instituto-nacional-estadistica/comunicacion/publicaciones/estimacion-pobreza-metodo-del-ingreso-ano-2025. Its tables are HTML (`<table>`):
@@ -60,6 +61,8 @@ Done when: inventory, fixtures and script committed; the PR lists the options fo
 1. Copy «Context and decisions» to `docs/SYSTEM.md` (§9 sources and §8 app; §4 does not change: rule 7 already covers computed values).
 2. `fuentes/ine_ech_pobreza.yml` (AC-PB1) with `estado: en preparación`, and the indicator catalogue: incidence × {persons, households} × {poverty, extreme poverty}, the country breakdowns and the lines.
 
+*Done in #432 (2026-12-22):* the registry lists the 2024 and 2025 reports, the lines file, the column → territory map of both years and the catalogue (`indicadores`). It has no `cargar` or `script` yet: F6.3 adds them.
+
 ### F6.3 — Parser and load of the published tables
 `pipeline/ine_pobreza.py`: a pure function `parsear_informe(html_bytes, anio) -> DataFrame` (no network) reading the tables by their titles, not by position (AC-PB5…AC-PB9). It also reads the 2015–2023 LP 2017 series of the 2024 report (D-PB.2). Capture from the registry URLs (AC-PB2…AC-PB4), load through `pipeline/comun/`. Golden tests with the 2025 values (AC-PB10).
 
@@ -68,6 +71,8 @@ Parser and load of `CBA_LP_LI M2017.xls` (monthly, Montevideo and Interior, both
 
 ### F6.5 — Poverty by department, computed from the microdata
 First, with the 2025 microdata (in `datos/crudo/ech_microdatos/`, not committed): find the variables INE uses for poverty (poverty line of the household, income concept, any `pobre`-like flag), reproduce país, Montevideo and Interior for 2025 (persons and households) with `W_ANO`, compare with Cuadros 9 and 10 (AC-PB18, AC-PB19), and add the result to `docs/investigacion/ine_pobreza.md`. This step moved here from F6.1 (#431).
+
+The values go in the sibling source `fuentes/ine_ech_microdatos_pobreza.yml` (D-PB.5), with the method (AC-PB18) and the transcribed Mapa 1 classes (AC-PB22).
 
 Then, in the microdata pipeline (`pipeline/ech_microdatos.py`): poverty incidence of persons and households for the 19 departments, with the same method and checks as F3.9 (AC-PB17…AC-PB24). Extreme poverty only where it passes the precision threshold.
 

@@ -1,0 +1,139 @@
+# Registro de fuente (AC-P9, AC-PB1). F6.2 (#432), 2026-12-22. Relevamiento: docs/investigacion/ine_pobreza.md
+# (F6.1, #431); plan: docs/PLAN_pobreza.md; criterios: docs/ACCEPTANCE_CRITERIA_pobreza.md.
+id: ine_ech_pobreza
+nombre: Estimación de la pobreza por el método del ingreso (ECH)
+organismo: Instituto Nacional de Estadística (INE)
+# Página de las publicaciones de pobreza. Cada informe anual tiene su propia página (ver informes). Las URL de los
+# archivos se toman de esas páginas y nunca se arman: la carpeta cambia por año («Pobreza/2024/», «Pobreza/2025/») y
+# el nombre del archivo también.
+pagina: https://www.gub.uy/instituto-nacional-estadistica/comunicacion/publicaciones/estimacion-pobreza-metodo-del-ingreso-ano-2025
+# Informe del último año. Todos los archivos: ver informes y lineas.
+url_descarga: https://www5.ine.gub.uy/documents/Demograf%C3%ADayEESS/HTML/ECH/Pobreza/2025/Informe%20pobreza%20Anual-2025.html
+formato: >-
+  Un informe anual en HTML con los cuadros en tablas (`<table>`), buscados por su título porque el número cambia
+  entre años. Cada informe pesa ~4,8 MB porque trae gráficos, mapas y fuentes tipográficas embebidos; las tablas
+  ocupan ~30 KB. Las líneas de pobreza e indigencia per cápita están en una planilla xls aparte, mensual desde
+  enero de 2016.
+# Mismo criterio que las otras fuentes del INE (decisión del mantenedor del 2026-11-17, #83): el INE no publica una
+# licencia para estos informes.
+licencia: "No publicada por el INE. Se cita la fuente según cada cuadro."
+cita: "Fuente: INE, Encuesta Continua de Hogares. (pie de cada cuadro del informe)"
+contacto: "Depto. de Difusión y Comunicación del INE: difusion@ine.gub.uy, (598) 2902 7303 int. 7723 y 7725."
+frecuencia: anual (un informe por año, publicado en marzo–mayo del año siguiente); las líneas, mensual
+# En preparación hasta F6.8 (AC-PB30). Sin `cargar` ni `script` hasta F6.3: el pipeline no la procesa todavía.
+estado: en preparación     # activa | en preparación | a relevar
+temas: [Pobreza]
+# pais/UY, departamento/01 (Montevideo) y las tres regiones del Interior (D-PB.1). Por departamento el INE no
+# publica números (el Mapa 1 es una imagen por tramos): esos valores los calcula el observatorio en otra fuente,
+# ine_ech_microdatos_pobreza (F6.5; decisión del mantenedor del 2026-12-22, #432).
+niveles_publicados: [pais, region, departamento]
+nivel_mas_detallado: departamento
+
+periodo: >-
+  Años calendario (`tipo_periodo = anio`) para la incidencia; meses (`tipo_periodo = mes`) para las líneas, con el
+  mes de la planilla xls (D-PB.4).
+
+metodo: >-
+  Solo la línea de pobreza de 2017 (LP 2017). Las cifras con la línea de 2006, que el INE publica al lado para
+  comparar, nunca se cargan (AC-PB9). Los informes 2016–2023 usan la línea de 2006 y no se capturan.
+
+# Columna del informe → territorio (AC-PB5), con los encabezados que aparecen en los fixtures de 2024 y 2025
+# (tests/fixtures/ine_pobreza/). «Interior» solo, que encabeza grupos de columnas y filas de la serie comparada, lo
+# resuelve el parser de F6.3 por su posición en el cuadro. Un encabezado que no está en esta lista frena el parser.
+columnas:
+  Total país: pais/UY
+  Tot país: pais/UY
+  Montevideo: departamento/01
+  Interior / Total: region/interior
+  Tot interior: region/interior
+  Loc 5000 hab o +: region/interior-5000
+  Loc menos 5000 hab y rural: region/interior-menores
+
+# Una entrada por informe anual (AC-PB1). `url`: el archivo enlazado desde `pagina`; sha256 del archivo bajado el
+# 2026-12-21 en F6.1. `anios`: los años que se cargan de ese informe (D-PB.2).
+informes:
+  2024:
+    pagina: https://www.gub.uy/instituto-nacional-estadistica/comunicacion/publicaciones/estimacion-pobreza-metodo-del-ingreso-ano-2024
+    url: https://www5.ine.gub.uy/documents/Demograf%C3%ADayEESS/HTML/ECH/Pobreza/2024/Estimacion%20de%20la%20pobreza%20por%20el%20metodo%20de%20ingreso%20anual%202024.html
+    formato: html
+    publicado: 09/05/2025
+    sha256: 70e8ebe333770c3ae18be6bab3c90c889639f724edfc6e1aaf14c1a5b2198141
+    metodo: LP 2017, con la comparación LP 2006
+    # 2015–2023: solo la columna LP 2017 de la serie comparada (Cuadros 7 y 8): país, Montevideo e Interior, LI y
+    # LP, personas y hogares, sin margen ni aperturas. 2024: los cuadros completos, salvo el país del Cuadro 1,
+    # que vale el del informe 2025.
+    anios: [2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024]
+    revisado: '2026-12-21'
+  2025:
+    pagina: https://www.gub.uy/instituto-nacional-estadistica/comunicacion/publicaciones/estimacion-pobreza-metodo-del-ingreso-ano-2025
+    url: https://www5.ine.gub.uy/documents/Demograf%C3%ADayEESS/HTML/ECH/Pobreza/2025/Informe%20pobreza%20Anual-2025.html
+    formato: html
+    publicado: 20/04/2026
+    sha256: ffeda08d045057e52073caf344461047164a522d1e11e91376234bcce9b69629
+    metodo: LP 2017
+    # 2025: los cuadros completos. 2024: solo el país del Cuadro 1 (valor y margen), que reemplaza al del informe 2024.
+    anios: [2024, 2025]
+    revisado: '2026-12-21'
+
+# Planilla de las líneas per cápita (AC-PB11). Página: la de estadísticas de pobreza del INE.
+lineas:
+  pagina: https://www.gub.uy/instituto-nacional-estadistica/datos-y-estadisticas/estadisticas/pobreza
+  url: https://www5.ine.gub.uy/documents/Demograf%C3%ADayEESS/SERIES%20Y%20OTROS/ECH/Series%20hist%C3%B3ricas/Pobreza/CBA_LP_LI%20M2017.xls
+  formato: xls
+  hoja: CBA_CBNA_CBT
+  sha256: 7e62f0ae8b20251b8898611436bac5380b24481794227ea6bfe411b9c7c47fd9
+  bytes: 64512
+  desde: 2016-01
+  revisado: '2026-12-21'
+
+# Catálogo de indicadores (D-PB.3). Las aperturas son del país (y el sexo del referente también por región), y
+# siempre son aperturas del indicador de personas o de hogares, no indicadores aparte (AC-PB6).
+indicadores:
+  - id: pobreza_personas
+    nombre: Personas bajo la línea de pobreza
+    unidad: "%"
+    niveles: [pais, departamento, region]
+    aperturas:
+      - dimension: Grupo de edad
+        niveles: [pais]
+      - dimension: Ascendencia étnico-racial
+        niveles: [pais]
+  - id: pobreza_hogares
+    nombre: Hogares bajo la línea de pobreza
+    unidad: "%"
+    niveles: [pais, departamento, region]
+    aperturas:
+      - dimension: Sexo del referente del hogar
+        niveles: [pais, departamento, region]
+  - id: indigencia_personas
+    nombre: Personas bajo la línea de indigencia
+    unidad: "%"
+    niveles: [pais, departamento, region]
+  - id: indigencia_hogares
+    nombre: Hogares bajo la línea de indigencia
+    unidad: "%"
+    niveles: [pais, departamento, region]
+  - id: linea_indigencia
+    nombre: Línea de indigencia per cápita (CBA)
+    unidad: pesos corrientes por mes
+    niveles: [departamento, region]
+  - id: linea_pobreza_no_inquilinos
+    nombre: Línea de pobreza per cápita, hogares no inquilinos (CBT)
+    unidad: pesos corrientes por mes
+    niveles: [departamento, region]
+  - id: linea_pobreza_inquilinos
+    nombre: Línea de pobreza per cápita, hogares inquilinos (CBT)
+    unidad: pesos corrientes por mes
+    niveles: [departamento, region]
+
+notas:
+  - "Incidencia de la pobreza y de la indigencia en personas y hogares, con la línea de pobreza de 2017, como la publica el INE en sus informes anuales: total del país, Montevideo, Interior, localidades de 5.000 habitantes o más, y localidades menores y zonas rurales."
+  - "Los valores se guardan como se publican (porcentaje con un decimal), con el margen de error al 95 % que publica el INE. Los años 2015–2023 vienen de la serie comparada del informe 2024, que no publica margen."
+  - "El INE no publica la pobreza por departamento con números: su mapa es una imagen por tramos. Esos tramos no se cargan como valores."
+  - "Las líneas de pobreza e indigencia per cápita son mensuales, para Montevideo y el Interior, en pesos corrientes, como las publica el INE. La línea de pobreza depende de si el hogar alquila (inquilinos) o no."
+
+notas_internas:
+  - "Decisiones del mantenedor: 2026-12-19 (#430: D-PB.1, D-PB.3), 2026-12-21 (#431: D-PB.2 serie desde 2015, D-PB.4 líneas) y 2026-12-22 (#432: los calculados por departamento van en la fuente hermana ine_ech_microdatos_pobreza; control contra el Mapa 1 como dice AC-PB22)."
+  - "Inconsistencia del INE en 2024: el margen de personas bajo la LP del país es 0,9 en el Cuadro 1 y 1,0 en el Cuadro 12. El informe 2025 repite 0,9 y es el que vale (D-PB.2)."
+  - "Las líneas del informe (Cuadro 8 en 2025, Cuadro 10 en 2024) van un mes después que la planilla y no siempre coinciden con ella (unos 9 pesos en la CBNA de inquilinos del Interior en 2024). Son solo control, con tolerancia (D-PB.4)."
+  - "Informes semestrales, LP 2006 y municipios de Montevideo: fuera de alcance (docs/PLAN_pobreza.md)."
