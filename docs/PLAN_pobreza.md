@@ -80,6 +80,19 @@ The values go in the sibling source `fuentes/ine_ech_microdatos_pobreza.yml` (D-
 
 Then, in the microdata pipeline (`pipeline/ech_microdatos.py`): poverty incidence of persons and households for the 19 departments, with the same method and checks as F3.9 (AC-PB17…AC-PB24). Extreme poverty only where it passes the precision threshold.
 
+*Split in #435 (2026-12-23):* F6.5a (#466) is the local computation and its aggregate file (AC-PB18, PB19, PB20, PB21, PB23). F6.5b (#467) is the source, the load and the Mapa 1 check (AC-PB17, PB20, PB22, PB24).
+
+*F6.5a done in #466 (2026-12-23):* `scripts/ech_microdatos_pobreza_calcular.py` writes `fuentes/calculados/ech_pobreza_departamentos_2025.csv`. The input is the 2025 base, which the maintainer downloaded on 2026-12-23.
+- **Method found:** INE's flags `pobre17` and `indig17` are exactly `YDA_SVL < lp_17` and `YDA_SVL < li_17` for every household. `YDA_SVL` is the household income without imputed rent; `lp_17` and `li_17` are the household's lines. The script recomputes them and stops if they differ.
+- **Weights and units:** `W_ANO` is the same for every member of a household. Persons are counted as the members of each household, which gives the same figure as averaging over the person rows.
+- **Check against INE:** the country, Montevideo, the Interior and its two areas reproduce Cuadros 9 and 10, for persons and households, to the published decimal (e.g. persons 16.62 vs 16.6, Montevideo 18.68 vs 18.7). They fall inside INE's margin.
+- **Precision:** the margin follows AC-I27, and for Montevideo it is 1.04 against INE's 1.3. That is consistent with it being a lower bound, because the public base has no PSU.
+- **What gets published:** 31 values pass the CV ≤ 15 % threshold.
+  - Extreme poverty passes only for Montevideo.
+  - Departments 06, 07, 09 and 16 have no value at all.
+  - Department 08 has only households, and 19 has persons and households with CV 14 %.
+- The method goes into the source registry in F6.5b (#467), together with the source.
+
 ### F6.6 — Quality checks, report and automation
 AC-PB13…AC-PB16 as pipeline checks; poverty section in `reporte_validacion.md`; the weekly data workflow includes the source (AC-PB25). A PR that changes workflows waits for the maintainer.
 
