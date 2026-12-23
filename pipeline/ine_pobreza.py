@@ -98,6 +98,8 @@ class _Tablas(HTMLParser):
             self._fila = []
         elif tag in ("td", "th") and self._fila is not None:
             self._celda = []
+            if "rowspan" in dict(attrs):  # los fixtures no lo usan: correría los encabezados
+                raise ErrorInforme("Celda con rowspan: el parser no la maneja")
             span = dict(attrs).get("colspan") or "1"
             self._span = int(span) if span.isdigit() else 1
 
@@ -170,6 +172,8 @@ def _cuadro(c: _Cuadro, tipo: str, titulo: str, columnas: dict[str, str]):
             if len(set(f)) == 1:
                 territorio = _region(columnas, f[0], donde=nombre)
                 continue
+            if territorio is None:
+                raise ErrorInforme(f"{nombre}: fila «{f[0]}» antes de la primera región")
             for j in range(1, len(f)):
                 if enc[1][j].endswith(" 2017"):  # la LP 2006 nunca se carga (AC-PB9)
                     v, _ = _numero(f[j], nombre)
@@ -217,7 +221,10 @@ def parsear_informe(html: bytes, anio: int, anios: list[int], columnas: dict[str
     """Las observaciones LP 2017 de un informe anual, de los años `anios` (los del registro, D-PB.2)."""
     columnas = columnas_registro() if columnas is None else columnas
     p = _Tablas()
-    p.feed(html.decode("utf-8", errors="replace"))
+    try:
+        p.feed(html.decode("utf-8"))
+    except UnicodeDecodeError as e:
+        raise ErrorInforme(f"El informe {anio} no está en UTF-8: {e}") from e
     filas, tipos, advertencias = [], set(), []
     for c in p.cuadros:
         if not c.titulo:
@@ -230,12 +237,33 @@ def parsear_informe(html: bytes, anio: int, anios: list[int], columnas: dict[str
             filas.append({"indicador": ind, "territorio_id": territorio, **periodo_anio(a).columnas(), "valor": v,
                           "margen_error_95": margen, "dimension": dim, "categoria": cat, "es_estimado": False,
                           "cuadro": c.titulo.split(":")[0], "informe": anio})
-    requeridos = REQUERIDOS | ({"serie"} if min(anios) < anio - 1 else set())
+    con_serie = min(anios) < anio - 1  # la serie comparada solo vale en el informe que la trae (D-PB.2)
+    requeridos = REQUERIDOS | ({"serie"} if con_serie else set())
     if faltan := sorted(requeridos - tipos):
         raise ErrorInforme(f"Al informe {anio} le faltan cuadros: {', '.join(faltan)}")
     df = pd.DataFrame(filas, columns=COLUMNAS)
-    df = df[df.periodo.astype(int).isin(anios)]
+    anteriores = df.periodo.astype(int) < anio
+    # sin serie, de un año anterior solo vale el país (el Cuadro 1 de 2025 republica 2024)
+    df = df[df.periodo.astype(int).isin(anios) & (~anteriores | con_serie | (df.territorio_id == tid("pais", "UY")))]
+    _completo(df, anio, anios, con_serie, columnas)
     return Resultado(_unir(df, advertencias, f"informe {anio}"), advertencias)
+
+
+def _completo(df: pd.DataFrame, anio: int, anios: list[int], con_serie: bool, columnas: dict[str, str]) -> None:
+    """Cada cuadro esperado dejó sus valores (AC-PB8): un cuadro que falta de un par (pobreza e indigencia, hogares y
+    personas, Cuadros 7 y 8) no deja pasar el informe con valores o márgenes de menos."""
+    regiones = {tid(*v.split("/")) for v in columnas.values()}
+    previos = {tid(*x.split("/")) for x in (PAIS, "departamento/01", INTERIOR)} if con_serie else {tid(*PAIS.split("/"))}
+    esperados = {(i, t, str(a)) for i in FILAS.values() for a in anios
+                 for t in (regiones if a == anio else previos)}
+    sin = df[df.dimension == ""]
+    hay = set(zip(sin.indicador, sin.territorio_id, sin.periodo))
+    con_margen = set(zip(*[sin.dropna(subset=["margen_error_95"])[c] for c in ("indicador", "territorio_id", "periodo")]))
+    margenes = {(i, t, str(anio)) for i in ("pobreza_personas", "pobreza_hogares") for t in regiones}
+    if falta := sorted(esperados - hay) or sorted(margenes - con_margen):
+        raise ErrorInforme(f"Al informe {anio} le faltan valores o márgenes (¿falta un cuadro?): {falta[:4]}")
+    if not set(df.dimension) >= set(DIMENSIONES.values()):
+        raise ErrorInforme(f"Al informe {anio} le faltan aperturas: {sorted(set(DIMENSIONES.values()) - set(df.dimension))}")
 
 
 def _unir(df: pd.DataFrame, advertencias: list[str], donde: str) -> pd.DataFrame:

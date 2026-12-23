@@ -154,3 +154,34 @@ def test_vigentes_avisa_si_un_informe_posterior_cambia_un_valor(informes):
     d2025.loc[(d2025.periodo == "2024") & (d2025.indicador == "pobreza_hogares"), "valor"] = 13.5
     r = vigentes({2024: informes[2024].observaciones, 2025: d2025})
     assert len(r.advertencias) == 1 and "13.4" in r.advertencias[0] and "13.5" in r.advertencias[0]
+
+
+def sin_cuadro(contenido: bytes, titulo: str) -> bytes:
+    """El informe sin la tabla cuyo título contiene `titulo`."""
+    patron = rb"<table(?:(?!</table>).)*" + re.escape(titulo.encode()) + rb".*?</table>"
+    recorte = re.sub(patron, b"", contenido, count=1, flags=re.S)
+    assert recorte != contenido
+    return recorte
+
+
+@pytest.mark.parametrize("anio,titulo", [
+    (2025, "Cuadro 6:"),   # indigencia por región: el otro cuadro «por región» sigue
+    (2025, "Cuadro 10:"),  # márgenes de personas: los de hogares siguen
+    (2024, "Cuadro 7:"),   # serie de la indigencia: la de la pobreza sigue
+])
+def test_ac_pb8_un_cuadro_que_falta_de_un_par_frena_el_anio(anio, titulo):
+    with pytest.raises(ErrorInforme, match="le faltan valores o márgenes"):
+        parsear(anio, sin_cuadro(html(anio), titulo))
+
+
+def test_ac_pb5_una_region_desconocida_de_2024_frena_el_parser():
+    raro = html(2024).replace(b"Tot interior", b"Resto", 1)
+    with pytest.raises(ErrorInforme, match="región desconocida «Resto»"):
+        parsear(2024, raro)
+
+
+def test_rowspan_o_un_archivo_que_no_es_utf8_frenan_el_parser():
+    with pytest.raises(ErrorInforme, match="rowspan"):
+        parsear(2025, html(2025).replace(b'colspan="1"', b'rowspan="2"', 1))
+    with pytest.raises(ErrorInforme, match="UTF-8"):
+        parsear(2025, html(2025).replace("país".encode(), "país".encode("latin-1"), 1))
