@@ -66,8 +66,12 @@ Done when: inventory, fixtures and script committed; the PR lists the options fo
 ### F6.3 — Parser and load of the published tables
 `pipeline/ine_pobreza.py`: a pure function `parsear_informe(html_bytes, anio) -> DataFrame` (no network) reading the tables by their titles, not by position (AC-PB5…AC-PB9). It also reads the 2015–2023 LP 2017 series of the 2024 report (D-PB.2). Capture from the registry URLs (AC-PB2…AC-PB4), load through `pipeline/comun/`. Golden tests with the 2025 values (AC-PB10).
 
+*Split in #433 (2026-12-23):* F6.3a (#463) is the parser of the 2024 and 2025 reports (AC-PB5…AC-PB10). F6.3b (#464) is the capture and load of the reports and of the lines of F6.4 (AC-PB2…AC-PB4).
+
 ### F6.4 — Poverty lines
 Parser and load of `CBA_LP_LI M2017.xls` (monthly, Montevideo and Interior, both tenures, by the XLS month: D-PB.4; AC-PB11, AC-PB12).
+
+*Done in #434 (2026-12-23):* `pipeline/ine_pobreza_lineas.py` (`parsear_lineas`, a pure function) and the `mes` period in `pipeline/comun/periodos.py`. The CBNA is not loaded, because the poverty line is the CBT. The lines are wired into the source's capture and load in F6.3b (#464), together with the reports, since a source has one script.
 
 ### F6.5 — Poverty by department, computed from the microdata
 First, with the 2025 microdata (in `datos/crudo/ech_microdatos/`, not committed): find the variables INE uses for poverty (poverty line of the household, income concept, any `pobre`-like flag), reproduce país, Montevideo and Interior for 2025 (persons and households) with `W_ANO`, compare with Cuadros 9 and 10 (AC-PB18, AC-PB19), and add the result to `docs/investigacion/ine_pobreza.md`. This step moved here from F6.1 (#431).
