@@ -30,6 +30,8 @@ import {
 	tablaAperturas,
 	cambioCuadro,
 	indicesEtiquetas,
+	aniosEtiqueta,
+	SEPARACION_ANIOS,
 	marcasRedondas,
 	notaNoAditiva,
 	observacionesDeSeccion,
@@ -534,6 +536,14 @@ describe('F4.7b1: educación en la ficha (AC-E27, AC-E28, AC-E29)', () => {
 		expect(g.etiquetasX.at(-1)!.anio).toBe('2024');
 		expect(g.empiezaEnCero).toBe(false);
 		expect(geometriaDetalle([[{ anio: '2023', valor: 0 }, { anio: '2024', valor: 8 }]], 300, 160, M).empiezaEnCero).toBe(true);
+		// F4.9d2 (#459): 2017–2024 en el celular, etiquetas parejas que no se pisan; en escritorio, los ocho años
+		const ocho = ['2017', '2018', '2019', '2020', '2021', '2022', '2023', '2024'].map((anio, i) => ({ anio, valor: 95 + i }));
+		const movil = geometriaDetalle([ocho], 310, 220, { izq: 56, der: 28, arriba: 26, abajo: 30 }).etiquetasX;
+		expect(movil.map((e) => e.anio)).toEqual(['2018', '2020', '2022', '2024']);
+		expect(Math.min(...movil.slice(1).map((e, i) => e.x - movil[i].x))).toBeGreaterThanOrEqual(SEPARACION_ANIOS);
+		expect(geometriaDetalle([ocho], 1100, 320, { izq: 56, der: 28, arriba: 26, abajo: 30 }).etiquetasX).toHaveLength(8);
+		expect(aniosEtiqueta(2023, 2024, 300)).toEqual([2023, 2024]);
+		expect(aniosEtiqueta(2024, 2024, 300)).toEqual([2024]);
 	});
 
 	it('F4.7b3: la serie nacional de matrícula empieza por el total del sistema, después los niveles, cada apertura tras lo que abre', () => {

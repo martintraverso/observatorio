@@ -86,7 +86,7 @@ The general criteria (AC-P*, AC-T*, AC-W*, AC-G*) and the visual criteria in `do
   - Selectors for level (primaria / media básica / media superior), indicator and year.
   - The legend says the value is "calculado por el observatorio a partir de MEC".
 - **AC-E27** [manual] Department, país and Interior fichas have an "Educación" section with:
-  - the yearly series 2020–2024 (line chart);
+  - the yearly series (line chart): 2017–2024 for the tables mapped in 2017–2019 (AC-E36), 2020–2024 for the others (*since F4.9d2, #459*);
   - enrolment by administration;
   - promotion and graduates;
   - schools and teachers.
@@ -97,7 +97,7 @@ The general criteria (AC-P*, AC-T*, AC-W*, AC-G*) and the visual criteria in `do
   - the table's notes, in the collapsible notes block;
   - "calculado" for derived values.
 
-  *Amended by AC-V51 (M12.4b, #279):* the source is written once per education section, at its foot ("Fuente de esta sección: MEC, Anuario Estadístico de Educación <años> (cuadros …)"), not next to each value; each table's detail keeps its table code. *Since M14.4d (#374):* on the country ficha the foot reads "(hoja «Matrícula del sistema» y cuadros …)", and the entries of that sheet are named by the sheet, since it has no table code.
+  *Amended by AC-V51 (M12.4b, #279):* the source is written once per education section, at its foot ("Fuente de esta sección: MEC, Anuario Estadístico de Educación <años> (cuadros …)"), not next to each value; each table's detail keeps its table code. *Since F4.9d2 (#459):* the years are those of the annuaries whose values the section draws (2017–2024 when a table goes back to 2017), not only the edition each table cites; the national enrolment series does not count, since it all comes from the latest annuary. *Since M14.4d (#374):* on the country ficha the foot reads "(hoja «Matrícula del sistema» y cuadros …)", and the entries of that sheet are named by the sheet, since it has no table code.
 - **AC-E30** [manual] When a breakdown changes meaning between years (AC-E13), the chart shows two separate series, not one joined line, and a note explains the change.
 - **AC-E31** [auto] CSV downloads include education rows with `tipo_periodo`, `periodo_inicio`, `periodo_fin`, unit, table code and `es_derivado`.
 **Wave 2 and completeness**
@@ -111,3 +111,4 @@ The general criteria (AC-P*, AC-T*, AC-W*, AC-G*) and the visual criteria in `do
 - **AC-E37** [auto] With the 2017 and 2019 fixtures, each mapped table yields, column by column, the same concept ids as its 2020+ reference year, and the parser reads it without errors. A table listed as «cambia» has no mapping.
 - **AC-E38** [auto] The mapped tables of 2017–2019 are loaded from the `.xlsm` inside each `.rar` with the same concept ids as 2020+. Every value carries the `captura_id` of its `.rar` (sha256 of the published file), and loading them changes no value of 2020+. A table-year that fails AC-E17, AC-E19 or AC-E21 is not loaded: it stays in `cuadros_sin_cargar` with «no pasa AC-E… en ese año: se revisa a mano» (maintainer, #458), and the other tables of that year are still loaded. By the same criterion (maintainer, #458), neither is a table-year with a row that has no label, which would break AC-V61 (II-4.2.3 of 2019). Counts stored with floating-point noise (1993.0000000000002) are read as integers (within 1e-6). Tables that exist only in 2017–2019 are not reported as missing from the registry (AC-E24) (F4.9d1, #458).
 - **AC-E39** [auto] National check: each pair in `control_serie` (`fuentes/mec_anuario/mapeo_manual.yml`) joins a table indicator for the country with a row of the national series «MATRÍCULA DEL SISTEMA». Every pair was checked to match in 2020–2024. In each load, a difference in any year is a warning in the validation report (it does not stop the load), with the year, both values and both ids (F4.9d1, #458).
+- **AC-E40** [manual] Fichas and the map show 2017–2024 for the indicators of the tables mapped in 2017–2019 and 2020–2024 for the others, and no selector offers an empty year (R1). A name that tells two indicators apart by the years they cover («… (2017–2022)», #213) is recomputed with every load, even when a year is not parsed again (F4.9d2, #459).

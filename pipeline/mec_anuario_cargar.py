@@ -55,6 +55,9 @@ PCT_PRIVADA = [("edu_ii_2_2_1_pct_privada", "edu_ii_2_2_1_forma_de_administracio
                 "Matrícula de primaria común: % en privada")]
 
 
+SUFIJO_ANIOS = re.compile(r" \((?:19|20)\d{2}(?:–(?:19|20)\d{2})?\)$")
+
+
 class ErrorCarga(ValueError):
     pass
 
@@ -195,7 +198,10 @@ def indicadores(obs: pd.DataFrame, fuente: dict, pies: dict, formulas: dict, ser
     año más reciente parseado; si en esta corrida no se parseó, la que ya estaba publicada). El nombre usa la ortografía
     del archivo: el título con sus siglas, y la categoría de los cuadros B y C tal como la escribe el archivo
     (`categorias`; si el año no se parseó en esta corrida, el nombre ya publicado, #213)."""
-    categorias, nombres_prev = categorias or {}, nombres_prev or {}
+    # #459: el nombre publicado puede traer los años que distinguían dos indicadores (#213, «… (2020–2022)»); se
+    # quitan y se vuelven a poner abajo con los años de ahora (un año nuevo, como 2019, cambia el rango)
+    categorias = categorias or {}
+    nombres_prev = {k: SUFIJO_ANIOS.sub("", v) for k, v in (nombres_prev or {}).items()}
     origen = {}
     for cod, e in fuente["cuadros"].items():
         for anio, m in sorted((e.get("mapeo") or {}).items()):

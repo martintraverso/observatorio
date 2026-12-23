@@ -81,7 +81,12 @@
 	let pie = $derived.by(() => {
 		const todosLos = todos.flatMap((n) => n.grupos.flatMap((g) => g.cuadros));
 		if (!todosLos.length) return null;
-		const anios = [...new Set(todosLos.map((x) => /Educación (\d{4}),/.exec(x.fuente)?.[1]).filter(Boolean))].sort();
+		// F4.9d2 (#459): también los años de las series que se dibujan (desde 2017 en los cuadros comparables): cada año
+		// sale del anuario de ese año, aunque la fuente del cuadro nombre el más reciente. No la serie nacional de
+		// matrícula (2002–2024), que sale entera del anuario más reciente.
+		const deSeries = todosLos.filter((x) => !esMatricula(x.cuadro)).flatMap((x) => (x.tramos ?? []).flat().map((p) => p.anio));
+		const delPie = todosLos.map((x) => /Educación (\d{4}),/.exec(x.fuente)?.[1]);
+		const anios = [...new Set([...delPie, ...deSeries].filter((a): a is string => !!a && /^\d{4}$/.test(a)))].sort();
 		const rango = anios.length > 1 ? `${anios[0]}–${anios.at(-1)}` : (anios[0] ?? '');
 		const cs = todosLos.filter((x) => !esMatricula(x.cuadro));
 		const cuadros = cs.length > 1 ? `cuadros ${cs[0].cuadro} a ${cs.at(-1)!.cuadro}` : cs.length ? `cuadro ${cs[0].cuadro}` : '';

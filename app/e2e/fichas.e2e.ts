@@ -948,7 +948,7 @@ test('AC-V54, AC-V55, AC-V56 y AC-V64 (M14.4a): un gráfico grande y dos selects
 	expect(caja.width).toBeGreaterThanOrEqual(contenido - 2);
 	expect(caja.height).toBeGreaterThanOrEqual(ancho >= 1024 ? 320 : 220);
 	// la fuente, una vez al pie de la sección (AC-V51), con los años y los cuadros
-	await expect(s.locator('.pie-educacion')).toHaveText(/^Fuente de esta sección: MEC, Anuario Estadístico de Educación 2024 \(cuadros II-2\.2\.1 a II-3\.1\.1\)\./);
+	await expect(s.locator('.pie-educacion')).toHaveText(/^Fuente de esta sección: MEC, Anuario Estadístico de Educación 2020–2024 \(cuadros II-2\.2\.1 a II-3\.1\.1\)\./);
 	// AC-V64: con el detalle plegado la sección entra en una pantalla (900 px a 1440; acá desde 1280, más angosta y por lo
 	// tanto más alta) y nada desborda a lo ancho (AC-V5)
 	if (ancho >= 1280) expect((await s.boundingBox())!.height).toBeLessThanOrEqual(900);
