@@ -93,6 +93,11 @@ Then, in the microdata pipeline (`pipeline/ech_microdatos.py`): poverty incidenc
   - Department 08 has only households, and 19 has persons and households with CV 14 %.
 - The method goes into the source registry in F6.5b (#467), together with the source.
 
+*F6.5b done in #467 (2026-12-23):*
+- **Source.** `fuentes/ine_ech_microdatos_pobreza.yml` is `en preparación` until F6.8. It has the method (AC-PB18) and, under `mapa`, the class of each department in Mapa 1 of 2025.
+- **Mapa 1 transcription.** Done by hand from the image in the 2025 report (sha256 `ffeda08d…`), using the map's geography. The 15 departments with a computed household value fall in their class.
+- **Load.** `pipeline/ech_microdatos_pobreza.py` uses the income loader, now parametrized by source (`ech_microdatos.Calculo`). Its control is `control_mapa` (AC-PB22): another class is a warning, written to the capture's history; two classes away, the year is not loaded.
+
 ### F6.6 — Quality checks, report and automation
 AC-PB13…AC-PB16 as pipeline checks; poverty section in `reporte_validacion.md`; the weekly data workflow includes the source (AC-PB25). A PR that changes workflows waits for the maintainer.
 
