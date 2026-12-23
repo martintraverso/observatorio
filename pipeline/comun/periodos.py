@@ -47,6 +47,13 @@ def trimestre_movil(anio_fin: int, mes_fin: int) -> Periodo:
                    "trimestre_movil")
 
 
+def mes(anio_: int, mes_: int) -> Periodo:
+    """Mes calendario (F6.4, #434): (2024, 12) -> 2024-12-01 … 2024-12-31, etiqueta «2024-12»."""
+    if not 1 <= mes_ <= 12:
+        raise ValueError(f"Mes inválido: {mes_}")
+    return Periodo(f"{anio_}-{mes_:02d}", dt.date(anio_, mes_, 1), _ultimo_dia(anio_, mes_), "mes")
+
+
 def trimestre(anio_: int, n: int) -> Periodo:
     """Trimestre calendario n (1–4) de un año: (2016, 1) -> 2016-01-01 … 2016-03-31, etiqueta «2016-T1»."""
     if not 1 <= n <= 4:
