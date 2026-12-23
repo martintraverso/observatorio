@@ -413,8 +413,38 @@ export interface PuntoDetalle {
  * M12.4a (#278, AC-V50): la geometría del gráfico de «Evolución y detalle». x por año (no por posición); y entre
  * marcas redondas (AC-V20), que pueden no empezar en 0 (`empiezaEnCero` lo dice para el pie). Cada tramo de otro
  * concepto (AC-E30) es una serie aparte, y dentro de un tramo la línea se parte donde falta un año. Las etiquetas del
- * eje x son al menos 4 años (todos si hay menos).
+ * eje x son al menos 4 años (todos si hay menos), parejas y sin pisarse (`aniosEtiqueta`).
  */
+/**
+ * F4.9d2 (#459, AC-V51): los años de los anuarios del MEC de los que salen los valores de una ficha: el archivo de cada
+ * captura de educación («mec_anuario/2017.rar», «mec_anuario/2024.xlsx»). Cada valor lleva su captura, así que la serie
+ * por institución 2020–2023, que se toma del anuario de 2024, cuenta como 2024.
+ */
+export function anuariosEducacion(capturas: Record<string, { fuente_id: string; archivo: string }>): string[] {
+	const anios = Object.values(capturas)
+		.filter((c) => c.fuente_id === 'mec_anuario_educacion')
+		.map((c) => /(?:^|\/)(\d{4})\.(?:xlsx|rar)$/.exec(c.archivo)?.[1])
+		.filter((a): a is string => !!a);
+	return [...new Set(anios)].sort();
+}
+
+/** Separación mínima entre dos etiquetas de año del eje x («2024» a 12 px mide unos 30 px). */
+export const SEPARACION_ANIOS = 44;
+
+/**
+ * F4.9d2 (#459, AC-V20): los años con etiqueta en el eje x, cada `paso` años contando desde el último (que siempre la
+ * lleva): el paso más chico que deja `SEPARACION_ANIOS` entre etiquetas en `ancho` px, sin bajar de 4 etiquetas (todas
+ * si hay menos años). Con 2017–2024 en el celular, 2018, 2020, 2022 y 2024; en escritorio, los ocho.
+ */
+export function aniosEtiqueta(a0: number, a1: number, ancho: number): number[] {
+	const tramo = a1 - a0;
+	if (tramo <= 0) return [a1];
+	const cuantas = (paso: number) => Math.floor(tramo / paso) + 1;
+	let paso = 1;
+	while (cuantas(paso + 1) >= 4 && (paso * ancho) / tramo < SEPARACION_ANIOS) paso++;
+	return Array.from({ length: cuantas(paso) }, (_, i) => a1 - i * paso).reverse();
+}
+
 export function geometriaDetalle(
 	tramos: { anio: string; valor: number }[][],
 	ancho: number,
@@ -447,7 +477,7 @@ export function geometriaDetalle(
 		});
 		if (actual.length) series.push({ tramo: i, puntos: actual });
 	});
-	const etiquetas = indicesEtiquetas(anios.length, Math.max(4, Math.min(anios.length, 6))).map((i) => anios[i]);
+	const etiquetas = aniosEtiqueta(a0, a1, ancho - m.izq - m.der);
 	return {
 		series,
 		marcasY: marcas.map((v) => ({ valor: v, y: y(v) })),

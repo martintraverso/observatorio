@@ -898,3 +898,23 @@ def test_ac_e39_los_pares_de_control_serie_coinciden_en_2023_2024(cargado):
     assert len(probados) >= 4
     assert control_serie(o, manual) == []
     assert "AC-E39" not in (salida / "reporte_validacion.md").read_text(encoding="utf-8")
+
+
+def test_459_el_sufijo_de_anios_de_un_nombre_se_recalcula_aunque_el_anio_no_se_parsee(entorno):
+    """F4.9d2 (#459): un nombre publicado con los años que lo distinguían (#213, «… (2020–2022)») no se arrastra a la
+    carga siguiente: el sufijo se vuelve a calcular con los años de ahora, aunque el año del indicador no se lea de
+    nuevo (antes, al sumar 2019, quedaba «(2020–2022)» en una serie 2019–2022)."""
+    crudo, salida = entorno
+    correr(crudo, salida)
+    i = pd.read_parquet(salida / "indicadores.parquet")
+    o, _, _ = tablas(salida)
+    solo_2023 = set(o.groupby("indicador").periodo.agg(set).loc[lambda s: s.map(lambda x: x == {"2023"})].index)
+    elegidos = (i.fuente_id == FUENTE_ID) & i.codigo.isin(solo_2023) & i.codigo.str.contains("__")
+    assert elegidos.sum() > 0
+    bien = i[elegidos].set_index("codigo").nombre.to_dict()
+    i.loc[elegidos, "nombre"] = i.loc[elegidos, "nombre"] + " (2020–2022)"
+    i.to_parquet(salida / "indicadores.parquet", index=False)
+    capturar_anuarios(crudo, FUENTE, sitio({URL[2023]: fix(2023), URL[2024]: promovidos_revisados(2024)}), hoy="2026-12-22")
+    correr(crudo, salida)  # solo parsea 2024
+    _, _, despues = tablas(salida)
+    assert despues.set_index("codigo").nombre.reindex(list(bien)).to_dict() == bien
