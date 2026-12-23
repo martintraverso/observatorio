@@ -50,7 +50,7 @@ def _columnas(hoja: xlrd.sheet.Sheet, fila: int) -> dict[int, str]:
     region, salida = None, {}
     for c in range(1, hoja.ncols):
         if (r := _texto(hoja.cell_value(fila, c))):
-            if r not in REGIONES or REGIONES[r] is None:
+            if r not in REGIONES:
                 raise ErrorLineas(f"Región desconocida en la planilla de líneas: «{r}» (columna {c + 1})")
             region = r
         canasta = re.sub(r"\s*\(\d+\)$", "", _texto(hoja.cell_value(fila + 1, c)))
@@ -72,9 +72,16 @@ def parsear_lineas(xls: bytes) -> pd.DataFrame:
     """Las líneas per cápita mensuales de Montevideo y el Interior, por el mes de la planilla (AC-PB11)."""
     try:
         libro = xlrd.open_workbook(file_contents=xls)
-        hoja = libro.sheet_by_name(HOJA)
     except (xlrd.XLRDError, ValueError) as e:
-        raise ErrorLineas(f"No se pudo leer la hoja {HOJA} de la planilla de líneas: {e}") from e
+        raise ErrorLineas(f"No se pudo leer la planilla de líneas: {e}") from e
+    if HOJA not in libro.sheet_names():
+        raise ErrorLineas(f"La planilla de líneas no tiene la hoja {HOJA} (tiene {libro.sheet_names()})")
+    return leer_hoja(libro.sheet_by_name(HOJA), libro.datemode)
+
+
+def leer_hoja(hoja, datemode: int) -> pd.DataFrame:
+    """`parsear_lineas` sobre una hoja ya abierta (o una que imita la de xlrd: `nrows`, `ncols`, `cell`,
+    `cell_value`)."""
     fila = next((r for r in range(hoja.nrows) if _texto(hoja.cell_value(r, 0)) == "Mes y año"), None)
     if fila is None:
         raise ErrorLineas(f"La hoja {HOJA} no tiene la fila «Mes y año»")
@@ -82,8 +89,11 @@ def parsear_lineas(xls: bytes) -> pd.DataFrame:
     filas = []
     for r in range(fila + 3, hoja.nrows):
         if hoja.cell(r, 0).ctype != xlrd.XL_CELL_DATE:
+            # una fila de notas no trae números; un mes escrito como texto («Ene-25») sí, y no se pierde en silencio
+            if any(hoja.cell(r, c).ctype == xlrd.XL_CELL_NUMBER for c in columnas):
+                raise ErrorLineas(f"Fila {r + 1} con valores y sin fecha: «{hoja.cell_value(r, 0)}»")
             continue
-        fecha = xlrd.xldate_as_datetime(hoja.cell_value(r, 0), libro.datemode)
+        fecha = xlrd.xldate_as_datetime(hoja.cell_value(r, 0), datemode)
         periodo = mes(fecha.year, fecha.month).columnas()
         for c, (indicador, territorio) in columnas.items():
             v = hoja.cell(r, c)
@@ -96,4 +106,8 @@ def parsear_lineas(xls: bytes) -> pd.DataFrame:
     df = pd.DataFrame(filas, columns=COLUMNAS)
     if df.duplicated(["indicador", "territorio_id", "periodo"]).any():
         raise ErrorLineas("La planilla de líneas repite un mes")
+    meses = sorted({(d.year, d.month) for d in df.periodo_inicio})
+    seguidos = [(a + (m == 12), m % 12 + 1) for a, m in meses[:-1]]
+    if (hueco := next((s for s, sig in zip(seguidos, meses[1:]) if s != sig), None)):
+        raise ErrorLineas(f"A la planilla de líneas le falta el mes {hueco[0]}-{hueco[1]:02d}")
     return df

@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 import xlrd
 import yaml
-from ine_pobreza_lineas import INDICADORES, ErrorLineas, parsear_lineas
+from ine_pobreza_lineas import INDICADORES, ErrorLineas, leer_hoja, parsear_lineas
 
 from comun.periodos import mes
 
@@ -59,17 +59,64 @@ def test_ac_pb11_solo_montevideo_e_interior_y_los_indicadores_del_registro(linea
     assert not lineas.es_estimado.any()
 
 
-def test_una_columna_o_region_desconocida_frena_el_parser(monkeypatch):
+class Hoja:
+    """La hoja del fixture con algunas celdas cambiadas: {(fila, columna): (ctype, valor)}."""
+
+    def __init__(self, cambios: dict, sin_filas: set = frozenset()):
+        libro = xlrd.open_workbook(FIX)
+        self.datemode = libro.datemode
+        h = libro.sheet_by_name("CBA_CBNA_CBT")
+        filas = [r for r in range(h.nrows) if r not in sin_filas]
+        self.celdas = [[(h.cell(r, c).ctype, h.cell_value(r, c)) for c in range(h.ncols)] for r in filas]
+        for (r, c), v in cambios.items():
+            self.celdas[r][c] = v
+        self.nrows, self.ncols = len(self.celdas), h.ncols
+
+    def cell(self, r, c):
+        return xlrd.sheet.Cell(*self.celdas[r][c])
+
+    def cell_value(self, r, c):
+        return self.celdas[r][c][1]
+
+
+TEXTO, NUMERO = xlrd.XL_CELL_TEXT, xlrd.XL_CELL_NUMBER
+
+
+def leer(hoja: Hoja):
+    return leer_hoja(hoja, hoja.datemode)
+
+
+def test_la_hoja_del_fixture_se_lee_igual_que_el_archivo(lineas):
+    assert leer(Hoja({})).equals(lineas)
+
+
+@pytest.mark.parametrize("cambios,mensaje", [
+    ({(3, 1): (TEXTO, "Canelones")}, "Región desconocida.*Canelones"),
+    ({(4, 2): (TEXTO, "CBX (2)")}, "Columna desconocida.*CBX"),
+    ({(5, 4): (TEXTO, "propietarios")}, "Columna desconocida.*CBT propietarios"),
+    ({(4, 4): (TEXTO, "")}, "no trae las 6 columnas"),
+    ({(20, 1): (TEXTO, "s/d")}, "no numérico.*s/d"),
+    ({(20, 0): (TEXTO, "Ene-25")}, "sin fecha.*Ene-25"),
+    ({(9, 0): (xlrd.XL_CELL_DATE, 42370.0)}, "repite un mes"),
+])
+def test_lo_que_no_es_la_planilla_esperada_frena_el_parser(cambios, mensaje):
+    with pytest.raises(ErrorLineas, match=mensaje):
+        leer(Hoja(cambios))
+
+
+def test_un_mes_que_falta_frena_el_parser():
+    with pytest.raises(ErrorLineas, match="le falta el mes 2016-03"):
+        leer(Hoja({}, sin_filas={10}))
+
+
+def test_sin_la_hoja_o_sin_planilla_frena_el_parser(monkeypatch):
     import ine_pobreza_lineas
 
-    monkeypatch.setitem(ine_pobreza_lineas.REGIONES, "Montevideo", None)
-    with pytest.raises(ErrorLineas, match="Montevideo"):
-        parsear_lineas(FIX.read_bytes())
-
-
-def test_sin_la_hoja_frena_el_parser(tmp_path):
-    with pytest.raises(ErrorLineas):
+    with pytest.raises(ErrorLineas, match="No se pudo leer"):
         parsear_lineas(b"no es un xls")
+    monkeypatch.setattr(ine_pobreza_lineas, "HOJA", "OTRA")  # el archivo del fixture solo tiene CBA_CBNA_CBT
+    with pytest.raises(ErrorLineas, match="no tiene la hoja OTRA"):
+        parsear_lineas(FIX.read_bytes())
 
 
 def test_periodo_mes():
