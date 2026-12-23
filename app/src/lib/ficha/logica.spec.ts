@@ -31,6 +31,7 @@ import {
 	cambioCuadro,
 	indicesEtiquetas,
 	aniosEtiqueta,
+	anuariosEducacion,
 	SEPARACION_ANIOS,
 	marcasRedondas,
 	notaNoAditiva,
@@ -544,6 +545,18 @@ describe('F4.7b1: educación en la ficha (AC-E27, AC-E28, AC-E29)', () => {
 		expect(geometriaDetalle([ocho], 1100, 320, { izq: 56, der: 28, arriba: 26, abajo: 30 }).etiquetasX).toHaveLength(8);
 		expect(aniosEtiqueta(2023, 2024, 300)).toEqual([2023, 2024]);
 		expect(aniosEtiqueta(2024, 2024, 300)).toEqual([2024]);
+		// con huecos el eje sigue siendo por año (2018 sin dato lleva etiqueta igual); la serie nacional 2002–2024 en el celular
+		expect(aniosEtiqueta(2017, 2024, 1000)).toEqual([2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024]);
+		const nacional = aniosEtiqueta(2002, 2024, 310);
+		expect(nacional.at(-1)).toBe(2024);
+		expect(nacional.length).toBeGreaterThanOrEqual(4);
+		expect((310 * (nacional[1] - nacional[0])) / 22).toBeGreaterThanOrEqual(SEPARACION_ANIOS);
+	});
+	it('F4.9d2 (#459, AC-V51): los anuarios de la sección salen de sus capturas, no de los cuadros ya pedidos', () => {
+		const c = (archivo: string, fuente_id = 'mec_anuario_educacion') => ({ fuente_id, archivo });
+		expect(anuariosEducacion({ a: c('mec_anuario/2024.xlsx'), b: c('mec_anuario/2017.rar'), d: c('mec_anuario/2020.xlsx'),
+			e: c('mec_anuario/2024.xlsx'), f: c('ine_2023/censo.zip', 'ine_unidades_geoestadisticas_2023') })).toEqual(['2017', '2020', '2024']);
+		expect(anuariosEducacion({})).toEqual([]);
 	});
 
 	it('F4.7b3: la serie nacional de matrícula empieza por el total del sistema, después los niveles, cada apertura tras lo que abre', () => {

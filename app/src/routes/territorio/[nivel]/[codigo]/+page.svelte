@@ -39,6 +39,7 @@
 		fuentesDeFicha,
 		notaNoAditiva,
 		cuadrosEducacion,
+		anuariosEducacion,
 		cuadroDelFragmento,
 		observacionesDeSeccion,
 		partes,
@@ -402,6 +403,7 @@
 					territorio={f.nombre}
 					esPais={f.nivel === 'pais'}
 					pedir={pedirCuadro}
+					anuarios={anuariosEducacion(f.capturas)}
 					anunciar={(t) => {
 						mensaje = ''; // el último aviso es el que se lee (AC-V55): «Enlace copiado.» no lo tapa
 						anuncioEdu = { id: data.ficha.id, texto: t };

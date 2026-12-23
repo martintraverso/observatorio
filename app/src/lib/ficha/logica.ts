@@ -415,6 +415,19 @@ export interface PuntoDetalle {
  * concepto (AC-E30) es una serie aparte, y dentro de un tramo la línea se parte donde falta un año. Las etiquetas del
  * eje x son al menos 4 años (todos si hay menos), parejas y sin pisarse (`aniosEtiqueta`).
  */
+/**
+ * F4.9d2 (#459, AC-V51): los años de los anuarios del MEC de los que salen los valores de una ficha: el archivo de cada
+ * captura de educación («mec_anuario/2017.rar», «mec_anuario/2024.xlsx»). Cada valor lleva su captura, así que la serie
+ * por institución 2020–2023, que se toma del anuario de 2024, cuenta como 2024.
+ */
+export function anuariosEducacion(capturas: Record<string, { fuente_id: string; archivo: string }>): string[] {
+	const anios = Object.values(capturas)
+		.filter((c) => c.fuente_id === 'mec_anuario_educacion')
+		.map((c) => /(?:^|\/)(\d{4})\.(?:xlsx|rar)$/.exec(c.archivo)?.[1])
+		.filter((a): a is string => !!a);
+	return [...new Set(anios)].sort();
+}
+
 /** Separación mínima entre dos etiquetas de año del eje x («2024» a 12 px mide unos 30 px). */
 export const SEPARACION_ANIOS = 44;
 

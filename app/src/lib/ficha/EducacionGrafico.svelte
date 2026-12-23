@@ -19,7 +19,8 @@
 		anunciar = () => {},
 		territorio = '',
 		esPais = false,
-		pedir = () => Promise.resolve()
+		pedir = () => Promise.resolve(),
+		anuarios = []
 	}: {
 		niveles: ReturnType<typeof cuadrosEducacion>;
 		anunciar?: (texto: string) => void;
@@ -27,6 +28,8 @@
 		esPais?: boolean;
 		/** #354: pide los valores de un cuadro del índice que todavía no llegó. */
 		pedir?: (cuadro: string) => Promise<void>;
+		/** F4.9d2 (#459): los años de los anuarios de la sección (`anuariosEducacion`), para la fuente al pie. */
+		anuarios?: string[];
 	} = $props();
 
 	let niveles = $derived(opcionesEducacion(todos));
@@ -81,12 +84,11 @@
 	let pie = $derived.by(() => {
 		const todosLos = todos.flatMap((n) => n.grupos.flatMap((g) => g.cuadros));
 		if (!todosLos.length) return null;
-		// F4.9d2 (#459): también los años de las series que se dibujan (desde 2017 en los cuadros comparables): cada año
-		// sale del anuario de ese año, aunque la fuente del cuadro nombre el más reciente. No la serie nacional de
-		// matrícula (2002–2024), que sale entera del anuario más reciente.
-		const deSeries = todosLos.filter((x) => !esMatricula(x.cuadro)).flatMap((x) => (x.tramos ?? []).flat().map((p) => p.anio));
-		const delPie = todosLos.map((x) => /Educación (\d{4}),/.exec(x.fuente)?.[1]);
-		const anios = [...new Set([...delPie, ...deSeries].filter((a): a is string => !!a && /^\d{4}$/.test(a)))].sort();
+		// F4.9d2 (#459): los anuarios de los que salen los valores de la sección (sus capturas, que llegan con el índice:
+		// no dependen de qué cuadros ya se pidieron); sin capturas, los que cita cada cuadro
+		const anios = anuarios.length
+			? anuarios
+			: [...new Set(todosLos.map((x) => /Educación (\d{4}),/.exec(x.fuente)?.[1]).filter(Boolean))].sort();
 		const rango = anios.length > 1 ? `${anios[0]}–${anios.at(-1)}` : (anios[0] ?? '');
 		const cs = todosLos.filter((x) => !esMatricula(x.cuadro));
 		const cuadros = cs.length > 1 ? `cuadros ${cs[0].cuadro} a ${cs.at(-1)!.cuadro}` : cs.length ? `cuadro ${cs[0].cuadro}` : '';
