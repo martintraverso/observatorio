@@ -62,6 +62,8 @@ informes:
     sha256: 8574e72dad4f9bb2eb134c49f75142290800325f9220f76c9dd2e5d007414c55
     # Cuadros 1–4 y 2b: el año 2025. Cuadros 5–8 y 6b: los tres semestres desde 2024-S2.
     periodos: ['2025', 2024-S2, 2025-S1, 2025-S2]
+    # Solo el anual trae los cuadros de eventos con violencia (2b y 6b).
+    con_violencia: true
     fixture: victimizacion_2025.html
     revisado: '2026-12-24'
   2026-S1:
@@ -76,6 +78,10 @@ informes:
 
 # Catálogo de indicadores (D-VI.4). Todos del país. Las aperturas son del indicador, no indicadores aparte (como en
 # pobreza, AC-PB6). `margen: true`: el INE publica el margen de error al 95 % (va en la tabla `margenes`, #478).
+# Los totales que son sumas (filas «Total» de robos y estafas, columnas «Total» de hogares y personas, el «Total 100,0»
+# de la percepción) no se cargan: son control (F5.y5). `cuadro`: el texto que comparten los títulos de todos los
+# informes. `valores`: las etiquetas del observatorio; el INE escribe «Estafa», «Muy Seguro/a», «Robos(1)», y el parser
+# (F5.y3) las lleva a estas sin mayúsculas internas ni llamadas.
 indicadores:
   - id: vict_prevalencia_hogares
     nombre: Hogares víctimas de al menos un delito en el mes
@@ -87,20 +93,18 @@ indicadores:
     unidad: "%"
     cuadro: Prevalencia mensual de victimización
     margen: true
-  - id: vict_eventos_hogares
-    nombre: Delitos contra los hogares por mes
+  # En hogares solo hay robos: el INE releva las estafas solo para personas («..», «no corresponde»).
+  - id: vict_robos_hogares
+    nombre: Robos a los hogares por mes
     unidad: miles de eventos por mes
     cuadro: Cantidad de eventos de victimización mensuales declarados según tipo
     margen: true
-    # Sin total: la fila «Total» es la suma de robos y estafas, y solo se usa como control (D-VI.4).
-    aperturas:
-      - dimension: Tipo de delito
-        valores: [Robos, Estafas]
   - id: vict_eventos_personas
     nombre: Delitos contra las personas por mes
     unidad: miles de eventos por mes
     cuadro: Cantidad de eventos de victimización mensuales declarados según tipo
     margen: true
+    # Sin total: la fila «Total» es la suma de robos y estafas.
     aperturas:
       - dimension: Tipo de delito
         valores: [Robos, Estafas]

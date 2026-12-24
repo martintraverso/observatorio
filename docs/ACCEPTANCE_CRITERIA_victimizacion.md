@@ -18,9 +18,14 @@ Territory: `pais/UY` only (D-VI.1).
 
 **Parser**
 - **AC-VI5** [auto] Tables are found by their `<caption>` text, whatever their number. A report without one of its expected tables is not loaded.
-- **AC-VI6** [auto] Each column is a period: a half-year («Segundo semestre 2024», «S1 2025», «2025» and «2024» in the 2025-S1 report) or a year («Año 2025»). An unknown column header stops the parser.
-- **AC-VI7** [auto] Margins in parentheses («23,9 (2,9)») and in their own columns (2024-S2) are both read into `margen_error_95`. A value without a published margin has none. Note marks such as «(2)» are not part of the value.
-- **AC-VI8** [auto] Event «Total» rows are not loaded; percentage totals of reported and denounced events are (D-VI.4). «..» or an empty cell is no value, never 0.
+- **AC-VI6** [auto] Each value gets its period from where the table puts it:
+  - a column header («Primer semestre 2025 (%)», «S1 2025», «Año 2025 (%)»);
+  - a «Periodo» row («Segundo semestre 2024»; the 2026-S1 report and Cuadros 5–8 of the annual one);
+  - or, when the table has neither (2024-S2, Cuadros 1–4 and 2b of the annual), the period of its report.
+
+  A bare «2025» or «2024» is read with its report: in the 2025-S1 report they are 2025-S1 and 2024-S2; in the annual one, «2025» is the year. A period header the parser does not know stops it.
+- **AC-VI7** [auto] Margins in parentheses («23,9 (2,9)») and in their own column («Margen de error al 95%», in 2024-S2 and Cuadro 4 of the annual report) are both read into `margen_error_95`. A value without a published margin has none. Note marks such as «(2)», also glued to a margin («5,2 (0,5)(2)»), are not part of the value.
+- **AC-VI8** [auto] Event totals that are sums are not loaded: the «Total» rows (robos + estafas) and the «Total» columns (households + persons), also of violent events; nor the «Total 100,0» of night safety. Percentage totals of reported and denounced events are loaded (D-VI.4). «..» (estafas against households: INE asks about them only for persons) or an empty cell is no value, never 0.
 - **AC-VI9** [auto] `vigentes(informes)`: a period republished by a later report takes that report's value and margin; a change is a warning (D-VI.3).
 - **AC-VI10** [auto] Golden values from the fixtures, e.g. year 2025: prevalence of households 4,0 (± 0,3) and of persons 2,8 (± 0,3); robos against households 23,9 (± 2,9) thousand per month; 2024-S2: households 5,2 (± 0,5).
 
@@ -32,7 +37,7 @@ Territory: `pais/UY` only (D-VI.1).
 **Checks and automation**
 - **AC-VI14** [auto] The four night-safety categories add up to 100 per period (rounding tolerance); otherwise a warning.
 - **AC-VI15** [auto] Robos + estafas equal the published total, and households + persons equal the total of events (rounding tolerance); otherwise a warning.
-- **AC-VI16** [auto] Reported ≥ denounced, for each type and period; otherwise the report is not loaded.
+- **AC-VI16** [auto] Reported ≥ denounced, for each type and period; otherwise a warning, like the other checks.
 - **AC-VI17** [auto] The weekly data workflow lists a report it finds on INE's topic page that is not in the registry. It never loads it.
 
 **App, downloads and MCP**

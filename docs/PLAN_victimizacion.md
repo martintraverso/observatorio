@@ -15,13 +15,14 @@ Read `docs/SYSTEM.md` (data rules §4) and `docs/ACCEPTANCE_CRITERIA_victimizaci
 **Rules for this source (F5.y2, #472):**
 - **D-VI.4 Content** (`fuentes/ine_ech_victimizacion.yml`, `indicadores`):
   - prevalence in households and in persons aged 14 or more, with margin;
-  - events per month against households and against persons, broken down by type (robos, estafas), with margin;
+  - events per month, with margin: robos against households, and robos and estafas against persons (INE asks about estafas only for persons; the households cell is «..»);
   - violent events per month, households and persons (Cuadros 2b and 6b of the annual report; only the counts, not «% de los robos», which is a share of other values);
   - % of events reported and formally denounced to the police, total and by type;
   - persons by how safe they feel walking alone in their barrio at night (four categories).
-  - A «Total» row that is the sum of other rows (events: robos + estafas) is not loaded: it is only a check (F5.y5). A total that is a percentage INE publishes (reported and denounced, «Total (robos y estafas)») is loaded as the family total.
+  - Event totals that are sums are not loaded: the «Total» rows (robos + estafas) and columns (households + persons). They are only a check (F5.y5). Neither is the «Total 100,0» of night safety. A total that is a percentage INE publishes (reported and denounced, «Total (robos y estafas)») is loaded as the family total.
 - Values stored exactly as published (one decimal). «..» or an empty cell is no value, never 0.
-- The margin comes in two layouts: in separate columns in 2024-S2 («Margen de error al 95% (hogares)») and in parentheses from 2025 («23,9 (2,9)»). A value without a published margin has none.
+- The margin comes in two layouts: in its own column («Margen de error al 95% (hogares)»: 2024-S2 and Cuadro 4 of the annual report) or in parentheses («23,9 (2,9)»: the rest since 2025). A value without a published margin has none.
+- The period is in a column header, in a «Periodo» row or, if the table has neither, it is the report's (AC-VI6).
 - Tables are found by their `<caption>` text, not by number. A missing expected table stops the report.
 - The app says, once, that these figures are not directly comparable with MI's reported crimes (INE's own warning).
 

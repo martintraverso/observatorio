@@ -64,20 +64,22 @@ def test_catalogo_d_vi_4():
     ind = {i["id"]: i for i in F["indicadores"]}
     assert all(c.startswith("vict_") for c in ind)
     con_margen = {c for c, i in ind.items() if i.get("margen")}
-    assert con_margen == {"vict_prevalencia_hogares", "vict_prevalencia_personas", "vict_eventos_hogares",
+    assert con_margen == {"vict_prevalencia_hogares", "vict_prevalencia_personas", "vict_robos_hogares",
                           "vict_eventos_personas"}
+    # estafas, solo de personas: en hogares el INE publica «..» (no corresponde)
+    assert "aperturas" not in ind["vict_robos_hogares"]
     assert ind["vict_percepcion_noche"]["aperturas"][0]["valores"] == [
         "Muy seguro/a", "Seguro/a", "Inseguro/a", "Muy inseguro/a"]
 
 
 def test_cada_cuadro_del_catalogo_esta_en_los_informes():
-    """Los cuadros se buscan por título (AC-VI5). Los de eventos con violencia solo vienen en el anual."""
+    """Los cuadros se buscan por título (AC-VI5). Los de eventos con violencia, solo en el anual (`con_violencia`)."""
+    assert [k for k, inf in F["informes"].items() if inf.get("con_violencia")] == ["2025"]
     for inf in F["informes"].values():
         ts = [t.lower() for t in titulos(inf["fixture"])]
         for i in F["indicadores"]:
-            if "violencia" in i["cuadro"] and inf["fixture"] != "victimizacion_2025.html":
-                continue
-            assert any(i["cuadro"].lower() in t for t in ts), (inf["fixture"], i["cuadro"])
+            esta = any(i["cuadro"].lower() in t for t in ts)
+            assert esta == (inf.get("con_violencia", False) or "violencia" not in i["cuadro"]), (inf["fixture"], i["cuadro"])
 
 
 def test_fixtures_chicos_sin_imagenes_ni_estilos():
@@ -98,7 +100,7 @@ def test_cuadros_de_cada_fixture():
 
 
 def test_valores_de_referencia_ac_vi10():
-    """Los dos formatos del margen (AC-VI7): entre paréntesis desde 2025 y en columnas aparte en 2024-S2."""
+    """Los dos formatos del margen (AC-VI7): entre paréntesis o en su columna (2024-S2 y el Cuadro 4 del anual)."""
     assert tabla("victimizacion_2025.html", "4")[1:3] == [["Hogares", "4,0", "0,3"], ["Personas", "2,8", "0,3"]]
     assert tabla("victimizacion_2025.html", "2")[1] == ["Robos", "40,3", "23,9 (2,9)", "16,4 (2,5)"]
     assert tabla("victimizacion_2024-S2.html", "2")[1] == ["Robos", "55,2", "31,7", "8,3", "23,5", "4,2"]
