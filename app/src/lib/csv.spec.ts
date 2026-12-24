@@ -56,6 +56,15 @@ describe('AC-I33: los valores calculados con microdatos en el CSV de la ficha', 
 		expect(calculado.endsWith(',false,true,"Media ponderada con W_ANO, Kish",2197.18')).toBe(true);
 	});
 
+	it('un margen publicado por la fuente va en su columna, sin método y sin marcar la fila calculada (F6.3b1)', () => {
+		const ficha = {
+			...FICHA,
+			observaciones: [{ ...FICHA.observaciones[0], indicador: 'pobreza_personas', margen_error_95: 0.9 }],
+			indicadores: { pobreza_personas: { codigo: 'pobreza_personas', unidad: '%', es_calculado: false } }
+		} as unknown as Ficha;
+		expect(csvDeFicha(ficha).trimEnd().split('\r\n')[1].endsWith(',false,false,,0.9')).toBe(true);
+	});
+
 	it('un indicador con es_calculado marca la fila aunque falte el margen (F3.9c1)', () => {
 		const ficha = {
 			...FICHA,

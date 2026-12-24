@@ -433,12 +433,28 @@ def marcar_calculo(fila: dict) -> dict:
     return fila
 
 
-def con_margenes(obs: pd.DataFrame, calculos: pd.DataFrame | None) -> pd.DataFrame:
-    """Las observaciones con el margen de error y el método de los valores calculados (vacíos en los demás)."""
+def margenes_y_metodos(calculos: pd.DataFrame | None, margenes: pd.DataFrame | None = None) -> pd.DataFrame:
+    """Por valor, su margen de error al 95 % y, si lo calculó el observatorio, su método y `_calculado`: de `calculos`
+    (regla 7) y de los márgenes que publica la fuente (`margenes`, F6.3b1, #478; sin método). `combinar` asegura que
+    un valor no tiene las dos."""
     clave = ["indicador", "territorio_id", "periodo"]
-    if calculos is None:
-        return obs.assign(margen_error_95=float("nan"), metodo=None)
-    return obs.merge(calculos[[*clave, "margen_error_95", "metodo"]], on=clave, how="left", validate="many_to_one")
+    partes = []
+    if calculos is not None:
+        partes.append(calculos[[*clave, "margen_error_95", "metodo"]].assign(_calculado=True))
+    if margenes is not None:
+        partes.append(margenes[[*clave, "margen_error_95"]].assign(metodo=None, _calculado=False))
+    if not partes:
+        return pd.DataFrame({c: pd.Series(dtype="object") for c in [*clave, "margen_error_95", "metodo", "_calculado"]})
+    return pd.concat(partes, ignore_index=True)
+
+
+def con_margenes(obs: pd.DataFrame, calculos: pd.DataFrame | None, margenes: pd.DataFrame | None = None) -> pd.DataFrame:
+    """Las observaciones con el margen de error (calculado o publicado) y el método de los valores calculados (vacíos
+    en los demás)."""
+    clave = ["indicador", "territorio_id", "periodo"]
+    k = margenes_y_metodos(calculos, margenes).drop(columns="_calculado")
+    o = obs.merge(k, on=clave, how="left", validate="many_to_one")
+    return o.astype({"margen_error_95": "float64"})
 
 
 def metadatos_indicadores(indicadores: pd.DataFrame, territorios: pd.DataFrame, obs: pd.DataFrame) -> pd.DataFrame:
@@ -667,8 +683,8 @@ def construir_fichas(territorios, obs, indicadores, capturas, fuentes, correspon
             "indicador": r.indicador, "periodo": r.periodo, "periodo_inicio": fecha_iso(r.periodo_inicio),
             "periodo_fin": fecha_iso(r.periodo_fin), "tipo_periodo": r.tipo_periodo, "valor": numero(r.valor),
             "es_estimado": bool(r.es_estimado), "captura_id": r.captura_id,
-            **({"margen_error_95": numero(r.margen_error_95), "metodo": r.metodo}
-               if pd.notna(getattr(r, "margen_error_95", None)) else {})})
+            **({"margen_error_95": numero(r.margen_error_95)} if pd.notna(getattr(r, "margen_error_95", None)) else {}),
+            **({"metodo": r.metodo} if isinstance(getattr(r, "metodo", None), str) else {})})  # publicado: sin método
 
     def resumen(i):
         """Identidad y valores de un territorio, para listas de padres y contenidos."""
@@ -885,9 +901,10 @@ COLUMNAS_CSV = ["territorio_id", "nivel", "codigo", "nombre", "indicador", "peri
                 "es_calculado", "metodo", "margen_error_95"]  # F3.9b3 (#336, AC-I33): calculado con microdatos
 
 
-def csv_observaciones(territorios, obs, indicadores, capturas, fuentes, calculos=None) -> pd.DataFrame:
+def csv_observaciones(territorios, obs, indicadores, capturas, fuentes, calculos=None, margenes=None) -> pd.DataFrame:
     """Las mismas columnas que el CSV de cada ficha (AC-F5), para todas las observaciones. `calculos`: método y margen
-    de error de los valores calculados con microdatos (AC-I33); vacíos en los demás."""
+    de error de los valores calculados con microdatos (AC-I33); `margenes`: el margen que publica la fuente (F6.3b1),
+    sin método y sin marcarlo calculado. Vacíos en los demás."""
     t = territorios.set_index("id")[["nivel", "codigo", "nombre"]]
     ind = indicadores if "cuadro" in indicadores else con_cuadro(indicadores)
     if "es_derivado" not in ind:
@@ -899,10 +916,9 @@ def csv_observaciones(territorios, obs, indicadores, capturas, fuentes, calculos
     f = fuentes.assign(fuente=fuentes.organismo + " · " + fuentes.nombre)[["id", "fuente"]].rename(columns={"id": "fuente_id"})
     o = o.merge(c, on="captura_id", how="left").merge(f, on="fuente_id", how="left")
     clave = ["indicador", "territorio_id", "periodo"]
-    k = calculos[[*clave, "metodo", "margen_error_95"]] if calculos is not None else pd.DataFrame(
-        columns=[*clave, "metodo", "margen_error_95"])
-    o = o.merge(k, on=clave, how="left", validate="many_to_one")  # una fila de calculos por valor, a lo sumo
-    o["es_calculado"] = o.margen_error_95.notna().map({True: "true", False: "false"})
+    k = margenes_y_metodos(calculos, margenes)
+    o = o.merge(k, on=clave, how="left", validate="many_to_one")  # un margen por valor, a lo sumo
+    o["es_calculado"] = o.pop("_calculado").eq(True).map({True: "true", False: "false"})
     o["metodo"] = o.metodo.fillna("")
     o["es_estimado"] = o.es_estimado.map({True: "true", False: "false"})
     o["es_derivado"] = o.es_derivado.map(lambda v: "true" if v is True or v == True else "false")  # noqa: E712
@@ -913,7 +929,7 @@ def csv_observaciones(territorios, obs, indicadores, capturas, fuentes, calculos
 
 
 def escribir_descargas(s: Path, territorios, obs, indicadores, capturas, fuentes, generado: str,
-                       calculos=None) -> dict:
+                       calculos=None, margenes=None) -> dict:
     """Arma datos/salida/descargas/ y devuelve el contenido de web/descargas.json."""
     d = s / "descargas"
     if d.exists():
@@ -926,12 +942,13 @@ def escribir_descargas(s: Path, territorios, obs, indicadores, capturas, fuentes
                          "bytes": path.stat().st_size, "sha256": sha256_archivo(path)})
 
     registrar(s / "observaciones.parquet", "Observaciones", "Todos los valores con su indicador, territorio, período y captura.")
-    csv_observaciones(territorios, obs, indicadores, capturas, fuentes, calculos).to_csv(d / "observaciones.csv",
+    csv_observaciones(territorios, obs, indicadores, capturas, fuentes, calculos, margenes).to_csv(d / "observaciones.csv",
                                                                                          index=False)
     registrar(d / "observaciones.csv", "Observaciones",
               "Los valores que muestra la app (fuentes activas) en CSV, con nombre del territorio, unidad, fuente, "
               "archivo de origen, sha256, cuadro del anuario (educación), si el valor lo calculó el observatorio y, "
-              "para los calculados con microdatos, el método y el margen de error.")
+              "el margen de error (el publicado por la fuente o, para los calculados con microdatos, el del cálculo, "
+              "con su método).")
 
     simples = simplificar(territorios, [*GRUPOS_COBERTURA, ["segmento"]],
                           {**GEOJSON, "segmento": TOLERANCIA_SEGMENTO_DESCARGA})
@@ -973,6 +990,11 @@ def escribir_manifest(web: Path, generado: str, capturas) -> int:
 
 # ---------------------------------------------------------------- main
 
+def leer_margenes_publicados(s: Path) -> pd.DataFrame | None:
+    """`margenes.parquet` (F6.3b1, #478); None en las salidas anteriores, que no la tienen."""
+    return pd.read_parquet(s / "margenes.parquet") if (s / "margenes.parquet").exists() else None
+
+
 def preparar_tablas(s: Path, incluir_en_preparacion: bool = False):
     """Las tablas de la salida tal como las usa la app: solo fuentes activas (F2.5d), indicadores con sus columnas de
     la web y observaciones con el margen y el método de los valores calculados (F3.9c1)."""
@@ -988,7 +1010,7 @@ def preparar_tablas(s: Path, incluir_en_preparacion: bool = False):
         obs, indicadores, capturas, fuentes, historial, incluir_en_preparacion=incluir_en_preparacion)
     indicadores = con_calculo(con_mapa(con_corte(con_cuadro(indicadores))))
     calculos = pd.read_parquet(s / "calculos.parquet") if (s / "calculos.parquet").exists() else None
-    obs = con_margenes(obs, calculos)
+    obs = con_margenes(obs, calculos, leer_margenes_publicados(s))
     return territorios, obs, indicadores, capturas, fuentes, correspondencias, historial, calculos
 
 
@@ -1054,7 +1076,7 @@ def main(argv=None):
     generado = ahora()
     escribir_json(web / "descargas.json",
                   escribir_descargas(s, territorios, obs.drop(columns=["margen_error_95", "metodo"]), indicadores,
-                                     capturas, fuentes, generado, calculos))
+                                     capturas, fuentes, generado, calculos, leer_margenes_publicados(s)))
     n = escribir_manifest(web, generado, capturas)
 
     tamanos = {p.name: p.stat().st_size for p in sorted(web.glob("*.*"))}
