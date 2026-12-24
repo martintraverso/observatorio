@@ -60,6 +60,7 @@ fuentes(id, nombre, organismo, pagina, url_descarga, formato, licencia, frecuenc
         version_geo, temas[], nivel_mas_detallado, niveles_publicados[], notas[])  -- from fuentes/*.yml; notas_internas[] stays in the yml, never published (AC-V19)
 correspondencias(origen_id, destino_id, tipo, peso, metodo)
 calculos(indicador, territorio_id, periodo, metodo, margen_error_95, cv, n_hogares, efecto_diseno, microdatos_sha256)  -- F3.9b2: one row per value of an es_calculado indicator
+margenes(indicador, territorio_id, periodo, margen_error_95, captura_id)  -- F6.3b1: the 95 % margin a source publishes with a value (maintainer's decision, 2026-12-24, #464); one row per value with a published margin, same captura_id as the value; never for an es_calculado indicator (those keep theirs in calculos)
 indicadores_web(codigo, cuadro, corte, grupo, niveles[], periodos[])  -- MCP.1 (#260): what the app reads from indicadores.json, from the same web.py functions
 VIEW v_observaciones  -- observaciones joined with territorio, indicador and captura
 VIEW v_publicadas     -- v_observaciones of active sources only (D-MCP.7; «en preparación» stays in the release, not in the app or the MCP server)

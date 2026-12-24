@@ -74,6 +74,14 @@ Done when: inventory, fixtures and script committed; the PR lists the options fo
 - A value repeated in two tables must match. A margin that differs between tables is a warning: in 2024, persons under the LP for the country is 0.9 in Cuadro 1 and 1.0 in Cuadro 12, and the first table's margin is kept.
 - The output carries `margen_error_95`, `dimension` and `categoria`. How the published margin is stored is decided in F6.3b (#464), since `observaciones` has no margin column.
 
+*#464 split (2026-12-24):* the maintainer chose a new table for published margins. F6.3b1 (#478) adds it; F6.3b2 (#479) is the capture and load.
+
+*F6.3b1 done in #478 (2026-12-24):* `margenes(indicador, territorio_id, periodo, margen_error_95, captura_id)`.
+- A source writes it with `escribir_fuente(..., margenes=...)`. `combinar` joins it and writes it to the DuckDB. It stops on a margin without its value in the same capture, a repeated or negative margin, or a margin of a computed indicator.
+- `web.py` joins these margins with those of `calculos`. The CSV, the fichas and `valores/<nivel>.json` carry them, without a method and without marking the value as computed. The app CSV does the same.
+- The release publishes `margenes.parquet`. A release without it still loads, and Actions rebuilds it from the DuckDB.
+- The MCP server does not read it yet: F6.7 (#437).
+
 ### F6.4 — Poverty lines
 Parser and load of `CBA_LP_LI M2017.xls` (monthly, Montevideo and Interior, both tenures, by the XLS month: D-PB.4; AC-PB11, AC-PB12).
 

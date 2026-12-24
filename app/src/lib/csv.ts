@@ -54,7 +54,8 @@ export function filasCsv(f: Ficha): string[][] {
 			c?.sha256 ?? '',
 			f.indicadores[o.indicador]?.cuadro ?? '',
 			f.indicadores[o.indicador]?.es_derivado ? 'true' : 'false',
-			f.indicadores[o.indicador]?.es_calculado || (o.margen_error_95 ?? null) !== null ? 'true' : 'false',
+			// un margen solo no alcanza: el que publica la fuente (F6.3b1, #478) no trae método y no es calculado
+			f.indicadores[o.indicador]?.es_calculado || !!o.metodo ? 'true' : 'false',
 			o.metodo ?? '',
 			o.margen_error_95 === undefined || o.margen_error_95 === null ? '' : String(o.margen_error_95)
 		];

@@ -48,6 +48,10 @@ COLUMNAS_INDICADOR = ["codigo", "nombre", "unidad", "tema", "columna_origen", "f
 # con `es_calculado`; `observaciones` no cambia (decisión del mantenedor del 2026-12-06, #160).
 COLUMNAS_CALCULO = ["indicador", "territorio_id", "periodo", "metodo", "margen_error_95", "cv", "n_hogares",
                     "efecto_diseno", "microdatos_sha256"]
+# F6.3b1 (#478): el margen de error al 95 % que publica la fuente junto a un valor, con el `captura_id` de ese valor.
+# Una fila por valor con margen publicado; `observaciones` no cambia y los calculados llevan el suyo en `calculos`
+# (decisión del mantenedor del 2026-12-24, #464).
+COLUMNAS_MARGEN = ["indicador", "territorio_id", "periodo", "margen_error_95", "captura_id"]
 VISTA_OBSERVACIONES = """
     SELECT o.*, t.nivel, t.codigo, t.nombre AS territorio, t.depto,
            i.nombre AS indicador_nombre, i.unidad, c.fuente_id, c.fecha_proceso
@@ -101,8 +105,10 @@ def carpeta_fuente(salida: Path, fuente_id: str) -> Path:
     return Path(salida) / "fuentes" / fuente_id
 
 
-def escribir_fuente(salida: Path, fuente_id: str, observaciones, capturas, indicadores, calculos=None) -> Path:
-    """Guarda las tablas de una fuente en <salida>/fuentes/<fuente_id>/ (`calculos`, solo si calcula valores)."""
+def escribir_fuente(salida: Path, fuente_id: str, observaciones, capturas, indicadores, calculos=None,
+                    margenes=None) -> Path:
+    """Guarda las tablas de una fuente en <salida>/fuentes/<fuente_id>/ (`calculos`, solo si calcula valores;
+    `margenes`, solo si publica márgenes de error)."""
     from comun.capturas import tabla_capturas
 
     d = carpeta_fuente(salida, fuente_id)
@@ -115,18 +121,51 @@ def escribir_fuente(salida: Path, fuente_id: str, observaciones, capturas, indic
     completar_indicadores(indicadores)[COLUMNAS_INDICADOR].to_parquet(d / "indicadores.parquet", index=False)
     if calculos is not None:
         calculos[COLUMNAS_CALCULO].to_parquet(d / "calculos.parquet", index=False)
+    if margenes is not None:
+        margenes[COLUMNAS_MARGEN].to_parquet(d / "margenes.parquet", index=False)
+    else:  # una corrida sin márgenes no deja los de una captura anterior
+        (d / "margenes.parquet").unlink(missing_ok=True)
     return d
 
 
-def leer_calculos(carpetas: list[Path]):
-    """La tabla `calculos` de las fuentes que la tienen (vacía, con sus columnas, si ninguna)."""
+TIPOS_CALCULO_MARGEN = {"margen_error_95": "float64", "cv": "float64", "n_hogares": "int64", "efecto_diseno": "float64"}
+
+
+def leer_tabla_de_fuentes(carpetas: list[Path], tabla: str, columnas: list[str]):
+    """La tabla `tabla` de las fuentes que la tienen (vacía, con sus columnas, si ninguna)."""
     import pandas as pd
 
-    partes = [pd.read_parquet(p / "calculos.parquet") for p in carpetas if (p / "calculos.parquet").exists()]
+    partes = [pd.read_parquet(p / f"{tabla}.parquet") for p in carpetas if (p / f"{tabla}.parquet").exists()]
     if partes:
         return pd.concat(partes, ignore_index=True)
-    tipos = {"margen_error_95": "float64", "cv": "float64", "n_hogares": "int64", "efecto_diseno": "float64"}
-    return pd.DataFrame({c: pd.Series(dtype=tipos.get(c, "string")) for c in COLUMNAS_CALCULO})
+    return pd.DataFrame({c: pd.Series(dtype=TIPOS_CALCULO_MARGEN.get(c, "string")) for c in columnas})
+
+
+def leer_calculos(carpetas: list[Path]):
+    return leer_tabla_de_fuentes(carpetas, "calculos", COLUMNAS_CALCULO)
+
+
+def leer_margenes(carpetas: list[Path]):
+    return leer_tabla_de_fuentes(carpetas, "margenes", COLUMNAS_MARGEN)
+
+
+def leer_compartida(salida: Path, tabla: str):
+    """Una tabla compartida opcional (`calculos`, `margenes`): de su parquet o, si no está, del DuckDB (en Actions
+    se baja el DuckDB y no estos parquet, #335). None si ninguno la tiene (releases anteriores)."""
+    import duckdb
+    import pandas as pd
+
+    if (salida / f"{tabla}.parquet").exists():
+        return pd.read_parquet(salida / f"{tabla}.parquet")
+    if not (salida / "observatorio.duckdb").exists():
+        return None
+    con = duckdb.connect(str(salida / "observatorio.duckdb"), read_only=True)
+    try:
+        if con.sql("SELECT count(*) FROM information_schema.tables WHERE table_name = ?", params=[tabla]).fetchall()[0][0]:
+            return con.sql(f"SELECT * FROM {tabla}").df()
+    finally:
+        con.close()
+    return None
 
 
 def reconstruir_carpetas(salida: Path) -> list[str]:
@@ -140,28 +179,40 @@ def reconstruir_carpetas(salida: Path) -> list[str]:
     cap = pd.read_parquet(salida / "capturas.parquet")
     obs = pd.read_parquet(salida / "observaciones.parquet")
     ind = pd.read_parquet(salida / "indicadores.parquet")
-    calc = None
-    if (salida / "calculos.parquet").exists():
-        calc = pd.read_parquet(salida / "calculos.parquet")
-    elif (salida / "observatorio.duckdb").exists():  # en Actions se baja el DuckDB, no calculos.parquet (#335)
-        import duckdb
-
-        con = duckdb.connect(str(salida / "observatorio.duckdb"), read_only=True)
-        try:
-            if con.sql("SELECT count(*) FROM information_schema.tables WHERE table_name = 'calculos'").fetchall()[0][0]:
-                calc = con.sql("SELECT * FROM calculos").df()
-        finally:
-            con.close()
+    calc, marg = leer_compartida(salida, "calculos"), leer_compartida(salida, "margenes")
     hechas = []
     for fuente_id, caps in cap.groupby("fuente_id"):
         if carpeta_fuente(salida, fuente_id).exists():
             continue
         propios = completar_indicadores(ind[ind.fuente_id == fuente_id])
         suyos = None if calc is None else calc[calc.indicador.isin(propios.codigo[propios.es_calculado])]
+        sus_margenes = None if marg is None else marg[marg.captura_id.isin(caps.id)]
         escribir_fuente(salida, fuente_id, obs[obs.captura_id.isin(caps.id)], caps.to_dict("records"), propios,
-                        suyos if suyos is not None and len(suyos) else None)
+                        suyos if suyos is not None and len(suyos) else None,
+                        sus_margenes if sus_margenes is not None and len(sus_margenes) else None)
         hechas.append(fuente_id)
     return hechas
+
+
+def errores_margenes(marg, obs, ind) -> list[str]:
+    """F6.3b1: cada margen publicado es de un valor de `observaciones` de su misma captura, uno solo por valor, no
+    negativo, y nunca de un indicador calculado (esos van en `calculos`, regla 7)."""
+    clave = ["indicador", "territorio_id", "periodo", "captura_id"]
+    errores = []
+    sueltos = marg.merge(obs[clave], on=clave, how="left", indicator=True).query("_merge == 'left_only'")
+    if len(sueltos):
+        errores.append(f"{len(sueltos)} márgenes publicados sin su valor en observaciones (misma captura): "
+                       f"{sueltos[clave[:3]].head(3).to_dict('records')}")
+    repetidos = marg.duplicated(clave[:3])
+    if repetidos.any():
+        errores.append(f"{int(repetidos.sum())} márgenes publicados repetidos (mismo indicador, territorio y período)")
+    malos = marg[~(marg.margen_error_95.astype(float) >= 0)]  # NaN y pd.NA también
+    if len(malos):
+        errores.append(f"{len(malos)} márgenes publicados negativos o vacíos")
+    calculados = marg[marg.indicador.isin(ind.codigo[ind.es_calculado])]
+    if len(calculados):
+        errores.append(f"{len(calculados)} márgenes de indicadores calculados: los calculados van en calculos")
+    return errores
 
 
 def combinar(salida: Path, fuentes: dict[str, dict]) -> dict:
@@ -182,6 +233,7 @@ def combinar(salida: Path, fuentes: dict[str, dict]) -> dict:
               for t in ("observaciones", "capturas", "indicadores")}
     tablas["indicadores"] = completar_indicadores(tablas["indicadores"])
     tablas["calculos"] = leer_calculos(carpetas)
+    tablas["margenes"] = leer_margenes(carpetas)
     obs, cap, ind, calc = tablas["observaciones"], tablas["capturas"], tablas["indicadores"], tablas["calculos"]
     territorios = pd.read_parquet(salida / "territorios.parquet", columns=["id"])
 
@@ -212,6 +264,7 @@ def combinar(salida: Path, fuentes: dict[str, dict]) -> dict:
     sueltos = calc.merge(calculados[clave], on=clave, how="left", indicator=True).query("_merge == 'left_only'")
     if len(sueltos):
         errores.append(f"{len(sueltos)} filas de calculos sin un valor de un indicador calculado")
+    errores += errores_margenes(tablas["margenes"], obs, ind)
     if errores:
         raise ErrorCombinar("Las salidas de las fuentes no encajan:\n  " + "\n  ".join(errores))
 
@@ -224,7 +277,7 @@ def combinar(salida: Path, fuentes: dict[str, dict]) -> dict:
     territorios_nivel = pd.read_parquet(salida / "territorios.parquet", columns=["id", "nivel"])
     metadatos_indicadores(ind, territorios_nivel, obs).to_parquet(salida / "indicadores_web.parquet", index=False)
     escribir_duckdb(salida, ["territorios", "observaciones", "correspondencias", "indicadores", "indicadores_web",
-                             "capturas", "fuentes", "calculos"],
+                             "capturas", "fuentes", "calculos", "margenes"],
                     geometria={"territorios": "geom_wkb"},
                     vistas={"v_observaciones": VISTA_OBSERVACIONES, "v_publicadas": VISTA_PUBLICADAS})
     return {"fuentes": [p.name for p in carpetas], "observaciones": len(obs), "capturas": len(cap)}
