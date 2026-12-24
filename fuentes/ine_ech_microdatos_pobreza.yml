@@ -1,0 +1,76 @@
+# Registro de fuente (AC-PB17, AC-PB18, AC-PB22). F6.5b (#467), 2026-12-23. Fuente hermana de ine_ech_microdatos
+# (ingresos) y de ine_ech_pobreza (lo que publica el INE): decisión del mantenedor del 2026-12-22 (#432).
+id: ine_ech_microdatos_pobreza
+nombre: Pobreza por departamento calculada con los microdatos de la ECH
+organismo: Instituto Nacional de Estadística (INE)
+pagina: https://www4.ine.gub.uy/anda/index.php/catalog/779
+# El catálogo pide iniciar sesión: los microdatos se bajan a mano, una vez por año (AC-PB23). Esta URL es la de la
+# base 2025; cada año tiene su catálogo, y cada archivo agregado guarda la URL de su base.
+url_descarga: https://www4.ine.gub.uy/anda/index.php/catalog/779
+formato: >-
+  El observatorio no publica los microdatos (las condiciones de uso del INE no permiten redistribuirlos). Publica
+  un archivo agregado por año, `fuentes/calculados/ech_pobreza_departamentos_<año>.csv`, generado en local con
+  `scripts/ech_microdatos_pobreza_calcular.py` a partir de la base anual de la ECH (archivo de implantación). Tiene
+  una fila por departamento e indicador, con el valor, el margen de error al 95 %, el CV, los hogares de la muestra,
+  el efecto de diseño, el método, y la URL, el sha256 y la fecha de bajada de los microdatos.
+licencia: "No publicada por el INE. Los microdatos se usan según las condiciones de uso del catálogo del INE."
+cita: "Calculado por el observatorio a partir de los microdatos de la Encuesta Continua de Hogares (INE)."
+frecuencia: anual (una base por año; se calcula a mano cuando el INE publica la base anual y su informe de pobreza)
+# En preparación hasta F6.8 (#438), como ine_ech_pobreza: sin `cargar`, el pipeline no la procesa todavía.
+estado: en preparación     # activa | en preparación | a relevar
+carpeta_en_repo: fuentes/calculados
+script: pipeline/ech_microdatos_pobreza.py
+temas: [Pobreza]
+niveles_publicados: [departamento]
+nivel_mas_detallado: departamento
+
+# Método (AC-PB18), el del INE, hallado en la base 2025 (F6.5a, #466; docs/PLAN_pobreza.md → F6.5a).
+metodo: >-
+  Un hogar está bajo la línea de pobreza si su ingreso sin valor locativo (YDA_SVL) es menor que la línea de pobreza
+  de su hogar (lp_17, por región, tamaño y tenencia), y bajo la línea de indigencia si es menor que li_17. Son las
+  marcas pobre17 e indig17 de la base, que el cálculo rehace y que tienen que coincidir en todos los hogares.
+  Porcentaje de hogares y de personas con el peso anual W_ANO; las personas son los integrantes de cada hogar (las
+  filas de la base; con HT19, que no cuenta al servicio doméstico, la diferencia en 2025 es menor a 0,001 puntos). Antes de escribir, el país,
+  Montevideo, el Interior y sus dos áreas tienen que caer dentro del margen de los Cuadros 9 y 10 del informe del
+  año (AC-PB19). Margen de error al 95 % con la aproximación de los ingresos (AC-I27): cota inferior, porque la
+  base pública no trae la unidad primaria de muestreo. Un valor con CV mayor a 15 % no se publica (AC-PB21).
+
+# Clase de cada departamento en el Mapa 1 del informe (AC-PB22), transcripta a mano de la imagen: «Incidencia de
+# la pobreza en los hogares bajo la línea de pobreza por departamento». Solo control: nunca se carga como valor.
+# 2025: transcripta el 2026-12-23 del informe con sha256 ffeda08d… (el de `informes.2025` de ine_ech_pobreza.yml).
+mapa:
+  2025:
+    clases:   # límite superior de cada clase, en %, como dice la leyenda
+      - {hasta: 8.9, etiqueta: "Hasta 8,9%"}
+      - {hasta: 14.9, etiqueta: "9,0% - 14,9%"}
+      - {hasta: 23.9, etiqueta: "15,0% - 23,9%"}
+    departamentos:   # código INE del departamento → número de clase (1 = la más baja)
+      "01": 2   # Montevideo
+      "02": 3   # Artigas
+      "03": 2   # Canelones
+      "04": 3   # Cerro Largo
+      "05": 1   # Colonia
+      "06": 2   # Durazno
+      "07": 1   # Flores
+      "08": 2   # Florida
+      "09": 2   # Lavalleja
+      "10": 1   # Maldonado
+      "11": 3   # Paysandú
+      "12": 2   # Río Negro
+      "13": 3   # Rivera
+      "14": 2   # Rocha
+      "15": 3   # Salto
+      "16": 1   # San José
+      "17": 2   # Soriano
+      "18": 2   # Tacuarembó
+      "19": 3   # Treinta y Tres
+
+notas:
+  - "Valores calculados por el observatorio a partir de los microdatos de la ECH, no publicados por el INE. Para el país, Montevideo y las regiones del Interior, la referencia son las cifras del INE."
+  - "Porcentaje de personas y de hogares bajo la línea de pobreza y bajo la línea de indigencia (método de 2017), con el peso anual de la base anual de la ECH, para los departamentos cuyo coeficiente de variación no supera 15 %."
+  - "Margen de error al 95 %: aproximación con la varianza de muestreo simple y el efecto de diseño de Kish de los pesos de cada departamento. Es una cota inferior: la base pública no trae la unidad primaria de muestreo."
+  - "Antes de publicar un año, el cálculo tiene que reproducir el país, Montevideo y el Interior que publica el INE dentro de su margen de error, y cada departamento tiene que caer en la clase del mapa del informe del INE o en la de al lado."
+
+notas_internas:
+  - "Decisiones del mantenedor: 2026-12-22 (#432: fuente hermana, control contra el Mapa 1 como dice AC-PB22) y 2026-12-23 (#435: microdatos 2025 bajados a mano)."
+  - "Mapa 1 de 2025: con el cálculo de F6.5a, los 15 departamentos con valor de hogares caen en su clase."

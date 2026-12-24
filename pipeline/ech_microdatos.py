@@ -20,6 +20,7 @@ import json
 import re
 import sys
 from pathlib import Path
+from typing import Callable, NamedTuple
 
 import pandas as pd
 
@@ -38,6 +39,20 @@ INDICADORES = {
     "ing_pc_medio_sagu_svl_calc": "Ingreso medio per cápita de los hogares (sin aguinaldo, sin valor locativo, a "
     "precios corrientes), calculado por el observatorio",
 }
+
+
+class Calculo(NamedTuple):
+    """Una fuente de valores calculados con los microdatos (regla 7): los ingresos (F3.9b2) o la pobreza (F6.5b)."""
+    fuente_id: str
+    patron: re.Pattern
+    indicadores: dict[str, str]  # código → nombre
+    unidad: str
+    tema: str
+    # (observaciones, fuentes) → advertencias; frena con ErrorCalculados (p. ej. el Mapa 1 de la pobreza, AC-PB22)
+    control: Callable[[pd.DataFrame, dict], list[str]] | None = None
+
+
+INGRESOS = Calculo(FUENTE_ID, PATRON, INDICADORES, "pesos corrientes por mes", "Ingresos")
 COLUMNAS_ARCHIVO = ["indicador", "territorio_id", "periodo", "valor", "margen_error_95", "cv", "n_hogares",
                     "efecto_diseno", "metodo", "microdatos_url", "microdatos_sha256", "microdatos_bajada"]
 
@@ -46,14 +61,14 @@ class ErrorCalculados(ValueError):
     pass
 
 
-def leer_archivo(path: Path) -> pd.DataFrame:
-    anio = PATRON.fullmatch(path.name).group(1)
+def leer_archivo(path: Path, cfg: Calculo = INGRESOS) -> pd.DataFrame:
+    anio = cfg.patron.fullmatch(path.name).group(1)
     a = pd.read_csv(path, dtype={"periodo": str})
     errores = []
     if a.columns.tolist() != COLUMNAS_ARCHIVO:
         raise ErrorCalculados(f"{path.name}: columnas {a.columns.tolist()}, se esperaban {COLUMNAS_ARCHIVO}")
-    if set(a.indicador) - set(INDICADORES):
-        errores.append(f"indicadores desconocidos {sorted(set(a.indicador) - set(INDICADORES))}")
+    if set(a.indicador) - set(cfg.indicadores):
+        errores.append(f"indicadores desconocidos {sorted(set(a.indicador) - set(cfg.indicadores))}")
     if not a.territorio_id.str.fullmatch(r"INE-2023/departamento/\d{2}").all():
         errores.append("solo se calculan departamentos (AC-I26)")
     if (a.periodo != anio).any():
@@ -72,11 +87,11 @@ def leer_archivo(path: Path) -> pd.DataFrame:
     return a
 
 
-def tablas(archivos: dict[Path, pd.DataFrame]) -> tuple[pd.DataFrame, list[dict], pd.DataFrame]:
+def tablas(archivos: dict[Path, pd.DataFrame], cfg: Calculo = INGRESOS) -> tuple[pd.DataFrame, list[dict], pd.DataFrame]:
     obs, capturas, calc = [], [], []
     for path, a in archivos.items():
         meta = a.iloc[0]
-        cap = nueva_captura(FUENTE_ID, path.name, sha256_archivo(path), ahora(), url=meta.microdatos_url,
+        cap = nueva_captura(cfg.fuente_id, path.name, sha256_archivo(path), ahora(), url=meta.microdatos_url,
                             descargado=meta.microdatos_bajada)
         capturas.append(cap)
         anio = a.periodo.iloc[0]
@@ -87,21 +102,22 @@ def tablas(archivos: dict[Path, pd.DataFrame]) -> tuple[pd.DataFrame, list[dict]
     return pd.concat(obs, ignore_index=True), capturas, pd.concat(calc, ignore_index=True)
 
 
-def indicadores() -> pd.DataFrame:
-    return pd.DataFrame([{"codigo": c, "nombre": n, "unidad": "pesos corrientes por mes", "tema": "Ingresos",
-                          "columna_origen": "valor", "fuente_id": FUENTE_ID, "nota": ETIQUETA,
+def indicadores(cfg: Calculo = INGRESOS) -> pd.DataFrame:
+    return pd.DataFrame([{"codigo": c, "nombre": n, "unidad": cfg.unidad, "tema": cfg.tema,
+                          "columna_origen": "valor", "fuente_id": cfg.fuente_id, "nota": ETIQUETA,
                           "es_derivado": False, "formula": "", "es_calculado": True}
-                         for c, n in INDICADORES.items()])
+                         for c, n in cfg.indicadores.items()])
 
 
 DEPARTAMENTOS = 19  # los del Censo 2023
 
 
-def cargar(carpeta: Path, salida: Path, fuentes: dict, forzar: bool = False) -> dict:
-    paths = sorted(p for p in carpeta.iterdir() if PATRON.fullmatch(p.name))
+def cargar(carpeta: Path, salida: Path, fuentes: dict, forzar: bool = False, cfg: Calculo = INGRESOS) -> dict:
+    paths = sorted(p for p in carpeta.iterdir() if cfg.patron.fullmatch(p.name))
     if not paths:
-        raise ErrorCalculados(f"no hay archivos ech_ingresos_departamentos_<año>.csv en {carpeta}")
-    obs, capturas, calc = tablas({p: leer_archivo(p) for p in paths})
+        raise ErrorCalculados(f"no hay archivos {cfg.patron.pattern} en {carpeta}")
+    obs, capturas, calc = tablas({p: leer_archivo(p, cfg) for p in paths}, cfg)
+    advertencias = cfg.control(obs, fuentes) if cfg.control else []
     territorios = pd.read_parquet(salida / "territorios.parquet", columns=["id", "nivel"])
     faltan = set(obs.territorio_id) - set(territorios.id)
     if faltan:
@@ -109,24 +125,25 @@ def cargar(carpeta: Path, salida: Path, fuentes: dict, forzar: bool = False) -> 
         # Una geografía parcial (el fixture del Censo del CI, con 4 departamentos) no puede recibir los 19: se omite,
         # esté o no activa (#344). Con la geografía completa, un departamento que falta es un error.
         parcial = territorios.nivel.eq("departamento").sum() < DEPARTAMENTOS
-        if parcial or fuentes[FUENTE_ID].get("estado") != "activa":
-            return {"resultado": "omitida", "fuente": FUENTE_ID, "detalle": detalle}
+        if parcial or fuentes[cfg.fuente_id].get("estado") != "activa":
+            return {"resultado": "omitida", "fuente": cfg.fuente_id, "detalle": detalle}
         raise ErrorCalculados(detalle)
     # En Actions se bajan solo las tablas compartidas y el DuckDB: sin esto la carpeta de la fuente no existe y
     # cada corrida semanal daría «reprocesado» (y un release sin cambios).
     reconstruir_carpetas(salida)
     historial = Historial(salida)
-    hechas = set(historial.leer().query("fuente_id == @FUENTE_ID and resultado in ('nuevo', 'reprocesado')").sha256)
+    fuente_id = cfg.fuente_id
+    hechas = set(historial.leer().query("fuente_id == @fuente_id and resultado in ('nuevo', 'reprocesado')").sha256)
     shas = {c["sha256"] for c in capturas}
-    if not forzar and shas <= hechas and (carpeta_fuente(salida, FUENTE_ID) / "calculos.parquet").exists():
-        return {"resultado": "sin cambios", "fuente": FUENTE_ID, "observaciones": len(obs)}
+    if not forzar and shas <= hechas and (carpeta_fuente(salida, fuente_id) / "calculos.parquet").exists():
+        return {"resultado": "sin cambios", "fuente": fuente_id, "observaciones": len(obs)}
     resultado = "reprocesado" if shas <= hechas else "nuevo"
-    escribir_fuente(salida, FUENTE_ID, obs, tabla_capturas(capturas), indicadores(), calc)
+    escribir_fuente(salida, fuente_id, obs, tabla_capturas(capturas), indicadores(cfg), calc)
     combinar(salida, fuentes)
     for c in capturas:
-        historial.agregar(c, resultado)
-    return {"resultado": resultado, "fuente": FUENTE_ID, "observaciones": len(obs),
-            "periodos": sorted(set(obs.periodo))}
+        historial.agregar(c, resultado, f"advertencias: {'; '.join(advertencias)}" if advertencias else "")
+    return {"resultado": resultado, "fuente": fuente_id, "observaciones": len(obs),
+            "periodos": sorted(set(obs.periodo)), "advertencias": advertencias}
 
 
 def main(argv=None) -> int:
