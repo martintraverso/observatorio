@@ -302,6 +302,6 @@ Criteria: AC-C33, AC-C34, AC-C35, AC-C36.
 
 ## Out of scope (a later decision)
 - Crimes that only exist in the Anuario AECA PDF (estafas, delitos sexuales, extorsiones…).
-- The ECH victimization module (INE, from 2024).
+- The ECH victimization module (INE, from 2024): its own plan since 2026-12-24, `docs/PLAN_victimizacion.md` (#425).
 - Breakdowns by victim type, weapon or place.
 - Historical seccional boundaries.
