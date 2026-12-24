@@ -15,7 +15,7 @@ Lee las salidas del pipeline (datos/salida/*.parquet) y escribe datos/salida/web
                                version_geo (F5.3c)
   educacion_catalogo.json      cuadros del anuario del MEC con datos: código, título, tipo, años, si es por departamento, tasa del mapa (AC-E32)
   valores/<nivel>.json         valores de cada indicador por territorio, para pintar el mapa; `margenes`: el margen de
-                               error de los valores calculados con microdatos (F3.9c1)
+                               error de los valores calculados con microdatos (F3.9c1) o publicado por la fuente (F6.3b1)
   uruguay_mini.geojson         departamentos muy simplificados, para el mini-mapa de ubicación
   fuentes.json                 registro de fuentes
   capturas.json                capturas vigentes e historial de corridas
@@ -295,7 +295,7 @@ def valores_por_nivel(territorios: gpd.GeoDataFrame, obs: pd.DataFrame) -> dict[
         datos = {"nivel": nivel, "indicadores": {}, "estimados": {}}
         for (ind, periodo), h in g.sort_values("codigo").groupby(["indicador", "periodo"]):
             datos["indicadores"].setdefault(ind, {})[periodo] = {c: numero(v) for c, v in zip(h.codigo, h.valor)}
-            if "margen_error_95" in h and h.margen_error_95.notna().any():  # F3.9c1: valores calculados (AC-I32)
+            if "margen_error_95" in h and h.margen_error_95.notna().any():  # calculados (AC-I32) o publicados (F6.3b1)
                 m = h[h.margen_error_95.notna()]
                 datos.setdefault("margenes", {}).setdefault(ind, {})[periodo] = {
                     c: numero(v) for c, v in zip(m.codigo, m.margen_error_95)}

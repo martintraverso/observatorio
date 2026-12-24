@@ -62,7 +62,7 @@
 		nivel: string;
 		indicadores: Record<string, Record<string, Record<string, number | null>>>;
 		estimados: Record<string, Record<string, string[]>>;
-		/** F3.9c1: margen de error (95 %) de los valores calculados con microdatos, por indicador, período y código. */
+		/** Margen de error (95 %) por indicador, período y código: calculado con microdatos (F3.9c1) o publicado por la fuente (F6.3b1). */
 		margenes?: Record<string, Record<string, Record<string, number>>>;
 	}
 

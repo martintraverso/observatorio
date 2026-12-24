@@ -123,10 +123,12 @@ def escribir_fuente(salida: Path, fuente_id: str, observaciones, capturas, indic
         calculos[COLUMNAS_CALCULO].to_parquet(d / "calculos.parquet", index=False)
     if margenes is not None:
         margenes[COLUMNAS_MARGEN].to_parquet(d / "margenes.parquet", index=False)
+    else:  # una corrida sin márgenes no deja los de una captura anterior
+        (d / "margenes.parquet").unlink(missing_ok=True)
     return d
 
 
-TIPOS = {"margen_error_95": "float64", "cv": "float64", "n_hogares": "int64", "efecto_diseno": "float64"}
+TIPOS_CALCULO_MARGEN = {"margen_error_95": "float64", "cv": "float64", "n_hogares": "int64", "efecto_diseno": "float64"}
 
 
 def leer_tabla_de_fuentes(carpetas: list[Path], tabla: str, columnas: list[str]):
@@ -136,7 +138,7 @@ def leer_tabla_de_fuentes(carpetas: list[Path], tabla: str, columnas: list[str])
     partes = [pd.read_parquet(p / f"{tabla}.parquet") for p in carpetas if (p / f"{tabla}.parquet").exists()]
     if partes:
         return pd.concat(partes, ignore_index=True)
-    return pd.DataFrame({c: pd.Series(dtype=TIPOS.get(c, "string")) for c in columnas})
+    return pd.DataFrame({c: pd.Series(dtype=TIPOS_CALCULO_MARGEN.get(c, "string")) for c in columnas})
 
 
 def leer_calculos(carpetas: list[Path]):
@@ -204,7 +206,7 @@ def errores_margenes(marg, obs, ind) -> list[str]:
     repetidos = marg.duplicated(clave[:3])
     if repetidos.any():
         errores.append(f"{int(repetidos.sum())} márgenes publicados repetidos (mismo indicador, territorio y período)")
-    malos = marg[~(marg.margen_error_95 >= 0)]  # NaN también
+    malos = marg[~(marg.margen_error_95.astype(float) >= 0)]  # NaN y pd.NA también
     if len(malos):
         errores.append(f"{len(malos)} márgenes publicados negativos o vacíos")
     calculados = marg[marg.indicador.isin(ind.codigo[ind.es_calculado])]
