@@ -68,6 +68,12 @@ Done when: inventory, fixtures and script committed; the PR lists the options fo
 
 *Split in #433 (2026-12-23):* F6.3a (#463) is the parser of the 2024 and 2025 reports (AC-PB5…AC-PB10). F6.3b (#464) is the capture and load of the reports and of the lines of F6.4 (AC-PB2…AC-PB4).
 
+*F6.3a done in #463 (2026-12-23):* `pipeline/ine_pobreza.py`.
+- `parsear_informe` finds the tables by their `<caption>`, whatever their number.
+- `vigentes` joins the reports: the later report wins, and a change is a warning.
+- A value repeated in two tables must match. A margin that differs between tables is a warning: in 2024, persons under the LP for the country is 0.9 in Cuadro 1 and 1.0 in Cuadro 12, and the first table's margin is kept.
+- The output carries `margen_error_95`, `dimension` and `categoria`. How the published margin is stored is decided in F6.3b (#464), since `observaciones` has no margin column.
+
 ### F6.4 — Poverty lines
 Parser and load of `CBA_LP_LI M2017.xls` (monthly, Montevideo and Interior, both tenures, by the XLS month: D-PB.4; AC-PB11, AC-PB12).
 
