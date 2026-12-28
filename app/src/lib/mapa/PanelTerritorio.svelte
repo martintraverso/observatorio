@@ -17,7 +17,7 @@
 		textoMargen,
 		tituloPanel,
 		unidadDe,
-		valorConDecimales,
+		valorDeIndicador,
 		type IndicadorMapa
 	} from './estado.ts';
 	import AdvertenciasFuente from '../AdvertenciasFuente.svelte';
@@ -125,8 +125,7 @@
 		<div class="principal">
 			<p class="etiqueta" tabindex="-1" bind:this={tituloValor}>{titulo} · {etiquetaPeriodo(principal.periodo)}</p>
 			<p class="valor">
-				<!-- F3.9c2b: un valor calculado, en enteros (su margen es de miles de pesos) -->
-				{calculo?.es_calculado ? numero(principal.valor) : valorConDecimales(principal.valor, ind(principal)?.unidad)} <span class="unidad">{unidadDe(principal.valor, ind(principal)?.unidad ?? '')}</span>
+				{valorDeIndicador(principal.valor, ind(principal))} <span class="unidad">{unidadDe(principal.valor, ind(principal)?.unidad ?? '')}</span>
 				{#if principal.es_estimado}<span class="estimado">estimado</span>{/if}
 			</p>
 			{#if margen}<p class="margen">{margen} <span class="suave">de margen de error (95 %)</span></p>{/if}
@@ -179,6 +178,12 @@
 			<p class="valor">{publicado(cantidad.valor)} <span class="unidad">{unidadDe(cantidad.valor, indCantidad.unidad)}</span></p>
 			<p class="suave fuente">Sin tasa: población muy chica para calcular una tasa.</p>
 		</div>
+	{:else if actual?.es_calculado}
+		<!-- AC-PB21/AC-I28: el cálculo no publica un valor con CV mayor a 15 %; se dice por qué falta -->
+		<p class="info">
+			Sin valor para {ficha.nombre} en {etiquetaPeriodo(periodo)}: con los hogares encuestados ahí, el margen de error sería
+			demasiado grande.{#if hrefMetodo(actual)}{' '}<a href={hrefMetodo(actual)}>Cómo se calcula</a>{/if}
+		</p>
 	{:else}
 		<p class="info">Este territorio no tiene datos de este indicador para {etiquetaPeriodo(periodo)}.</p>
 	{/if}
@@ -194,7 +199,7 @@
 						<button type="button" class="fila" class:apilada={filaApilada(m.unidad)} onclick={() => elegirFila(m.codigo)}>
 							<span class="nombre-fila">{tituloPanel(m, indicadores)}</span>
 							<!-- R4: la cifra en una línea; una unidad larga («pesos corrientes por mes») baja debajo, no aplasta el nombre -->
-							<span class="valor-fila"><span class="cifra">{valorConDecimales(o?.valor, m.unidad)}</span> {unidadDe(o?.valor, m.unidad)}{#if o?.es_estimado}<span class="estimado">estimado</span>{/if}</span>
+							<span class="valor-fila"><span class="cifra">{valorDeIndicador(o?.valor, m)}</span> {unidadDe(o?.valor, m.unidad)}{#if o?.es_estimado}<span class="estimado">estimado</span>{/if}</span>
 						</button>
 					</li>
 				{/each}

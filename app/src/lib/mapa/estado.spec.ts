@@ -29,6 +29,7 @@ import {
 	POR_100_MIL,
 	TEMAS,
 	valorConDecimales,
+	valorDeIndicador,
 	unidadDe,
 	masDelTema,
 	filaApilada,
@@ -227,6 +228,19 @@ describe('AC-I20: lo que se publica por región', () => {
 		const a = avisoSinMapa(ingreso, CATALOGO);
 		expect(a?.regional).toBe(true);
 		expect(a?.mensaje).toBe('Los ingresos se publican por región: País · Montevideo · Interior.');
+	});
+	it('AC-PB26: la pobreza tiene su frase, y un tema sin frase propia nombra el indicador', () => {
+		const de = (tema: string) => avisoSinMapa({ ...(ingreso as object), tema } as never, CATALOGO)?.mensaje;
+		expect(de('Pobreza')).toBe('La pobreza se publica por región: País · Montevideo · Interior.');
+		expect(de('Hogares')).toBe('«Ingreso» se publica por región: País · Montevideo · Interior.');
+	});
+	it('AC-PB26: cada fila lleva el margen que publica la fuente, o null', () => {
+		const v = {
+			pais: { indicadores: { p: { '2023': { UY: 19.7 }, '2025': { UY: 16.6 } } }, margenes: { p: { '2025': { UY: 0.7 } } } },
+			region: { indicadores: { p: { '2025': { interior: 15.3 } } } }
+		};
+		expect(filasComparacion(v, 'p', '2025').slice(0, 3).map((f) => f.margen)).toEqual([0.7, null, null]);
+		expect(filasComparacion(v, 'p', '2023')[0]).toMatchObject({ valor: 19.7, margen: null });
 	});
 	it('arma las cinco filas en orden, con null si falta un valor', () => {
 		const v = {
@@ -464,6 +478,7 @@ describe('tema Seguridad (F5.9, #313)', () => {
 	const SEG = [HUR_N, HUR, HOM_N, HOM];
 	it('AC-C24: abre en la tasa de homicidios, con un ítem por delito', () => {
 		expect(TEMAS).toContain('Seguridad');
+		expect(TEMAS.indexOf('Pobreza')).toBe(TEMAS.indexOf('Ingresos') + 1); // #437
 		expect(INDICADOR_POR_DEFECTO.Seguridad).toBe('crim_homicidios_tasa');
 		expect(indicadorInicialDelTema(SEG, 'Seguridad')).toBe(HOM);
 		expect(indicadoresDelGrupo(SEG, 'Seguridad', null)).toEqual([HUR, HOM]);
@@ -557,6 +572,10 @@ describe('panel del territorio (M12.3, #251)', () => {
 
 describe('F3.9c2a (AC-I32): ingresos calculados con microdatos', () => {
 	it('el margen de error al 95 %, en es-UY', () => {
+		// AC-PB26: el cálculo guarda todos los decimales; se muestran los que dice su precisión
+		expect(valorDeIndicador(18.676035, { unidad: '%', es_calculado: true })).toBe('18,7');
+		expect(valorDeIndicador(109986.4, { unidad: 'pesos corrientes por mes', es_calculado: true })).toBe('109.986');
+		expect(valorDeIndicador(14.93, { unidad: '%' })).toBe('14,93');
 		expect(textoMargen(2197.18)).toBe('± 2.197');
 		expect(textoMargen(0.84)).toBe('± 0,8');
 		expect(textoMargen(null)).toBeNull();

@@ -4,7 +4,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from './base.ts';
 import { readFileSync } from 'node:fs';
-import { stringify, unflatten } from 'devalue';
+import { mapaCon, sumarAlCatalogo, sumarDatos, type Json } from './sumar.ts';
 
 const CALC = JSON.parse(readFileSync('e2e/fixtures/mapa-ingresos-calculados.json', 'utf-8'));
 const HOGAR = 'ing_hogar_medio_sagu_svl_calc';
@@ -14,11 +14,7 @@ type Obs = { indicador: string; periodo: string };
 const mismo = (a: Obs, b: Obs) => a.indicador === b.indicador && a.periodo === b.periodo;
 
 async function conCalculados(page: Page) {
-	const sumar = (archivo: string, agregar: (j: Record<string, never>) => object) =>
-		page.route(`**/datos-web/${archivo}`, async (route) => {
-			const r = await route.fetch();
-			await route.fulfill({ response: r, json: agregar(await r.json()) });
-		});
+	const sumar = (archivo: string, agregar: (j: Json) => object) => sumarDatos(page, archivo, agregar);
 	await sumar('valores/departamento.json', (j) => ({
 		...j,
 		indicadores: { ...(j.indicadores as object), ...CALC.departamento.indicadores },
@@ -48,37 +44,7 @@ async function conCalculados(page: Page) {
 		// como en los datos publicados: la región trae Ingresos (el fixture del CI no carga las series del INE)
 		region: { id: 'INE-2023/region/interior', nivel: 'region', codigo: 'interior', ...(f.region as object), nombre: 'Interior del país', temas: ['Ingresos'] }
 	}));
-	// La lista del mapa viene en los datos de la página (`+page.server.ts`): se suma al pedir `__data.json`.
-	await page.route(/\/__data\.json/, async (route) => {
-		const r = await route.fetch();
-		if (!(r.headers()['content-type'] ?? '').includes('json')) return route.fulfill({ response: r });
-		const cuerpo = await r.json();
-		for (const nodo of cuerpo.nodes ?? []) {
-			if (nodo?.type !== 'data') continue;
-			const datos = unflatten(nodo.data) as { indicadores?: { codigo: string }[]; fuentes?: { id: string }[] };
-			if (!datos.indicadores) continue;
-			datos.indicadores = [...datos.indicadores.filter((i) => !(i.codigo in CALC.departamento.indicadores)), ...CALC.indicadores];
-			// la leyenda nombra la fuente: `fuentes.json` solo trae las activas
-			const id = Object.keys(CALC.montevideo.fuentes)[0];
-			datos.fuentes = [...(datos.fuentes ?? []).filter((f) => f.id !== id), { id, ...CALC.montevideo.fuentes[id] }];
-			nodo.data = JSON.parse(stringify(datos));
-		}
-		await route.fulfill({ response: r, json: cuerpo });
-	});
-}
-
-/** Se llega al mapa con un enlace de la app (pide `__data.json`); si todavía no hidrató, se reintenta. */
-async function mapaCon(page: Page, ruta: string, listo: (p: Page) => Promise<void>) {
-	await expect(async () => {
-		await page.goto('fichas');
-		await page.evaluate((destino) => {
-			const a = document.createElement('a');
-			a.href = destino;
-			document.body.append(a);
-			a.click();
-		}, new URL(ruta, page.url()).href);
-		await listo(page);
-	}).toPass({ timeout: 45_000 });
+	await sumarAlCatalogo(page, CALC.indicadores, CALC.montevideo.fuentes);
 }
 
 test('AC-I32 (mapa): etiqueta y método en la leyenda; margen y referencia del INE en el panel de Montevideo', async ({ page }) => {

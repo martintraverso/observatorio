@@ -644,6 +644,34 @@ def test_v34_nombre_familia_y_apertura_salen_del_registro(tmp_path):
     assert r["otro"] == {"codigo": "otro", "mapa": False}
 
 
+def test_ac_pb26_la_lista_de_pobreza_ofrece_personas_y_hogares():
+    """AC-PB26 (#484): cada indicador de las dos fuentes de pobreza está en el registro; al mapa van solo personas y
+    hogares bajo la línea de pobreza, y el nombre de los calculados lo dice."""
+    from ech_microdatos_pobreza import INDICADORES
+    from web import leer_registro_mapa
+
+    from comun.registro import RAIZ, leer_yaml
+
+    entradas, fuera = leer_registro_mapa()
+    todos = set(INDICADORES)
+    for i in leer_yaml(RAIZ / "fuentes" / "ine_ech_pobreza.yml")["indicadores"]:
+        todos |= {i["id"]} | {c for a in i.get("aperturas", []) if "region" in a["niveles"] for c in a["categorias"].values()}
+    assert todos <= set(entradas) | set(fuera)
+    en_mapa = {c for c in todos if c in entradas}
+    assert en_mapa == {"pobreza_personas", "pobreza_hogares", "pobreza_personas_calc", "pobreza_hogares_calc"}
+    assert all(("(calculado)" in entradas[c]["nombre_corto"]) == c.endswith("_calc") for c in en_mapa)
+
+
+def test_ac_pb26_en_cada_tema_lo_publicado_va_antes_que_lo_calculado():
+    from web import ORDEN_TEMAS, disponibilidad
+
+    assert ORDEN_TEMAS.index("Pobreza") == ORDEN_TEMAS.index("Ingresos") + 1  # respuesta del mantenedor en #437
+    ind = pd.DataFrame([{"codigo": c, "tema": t, "es_calculado": e, "fuente_id": "f"} for c, t, e in
+                        [("seg", "Seguridad", None), ("p_calc", "Pobreza", True), ("p", "Pobreza", False), ("i", "Ingresos", None)]])
+    vacio = pd.DataFrame({"id": [], "nivel": []}), pd.DataFrame({"indicador": [], "territorio_id": [], "periodo": [], "periodo_fin": [], "valor": []})
+    assert [f["codigo"] for f in disponibilidad(ind, *vacio)] == ["i", "p", "p_calc", "seg"]
+
+
 def test_v34_un_indicador_del_mapa_sin_registro_frena(tmp_path):
     import pytest
     from web import ErrorRegistroMapa, con_nombres_del_mapa

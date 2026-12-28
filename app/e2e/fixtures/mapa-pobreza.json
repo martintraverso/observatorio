@@ -1,0 +1,582 @@
+{
+ "_nota": "#484 (F6.7a): la pobreza publicada por el INE y la calculada por departamento, como las exporta web.py (vista previa con las fuentes en preparación, 2026-12-28), años 2023 y 2025. El fixture del CI no las trae.",
+ "indicadores": [
+  {
+   "codigo": "pobreza_personas_calc",
+   "nombre": "Personas bajo la línea de pobreza, calculado por el observatorio",
+   "unidad": "%",
+   "tema": "Pobreza",
+   "columna_origen": "valor",
+   "fuente_id": "ine_ech_microdatos_pobreza",
+   "nota": "Calculado por el observatorio a partir de los microdatos de la ECH (INE).",
+   "es_derivado": false,
+   "formula": "",
+   "es_calculado": true,
+   "cuadro": "",
+   "corte": "",
+   "mapa": true,
+   "grupo": "",
+   "etiqueta_calculo": "calculado por el observatorio a partir de los microdatos de la ECH (INE)",
+   "metodo_url": "/fuentes/ine_ech_microdatos_pobreza",
+   "niveles": [
+    "departamento"
+   ],
+   "niveles_mapa": [
+    "departamento"
+   ],
+   "periodos": [
+    "2025"
+   ],
+   "nombre_corto": "Personas en pobreza por departamento (calculado)",
+   "familia": "pobreza_personas_calc",
+   "apertura": []
+  },
+  {
+   "codigo": "pobreza_hogares_calc",
+   "nombre": "Hogares bajo la línea de pobreza, calculado por el observatorio",
+   "unidad": "%",
+   "tema": "Pobreza",
+   "columna_origen": "valor",
+   "fuente_id": "ine_ech_microdatos_pobreza",
+   "nota": "Calculado por el observatorio a partir de los microdatos de la ECH (INE).",
+   "es_derivado": false,
+   "formula": "",
+   "es_calculado": true,
+   "cuadro": "",
+   "corte": "",
+   "mapa": true,
+   "grupo": "",
+   "etiqueta_calculo": "calculado por el observatorio a partir de los microdatos de la ECH (INE)",
+   "metodo_url": "/fuentes/ine_ech_microdatos_pobreza",
+   "niveles": [
+    "departamento"
+   ],
+   "niveles_mapa": [
+    "departamento"
+   ],
+   "periodos": [
+    "2025"
+   ],
+   "nombre_corto": "Hogares en pobreza por departamento (calculado)",
+   "familia": "pobreza_hogares_calc",
+   "apertura": []
+  },
+  {
+   "codigo": "pobreza_personas",
+   "nombre": "Personas bajo la línea de pobreza",
+   "unidad": "%",
+   "tema": "Pobreza",
+   "columna_origen": "Informe anual de pobreza",
+   "fuente_id": "ine_ech_pobreza",
+   "nota": "Estimación de la pobreza por el método del ingreso (INE, Encuesta Continua de Hogares), con la línea de pobreza de 2017.",
+   "es_derivado": false,
+   "formula": "",
+   "es_calculado": false,
+   "cuadro": "",
+   "corte": "",
+   "mapa": true,
+   "grupo": "",
+   "niveles": [
+    "departamento",
+    "pais",
+    "region"
+   ],
+   "niveles_mapa": [
+    "region"
+   ],
+   "periodos": [
+    "2023",
+    "2025"
+   ],
+   "nombre_corto": "Personas bajo la línea de pobreza",
+   "familia": "pobreza_personas",
+   "apertura": []
+  },
+  {
+   "codigo": "pobreza_hogares",
+   "nombre": "Hogares bajo la línea de pobreza",
+   "unidad": "%",
+   "tema": "Pobreza",
+   "columna_origen": "Informe anual de pobreza",
+   "fuente_id": "ine_ech_pobreza",
+   "nota": "Estimación de la pobreza por el método del ingreso (INE, Encuesta Continua de Hogares), con la línea de pobreza de 2017.",
+   "es_derivado": false,
+   "formula": "",
+   "es_calculado": false,
+   "cuadro": "",
+   "corte": "",
+   "mapa": true,
+   "grupo": "",
+   "niveles": [
+    "departamento",
+    "pais",
+    "region"
+   ],
+   "niveles_mapa": [
+    "region"
+   ],
+   "periodos": [
+    "2023",
+    "2025"
+   ],
+   "nombre_corto": "Hogares bajo la línea de pobreza",
+   "familia": "pobreza_hogares",
+   "apertura": []
+  }
+ ],
+ "valores": {
+  "pais": {
+   "indicadores": {
+    "pobreza_personas": {
+     "2023": {
+      "UY": 19.7
+     },
+     "2025": {
+      "UY": 16.6
+     }
+    },
+    "pobreza_hogares": {
+     "2023": {
+      "UY": 15.1
+     },
+     "2025": {
+      "UY": 13.2
+     }
+    }
+   },
+   "margenes": {
+    "pobreza_personas": {
+     "2025": {
+      "UY": 0.7
+     }
+    },
+    "pobreza_hogares": {
+     "2025": {
+      "UY": 0.5
+     }
+    }
+   }
+  },
+  "region": {
+   "indicadores": {
+    "pobreza_personas": {
+     "2023": {
+      "interior": 19.9
+     },
+     "2025": {
+      "interior": 15.3,
+      "interior-5000": 14.9,
+      "interior-menores": 16.6
+     }
+    },
+    "pobreza_hogares": {
+     "2023": {
+      "interior": 15.6
+     },
+     "2025": {
+      "interior": 12.5,
+      "interior-5000": 12.3,
+      "interior-menores": 13.2
+     }
+    }
+   },
+   "margenes": {
+    "pobreza_personas": {
+     "2025": {
+      "interior": 0.9,
+      "interior-5000": 1.1,
+      "interior-menores": 1.8
+     }
+    },
+    "pobreza_hogares": {
+     "2025": {
+      "interior": 0.7,
+      "interior-5000": 0.8,
+      "interior-menores": 1.3
+     }
+    }
+   }
+  },
+  "departamento": {
+   "indicadores": {
+    "pobreza_personas": {
+     "2023": {
+      "01": 19.4
+     },
+     "2025": {
+      "01": 18.7
+     }
+    },
+    "pobreza_hogares": {
+     "2023": {
+      "01": 14.4
+     },
+     "2025": {
+      "01": 14.1
+     }
+    },
+    "pobreza_personas_calc": {
+     "2025": {
+      "01": 18.676035,
+      "02": 23.126521,
+      "03": 13.682558,
+      "04": 25.616176,
+      "05": 9.85327,
+      "10": 8.668385,
+      "11": 20.414409,
+      "12": 17.462193,
+      "13": 25.490606,
+      "14": 16.526202,
+      "15": 22.732634,
+      "17": 19.723712,
+      "18": 14.169971,
+      "19": 19.652664
+     }
+    },
+    "pobreza_hogares_calc": {
+     "2025": {
+      "01": 14.143495,
+      "02": 19.645347,
+      "03": 11.204023,
+      "04": 21.584316,
+      "05": 7.652104,
+      "08": 10.351942,
+      "10": 7.064618,
+      "11": 16.996632,
+      "12": 14.77871,
+      "13": 21.533576,
+      "14": 13.247863,
+      "15": 19.114756,
+      "17": 13.226894,
+      "18": 14.01352,
+      "19": 15.899536
+     }
+    }
+   },
+   "margenes": {
+    "pobreza_personas": {
+     "2025": {
+      "01": 1.3
+     }
+    },
+    "pobreza_hogares": {
+     "2025": {
+      "01": 0.9
+     }
+    },
+    "pobreza_personas_calc": {
+     "2025": {
+      "01": 1.037391,
+      "02": 5.142487,
+      "03": 1.589619,
+      "04": 4.153613,
+      "05": 2.774819,
+      "10": 1.79508,
+      "11": 3.623542,
+      "12": 4.393012,
+      "13": 4.2694,
+      "14": 3.620766,
+      "15": 3.808228,
+      "17": 4.632687,
+      "18": 3.353999,
+      "19": 5.205437
+     }
+    },
+    "pobreza_hogares_calc": {
+     "2025": {
+      "01": 0.760805,
+      "02": 4.216609,
+      "03": 1.233896,
+      "04": 3.421455,
+      "05": 2.034991,
+      "08": 3.019467,
+      "10": 1.383363,
+      "11": 2.877744,
+      "12": 3.625919,
+      "13": 3.464794,
+      "14": 2.737232,
+      "15": 3.09814,
+      "17": 3.115442,
+      "18": 3.070159,
+      "19": 4.12433
+     }
+    }
+   }
+  }
+ },
+ "montevideo": {
+  "observaciones": [
+   {
+    "indicador": "pobreza_hogares",
+    "periodo": "2023",
+    "periodo_inicio": "2023-01-01",
+    "periodo_fin": "2023-12-31",
+    "tipo_periodo": "anio",
+    "valor": 14.4,
+    "es_estimado": false,
+    "captura_id": "ine_ech_pobreza:70e8ebe33377"
+   },
+   {
+    "indicador": "pobreza_hogares",
+    "periodo": "2025",
+    "periodo_inicio": "2025-01-01",
+    "periodo_fin": "2025-12-31",
+    "tipo_periodo": "anio",
+    "valor": 14.1,
+    "es_estimado": false,
+    "captura_id": "ine_ech_pobreza:ffeda08d0450",
+    "margen_error_95": 0.9
+   },
+   {
+    "indicador": "pobreza_hogares_calc",
+    "periodo": "2025",
+    "periodo_inicio": "2025-01-01",
+    "periodo_fin": "2025-12-31",
+    "tipo_periodo": "anio",
+    "valor": 14.143495,
+    "es_estimado": false,
+    "captura_id": "ine_ech_microdatos_pobreza:7374753206a0",
+    "margen_error_95": 0.760805,
+    "metodo": "Calculado por el observatorio con los microdatos de la ECH 2025 (INE, base anual), con el método del INE: un hogar está bajo la línea de pobreza si su ingreso sin valor locativo (YDA_SVL) es menor que la línea de su hogar (lp_17, por región, tamaño y tenencia), como las marcas pobre17 de la base. Porcentaje de hogares con el peso anual W_ANO. Margen de error al 95 %: 1,96 × raíz de (varianza de muestreo simple de la razón × efecto de diseño de Kish del departamento). Es una aproximación y una cota inferior: la base pública no trae la unidad primaria de muestreo."
+   },
+   {
+    "indicador": "pobreza_personas",
+    "periodo": "2023",
+    "periodo_inicio": "2023-01-01",
+    "periodo_fin": "2023-12-31",
+    "tipo_periodo": "anio",
+    "valor": 19.4,
+    "es_estimado": false,
+    "captura_id": "ine_ech_pobreza:70e8ebe33377"
+   },
+   {
+    "indicador": "pobreza_personas",
+    "periodo": "2025",
+    "periodo_inicio": "2025-01-01",
+    "periodo_fin": "2025-12-31",
+    "tipo_periodo": "anio",
+    "valor": 18.7,
+    "es_estimado": false,
+    "captura_id": "ine_ech_pobreza:ffeda08d0450",
+    "margen_error_95": 1.3
+   },
+   {
+    "indicador": "pobreza_personas_calc",
+    "periodo": "2025",
+    "periodo_inicio": "2025-01-01",
+    "periodo_fin": "2025-12-31",
+    "tipo_periodo": "anio",
+    "valor": 18.676035,
+    "es_estimado": false,
+    "captura_id": "ine_ech_microdatos_pobreza:7374753206a0",
+    "margen_error_95": 1.037391,
+    "metodo": "Calculado por el observatorio con los microdatos de la ECH 2025 (INE, base anual), con el método del INE: un hogar está bajo la línea de pobreza si su ingreso sin valor locativo (YDA_SVL) es menor que la línea de su hogar (lp_17, por región, tamaño y tenencia), como las marcas pobre17 de la base. Porcentaje de personas con el peso anual W_ANO, con el número de integrantes de cada hogar. Margen de error al 95 %: 1,96 × raíz de (varianza de muestreo simple de la razón × efecto de diseño de Kish del departamento). Es una aproximación y una cota inferior: la base pública no trae la unidad primaria de muestreo."
+   }
+  ],
+  "indicadores": {
+   "pobreza_hogares": {
+    "codigo": "pobreza_hogares",
+    "nombre": "Hogares bajo la línea de pobreza",
+    "unidad": "%",
+    "tema": "Pobreza",
+    "columna_origen": "Informe anual de pobreza",
+    "fuente_id": "ine_ech_pobreza",
+    "nota": "Estimación de la pobreza por el método del ingreso (INE, Encuesta Continua de Hogares), con la línea de pobreza de 2017.",
+    "es_derivado": false,
+    "formula": "",
+    "es_calculado": false,
+    "cuadro": "",
+    "corte": "",
+    "mapa": true,
+    "grupo": ""
+   },
+   "pobreza_hogares_calc": {
+    "codigo": "pobreza_hogares_calc",
+    "nombre": "Hogares bajo la línea de pobreza, calculado por el observatorio",
+    "unidad": "%",
+    "tema": "Pobreza",
+    "columna_origen": "valor",
+    "fuente_id": "ine_ech_microdatos_pobreza",
+    "nota": "Calculado por el observatorio a partir de los microdatos de la ECH (INE).",
+    "es_derivado": false,
+    "formula": "",
+    "es_calculado": true,
+    "cuadro": "",
+    "corte": "",
+    "mapa": true,
+    "grupo": "",
+    "etiqueta_calculo": "calculado por el observatorio a partir de los microdatos de la ECH (INE)",
+    "metodo_url": "/fuentes/ine_ech_microdatos_pobreza"
+   },
+   "pobreza_personas": {
+    "codigo": "pobreza_personas",
+    "nombre": "Personas bajo la línea de pobreza",
+    "unidad": "%",
+    "tema": "Pobreza",
+    "columna_origen": "Informe anual de pobreza",
+    "fuente_id": "ine_ech_pobreza",
+    "nota": "Estimación de la pobreza por el método del ingreso (INE, Encuesta Continua de Hogares), con la línea de pobreza de 2017.",
+    "es_derivado": false,
+    "formula": "",
+    "es_calculado": false,
+    "cuadro": "",
+    "corte": "",
+    "mapa": true,
+    "grupo": ""
+   },
+   "pobreza_personas_calc": {
+    "codigo": "pobreza_personas_calc",
+    "nombre": "Personas bajo la línea de pobreza, calculado por el observatorio",
+    "unidad": "%",
+    "tema": "Pobreza",
+    "columna_origen": "valor",
+    "fuente_id": "ine_ech_microdatos_pobreza",
+    "nota": "Calculado por el observatorio a partir de los microdatos de la ECH (INE).",
+    "es_derivado": false,
+    "formula": "",
+    "es_calculado": true,
+    "cuadro": "",
+    "corte": "",
+    "mapa": true,
+    "grupo": "",
+    "etiqueta_calculo": "calculado por el observatorio a partir de los microdatos de la ECH (INE)",
+    "metodo_url": "/fuentes/ine_ech_microdatos_pobreza"
+   }
+  },
+  "capturas": {
+   "ine_ech_microdatos_pobreza:7374753206a0": {
+    "id": "ine_ech_microdatos_pobreza:7374753206a0",
+    "fuente_id": "ine_ech_microdatos_pobreza",
+    "archivo": "ech_pobreza_departamentos_2025.csv",
+    "sha256": "7374753206a0bf2ec2ca3c4fba2229f6a8371d01eaa0f64627a31f94f60594f9",
+    "fecha_proceso": "2026-12-28T14:39:29+00:00",
+    "url": "https://www4.ine.gub.uy/anda/index.php/catalog/779",
+    "descargado": "2026-12-23",
+    "vigente": true
+   },
+   "ine_ech_pobreza:70e8ebe33377": {
+    "id": "ine_ech_pobreza:70e8ebe33377",
+    "fuente_id": "ine_ech_pobreza",
+    "archivo": "ine_pobreza/informe_2024.html",
+    "sha256": "70e8ebe333770c3ae18be6bab3c90c889639f724edfc6e1aaf14c1a5b2198141",
+    "fecha_proceso": "2026-12-28T14:12:49+00:00",
+    "url": "https://www5.ine.gub.uy/documents/Demograf%C3%ADayEESS/HTML/ECH/Pobreza/2024/Estimacion%20de%20la%20pobreza%20por%20el%20metodo%20de%20ingreso%20anual%202024.html",
+    "descargado": "2026-12-28",
+    "vigente": true
+   },
+   "ine_ech_pobreza:ffeda08d0450": {
+    "id": "ine_ech_pobreza:ffeda08d0450",
+    "fuente_id": "ine_ech_pobreza",
+    "archivo": "ine_pobreza/informe_2025.html",
+    "sha256": "ffeda08d045057e52073caf344461047164a522d1e11e91376234bcce9b69629",
+    "fecha_proceso": "2026-12-28T14:12:49+00:00",
+    "url": "https://www5.ine.gub.uy/documents/Demograf%C3%ADayEESS/HTML/ECH/Pobreza/2025/Informe%20pobreza%20Anual-2025.html",
+    "descargado": "2026-12-28",
+    "vigente": true
+   }
+  },
+  "fuentes": {
+   "ine_ech_microdatos_pobreza": {
+    "nombre": "Pobreza por departamento calculada con los microdatos de la ECH",
+    "organismo": "Instituto Nacional de Estadística (INE)",
+    "licencia": "No publicada por el INE. Los microdatos se usan según las condiciones de uso del catálogo del INE.",
+    "pagina": "https://www4.ine.gub.uy/anda/index.php/catalog/779",
+    "url_descarga": "https://www4.ine.gub.uy/anda/index.php/catalog/779"
+   },
+   "ine_ech_pobreza": {
+    "nombre": "Estimación de la pobreza por el método del ingreso (ECH)",
+    "organismo": "Instituto Nacional de Estadística (INE)",
+    "licencia": "No publicada por el INE. Se cita la fuente según cada cuadro.",
+    "pagina": "https://www.gub.uy/instituto-nacional-estadistica/comunicacion/publicaciones/estimacion-pobreza-metodo-del-ingreso-ano-2025",
+    "url_descarga": "https://www5.ine.gub.uy/documents/Demograf%C3%ADayEESS/HTML/ECH/Pobreza/2025/Informe%20pobreza%20Anual-2025.html"
+   }
+  }
+ },
+ "artigas": {
+  "observaciones": [
+   {
+    "indicador": "pobreza_hogares_calc",
+    "periodo": "2025",
+    "periodo_inicio": "2025-01-01",
+    "periodo_fin": "2025-12-31",
+    "tipo_periodo": "anio",
+    "valor": 19.645347,
+    "es_estimado": false,
+    "captura_id": "ine_ech_microdatos_pobreza:7374753206a0",
+    "margen_error_95": 4.216609,
+    "metodo": "Calculado por el observatorio con los microdatos de la ECH 2025 (INE, base anual), con el método del INE: un hogar está bajo la línea de pobreza si su ingreso sin valor locativo (YDA_SVL) es menor que la línea de su hogar (lp_17, por región, tamaño y tenencia), como las marcas pobre17 de la base. Porcentaje de hogares con el peso anual W_ANO. Margen de error al 95 %: 1,96 × raíz de (varianza de muestreo simple de la razón × efecto de diseño de Kish del departamento). Es una aproximación y una cota inferior: la base pública no trae la unidad primaria de muestreo."
+   },
+   {
+    "indicador": "pobreza_personas_calc",
+    "periodo": "2025",
+    "periodo_inicio": "2025-01-01",
+    "periodo_fin": "2025-12-31",
+    "tipo_periodo": "anio",
+    "valor": 23.126521,
+    "es_estimado": false,
+    "captura_id": "ine_ech_microdatos_pobreza:7374753206a0",
+    "margen_error_95": 5.142487,
+    "metodo": "Calculado por el observatorio con los microdatos de la ECH 2025 (INE, base anual), con el método del INE: un hogar está bajo la línea de pobreza si su ingreso sin valor locativo (YDA_SVL) es menor que la línea de su hogar (lp_17, por región, tamaño y tenencia), como las marcas pobre17 de la base. Porcentaje de personas con el peso anual W_ANO, con el número de integrantes de cada hogar. Margen de error al 95 %: 1,96 × raíz de (varianza de muestreo simple de la razón × efecto de diseño de Kish del departamento). Es una aproximación y una cota inferior: la base pública no trae la unidad primaria de muestreo."
+   }
+  ],
+  "indicadores": {
+   "pobreza_hogares_calc": {
+    "codigo": "pobreza_hogares_calc",
+    "nombre": "Hogares bajo la línea de pobreza, calculado por el observatorio",
+    "unidad": "%",
+    "tema": "Pobreza",
+    "columna_origen": "valor",
+    "fuente_id": "ine_ech_microdatos_pobreza",
+    "nota": "Calculado por el observatorio a partir de los microdatos de la ECH (INE).",
+    "es_derivado": false,
+    "formula": "",
+    "es_calculado": true,
+    "cuadro": "",
+    "corte": "",
+    "mapa": true,
+    "grupo": "",
+    "etiqueta_calculo": "calculado por el observatorio a partir de los microdatos de la ECH (INE)",
+    "metodo_url": "/fuentes/ine_ech_microdatos_pobreza"
+   },
+   "pobreza_personas_calc": {
+    "codigo": "pobreza_personas_calc",
+    "nombre": "Personas bajo la línea de pobreza, calculado por el observatorio",
+    "unidad": "%",
+    "tema": "Pobreza",
+    "columna_origen": "valor",
+    "fuente_id": "ine_ech_microdatos_pobreza",
+    "nota": "Calculado por el observatorio a partir de los microdatos de la ECH (INE).",
+    "es_derivado": false,
+    "formula": "",
+    "es_calculado": true,
+    "cuadro": "",
+    "corte": "",
+    "mapa": true,
+    "grupo": "",
+    "etiqueta_calculo": "calculado por el observatorio a partir de los microdatos de la ECH (INE)",
+    "metodo_url": "/fuentes/ine_ech_microdatos_pobreza"
+   }
+  },
+  "capturas": {
+   "ine_ech_microdatos_pobreza:7374753206a0": {
+    "id": "ine_ech_microdatos_pobreza:7374753206a0",
+    "fuente_id": "ine_ech_microdatos_pobreza",
+    "archivo": "ech_pobreza_departamentos_2025.csv",
+    "sha256": "7374753206a0bf2ec2ca3c4fba2229f6a8371d01eaa0f64627a31f94f60594f9",
+    "fecha_proceso": "2026-12-28T14:39:29+00:00",
+    "url": "https://www4.ine.gub.uy/anda/index.php/catalog/779",
+    "descargado": "2026-12-23",
+    "vigente": true
+   }
+  },
+  "fuentes": {
+   "ine_ech_microdatos_pobreza": {
+    "nombre": "Pobreza por departamento calculada con los microdatos de la ECH",
+    "organismo": "Instituto Nacional de Estadística (INE)",
+    "licencia": "No publicada por el INE. Los microdatos se usan según las condiciones de uso del catálogo del INE.",
+    "pagina": "https://www4.ine.gub.uy/anda/index.php/catalog/779",
+    "url_descarga": "https://www4.ine.gub.uy/anda/index.php/catalog/779"
+   }
+  }
+ }
+}

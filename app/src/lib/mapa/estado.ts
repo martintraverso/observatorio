@@ -5,7 +5,7 @@ import { numero, publicado } from '../formato.ts';
 import { ATRIBUCION_MAPA } from './colores.ts';
 
 /** Temas de la app, en orden (SYSTEM.md §8). */
-export const TEMAS = ['Población', 'Vivienda', 'Hogares', 'Trabajo', 'Ingresos', 'Educación', 'Seguridad'] as const;
+export const TEMAS = ['Población', 'Vivienda', 'Hogares', 'Trabajo', 'Ingresos', 'Pobreza', 'Educación', 'Seguridad'] as const;
 export type Tema = (typeof TEMAS)[number];
 
 /** Un nivel del catálogo que escribe el pipeline en niveles.json (M11.1, AC-N1). */
@@ -178,6 +178,9 @@ export function nivelMasDetallado(ind: IndicadorMapa, catalogo: NivelCatalogo[])
 	return nivelesOfrecidos(ind, catalogo).at(-1) ?? null;
 }
 
+/** Los temas que se publican por región (AC-I20, AC-PB26), con su concordancia. */
+const SE_PUBLICA: Record<string, string> = { Ingresos: 'Los ingresos se publican', Pobreza: 'La pobreza se publica' };
+
 /**
  * AC-N9 (M11.4): el mapa solo ofrece niveles con datos, así que nunca avisa «no se publica por…». Queda un aviso
  * solo para el indicador que no tiene ningún nivel en el mapa (AC-N6): lo que se publica por región (los ingresos de
@@ -186,7 +189,7 @@ export function nivelMasDetallado(ind: IndicadorMapa, catalogo: NivelCatalogo[])
 export function avisoSinMapa(ind: IndicadorMapa, catalogo: NivelCatalogo[]): { mensaje: string; regional: boolean } | null {
 	if (nivelesOfrecidos(ind, catalogo).length) return null;
 	if (ind.niveles.includes('region')) {
-		return { mensaje: `Los ${ind.tema.toLowerCase()} se publican por región: País · Montevideo · Interior.`, regional: true };
+		return { mensaje: `${SE_PUBLICA[ind.tema] ?? `«${ind.nombre}» se publica`} por región: País · Montevideo · Interior.`, regional: true };
 	}
 	return { mensaje: `«${ind.nombre}» se publica solo para todo el país: no hay datos por territorio para el mapa.`, regional: false };
 }
@@ -358,13 +361,17 @@ export const COMPARACION_REGIONAL = [
 	{ nivel: 'region', codigo: 'interior-menores', nombre: 'Interior: localidades pequeñas y rurales' }
 ] as const;
 
-type ValoresPorNivel = Partial<Record<string, { indicadores: Record<string, Record<string, Record<string, number | null>>> } | null>>;
+type PorIndicador = Record<string, Record<string, Record<string, number | null>>>;
+export type ValoresNivel = { indicadores: PorIndicador; margenes?: PorIndicador };
+type ValoresPorNivel = Partial<Record<string, ValoresNivel | null>>;
 
-/** AC-I20: valor de cada territorio de la comparación para el indicador y el período (null si no está publicado). */
+/** AC-I20: valor de cada territorio de la comparación para el indicador y el período (null si no está publicado), con
+ * el margen de error que publica la fuente, si lo publica (AC-PB26). */
 export function filasComparacion(valores: ValoresPorNivel, indicador: string, periodo: string) {
 	return COMPARACION_REGIONAL.map((t) => ({
 		...t,
-		valor: valores[t.nivel]?.indicadores[indicador]?.[periodo]?.[t.codigo] ?? null
+		valor: valores[t.nivel]?.indicadores[indicador]?.[periodo]?.[t.codigo] ?? null,
+		margen: valores[t.nivel]?.margenes?.[indicador]?.[periodo]?.[t.codigo] ?? null
 	}));
 }
 
@@ -486,6 +493,15 @@ export const POR_100_MIL = 'por 100.000 habitantes';
 /** AC-C14 (#313): las tasas por 100.000 habitantes se calculan con toda la precisión y se muestran con un decimal. */
 export function valorConDecimales(valor: number | null | undefined, unidad: string | undefined): string {
 	return unidad === POR_100_MIL ? numero(valor, 1) : publicado(valor);
+}
+
+/**
+ * El valor de un indicador con los decimales que dice su precisión. Uno calculado con microdatos guarda todos los del
+ * cálculo: un porcentaje va con uno, como los del INE (AC-PB26), y los pesos, en enteros (su margen es de miles, F3.9c2b).
+ */
+export function valorDeIndicador(valor: number | null | undefined, ind: Pick<IndicadorMapa, 'unidad' | 'es_calculado'> | undefined): string {
+	if (ind?.es_calculado) return numero(valor, ind.unidad === '%' ? 1 : 0);
+	return valorConDecimales(valor, ind?.unidad);
 }
 
 const SINGULAR: Record<string, string> = { víctimas: 'víctima', denuncias: 'denuncia' };
