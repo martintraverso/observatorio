@@ -157,7 +157,7 @@ def crear_servidor(base: Base) -> MCPServer:
 
     @servidor.tool(description=(
         "Devuelve la serie de un indicador en un territorio, con los períodos en orden: valor, período, si es estimado "
-        "o calculado (con la fórmula, o con la etiqueta, el margen de error y el método) y la cita de cada valor. Si el concepto del indicador cambia entre años, lo dice en "
+        "o calculado (con la fórmula, o con la etiqueta, el margen de error y el método), el margen de error si lo publica la fuente y la cita de cada valor. Si el concepto del indicador cambia entre años, lo dice en "
         "«corte» con el motivo y los indicadores del mismo cuadro que tienen los otros años: no son comparables, no los "
         "unas. Si el territorio no tiene datos, sin_dato dice por qué y dónde sí. Una serie larga trae los períodos más "
         "recientes y dice cómo pedir los anteriores (hasta). Los ids salen de buscar_indicadores y "
@@ -172,7 +172,7 @@ def crear_servidor(base: Base) -> MCPServer:
 
     @servidor.tool(description=(
         "Compara un indicador entre todos los territorios de un nivel (p. ej. los 19 departamentos), de mayor a menor, "
-        "con su puesto; los territorios sin valor van aparte. dentro_de acota a un departamento (id, código o nombre) o "
+        "con su puesto y su margen de error, si lo hay; los territorios sin valor van aparte. dentro_de acota a un departamento (id, código o nombre) o "
         "a la región del Interior. Los niveles grandes (segmento, localidad, sección) vienen en páginas de "
         + str(POR_PAGINA) + " (pagina) con la cantidad total. Solo muestra el total del país o del departamento si la "
         "fuente lo publica: nunca sumes, promedies ni calcules proporciones con los valores listados. Sin período, usa el "

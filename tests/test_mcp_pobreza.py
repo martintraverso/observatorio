@@ -99,10 +99,24 @@ def test_ac_pb29_ni_el_departamento_se_completa_con_el_interior_ni_al_reves(ruta
 
 def test_ac_pb29_un_departamento_sin_valor_calculado_dice_la_regla_de_precision(ruta):
     con_calculado(ruta, MVD)
-    r = llamar(crear_servidor(Base(ruta, "datos-prueba")), "obtener_valores",
-               {"indicador": "pobreza_personas_calc", "territorios": [MVD, FLORES]})
+    pedido = {"indicador": "pobreza_personas_calc", "territorios": [MVD, FLORES, PAIS]}
+    with duckdb.connect(str(ruta)) as con:
+        con.execute("insert into indicadores_web (codigo, niveles, periodos) values "
+                    "('pobreza_personas_calc', ['departamento'], ['2025'])")
+    s = crear_servidor(Base(ruta, "datos-prueba"))
+    c = llamar(s, "comparar", {"indicador": "pobreza_personas_calc", "nivel": "departamento"})
+    assert c["sin_valor"]["cantidad"] and "15 %" in c["sin_valor"]["motivo"]
+    r = llamar(s, "obtener_valores", pedido)
     assert [v["territorio"]["id"] for v in r["valores"]] == [MVD]
+    assert r["sin_dato"][1]["motivo"] == "no se publica por país"
     assert r["sin_dato"][0]["motivo"].startswith("sin dato para 2025 (") and "15 %" in r["sin_dato"][0]["motivo"]
+
+
+def test_ac_pb29_sin_los_metadatos_de_niveles_no_se_afirma_la_razon(ruta):
+    con_calculado(ruta, MVD)
+    r = llamar(crear_servidor(Base(ruta, "datos-prueba")), "obtener_valores",
+               {"indicador": "pobreza_personas_calc", "territorios": [MVD, FLORES, PAIS]})
+    assert [x["motivo"] for x in r["sin_dato"]] == ["sin dato para 2025"] * 2
 
 
 def test_ac_pb29_una_base_sin_la_tabla_margenes_sigue_andando(ruta):

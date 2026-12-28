@@ -30,6 +30,10 @@ def texto_cita(organismo: str, fuente: str, archivo: str | None, sha256: str | N
     return texto + (f" Período {periodo}." if periodo else "")
 
 
+# AC-I29 y AC-PB21: la regla de todos los calculados con microdatos
+REGLA_CV = "un valor calculado con un coeficiente de variación mayor al 15 % no se publica"
+
+
 class Valores:
     def __init__(self, con: duckdb.DuckDBPyConnection, territorios: dict[str, dict]):
         self.con = con
@@ -212,8 +216,8 @@ class Valores:
             motivo = f"no se publica por {etiqueta if etiqueta.isupper() else etiqueta.lower()}"
         else:
             motivo = motivo_periodo or f"sin dato para {periodo}"
-            if ind["es_calculado"]:  # AC-I29 y AC-PB21: es la regla de todos los calculados con microdatos
-                motivo += " (un valor calculado con un coeficiente de variación mayor al 15 % no se publica)"
+            if ind["es_calculado"] and nivel in niveles:  # sin metadatos de niveles, la razón podría ser otra
+                motivo += f" ({REGLA_CV})"
         contenedores = self._contenedores(id_)
         con_dato = {t for (t,) in cur.execute(
             "select distinct territorio_id from v_publicadas where indicador = ? and periodo = ? "

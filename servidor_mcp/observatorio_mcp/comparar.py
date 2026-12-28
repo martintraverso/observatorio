@@ -7,7 +7,7 @@ from __future__ import annotations
 from mcp.server.mcpserver.exceptions import ToolError
 
 from .busqueda import ETIQUETA, LIMITE_MAX, MAX_BYTES, SITIO, Busqueda, bytes_resultado, niveles_cercanos, plegar
-from .valores import Valores, texto_cita
+from .valores import REGLA_CV, Valores, texto_cita
 
 # AC-MCP20: un nivel con más de 100 territorios se pagina de a 100 (o se acota con dentro_de)
 POR_PAGINA = LIMITE_MAX
@@ -145,7 +145,8 @@ class Comparar:
         while n and bytes_resultado(resultado | {"sin_valor": {"cantidad": len(sin_valor), "territorios": sin_valor[:n]}}) > MAX_BYTES:
             n //= 2
         resultado["sin_valor"] = {"cantidad": len(sin_valor), "territorios": sin_valor[:n],
-                                  **({"cuantos_mas": len(sin_valor) - n} if n < len(sin_valor) else {})}
+                                  **({"cuantos_mas": len(sin_valor) - n} if n < len(sin_valor) else {}),
+                                  **({"motivo": REGLA_CV} if sin_valor and ind["es_calculado"] else {})}
         if bytes_resultado(resultado) > MAX_BYTES:  # AC-MCP11
             raise ToolError(f"La respuesta pasa de {MAX_BYTES // 1000} kB: acotá con dentro_de (un departamento).")
         return resultado

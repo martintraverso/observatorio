@@ -80,7 +80,7 @@ Done when: inventory, fixtures and script committed; the PR lists the options fo
 - A source writes it with `escribir_fuente(..., margenes=...)`. `combinar` joins it and writes it to the DuckDB. It stops on a margin without its value in the same capture, a repeated or negative margin, or a margin of a computed indicator.
 - `web.py` joins these margins with those of `calculos`. The CSV, the fichas and `valores/<nivel>.json` carry them, without a method and without marking the value as computed. The app CSV does the same.
 - The release publishes `margenes.parquet`. A release without it still loads, and Actions rebuilds it from the DuckDB.
-- *F6.7c done in #486 (2026-12-28):* `obtener_valores`, `obtener_serie` and `comparar` return INE's margin (`margenes`) and the computed one (`calculos`) in `margen_error_95`. A department without a value says so and points to the Interior, without its figure. The downloads already carried both margins; now a test checks it.
+- *F6.7c done in #486 (2026-12-28):* `obtener_valores`, `obtener_serie` and `comparar` return INE's margin (`margenes`) and the computed one (`calculos`) in `margen_error_95`. A department without INE's figure says so and points to the Interior, without its value; one without a computed value gives the precision rule. The downloads already carried both margins; now a test checks it.
 
 *F6.3b2 done in #479 (2026-12-28):* `pipeline/ine_pobreza_captura.py` and `pipeline/ine_pobreza_cargar.py`.
 - **Capture.** The two reports and the lines spreadsheet go to `datos/crudo/ine_pobreza/` (`informe_<año>.html`, `lineas.xls`), only from the registry URLs, with the income capture by sha256.
