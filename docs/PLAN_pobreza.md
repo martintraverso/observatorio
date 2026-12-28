@@ -87,7 +87,7 @@ Done when: inventory, fixtures and script committed; the PR lists the options fo
 - **Breakdowns.** Each one is an indicator of its measure (e.g. `pobreza_personas_edad_0_5`), as in education and crime. The registry maps INE's category to the code (`aperturas` → `categorias`), and a category that is not there stops the load.
 - **A file that cannot be read** is reported and not loaded; the others are (AC-PB8). If it already had published values, the load stops and they stay as they were.
 - **Lines check (D-PB.4).** `lineas_del_informe` reads the report's monthly table, one month shifted, and compares the CBA and both CBT with the spreadsheet. The tolerance is 1 peso, since the report rounds to the unit: the 9-peso difference of 2024 is in the CBNA, which is not loaded. With the real files there are no differences.
-- **`cargar: true`.** `scripts/conseguir_originales.py` needs `ine_pobreza` in the release `crudos`: the originals are uploaded before the merge. The weekly capture is F6.6 (#436), so until then a new month of the lines is not picked up.
+- **`cargar: true`.** `scripts/conseguir_originales.py` needs `ine_pobreza` in the release `crudos`: the originals are uploaded before the merge. The weekly capture came with F6.6 (#436).
 - **Real load:** 962 values (176 of incidence for 2015–2025, 786 of lines from 2016-01 to 2026-11) and 40 margins.
 
 ### F6.4 — Poverty lines
@@ -122,6 +122,12 @@ Then, in the microdata pipeline (`pipeline/ech_microdatos.py`): poverty incidenc
 
 ### F6.6 — Quality checks, report and automation
 AC-PB13…AC-PB16 as pipeline checks; poverty section in `reporte_validacion.md`; the weekly data workflow includes the source (AC-PB25). A PR that changes workflows waits for the maintainer.
+
+*Done in #436 (2026-12-28):*
+- **Checks.** `pipeline/ine_pobreza_controles.py` has AC-PB13…PB15. A failure stops the load and nothing changes, as in income.
+- **Report.** The poverty section has, per file, its status and periods, the changes, the checks, and the latest values per territory (incidence with its margin, and the lines of the last month).
+- **Weekly run.** `datos.yml` captures the reports and the lines spreadsheet and uploads what is new to `crudos`.
+- **New reports.** `pipeline/ine_pobreza_novedades.py` reads the first two pages of INE's Pobreza topic, because the general publications list only shows the last ten of any topic. It names in the run summary a new annual report, or the last one if its page links another file. It never loads them, and half-year reports are left out.
 
 ### F6.7 — App
 - Map: a topic for poverty. The list offers persons and households under the poverty line. By department they are the computed values; by region, the regional comparison as in Ingresos (AC-I20).

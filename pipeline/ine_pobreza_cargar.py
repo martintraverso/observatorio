@@ -10,7 +10,7 @@ Lee las capturas vigentes de `<crudo>/ine_pobreza/` (`ine_pobreza_captura.py`), 
   tenía valores publicados, la carga frena y lo publicado no cambia;
 - las líneas mensuales del informe son solo un control de la planilla (D-PB.4): una diferencia es advertencia.
 
-Los controles de calidad (AC-PB13…PB15) son de F6.6 (#436).
+Los controles de calidad (`ine_pobreza_controles.py`, AC-PB13…PB15) corren antes de publicar: una falla no publica nada.
 
 Uso: python pipeline/ine_pobreza_cargar.py datos/crudo/ine_pobreza [--salida datos/salida] [--fuentes fuentes/] [--forzar]
 """
@@ -27,6 +27,7 @@ from ech_ingresos_captura import leer_completo, verificar
 from ech_ingresos_cargar import _num, anteriores, escribir_reporte, publicar
 from ine_pobreza import lineas_del_informe, parsear_informe, vigentes
 from ine_pobreza_captura import CARPETA, FUENTE_ID, INFORME, LINEAS, archivos
+from ine_pobreza_controles import controles, ultimos_valores
 from ine_pobreza_lineas import parsear_lineas
 
 from comun.capturas import Historial, ahora, nueva_captura
@@ -163,7 +164,9 @@ def cargar(crudo: Path, salida: Path, fuentes: dict, forzar: bool = False) -> di
             "_ultima": contenido.get("ultima_corrida") or {}}
     if (not forzar and cap_prev is not None
             and sorted(zip(cap_prev.id, cap_prev.vigente)) == sorted((c["id"], c["vigente"]) for c in registro)):
-        return {**base, "resultado": "sin cambios", "parseadas": 0, "observaciones": len(obs_prev), "_obs": obs_prev}
+        previas = con_margen(obs_prev, leer_compartida(salida, "margenes"))
+        return {**base, "resultado": "sin cambios", "parseadas": 0, "observaciones": len(obs_prev), "_obs": previas,
+                "_controles": controles(previas)}
 
     obs, del_informe, avisos, errores = leer_informes(crudo, vigente, fuente)
     partes = [obs] if len(obs) else []
@@ -194,6 +197,10 @@ def cargar(crudo: Path, salida: Path, fuentes: dict, forzar: bool = False) -> di
     if fuera := sorted(set(obs.territorio_id.str.split("/").str[1]) - set(fuente["niveles_publicados"])):
         raise ErrorCarga(f"Observaciones en niveles que la fuente no publica: {fuera}")  # AC-P5
 
+    revision = controles(obs)
+    if revision.fallas:
+        raise ErrorCarga("Controles de calidad con falla: " + "; ".join(
+            f"{f['control']} ({f['detalle']})" for f in revision.fallas))
     cambios = comparar(None if obs_prev is None else con_margen(obs_prev, leer_compartida(salida, "margenes")), obs)
     hoy = ahora()
     fecha_prev = {} if cap_prev is None else dict(zip(cap_prev.id, cap_prev.fecha_proceso))
@@ -205,7 +212,7 @@ def cargar(crudo: Path, salida: Path, fuentes: dict, forzar: bool = False) -> di
              indicadores(fuente, set(obs.indicador)), margenes)
     return {**base, "resultado": "reprocesado" if forzar else "nuevo", "parseadas": len(vigente) - len(errores),
             "observaciones": len(obs), "margenes": len(margenes), "_obs": obs, "_cambios": cambios,
-            "_avisos": avisos, "_errores": errores, "_capturas": capturas}
+            "_avisos": avisos, "_errores": errores, "_capturas": capturas, "_controles": revision}
 
 
 def _valor(v: float, margen: float) -> str:
@@ -216,15 +223,16 @@ def _valor(v: float, margen: float) -> str:
 
 def seccion_reporte(r: dict) -> list[str]:
     obs, vigente = r["_obs"], [c for c in r["_registro"] if c["vigente"]]
-    lineas = ["## Pobreza (ECH)", "", "| Archivo | Capturado | sha256 | Valores en vigor | Períodos |",
-              "|---|---|---|---:|---|"]
+    lineas = ["## Pobreza (ECH)", "", "| Archivo | Estado | Capturado | sha256 | Valores en vigor | Períodos |",
+              "|---|---|---|---|---:|---|"]
+    calidad = ["", "### Controles de la pobreza (AC-PB13…AC-PB15)", "", *r["_controles"].tabla_md(), *ultimos_valores(obs)]
     vacios = []
     for c in vigente:
         o = obs[obs.captura_id == c["id"]]
         if o.empty:
             vacios.append(c["codigo"])
         rango = f"{o.periodo.min()} a {o.periodo.max()}" if len(o) else "—"
-        lineas.append(f"| {c['codigo']} | {c['descargado']} | `{c['sha256'][:12]}` | {len(o)} | {rango} |")
+        lineas.append(f"| {c['codigo']} | {'cargado' if len(o) else 'sin cargar'} | {c['descargado']} | `{c['sha256'][:12]}` | {len(o)} | {rango} |")
     fallas = r["_ultima"].get("errores", [])
     lineas += ["", f"Última captura: {r['_ultima'].get('fecha', '—')}. "
                + ("Archivos con error (no se actualizaron; si ya tenían una captura, siguen sus valores):" if fallas
@@ -236,7 +244,7 @@ def seccion_reporte(r: dict) -> list[str]:
     if vacios:
         lineas += ["", f"Capturados sin valores cargados: {', '.join(vacios)}."]
     if r["resultado"] == "sin cambios":
-        return [*lineas, "", "Sin capturas nuevas: no se volvió a cargar."]
+        return [*lineas, "", "Sin capturas nuevas: no se volvió a cargar.", *calidad]
     lineas += [f"- **{k}** no se cargó: {e}" for k, e in r["_errores"].items()]
     cambios = r["_cambios"]
     n = len(cambios["cambiaron"])
@@ -248,7 +256,7 @@ def seccion_reporte(r: dict) -> list[str]:
     if n > MAX_CAMBIOS:
         lineas.append(f"- y {n - MAX_CAMBIOS} más")
     lineas += ["", f"Advertencias (no frenan la carga): {len(r['_avisos'])}.", *[f"- {a}" for a in r["_avisos"]]]
-    return lineas
+    return lineas + calidad
 
 
 def main(argv=None) -> int:
