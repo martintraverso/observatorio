@@ -563,6 +563,22 @@ def test_ciclo_semanal_de_mercado_de_trabajo_captura_el_informe_nuevo_y_lo_deja_
 
 # F5.8 (#312, AC-C23): la corrida semanal captura los delitos del MI y avisa si cambió la capa de seccionales
 
+def test_el_workflow_de_datos_captura_y_sube_la_pobreza():
+    """AC-PB25: la corrida semanal captura los informes y las líneas, y avisa de un informe nuevo."""
+    pasos = yaml.safe_load((RAIZ / ".github" / "workflows" / "datos.yml").read_text(encoding="utf-8"))["jobs"]["datos"]["steps"]
+    nombres = [p.get("name", "") for p in pasos]
+    orden = ["Conseguir originales", "Capturar pobreza (INE)", "Subir originales nuevos de pobreza a crudos", "Procesar"]
+    i = [nombres.index(n) for n in orden]
+    assert i == sorted(i)
+    captura, novedades = pasos[i[1]], pasos[nombres.index("Novedades de los informes de pobreza (INE)")]
+    assert i[2] < nombres.index("Novedades de los informes de pobreza (INE)") < i[3]
+    assert "pipeline/ine_pobreza_captura.py --crudo datos/crudo" in captura["run"]
+    assert "pipeline/ine_pobreza_novedades.py" in novedades["run"]
+    assert all(p["continue-on-error"] is True and p["shell"] == "bash" and p["timeout-minutes"] <= 15
+               and "GITHUB_STEP_SUMMARY" in p["run"] for p in (captura, novedades))
+    assert "crudos_carpeta.py subir --crudo datos/crudo --carpeta ine_pobreza" in pasos[i[2]]["run"]
+
+
 def test_el_workflow_de_datos_captura_y_sube_los_datos_del_mi():
     pasos = yaml.safe_load((RAIZ / ".github" / "workflows" / "datos.yml").read_text(encoding="utf-8"))["jobs"]["datos"]["steps"]
     nombres = [p.get("name", "") for p in pasos]
