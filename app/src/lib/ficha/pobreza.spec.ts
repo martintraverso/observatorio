@@ -15,10 +15,10 @@ describe('pobrezaDeFicha (AC-PB27, AC-PB28)', () => {
 		expect(p.calculado).toBe(false);
 		expect(cifras('pais/UY').map(([, v]) => v)).toEqual([16.6, 13.2, 1.7, 1.3]);
 		expect(p.incidencias[0].cambio).toBe('−0,7 puntos respecto a 2024');
-		expect(p.aperturas.map((a) => a.titulo).sort()).toEqual([
-			'Hogares, por sexo del referente del hogar',
+		expect(p.aperturas.map((a) => a.titulo)).toEqual([
+			'Personas, por grupo de edad',
 			'Personas, por ascendencia étnico-racial',
-			'Personas, por grupo de edad'
+			'Hogares, por sexo del referente del hogar'
 		]);
 		expect(p.aperturas.find((a) => a.titulo.endsWith('edad'))!.filas.map((x) => x.nombre)).toEqual([
 			'Menores de 6 años',

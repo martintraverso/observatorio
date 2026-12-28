@@ -48,6 +48,7 @@ test('AC-PB27: Montevideo muestra la cifra del INE, no la calculada, y las líne
 	const s = await seccion(page, 'departamento/01');
 	await expect(s.locator('.cifra')).toHaveText(['18,7 %', '14,1 %', '2,3 %', '1,7 %']);
 	await expect(s.locator('.tarjeta-cifra').first()).toContainText('± 1,3'); // el margen del INE; el del cálculo es 1,0
+	await expect(s).toContainText('Líneas por persona, en pesos corrientes por mes · nov 2026');
 	await expect(s.getByRole('row', { name: /Línea de pobreza, hogares que alquilan/ })).toContainText('$ 25.705');
 	await expect(s).not.toContainText(/calculad/i);
 	await sinFallasNiDesborde(page);

@@ -35,7 +35,7 @@
 			{#each p.incidencias as x (x.nombre)}
 				<div class="tarjeta-cifra">
 					<p class="medida">{x.nombre}{#if x.observacion.periodo !== anio}{' '}· {x.observacion.periodo}{/if}</p>
-					<p class="cifra">{numero(x.observacion.valor, 1)}<span class="unidad"> %</span></p>
+					<p class="cifra">{numero(x.observacion.valor, 1)}{' '}<span class="unidad">%</span></p>
 					{#if conMargen(x.observacion)}<p class="chico">{conMargen(x.observacion)} de margen de error (95 %)</p>{/if}
 					{#if x.cambio}<p class="chico">{x.cambio}</p>{/if}
 					{#if x.referencia}

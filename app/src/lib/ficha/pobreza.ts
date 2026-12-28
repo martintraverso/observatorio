@@ -83,7 +83,8 @@ export function pobrezaDeFicha(f: Pick<Ficha, 'nivel' | 'observaciones' | 'indic
 	return {
 		calculado: !publicado,
 		incidencias,
-		aperturas: [...grupos].map(([titulo, filas]) => ({ titulo, filas })),
+		// edad, ascendencia y sexo: de la que tiene más grupos a la que tiene menos
+		aperturas: [...grupos].map(([titulo, filas]) => ({ titulo, filas })).sort((a, b) => b.filas.length - a.filas.length),
 		lineas: LINEAS.flatMap(([c, nombre]) => (ultimo(c) ? [{ nombre, observacion: ultimo(c)! }] : [])),
 		series: new Map([...INCIDENCIAS, ...LINEAS].flatMap(([c]) => (series.has(c) ? [[c, series.get(c)!] as const] : []))),
 		sinValor: !incidencias.length,

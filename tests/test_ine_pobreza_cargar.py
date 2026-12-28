@@ -188,7 +188,7 @@ def test_ac_pb27_el_interior_va_como_referencia_solo_si_hay_pobreza_calculada(ca
     """#485: en los departamentos (no Montevideo ni otros niveles), con su margen y su captura, y nunca como valor propio."""
     import web
 
-    t, corr, obs, ind, cap, fue, *_ = web.preparar_tablas(cargado[1], True)[:6]
+    t, obs, ind, cap, fue, corr, *_ = web.preparar_tablas(cargado[1], True)
     sin = web.construir_fichas(t, obs, ind, cap, fue, corr)
     assert "referencias" not in sin["INE-2023/departamento/07"]["region"]
 

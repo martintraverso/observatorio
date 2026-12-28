@@ -140,6 +140,11 @@ The topic name and its place in the topic pills are decided in this story with t
 
 *F6.7a done in #484 (2026-12-28):* the topic offers four items, INE's two first. They show the regional comparison, now with the published margin. The two computed ones draw the departments, and a department left out by AC-PB21 says why it has no value. The topic is hidden while it has no indicators, so nothing changes on the site until F6.8. F6.8 also needs `cargar: true` in `fuentes/ine_ech_microdatos_pobreza.yml`.
 
+*F6.7b done in #485 (2026-12-28):* the «Pobreza» section goes after «Trabajo e ingresos», only where there is something to show.
+- **País, Montevideo and the regions** show INE's four incidences, the breakdowns and the lines. The series since 2015 is folded.
+- **The other departments** show the computed values, with INE's Interior as reference. `web.py` adds that figure as `region.referencias`, only when computed poverty is loaded.
+- **A department with no value** says why and names the Interior's figure without taking it.
+
 ### F6.8 — Activate the source
 `estado: activa` when F6.3–F6.7 are merged and the maintainer agrees (AC-PB30).
 
