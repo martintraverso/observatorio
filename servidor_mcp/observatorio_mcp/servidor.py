@@ -37,9 +37,11 @@ Solo se muestran las fuentes activas: las que están «en preparación» quedan 
 ## Glosario
 - **Captura**: un archivo de la fuente, con su sha256 y su fecha de proceso.
 - **Indicador calculado** (`calculado`): lo calcula el observatorio. A partir de valores publicados (una tasa, un
-  porcentaje), con su fórmula; o a partir de los microdatos de la ECH (ingresos por departamento), con la etiqueta
+  porcentaje), con su fórmula; o a partir de los microdatos de la ECH (ingresos y pobreza por departamento), con la etiqueta
   `etiqueta_calculo`, y cada valor con su margen de error al 95 % (`margen_error_95`) y su método. Al citarlo, decí
   que lo calculó el observatorio y da el margen; para País, Montevideo y el Interior, la referencia es la cifra del INE.
+- **Margen de error** (`margen_error_95`): al 95 %, en la unidad del valor. En un indicador que no es calculado, lo
+  publica la propia fuente (la pobreza del INE), y solo para algunos valores: si falta, no lo estimes.
 - **Período**: el año, el trimestre o el trimestre móvil al que se refiere el valor; en el Censo, 2023.
 - **Nivel**: país, región, departamento, municipio, seccional policial, sección, barrio, segmento, localidad…
 - **Se superpone** (`seccionales_que_se_superponen`): la seccional policial comparte una parte del área de una sección,
@@ -136,7 +138,7 @@ def crear_servidor(base: Base) -> MCPServer:
 
     @servidor.tool(description=(
         "Devuelve el valor publicado de un indicador en uno o más territorios (hasta " + str(MAX_TERRITORIOS) + "), "
-        "con unidad, período, nivel, si es estimado o calculado (con la fórmula, o con la etiqueta, el margen de error y el método de los calculados con microdatos), la nota del indicador y la cita (fuente, archivo, "
+        "con unidad, período, nivel, si es estimado o calculado (con la fórmula, o con la etiqueta, el margen de error y el método de los calculados con microdatos), el margen de error si lo publica la fuente, la nota del indicador y la cita (fuente, archivo, "
         "sha256, fecha de proceso, captura_id). Sin período, usa el último con datos y lo dice. Si un territorio no "
         "tiene dato, lo dice en sin_dato con el motivo y los territorios que lo contienen y los niveles que sí lo "
         "tienen: nunca sumes ni sustituyas, pedí el valor de la alternativa si hace falta. En delitos también dice qué "

@@ -13,7 +13,8 @@ from .valores import Valores, texto_cita
 POR_PAGINA = LIMITE_MAX
 INTERIOR = "INE-2023/region/interior"  # todos los departamentos salvo Montevideo (como la app, AC-I23)
 # las secciones de la ficha y sus temas, en su orden (app/src/lib/ficha/logica.ts, SECCIONES_FICHA)
-SECCIONES_FICHA = [["Población"], ["Vivienda", "Hogares"], ["Trabajo", "Ingresos"], ["Educación"], ["Seguridad"]]
+SECCIONES_FICHA = [["Población"], ["Vivienda", "Hogares"], ["Trabajo", "Ingresos"], ["Pobreza"], ["Educación"],
+                   ["Seguridad"]]
 # lo primero que muestra la ficha: las cifras de su cabecera que son observaciones (personas y viviendas); la densidad
 # y la superficie no son observaciones publicadas (AC-MCP14)
 DESTACADOS = ["pob_total", "viviendas_total"]
@@ -29,6 +30,8 @@ def texto_en_padre(temas: list[str], nivel_padre: str) -> str:
         return "Educación: datos por departamento"
     if temas == ["Seguridad"] and nivel_padre == "departamento":  # AC-C27
         return "Seguridad: datos por departamento, seccional policial y barrio"
+    if temas == ["Pobreza"] and nivel_padre == "departamento":  # #485: el INE no publica la de cada departamento
+        return "Pobreza: se publica para Montevideo"
     return f"{' e '.join(temas)}: se publica por {ETIQUETA.get(nivel_padre, nivel_padre).lower()}"
 
 
@@ -97,7 +100,7 @@ class Comparar:
             select v.territorio_id, v.valor, v.es_estimado, v.captura_id, c.archivo, c.sha256, c.fecha_proceso, f.nombre,
                    f.organismo, {self.valores._margen}
             from v_publicadas v join capturas c on c.id = v.captura_id join fuentes f on f.id = v.fuente_id
-            {self.valores._calculos}
+            {self.valores._con_margen}
             where v.indicador = ? and v.periodo = ? and v.territorio_id in (select unnest(?))""",
                             [indicador, periodo, ids]).fetchall()
         filas = [f for f in filas if f[1] is not None]  # una observación sin valor no entra en el orden: va con los sin valor
@@ -151,7 +154,9 @@ class Comparar:
         """AC-MCP19: el valor que la fuente publica para el país (o el departamento o región de dentro_de), si lo
         publica como su propia observación. Nunca la suma, el promedio ni una proporción de los listados."""
         id_ = contenedor["id"] if contenedor else "INE-2023/pais/UY"
-        fila = cur.execute("select valor, es_estimado from v_publicadas where indicador = ? and periodo = ? and territorio_id = ?",
+        fila = cur.execute(f"""select v.valor, v.es_estimado, {self.valores._margen}
+                               from v_publicadas v {self.valores._con_margen}
+                               where v.indicador = ? and v.periodo = ? and v.territorio_id = ?""",
                            [indicador, periodo, id_]).fetchone()
         if id_ not in self.busqueda.por_id:
             return None
@@ -166,7 +171,8 @@ class Comparar:
         else:
             nota = ("Lo publica la fuente como su propia observación; no es la suma de los territorios listados, que "
                     "puede no coincidir (regla 1).")
-        return {"territorio": self.valores._ref(id_), "valor": fila[0], "es_estimado": bool(fila[1]), "nota": nota}
+        return {"territorio": self.valores._ref(id_), "valor": fila[0], "es_estimado": bool(fila[1]),
+                **({"margen_error_95": fila[2]} if fila[2] is not None else {}), "nota": nota}
 
     # ------------------------------------------------------------------ resumen_territorio (AC-MCP21)
 
