@@ -2,66 +2,6 @@
  "_nota": "#484 (F6.7a): la pobreza publicada por el INE y la calculada por departamento, como las exporta web.py (vista previa con las fuentes en preparación, 2026-12-28), años 2023 y 2025. El fixture del CI no las trae.",
  "indicadores": [
   {
-   "codigo": "pobreza_personas_calc",
-   "nombre": "Personas bajo la línea de pobreza, calculado por el observatorio",
-   "unidad": "%",
-   "tema": "Pobreza",
-   "columna_origen": "valor",
-   "fuente_id": "ine_ech_microdatos_pobreza",
-   "nota": "Calculado por el observatorio a partir de los microdatos de la ECH (INE).",
-   "es_derivado": false,
-   "formula": "",
-   "es_calculado": true,
-   "cuadro": "",
-   "corte": "",
-   "mapa": true,
-   "grupo": "",
-   "etiqueta_calculo": "calculado por el observatorio a partir de los microdatos de la ECH (INE)",
-   "metodo_url": "/fuentes/ine_ech_microdatos_pobreza",
-   "niveles": [
-    "departamento"
-   ],
-   "niveles_mapa": [
-    "departamento"
-   ],
-   "periodos": [
-    "2025"
-   ],
-   "nombre_corto": "Personas en pobreza por departamento (calculado)",
-   "familia": "pobreza_personas_calc",
-   "apertura": []
-  },
-  {
-   "codigo": "pobreza_hogares_calc",
-   "nombre": "Hogares bajo la línea de pobreza, calculado por el observatorio",
-   "unidad": "%",
-   "tema": "Pobreza",
-   "columna_origen": "valor",
-   "fuente_id": "ine_ech_microdatos_pobreza",
-   "nota": "Calculado por el observatorio a partir de los microdatos de la ECH (INE).",
-   "es_derivado": false,
-   "formula": "",
-   "es_calculado": true,
-   "cuadro": "",
-   "corte": "",
-   "mapa": true,
-   "grupo": "",
-   "etiqueta_calculo": "calculado por el observatorio a partir de los microdatos de la ECH (INE)",
-   "metodo_url": "/fuentes/ine_ech_microdatos_pobreza",
-   "niveles": [
-    "departamento"
-   ],
-   "niveles_mapa": [
-    "departamento"
-   ],
-   "periodos": [
-    "2025"
-   ],
-   "nombre_corto": "Hogares en pobreza por departamento (calculado)",
-   "familia": "pobreza_hogares_calc",
-   "apertura": []
-  },
-  {
    "codigo": "pobreza_personas",
    "nombre": "Personas bajo la línea de pobreza",
    "unidad": "%",
@@ -121,6 +61,66 @@
    ],
    "nombre_corto": "Hogares bajo la línea de pobreza",
    "familia": "pobreza_hogares",
+   "apertura": []
+  },
+  {
+   "codigo": "pobreza_personas_calc",
+   "nombre": "Personas bajo la línea de pobreza, calculado por el observatorio",
+   "unidad": "%",
+   "tema": "Pobreza",
+   "columna_origen": "valor",
+   "fuente_id": "ine_ech_microdatos_pobreza",
+   "nota": "Calculado por el observatorio a partir de los microdatos de la ECH (INE).",
+   "es_derivado": false,
+   "formula": "",
+   "es_calculado": true,
+   "cuadro": "",
+   "corte": "",
+   "mapa": true,
+   "grupo": "",
+   "etiqueta_calculo": "calculado por el observatorio a partir de los microdatos de la ECH (INE)",
+   "metodo_url": "/fuentes/ine_ech_microdatos_pobreza",
+   "niveles": [
+    "departamento"
+   ],
+   "niveles_mapa": [
+    "departamento"
+   ],
+   "periodos": [
+    "2025"
+   ],
+   "nombre_corto": "Personas en pobreza por departamento (calculado)",
+   "familia": "pobreza_personas_calc",
+   "apertura": []
+  },
+  {
+   "codigo": "pobreza_hogares_calc",
+   "nombre": "Hogares bajo la línea de pobreza, calculado por el observatorio",
+   "unidad": "%",
+   "tema": "Pobreza",
+   "columna_origen": "valor",
+   "fuente_id": "ine_ech_microdatos_pobreza",
+   "nota": "Calculado por el observatorio a partir de los microdatos de la ECH (INE).",
+   "es_derivado": false,
+   "formula": "",
+   "es_calculado": true,
+   "cuadro": "",
+   "corte": "",
+   "mapa": true,
+   "grupo": "",
+   "etiqueta_calculo": "calculado por el observatorio a partir de los microdatos de la ECH (INE)",
+   "metodo_url": "/fuentes/ine_ech_microdatos_pobreza",
+   "niveles": [
+    "departamento"
+   ],
+   "niveles_mapa": [
+    "departamento"
+   ],
+   "periodos": [
+    "2025"
+   ],
+   "nombre_corto": "Hogares en pobreza por departamento (calculado)",
+   "familia": "pobreza_hogares_calc",
    "apertura": []
   }
  ],

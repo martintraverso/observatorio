@@ -95,7 +95,7 @@ test('AC-PB26: un departamento sin valor calculado dice por qué, y no se comple
 	await conPobreza(page);
 	await enMapa(page, 'pobreza_personas_calc', '07', 'Flores');
 	const panel = panelDe(page);
-	await expect(panel.getByText(/Sin valor para Flores en 2025: con los hogares encuestados ahí, el margen de error sería demasiado grande/)).toBeVisible();
+	await expect(panel.locator('.info')).toContainText('Sin valor para Flores en 2025: con los hogares encuestados ahí, el margen de error sería demasiado grande. Cómo se calcula');
 	await expect(panel.locator('.valor')).toHaveCount(0);
 	await expect(panel).not.toContainText('15,3');
 });
@@ -113,8 +113,10 @@ test('AC-PB26: el tema ofrece cuatro ítems, los del INE primero', async ({ page
 	await mapaCon(page, './?indicador=pobreza_personas&periodo=2025', async () => {
 		await expect(page.locator('.comparacion')).toBeVisible({ timeout: 5_000 });
 	});
-	const cambiar = page.getByRole('button', { name: /Cambiar/ });
-	if (await cambiar.isVisible()) await cambiar.click(); // en celular, la hoja de controles
-	for (const n of ['Personas bajo la línea de pobreza', 'Hogares bajo la línea de pobreza', 'Personas en pobreza por departamento (calculado)', 'Hogares en pobreza por departamento (calculado)'])
-		await expect(page.getByText(n, { exact: true }).locator('visible=true').first()).toBeVisible();
+	await expect(page.locator('#indicador-movil option')).toHaveText([
+		'Personas bajo la línea de pobreza',
+		'Hogares bajo la línea de pobreza',
+		'Personas en pobreza por departamento (calculado)',
+		'Hogares en pobreza por departamento (calculado)'
+	]);
 });
