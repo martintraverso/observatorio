@@ -82,6 +82,14 @@ Done when: inventory, fixtures and script committed; the PR lists the options fo
 - The release publishes `margenes.parquet`. A release without it still loads, and Actions rebuilds it from the DuckDB.
 - The MCP server does not read it yet: F6.7 (#437).
 
+*F6.3b2 done in #479 (2026-12-28):* `pipeline/ine_pobreza_captura.py` and `pipeline/ine_pobreza_cargar.py`.
+- **Capture.** The two reports and the lines spreadsheet go to `datos/crudo/ine_pobreza/` (`informe_<año>.html`, `lineas.xls`), only from the registry URLs, with the income capture by sha256.
+- **Breakdowns.** Each one is an indicator of its measure (e.g. `pobreza_personas_edad_0_5`), as in education and crime. The registry maps INE's category to the code (`aperturas` → `categorias`), and a category that is not there stops the load.
+- **A file that cannot be read** is reported and not loaded; the others are (AC-PB8). If it already had published values, the load stops and they stay as they were.
+- **Lines check (D-PB.4).** `lineas_del_informe` reads the report's monthly table, one month shifted, and compares the CBA and both CBT with the spreadsheet. The tolerance is 1 peso, since the report rounds to the unit: the 9-peso difference of 2024 is in the CBNA, which is not loaded. With the real files there are no differences.
+- **`cargar: true`.** `scripts/conseguir_originales.py` needs `ine_pobreza` in the release `crudos`: the originals are uploaded before the merge. The weekly capture is F6.6 (#436), so until then a new month of the lines is not picked up.
+- **Real load:** 962 values (176 of incidence for 2015–2025, 786 of lines from 2016-01 to 2026-11) and 40 margins.
+
 ### F6.4 — Poverty lines
 Parser and load of `CBA_LP_LI M2017.xls` (monthly, Montevideo and Interior, both tenures, by the XLS month: D-PB.4; AC-PB11, AC-PB12).
 

@@ -11,7 +11,7 @@ import duckdb
 import geopandas as gpd
 import pandas as pd
 import pytest
-from test_ech_microdatos_cargar import copiar_salida
+from test_ech_microdatos_cargar import copiar_salida, quitar_fuente
 
 from comun.capturas import nueva_captura
 from comun.periodos import anio
@@ -60,7 +60,7 @@ def escribir(salida: Path, m: pd.DataFrame | None) -> None:
 @pytest.fixture
 def entorno(salida, tmp_path):
     copia = copiar_salida(salida, tmp_path / "salida")
-    shutil.rmtree(carpeta_fuente(copia, FUENTE), ignore_errors=True)
+    quitar_fuente(copia, FUENTE)
     return copia
 
 

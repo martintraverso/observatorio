@@ -151,12 +151,12 @@ def _fichas_con_ingresos_en_el_interior(salida):
 def test_las_fichas_del_interior_llevan_su_region_con_los_temas(salida):
     fichas = _fichas_con_ingresos_en_el_interior(salida)
     flores = fichas["INE-2023/departamento/07"]
-    # sin filtrar por estado: trae los temas de toda fuente con valores en el Interior (ingresos, y educación
-    # cuando el anuario del MEC está cargado); la web publicada filtra las que no están activas
+    # sin filtrar por estado: trae los temas de toda fuente con valores en el Interior (ingresos y, con los
+    # datos completos, educación y pobreza); la web publicada filtra las que no están activas
     region = dict(flores["region"])
     temas = region.pop("temas")
     assert region == {"id": INTERIOR, "nivel": "region", "codigo": "interior", "nombre": "Interior del país"}
-    assert "Ingresos" in temas and set(temas) <= {"Ingresos", "Educación"}
+    assert "Ingresos" in temas and set(temas) <= {"Ingresos", "Educación", "Pobreza"}
     seg = next(f for i, f in fichas.items() if i.startswith("INE-2023/segmento/07"))
     assert seg["region"]["id"] == INTERIOR
     # Montevideo, sus unidades, el país y las regiones no llevan región

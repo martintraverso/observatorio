@@ -158,6 +158,16 @@ fuera_de_la_seccion:
   # #381: columna sin total y con los mismos valores en las cinco ediciones
   edu_ii_2_2_17_publica_sexo_m: "No se muestra la columna «M» bajo «Sexo» del anuario: no se sabe qué mide, no tiene total y repite los mismos valores todos los años. Está en el CSV."
 fuera_del_mapa:
+  # F6.3b2 (#479): la fuente se carga y no se muestra; qué va al mapa se decide en F6.7 (#437)
+  pobreza_personas: "pobreza publicada por el INE: su lugar en el mapa se define en F6.7 (#437)"
+  pobreza_hogares: "pobreza publicada por el INE: su lugar en el mapa se define en F6.7 (#437)"
+  pobreza_hogares_referente_hombre: "pobreza publicada por el INE: su lugar en el mapa se define en F6.7 (#437)"
+  pobreza_hogares_referente_mujer: "pobreza publicada por el INE: su lugar en el mapa se define en F6.7 (#437)"
+  indigencia_personas: "pobreza publicada por el INE: su lugar en el mapa se define en F6.7 (#437)"
+  indigencia_hogares: "pobreza publicada por el INE: su lugar en el mapa se define en F6.7 (#437)"
+  linea_indigencia: "pobreza publicada por el INE: su lugar en el mapa se define en F6.7 (#437)"
+  linea_pobreza_no_inquilinos: "pobreza publicada por el INE: su lugar en el mapa se define en F6.7 (#437)"
+  linea_pobreza_inquilinos: "pobreza publicada por el INE: su lugar en el mapa se define en F6.7 (#437)"
   # #345: Ingresos ofrecía 12 ítems (R10 pide hasta 8)
   ing_hogar_medio_cagu_cvl: "otra variante del INE: el mapa ofrece solo la principal (sin aguinaldo ni valor locativo); está en las fichas (mantenedor, #345)"
   ing_hogar_medio_sagu_cvl: "otra variante del INE: el mapa ofrece solo la principal (sin aguinaldo ni valor locativo); está en las fichas (mantenedor, #345)"
