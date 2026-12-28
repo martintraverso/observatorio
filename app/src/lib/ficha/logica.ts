@@ -784,6 +784,8 @@ export function textoEnPadre(temas: string[], nivelPadre: string): string {
 	if (temas.length === 1 && temas[0] === 'Educación' && nivelPadre === 'departamento') return 'Educación: datos por departamento';
 	// AC-C27: los niveles donde hay datos de delitos, no solo el que contiene a la ficha
 	if (temas.length === 1 && temas[0] === 'Seguridad') return 'Seguridad: datos por departamento, seccional policial y barrio';
+	// #485: el INE publica la pobreza de Montevideo y de las regiones, no la de cada departamento
+	if (temas.length === 1 && temas[0] === 'Pobreza' && nivelPadre === 'departamento') return 'Pobreza: se publica para Montevideo';
 	return `${temas.join(' e ')}: se publica por ${(NOMBRE_NIVEL[nivelPadre as keyof typeof NOMBRE_NIVEL] ?? nivelPadre).toLowerCase()}`;
 }
 

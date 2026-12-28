@@ -36,6 +36,8 @@ export interface Pobreza {
 	lineas: { nombre: string; observacion: Observacion }[];
 	/** Las series publicadas, sin aperturas (tienen dos años): para la evolución. */
 	series: Map<string, Observacion[]>;
+	/** Si hay años suficientes para un gráfico (R6): las dos partes del Interior tienen solo 2024 y 2025. */
+	conEvolucion: boolean;
 	/** Un departamento para el que el cálculo no alcanza la precisión mínima (AC-PB21): la cifra del Interior, sola. */
 	sinValor: boolean;
 	referencias: Record<string, Referencia>;
@@ -76,7 +78,7 @@ export function pobrezaDeFicha(f: Pick<Ficha, 'nivel' | 'observaciones' | 'indic
 	for (const codigo of [...series.keys()].sort((a, b) => edad(a) - edad(b) || a.localeCompare(b))) {
 		const m = /^(.+?) · (.+?): (.+)$/.exec(f.indicadores[codigo].nombre);
 		if (!m) continue;
-		const titulo = `${m[1].split(' ')[0]}, por ${m[2].charAt(0).toLowerCase()}${m[2].slice(1)}`;
+		const titulo = `${m[1]}, por ${m[2].charAt(0).toLowerCase()}${m[2].slice(1)}`;
 		grupos.set(titulo, [...(grupos.get(titulo) ?? []), { nombre: m[3], observacion: ultimo(codigo)! }]);
 	}
 
@@ -87,6 +89,7 @@ export function pobrezaDeFicha(f: Pick<Ficha, 'nivel' | 'observaciones' | 'indic
 		aperturas: [...grupos].map(([titulo, filas]) => ({ titulo, filas })).sort((a, b) => b.filas.length - a.filas.length),
 		lineas: LINEAS.flatMap(([c, nombre]) => (ultimo(c) ? [{ nombre, observacion: ultimo(c)! }] : [])),
 		series: new Map([...INCIDENCIAS, ...LINEAS].flatMap(([c]) => (series.has(c) ? [[c, series.get(c)!] as const] : []))),
+		conEvolucion: INCIDENCIAS.some(([c]) => (series.get(c)?.length ?? 0) >= 4),
 		sinValor: !incidencias.length,
 		referencias
 	};

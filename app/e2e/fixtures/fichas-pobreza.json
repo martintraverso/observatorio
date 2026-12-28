@@ -6,6 +6,96 @@
   "observaciones": [
    {
     "indicador": "indigencia_hogares",
+    "periodo": "2015",
+    "periodo_inicio": "2015-01-01",
+    "periodo_fin": "2015-12-31",
+    "tipo_periodo": "anio",
+    "valor": 1.1,
+    "es_estimado": false,
+    "captura_id": "ine_ech_pobreza:70e8ebe33377"
+   },
+   {
+    "indicador": "indigencia_hogares",
+    "periodo": "2016",
+    "periodo_inicio": "2016-01-01",
+    "periodo_fin": "2016-12-31",
+    "tipo_periodo": "anio",
+    "valor": 0.9,
+    "es_estimado": false,
+    "captura_id": "ine_ech_pobreza:70e8ebe33377"
+   },
+   {
+    "indicador": "indigencia_hogares",
+    "periodo": "2017",
+    "periodo_inicio": "2017-01-01",
+    "periodo_fin": "2017-12-31",
+    "tipo_periodo": "anio",
+    "valor": 0.6,
+    "es_estimado": false,
+    "captura_id": "ine_ech_pobreza:70e8ebe33377"
+   },
+   {
+    "indicador": "indigencia_hogares",
+    "periodo": "2018",
+    "periodo_inicio": "2018-01-01",
+    "periodo_fin": "2018-12-31",
+    "tipo_periodo": "anio",
+    "valor": 0.6,
+    "es_estimado": false,
+    "captura_id": "ine_ech_pobreza:70e8ebe33377"
+   },
+   {
+    "indicador": "indigencia_hogares",
+    "periodo": "2019",
+    "periodo_inicio": "2019-01-01",
+    "periodo_fin": "2019-12-31",
+    "tipo_periodo": "anio",
+    "valor": 0.8,
+    "es_estimado": false,
+    "captura_id": "ine_ech_pobreza:70e8ebe33377"
+   },
+   {
+    "indicador": "indigencia_hogares",
+    "periodo": "2020",
+    "periodo_inicio": "2020-01-01",
+    "periodo_fin": "2020-12-31",
+    "tipo_periodo": "anio",
+    "valor": 1.7,
+    "es_estimado": false,
+    "captura_id": "ine_ech_pobreza:70e8ebe33377"
+   },
+   {
+    "indicador": "indigencia_hogares",
+    "periodo": "2021",
+    "periodo_inicio": "2021-01-01",
+    "periodo_fin": "2021-12-31",
+    "tipo_periodo": "anio",
+    "valor": 1.5,
+    "es_estimado": false,
+    "captura_id": "ine_ech_pobreza:70e8ebe33377"
+   },
+   {
+    "indicador": "indigencia_hogares",
+    "periodo": "2022",
+    "periodo_inicio": "2022-01-01",
+    "periodo_fin": "2022-12-31",
+    "tipo_periodo": "anio",
+    "valor": 1.2,
+    "es_estimado": false,
+    "captura_id": "ine_ech_pobreza:70e8ebe33377"
+   },
+   {
+    "indicador": "indigencia_hogares",
+    "periodo": "2023",
+    "periodo_inicio": "2023-01-01",
+    "periodo_fin": "2023-12-31",
+    "tipo_periodo": "anio",
+    "valor": 1.6,
+    "es_estimado": false,
+    "captura_id": "ine_ech_pobreza:70e8ebe33377"
+   },
+   {
+    "indicador": "indigencia_hogares",
     "periodo": "2024",
     "periodo_inicio": "2024-01-01",
     "periodo_fin": "2024-12-31",
@@ -28,6 +118,96 @@
    },
    {
     "indicador": "indigencia_personas",
+    "periodo": "2015",
+    "periodo_inicio": "2015-01-01",
+    "periodo_fin": "2015-12-31",
+    "tipo_periodo": "anio",
+    "valor": 1.7,
+    "es_estimado": false,
+    "captura_id": "ine_ech_pobreza:70e8ebe33377"
+   },
+   {
+    "indicador": "indigencia_personas",
+    "periodo": "2016",
+    "periodo_inicio": "2016-01-01",
+    "periodo_fin": "2016-12-31",
+    "tipo_periodo": "anio",
+    "valor": 1.4,
+    "es_estimado": false,
+    "captura_id": "ine_ech_pobreza:70e8ebe33377"
+   },
+   {
+    "indicador": "indigencia_personas",
+    "periodo": "2017",
+    "periodo_inicio": "2017-01-01",
+    "periodo_fin": "2017-12-31",
+    "tipo_periodo": "anio",
+    "valor": 0.8,
+    "es_estimado": false,
+    "captura_id": "ine_ech_pobreza:70e8ebe33377"
+   },
+   {
+    "indicador": "indigencia_personas",
+    "periodo": "2018",
+    "periodo_inicio": "2018-01-01",
+    "periodo_fin": "2018-12-31",
+    "tipo_periodo": "anio",
+    "valor": 0.9,
+    "es_estimado": false,
+    "captura_id": "ine_ech_pobreza:70e8ebe33377"
+   },
+   {
+    "indicador": "indigencia_personas",
+    "periodo": "2019",
+    "periodo_inicio": "2019-01-01",
+    "periodo_fin": "2019-12-31",
+    "tipo_periodo": "anio",
+    "valor": 1,
+    "es_estimado": false,
+    "captura_id": "ine_ech_pobreza:70e8ebe33377"
+   },
+   {
+    "indicador": "indigencia_personas",
+    "periodo": "2020",
+    "periodo_inicio": "2020-01-01",
+    "periodo_fin": "2020-12-31",
+    "tipo_periodo": "anio",
+    "valor": 2.4,
+    "es_estimado": false,
+    "captura_id": "ine_ech_pobreza:70e8ebe33377"
+   },
+   {
+    "indicador": "indigencia_personas",
+    "periodo": "2021",
+    "periodo_inicio": "2021-01-01",
+    "periodo_fin": "2021-12-31",
+    "tipo_periodo": "anio",
+    "valor": 2,
+    "es_estimado": false,
+    "captura_id": "ine_ech_pobreza:70e8ebe33377"
+   },
+   {
+    "indicador": "indigencia_personas",
+    "periodo": "2022",
+    "periodo_inicio": "2022-01-01",
+    "periodo_fin": "2022-12-31",
+    "tipo_periodo": "anio",
+    "valor": 1.7,
+    "es_estimado": false,
+    "captura_id": "ine_ech_pobreza:70e8ebe33377"
+   },
+   {
+    "indicador": "indigencia_personas",
+    "periodo": "2023",
+    "periodo_inicio": "2023-01-01",
+    "periodo_fin": "2023-12-31",
+    "tipo_periodo": "anio",
+    "valor": 1.9,
+    "es_estimado": false,
+    "captura_id": "ine_ech_pobreza:70e8ebe33377"
+   },
+   {
+    "indicador": "indigencia_personas",
     "periodo": "2024",
     "periodo_inicio": "2024-01-01",
     "periodo_fin": "2024-12-31",
@@ -47,6 +227,96 @@
     "es_estimado": false,
     "captura_id": "ine_ech_pobreza:ffeda08d0450",
     "margen_error_95": 0.2
+   },
+   {
+    "indicador": "pobreza_hogares",
+    "periodo": "2015",
+    "periodo_inicio": "2015-01-01",
+    "periodo_fin": "2015-12-31",
+    "tipo_periodo": "anio",
+    "valor": 13.2,
+    "es_estimado": false,
+    "captura_id": "ine_ech_pobreza:70e8ebe33377"
+   },
+   {
+    "indicador": "pobreza_hogares",
+    "periodo": "2016",
+    "periodo_inicio": "2016-01-01",
+    "periodo_fin": "2016-12-31",
+    "tipo_periodo": "anio",
+    "valor": 13,
+    "es_estimado": false,
+    "captura_id": "ine_ech_pobreza:70e8ebe33377"
+   },
+   {
+    "indicador": "pobreza_hogares",
+    "periodo": "2017",
+    "periodo_inicio": "2017-01-01",
+    "periodo_fin": "2017-12-31",
+    "tipo_periodo": "anio",
+    "valor": 11.4,
+    "es_estimado": false,
+    "captura_id": "ine_ech_pobreza:70e8ebe33377"
+   },
+   {
+    "indicador": "pobreza_hogares",
+    "periodo": "2018",
+    "periodo_inicio": "2018-01-01",
+    "periodo_fin": "2018-12-31",
+    "tipo_periodo": "anio",
+    "valor": 11.9,
+    "es_estimado": false,
+    "captura_id": "ine_ech_pobreza:70e8ebe33377"
+   },
+   {
+    "indicador": "pobreza_hogares",
+    "periodo": "2019",
+    "periodo_inicio": "2019-01-01",
+    "periodo_fin": "2019-12-31",
+    "tipo_periodo": "anio",
+    "valor": 12.8,
+    "es_estimado": false,
+    "captura_id": "ine_ech_pobreza:70e8ebe33377"
+   },
+   {
+    "indicador": "pobreza_hogares",
+    "periodo": "2020",
+    "periodo_inicio": "2020-01-01",
+    "periodo_fin": "2020-12-31",
+    "tipo_periodo": "anio",
+    "valor": 18.1,
+    "es_estimado": false,
+    "captura_id": "ine_ech_pobreza:70e8ebe33377"
+   },
+   {
+    "indicador": "pobreza_hogares",
+    "periodo": "2021",
+    "periodo_inicio": "2021-01-01",
+    "periodo_fin": "2021-12-31",
+    "tipo_periodo": "anio",
+    "valor": 16.6,
+    "es_estimado": false,
+    "captura_id": "ine_ech_pobreza:70e8ebe33377"
+   },
+   {
+    "indicador": "pobreza_hogares",
+    "periodo": "2022",
+    "periodo_inicio": "2022-01-01",
+    "periodo_fin": "2022-12-31",
+    "tipo_periodo": "anio",
+    "valor": 15.5,
+    "es_estimado": false,
+    "captura_id": "ine_ech_pobreza:70e8ebe33377"
+   },
+   {
+    "indicador": "pobreza_hogares",
+    "periodo": "2023",
+    "periodo_inicio": "2023-01-01",
+    "periodo_fin": "2023-12-31",
+    "tipo_periodo": "anio",
+    "valor": 15.1,
+    "es_estimado": false,
+    "captura_id": "ine_ech_pobreza:70e8ebe33377"
    },
    {
     "indicador": "pobreza_hogares",
@@ -109,6 +379,96 @@
     "valor": 16,
     "es_estimado": false,
     "captura_id": "ine_ech_pobreza:ffeda08d0450"
+   },
+   {
+    "indicador": "pobreza_personas",
+    "periodo": "2015",
+    "periodo_inicio": "2015-01-01",
+    "periodo_fin": "2015-12-31",
+    "tipo_periodo": "anio",
+    "valor": 18.1,
+    "es_estimado": false,
+    "captura_id": "ine_ech_pobreza:70e8ebe33377"
+   },
+   {
+    "indicador": "pobreza_personas",
+    "periodo": "2016",
+    "periodo_inicio": "2016-01-01",
+    "periodo_fin": "2016-12-31",
+    "tipo_periodo": "anio",
+    "valor": 17.9,
+    "es_estimado": false,
+    "captura_id": "ine_ech_pobreza:70e8ebe33377"
+   },
+   {
+    "indicador": "pobreza_personas",
+    "periodo": "2017",
+    "periodo_inicio": "2017-01-01",
+    "periodo_fin": "2017-12-31",
+    "tipo_periodo": "anio",
+    "valor": 15.5,
+    "es_estimado": false,
+    "captura_id": "ine_ech_pobreza:70e8ebe33377"
+   },
+   {
+    "indicador": "pobreza_personas",
+    "periodo": "2018",
+    "periodo_inicio": "2018-01-01",
+    "periodo_fin": "2018-12-31",
+    "tipo_periodo": "anio",
+    "valor": 16.4,
+    "es_estimado": false,
+    "captura_id": "ine_ech_pobreza:70e8ebe33377"
+   },
+   {
+    "indicador": "pobreza_personas",
+    "periodo": "2019",
+    "periodo_inicio": "2019-01-01",
+    "periodo_fin": "2019-12-31",
+    "tipo_periodo": "anio",
+    "valor": 17.3,
+    "es_estimado": false,
+    "captura_id": "ine_ech_pobreza:70e8ebe33377"
+   },
+   {
+    "indicador": "pobreza_personas",
+    "periodo": "2020",
+    "periodo_inicio": "2020-01-01",
+    "periodo_fin": "2020-12-31",
+    "tipo_periodo": "anio",
+    "valor": 23.3,
+    "es_estimado": false,
+    "captura_id": "ine_ech_pobreza:70e8ebe33377"
+   },
+   {
+    "indicador": "pobreza_personas",
+    "periodo": "2021",
+    "periodo_inicio": "2021-01-01",
+    "periodo_fin": "2021-12-31",
+    "tipo_periodo": "anio",
+    "valor": 21.1,
+    "es_estimado": false,
+    "captura_id": "ine_ech_pobreza:70e8ebe33377"
+   },
+   {
+    "indicador": "pobreza_personas",
+    "periodo": "2022",
+    "periodo_inicio": "2022-01-01",
+    "periodo_fin": "2022-12-31",
+    "tipo_periodo": "anio",
+    "valor": 20.1,
+    "es_estimado": false,
+    "captura_id": "ine_ech_pobreza:70e8ebe33377"
+   },
+   {
+    "indicador": "pobreza_personas",
+    "periodo": "2023",
+    "periodo_inicio": "2023-01-01",
+    "periodo_fin": "2023-12-31",
+    "tipo_periodo": "anio",
+    "valor": 19.7,
+    "es_estimado": false,
+    "captura_id": "ine_ech_pobreza:70e8ebe33377"
    },
    {
     "indicador": "pobreza_personas",
@@ -1460,6 +1820,194 @@
    }
   }
  },
+ "region/interior-5000": {
+  "nivel": "region",
+  "codigo": "interior-5000",
+  "nombre": "Interior: localidades de 5.000 o más habitantes",
+  "observaciones": [
+   {
+    "indicador": "indigencia_hogares",
+    "periodo": "2024",
+    "periodo_inicio": "2024-01-01",
+    "periodo_fin": "2024-12-31",
+    "tipo_periodo": "anio",
+    "valor": 1.1,
+    "es_estimado": false,
+    "captura_id": "ine_ech_pobreza:70e8ebe33377"
+   },
+   {
+    "indicador": "indigencia_hogares",
+    "periodo": "2025",
+    "periodo_inicio": "2025-01-01",
+    "periodo_fin": "2025-12-31",
+    "tipo_periodo": "anio",
+    "valor": 1.1,
+    "es_estimado": false,
+    "captura_id": "ine_ech_pobreza:ffeda08d0450"
+   },
+   {
+    "indicador": "indigencia_personas",
+    "periodo": "2024",
+    "periodo_inicio": "2024-01-01",
+    "periodo_fin": "2024-12-31",
+    "tipo_periodo": "anio",
+    "valor": 1.4,
+    "es_estimado": false,
+    "captura_id": "ine_ech_pobreza:70e8ebe33377"
+   },
+   {
+    "indicador": "indigencia_personas",
+    "periodo": "2025",
+    "periodo_inicio": "2025-01-01",
+    "periodo_fin": "2025-12-31",
+    "tipo_periodo": "anio",
+    "valor": 1.4,
+    "es_estimado": false,
+    "captura_id": "ine_ech_pobreza:ffeda08d0450"
+   },
+   {
+    "indicador": "pobreza_hogares",
+    "periodo": "2024",
+    "periodo_inicio": "2024-01-01",
+    "periodo_fin": "2024-12-31",
+    "tipo_periodo": "anio",
+    "valor": 13.6,
+    "es_estimado": false,
+    "captura_id": "ine_ech_pobreza:70e8ebe33377",
+    "margen_error_95": 1
+   },
+   {
+    "indicador": "pobreza_hogares",
+    "periodo": "2025",
+    "periodo_inicio": "2025-01-01",
+    "periodo_fin": "2025-12-31",
+    "tipo_periodo": "anio",
+    "valor": 12.3,
+    "es_estimado": false,
+    "captura_id": "ine_ech_pobreza:ffeda08d0450",
+    "margen_error_95": 0.8
+   },
+   {
+    "indicador": "pobreza_personas",
+    "periodo": "2024",
+    "periodo_inicio": "2024-01-01",
+    "periodo_fin": "2024-12-31",
+    "tipo_periodo": "anio",
+    "valor": 17.2,
+    "es_estimado": false,
+    "captura_id": "ine_ech_pobreza:70e8ebe33377",
+    "margen_error_95": 1.6
+   },
+   {
+    "indicador": "pobreza_personas",
+    "periodo": "2025",
+    "periodo_inicio": "2025-01-01",
+    "periodo_fin": "2025-12-31",
+    "tipo_periodo": "anio",
+    "valor": 14.9,
+    "es_estimado": false,
+    "captura_id": "ine_ech_pobreza:ffeda08d0450",
+    "margen_error_95": 1.1
+   }
+  ],
+  "indicadores": {
+   "indigencia_hogares": {
+    "codigo": "indigencia_hogares",
+    "nombre": "Hogares bajo la línea de indigencia",
+    "unidad": "%",
+    "tema": "Pobreza",
+    "columna_origen": "Informe anual de pobreza",
+    "fuente_id": "ine_ech_pobreza",
+    "nota": "Estimación de la pobreza por el método del ingreso (INE, Encuesta Continua de Hogares), con la línea de pobreza de 2017.",
+    "es_derivado": false,
+    "formula": "",
+    "es_calculado": false,
+    "cuadro": "",
+    "corte": "",
+    "mapa": true,
+    "grupo": ""
+   },
+   "indigencia_personas": {
+    "codigo": "indigencia_personas",
+    "nombre": "Personas bajo la línea de indigencia",
+    "unidad": "%",
+    "tema": "Pobreza",
+    "columna_origen": "Informe anual de pobreza",
+    "fuente_id": "ine_ech_pobreza",
+    "nota": "Estimación de la pobreza por el método del ingreso (INE, Encuesta Continua de Hogares), con la línea de pobreza de 2017.",
+    "es_derivado": false,
+    "formula": "",
+    "es_calculado": false,
+    "cuadro": "",
+    "corte": "",
+    "mapa": true,
+    "grupo": ""
+   },
+   "pobreza_hogares": {
+    "codigo": "pobreza_hogares",
+    "nombre": "Hogares bajo la línea de pobreza",
+    "unidad": "%",
+    "tema": "Pobreza",
+    "columna_origen": "Informe anual de pobreza",
+    "fuente_id": "ine_ech_pobreza",
+    "nota": "Estimación de la pobreza por el método del ingreso (INE, Encuesta Continua de Hogares), con la línea de pobreza de 2017.",
+    "es_derivado": false,
+    "formula": "",
+    "es_calculado": false,
+    "cuadro": "",
+    "corte": "",
+    "mapa": true,
+    "grupo": ""
+   },
+   "pobreza_personas": {
+    "codigo": "pobreza_personas",
+    "nombre": "Personas bajo la línea de pobreza",
+    "unidad": "%",
+    "tema": "Pobreza",
+    "columna_origen": "Informe anual de pobreza",
+    "fuente_id": "ine_ech_pobreza",
+    "nota": "Estimación de la pobreza por el método del ingreso (INE, Encuesta Continua de Hogares), con la línea de pobreza de 2017.",
+    "es_derivado": false,
+    "formula": "",
+    "es_calculado": false,
+    "cuadro": "",
+    "corte": "",
+    "mapa": true,
+    "grupo": ""
+   }
+  },
+  "capturas": {
+   "ine_ech_pobreza:70e8ebe33377": {
+    "id": "ine_ech_pobreza:70e8ebe33377",
+    "fuente_id": "ine_ech_pobreza",
+    "archivo": "ine_pobreza/informe_2024.html",
+    "sha256": "70e8ebe333770c3ae18be6bab3c90c889639f724edfc6e1aaf14c1a5b2198141",
+    "fecha_proceso": "2026-12-28T14:12:49+00:00",
+    "url": "https://www5.ine.gub.uy/documents/Demograf%C3%ADayEESS/HTML/ECH/Pobreza/2024/Estimacion%20de%20la%20pobreza%20por%20el%20metodo%20de%20ingreso%20anual%202024.html",
+    "descargado": "2026-12-28",
+    "vigente": true
+   },
+   "ine_ech_pobreza:ffeda08d0450": {
+    "id": "ine_ech_pobreza:ffeda08d0450",
+    "fuente_id": "ine_ech_pobreza",
+    "archivo": "ine_pobreza/informe_2025.html",
+    "sha256": "ffeda08d045057e52073caf344461047164a522d1e11e91376234bcce9b69629",
+    "fecha_proceso": "2026-12-28T14:12:49+00:00",
+    "url": "https://www5.ine.gub.uy/documents/Demograf%C3%ADayEESS/HTML/ECH/Pobreza/2025/Informe%20pobreza%20Anual-2025.html",
+    "descargado": "2026-12-28",
+    "vigente": true
+   }
+  },
+  "fuentes": {
+   "ine_ech_pobreza": {
+    "nombre": "Estimación de la pobreza por el método del ingreso (ECH)",
+    "organismo": "Instituto Nacional de Estadística (INE)",
+    "licencia": "No publicada por el INE. Se cita la fuente según cada cuadro.",
+    "pagina": "https://www.gub.uy/instituto-nacional-estadistica/comunicacion/publicaciones/estimacion-pobreza-metodo-del-ingreso-ano-2025",
+    "url_descarga": "https://www5.ine.gub.uy/documents/Demograf%C3%ADayEESS/HTML/ECH/Pobreza/2025/Informe%20pobreza%20Anual-2025.html"
+   }
+  }
+ },
  "departamento/02": {
   "nivel": "departamento",
   "codigo": "02",
@@ -1571,6 +2119,16 @@
     "url": "https://www4.ine.gub.uy/anda/index.php/catalog/779",
     "descargado": "2026-12-23",
     "vigente": true
+   },
+   "ine_ech_pobreza:ffeda08d0450": {
+    "id": "ine_ech_pobreza:ffeda08d0450",
+    "fuente_id": "ine_ech_pobreza",
+    "archivo": "ine_pobreza/informe_2025.html",
+    "sha256": "ffeda08d045057e52073caf344461047164a522d1e11e91376234bcce9b69629",
+    "fecha_proceso": "2026-12-28T14:12:49+00:00",
+    "url": "https://www5.ine.gub.uy/documents/Demograf%C3%ADayEESS/HTML/ECH/Pobreza/2025/Informe%20pobreza%20Anual-2025.html",
+    "descargado": "2026-12-28",
+    "vigente": true
    }
   },
   "fuentes": {
@@ -1580,6 +2138,13 @@
     "licencia": "No publicada por el INE. Los microdatos se usan según las condiciones de uso del catálogo del INE.",
     "pagina": "https://www4.ine.gub.uy/anda/index.php/catalog/779",
     "url_descarga": "https://www4.ine.gub.uy/anda/index.php/catalog/779"
+   },
+   "ine_ech_pobreza": {
+    "nombre": "Estimación de la pobreza por el método del ingreso (ECH)",
+    "organismo": "Instituto Nacional de Estadística (INE)",
+    "licencia": "No publicada por el INE. Se cita la fuente según cada cuadro.",
+    "pagina": "https://www.gub.uy/instituto-nacional-estadistica/comunicacion/publicaciones/estimacion-pobreza-metodo-del-ingreso-ano-2025",
+    "url_descarga": "https://www5.ine.gub.uy/documents/Demograf%C3%ADayEESS/HTML/ECH/Pobreza/2025/Informe%20pobreza%20Anual-2025.html"
    }
   }
  },
@@ -1622,7 +2187,136 @@
   },
   "observaciones": [],
   "indicadores": {},
-  "capturas": {},
-  "fuentes": {}
+  "capturas": {
+   "ine_ech_pobreza:ffeda08d0450": {
+    "id": "ine_ech_pobreza:ffeda08d0450",
+    "fuente_id": "ine_ech_pobreza",
+    "archivo": "ine_pobreza/informe_2025.html",
+    "sha256": "ffeda08d045057e52073caf344461047164a522d1e11e91376234bcce9b69629",
+    "fecha_proceso": "2026-12-28T14:12:49+00:00",
+    "url": "https://www5.ine.gub.uy/documents/Demograf%C3%ADayEESS/HTML/ECH/Pobreza/2025/Informe%20pobreza%20Anual-2025.html",
+    "descargado": "2026-12-28",
+    "vigente": true
+   }
+  },
+  "fuentes": {
+   "ine_ech_pobreza": {
+    "nombre": "Estimación de la pobreza por el método del ingreso (ECH)",
+    "organismo": "Instituto Nacional de Estadística (INE)",
+    "licencia": "No publicada por el INE. Se cita la fuente según cada cuadro.",
+    "pagina": "https://www.gub.uy/instituto-nacional-estadistica/comunicacion/publicaciones/estimacion-pobreza-metodo-del-ingreso-ano-2025",
+    "url_descarga": "https://www5.ine.gub.uy/documents/Demograf%C3%ADayEESS/HTML/ECH/Pobreza/2025/Informe%20pobreza%20Anual-2025.html"
+   }
+  }
+ },
+ "departamento/08": {
+  "nivel": "departamento",
+  "codigo": "08",
+  "nombre": "Florida",
+  "region": {
+   "id": "INE-2023/region/interior",
+   "nivel": "region",
+   "codigo": "interior",
+   "nombre": "Interior del país",
+   "temas": [
+    "Pobreza"
+   ],
+   "referencias": {
+    "indigencia_hogares": {
+     "periodo": "2025",
+     "valor": 1,
+     "captura_id": "ine_ech_pobreza:ffeda08d0450"
+    },
+    "indigencia_personas": {
+     "periodo": "2025",
+     "valor": 1.3,
+     "captura_id": "ine_ech_pobreza:ffeda08d0450"
+    },
+    "pobreza_hogares": {
+     "periodo": "2025",
+     "valor": 12.5,
+     "captura_id": "ine_ech_pobreza:ffeda08d0450",
+     "margen_error_95": 0.7
+    },
+    "pobreza_personas": {
+     "periodo": "2025",
+     "valor": 15.3,
+     "captura_id": "ine_ech_pobreza:ffeda08d0450",
+     "margen_error_95": 0.9
+    }
+   }
+  },
+  "observaciones": [
+   {
+    "indicador": "pobreza_hogares_calc",
+    "periodo": "2025",
+    "periodo_inicio": "2025-01-01",
+    "periodo_fin": "2025-12-31",
+    "tipo_periodo": "anio",
+    "valor": 10.351942,
+    "es_estimado": false,
+    "captura_id": "ine_ech_microdatos_pobreza:7374753206a0",
+    "margen_error_95": 3.019467,
+    "metodo": "Calculado por el observatorio con los microdatos de la ECH 2025 (INE, base anual), con el método del INE: un hogar está bajo la línea de pobreza si su ingreso sin valor locativo (YDA_SVL) es menor que la línea de su hogar (lp_17, por región, tamaño y tenencia), como las marcas pobre17 de la base. Porcentaje de hogares con el peso anual W_ANO. Margen de error al 95 %: 1,96 × raíz de (varianza de muestreo simple de la razón × efecto de diseño de Kish del departamento). Es una aproximación y una cota inferior: la base pública no trae la unidad primaria de muestreo."
+   }
+  ],
+  "indicadores": {
+   "pobreza_hogares_calc": {
+    "codigo": "pobreza_hogares_calc",
+    "nombre": "Hogares bajo la línea de pobreza, calculado por el observatorio",
+    "unidad": "%",
+    "tema": "Pobreza",
+    "columna_origen": "valor",
+    "fuente_id": "ine_ech_microdatos_pobreza",
+    "nota": "Calculado por el observatorio a partir de los microdatos de la ECH (INE).",
+    "es_derivado": false,
+    "formula": "",
+    "es_calculado": true,
+    "cuadro": "",
+    "corte": "",
+    "mapa": true,
+    "grupo": "",
+    "etiqueta_calculo": "calculado por el observatorio a partir de los microdatos de la ECH (INE)",
+    "metodo_url": "/fuentes/ine_ech_microdatos_pobreza"
+   }
+  },
+  "capturas": {
+   "ine_ech_microdatos_pobreza:7374753206a0": {
+    "id": "ine_ech_microdatos_pobreza:7374753206a0",
+    "fuente_id": "ine_ech_microdatos_pobreza",
+    "archivo": "ech_pobreza_departamentos_2025.csv",
+    "sha256": "7374753206a0bf2ec2ca3c4fba2229f6a8371d01eaa0f64627a31f94f60594f9",
+    "fecha_proceso": "2026-12-28T14:39:29+00:00",
+    "url": "https://www4.ine.gub.uy/anda/index.php/catalog/779",
+    "descargado": "2026-12-23",
+    "vigente": true
+   },
+   "ine_ech_pobreza:ffeda08d0450": {
+    "id": "ine_ech_pobreza:ffeda08d0450",
+    "fuente_id": "ine_ech_pobreza",
+    "archivo": "ine_pobreza/informe_2025.html",
+    "sha256": "ffeda08d045057e52073caf344461047164a522d1e11e91376234bcce9b69629",
+    "fecha_proceso": "2026-12-28T14:12:49+00:00",
+    "url": "https://www5.ine.gub.uy/documents/Demograf%C3%ADayEESS/HTML/ECH/Pobreza/2025/Informe%20pobreza%20Anual-2025.html",
+    "descargado": "2026-12-28",
+    "vigente": true
+   }
+  },
+  "fuentes": {
+   "ine_ech_microdatos_pobreza": {
+    "nombre": "Pobreza por departamento calculada con los microdatos de la ECH",
+    "organismo": "Instituto Nacional de Estadística (INE)",
+    "licencia": "No publicada por el INE. Los microdatos se usan según las condiciones de uso del catálogo del INE.",
+    "pagina": "https://www4.ine.gub.uy/anda/index.php/catalog/779",
+    "url_descarga": "https://www4.ine.gub.uy/anda/index.php/catalog/779"
+   },
+   "ine_ech_pobreza": {
+    "nombre": "Estimación de la pobreza por el método del ingreso (ECH)",
+    "organismo": "Instituto Nacional de Estadística (INE)",
+    "licencia": "No publicada por el INE. Se cita la fuente según cada cuadro.",
+    "pagina": "https://www.gub.uy/instituto-nacional-estadistica/comunicacion/publicaciones/estimacion-pobreza-metodo-del-ingreso-ano-2025",
+    "url_descarga": "https://www5.ine.gub.uy/documents/Demograf%C3%ADayEESS/HTML/ECH/Pobreza/2025/Informe%20pobreza%20Anual-2025.html"
+   }
+  }
  }
 }

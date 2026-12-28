@@ -34,6 +34,7 @@ async function sinFallasNiDesborde(page: Page) {
 test('AC-PB27: Uruguay, las cuatro incidencias con su margen y las aperturas', async ({ page }) => {
 	const s = await seccion(page, 'pais/UY');
 	await expect(s.locator('.cifra')).toHaveText(['16,6 %', '13,2 %', '1,7 %', '1,3 %']);
+	await expect(s.getByText('Personas bajo la línea de pobreza, por grupo de edad · 2025')).toBeVisible();
 	await expect(s.locator('.tarjeta-cifra').first()).toContainText('± 0,7 de margen de error (95 %)');
 	await expect(s.getByRole('table')).toHaveCount(3);
 	await expect(s.getByRole('row', { name: /Menores de 6 años/ })).toContainText('29,1 % ± 1,8');
@@ -51,6 +52,14 @@ test('AC-PB27: Montevideo muestra la cifra del INE, no la calculada, y las líne
 	await expect(s).toContainText('Líneas por persona, en pesos corrientes por mes · nov 2026');
 	await expect(s.getByRole('row', { name: /Línea de pobreza, hogares que alquilan/ })).toContainText('$ 25.705');
 	await expect(s).not.toContainText(/calculad/i);
+	await sinFallasNiDesborde(page);
+});
+
+test('AC-PB27: una parte del Interior dice dónde están las líneas y no dibuja una evolución de dos años', async ({ page }) => {
+	const s = await seccion(page, 'region/interior-5000');
+	await expect(s.locator('.cifra')).toHaveText(['14,9 %', '12,3 %', '1,4 %', '1,1 %']);
+	await expect(s).toContainText('Las líneas de pobreza se publican para todo el Interior del país.');
+	await expect(s.locator('details')).toHaveCount(0);
 	await sinFallasNiDesborde(page);
 });
 

@@ -201,6 +201,7 @@ def test_ac_pb27_el_interior_va_como_referencia_solo_si_hay_pobreza_calculada(ca
     assert set(r) == {"pobreza_personas"}  # solo lo que se calcula
     assert (r["pobreza_personas"]["periodo"], r["pobreza_personas"]["valor"], r["pobreza_personas"]["margen_error_95"]) == ("2025", 15.3, 0.9)
     assert r["pobreza_personas"]["captura_id"].startswith("ine_ech_pobreza:")
+    assert r["pobreza_personas"]["captura_id"] in flores["capturas"] and "ine_ech_pobreza" in flores["fuentes"]
     assert not any(o["indicador"].startswith("pobreza") for o in flores["observaciones"])
     assert "region" not in con["INE-2023/departamento/01"]
     assert all("referencias" not in f["region"] for f in con.values() if "region" in f and f["nivel"] != "departamento")

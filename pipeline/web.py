@@ -762,7 +762,9 @@ def construir_fichas(territorios, obs, indicadores, capturas, fuentes, correspon
         # para decir «Trabajo: se publica por departamento» en la ficha de un segmento (AC-V24). Solo metadatos:
         # los valores siguen en el nivel donde los publica la fuente.
         usadas = {o["indicador"] for o in observaciones} | {k for p in padres for k in p["valores"]}
-        caps = {o["captura_id"] for o in observaciones}
+        # la referencia del Interior (F6.7b) va con su captura y su fuente, como cualquier valor que muestra la ficha
+        refs = referencias if region and fila.nivel == "departamento" and fila.depto != "01" else {}
+        caps = {o["captura_id"] for o in [*observaciones, *refs.values()]}
         fichas[i] = {
             "id": i, "nivel": fila.nivel, "codigo": fila.codigo, "nombre": fila.nombre, "depto": fila.depto,
             "version_geo": fila.version_geo, "area_km2": None if pd.isna(fila.area_km2) else numero(round(fila.area_km2, 4)),
@@ -777,8 +779,7 @@ def construir_fichas(territorios, obs, indicadores, capturas, fuentes, correspon
             "fuentes": {f: fue[f] for f in sorted({cap[k]["fuente_id"] for k in caps})},
         }
         if region and fila.depto not in ("01", "") and fila.nivel not in ("pais", "region"):
-            es_depto = fila.nivel == "departamento" and referencias
-            fichas[i]["region"] = {**region, "referencias": referencias} if es_depto else region
+            fichas[i]["region"] = {**region, "referencias": refs} if refs else region
     return fichas
 
 

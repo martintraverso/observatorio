@@ -53,7 +53,7 @@
 			{#each p.aperturas as a (a.titulo)}
 				<table>
 					<caption>{a.titulo} · {a.filas[0].observacion.periodo}</caption>
-					<thead class="visualmente-oculto"><tr><th scope="col">Grupo</th><th scope="col">Bajo la línea de pobreza</th></tr></thead>
+					<thead class="visualmente-oculto"><tr><th scope="col">Grupo</th><th scope="col">Porcentaje</th></tr></thead>
 					<tbody>
 						{#each a.filas as x (x.nombre)}
 							<tr>
@@ -77,7 +77,14 @@
 		</table>
 	{/if}
 
-	{#if p.series.size}
+	{#if ficha.nivel === 'region' && !p.lineas.length}
+		<p>
+			Las líneas de pobreza se publican para todo el
+			<a href="{hrefFicha({ nivel: 'region', codigo: 'interior' })}#pobreza">Interior del país</a>.
+		</p>
+	{/if}
+
+	{#if p.conEvolucion}
 		<details>
 			<summary>Evolución de la pobreza{p.lineas.length ? ', la indigencia y las líneas' : ' y la indigencia'}</summary>
 			<SerieFicha {ficha} series={p.series} {pais} {fuenteDe} titulo="Pobreza" seccion="pobreza" ordenar={(c) => c} />
