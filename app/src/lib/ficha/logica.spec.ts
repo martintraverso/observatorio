@@ -281,6 +281,12 @@ describe('Seguridad en los otros niveles (#414)', () => {
 		expect(ids({ observaciones: [{ indicador: 'crim_hurtos', periodo: '2025' }] })).toContain('seguridad');
 	});
 
+	it('#485: Pobreza va después de Trabajo e ingresos y solo si hay datos en la ficha, en un nivel que la contiene o en el Interior', () => {
+		const region = (temas: string[]) => ({ region: { id: 'r', nivel: 'region', codigo: 'interior', nombre: 'Interior', temas } });
+		expect(ids(region(['Ingresos']))).not.toContain('pobreza');
+		expect(ids(region(['Pobreza']))).toEqual(['poblacion', 'vivienda', 'trabajo', 'pobreza', 'educacion']);
+	});
+
 	it('AC-C32: de los niveles que la contienen, solo los valores del Censo', () => {
 		const valores = { pob_total: { '2023': 26271 }, ing_pc: { '2023': 40000 }, crim_hurtos: { '2023': 353, '2025': 300 } };
 		expect(valoresDelCenso(padre(valores), indicadores)).toEqual([['pob_total', 26271]]);
@@ -620,7 +626,7 @@ describe('M14.4a (#371, AC-V54): opciones de «Nivel» y «Cuadro»', () => {
 describe('F3.9c2b (AC-I32): ingresos calculados con microdatos en la ficha', () => {
 	const obs = (indicador: string, periodo: string, valor: number, extra = {}) =>
 		({ indicador, periodo, periodo_inicio: `${periodo}-01-01`, periodo_fin: `${periodo}-12-31`, tipo_periodo: 'anio', valor, es_estimado: false, captura_id: 'c', ...extra }) as Observacion;
-	const calc = { es_calculado: true, unidad: 'pesos corrientes por mes' };
+	const calc = { es_calculado: true, tema: 'Ingresos', unidad: 'pesos corrientes por mes' };
 	const ficha = (observaciones: Observacion[]) =>
 		({
 			observaciones,

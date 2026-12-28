@@ -10,20 +10,23 @@ export const SECCIONES_FICHA = [
 	{ id: 'poblacion', titulo: 'Población', temas: ['Población'] },
 	{ id: 'vivienda', titulo: 'Vivienda y hogares', temas: ['Vivienda', 'Hogares'] },
 	{ id: 'trabajo', titulo: 'Trabajo e ingresos', temas: ['Trabajo', 'Ingresos'] },
+	{ id: 'pobreza', titulo: 'Pobreza', temas: ['Pobreza'] },
 	{ id: 'educacion', titulo: 'Educación', temas: ['Educación'] },
 	{ id: 'seguridad', titulo: 'Seguridad', temas: ['Seguridad'] }
 ] as const;
 
 /**
  * AC-C27 (#414): las secciones que muestra una ficha. Seguridad va solo si hay datos en la ficha o en un nivel que la
- * contiene: mientras su fuente esté «en preparación» no se ofrece una sección vacía.
+ * contiene: mientras su fuente esté «en preparación» no se ofrece una sección vacía. Pobreza, igual, o si los hay en la
+ * región del Interior (F6.7b, #485).
  */
-export function seccionesDeFicha(f: Pick<Ficha, 'observaciones' | 'padres' | 'indicadores'>): (typeof SECCIONES_FICHA)[number][] {
+export function seccionesDeFicha(f: Pick<Ficha, 'observaciones' | 'padres' | 'indicadores' | 'region'>): (typeof SECCIONES_FICHA)[number][] {
 	return SECCIONES_FICHA.filter(
 		(s) =>
-			s.id !== 'seguridad' ||
-			f.observaciones.some((o) => f.indicadores[o.indicador]?.tema === 'Seguridad') ||
-			datosEnPadre(f, s.temas) !== null
+			(s.id !== 'seguridad' && s.id !== 'pobreza') ||
+			f.observaciones.some((o) => f.indicadores[o.indicador]?.tema === s.titulo) ||
+			datosEnPadre(f, s.temas) !== null ||
+			!!f.region?.temas.includes(s.titulo)
 	);
 }
 
@@ -781,6 +784,8 @@ export function textoEnPadre(temas: string[], nivelPadre: string): string {
 	if (temas.length === 1 && temas[0] === 'Educación' && nivelPadre === 'departamento') return 'Educación: datos por departamento';
 	// AC-C27: los niveles donde hay datos de delitos, no solo el que contiene a la ficha
 	if (temas.length === 1 && temas[0] === 'Seguridad') return 'Seguridad: datos por departamento, seccional policial y barrio';
+	// #485: el INE publica la pobreza de Montevideo y de las regiones, no la de cada departamento
+	if (temas.length === 1 && temas[0] === 'Pobreza' && nivelPadre === 'departamento') return 'Pobreza: se publica para Montevideo';
 	return `${temas.join(' e ')}: se publica por ${(NOMBRE_NIVEL[nivelPadre as keyof typeof NOMBRE_NIVEL] ?? nivelPadre).toLowerCase()}`;
 }
 
@@ -895,11 +900,11 @@ export interface IngresoCalculado {
 /** Si un indicador lo calcula el observatorio con microdatos (regla 7 de §4): va aparte de la serie del INE. */
 export const esCalculado = (f: Ficha, codigo: string): boolean => !!f.indicadores[codigo]?.es_calculado;
 
-/** El último valor de cada indicador calculado de la ficha, por hogar primero, con la cifra del INE de referencia. */
+/** El último valor de cada ingreso calculado de la ficha (la pobreza calculada va en su sección, #485), por hogar primero, con la cifra del INE de referencia. */
 export function ingresosCalculados(f: Ficha): IngresoCalculado[] {
 	const ultimos = new Map<string, Observacion>();
 	for (const o of f.observaciones) {
-		if (!esCalculado(f, o.indicador) || o.valor === null) continue;
+		if (!esCalculado(f, o.indicador) || f.indicadores[o.indicador].tema !== 'Ingresos' || o.valor === null) continue;
 		const prev = ultimos.get(o.indicador);
 		if (!prev || o.periodo_fin > prev.periodo_fin) ultimos.set(o.indicador, o);
 	}

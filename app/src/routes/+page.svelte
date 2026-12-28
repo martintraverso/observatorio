@@ -511,6 +511,11 @@
 					{#if tema === 'Educación'}
 						Otros indicadores de {minuscula(grupo ?? 'educación')} no se dibujan en el mapa: están en el
 						<a href={resolve('/educacion')}>catálogo de educación</a>.
+					{:else if tema === 'Pobreza'}
+						<!-- las líneas se publican para Montevideo y las regiones, no para el país (#485) -->
+						La indigencia y las líneas de pobreza no se dibujan en el mapa: están en las fichas de
+						<a href="{hrefFicha({ nivel: 'pais', codigo: 'UY' })}#pobreza">Uruguay</a> y
+						<a href="{hrefFicha({ nivel: 'departamento', codigo: '01' })}#pobreza">Montevideo</a>.
 					{:else}
 						Otros indicadores de {minuscula(tema)} no se dibujan en el mapa: están en la
 						<a href={hrefFicha({ nivel: 'pais', codigo: 'UY' })}>ficha de Uruguay</a>.
