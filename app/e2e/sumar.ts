@@ -4,11 +4,12 @@ import { stringify, unflatten } from 'devalue';
 
 export type Json = Record<string, never>;
 
-/** Cambia la respuesta de un archivo de `datos-web/`. */
+/** Cambia la respuesta de un archivo de `datos-web/`; si no existe (el fixture del CI no tiene regiones con datos), lo crea. */
 export const sumarDatos = (page: Page, archivo: string, agregar: (j: Json) => object) =>
 	page.route(`**/datos-web/${archivo}`, async (route) => {
 		const r = await route.fetch();
-		await route.fulfill({ response: r, json: agregar(await r.json()) });
+		if (r.ok()) await route.fulfill({ response: r, json: agregar(await r.json()) });
+		else await route.fulfill({ status: 200, json: agregar({}) });
 	});
 
 /** La lista del mapa viene en los datos de la página (`+page.server.ts`): se suma al pedir `__data.json`. */
