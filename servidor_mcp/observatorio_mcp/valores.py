@@ -30,6 +30,10 @@ def texto_cita(organismo: str, fuente: str, archivo: str | None, sha256: str | N
     return texto + (f" Período {periodo}." if periodo else "")
 
 
+# AC-I29 y AC-PB21: la regla de todos los calculados con microdatos
+REGLA_CV = "un valor calculado con un coeficiente de variación mayor al 15 % no se publica"
+
+
 class Valores:
     def __init__(self, con: duckdb.DuckDBPyConnection, territorios: dict[str, dict]):
         self.con = con
@@ -41,11 +45,17 @@ class Valores:
                    {es_calculado_sql(con)}, i.fuente_id
             from indicadores i join fuentes f on f.id = i.fuente_id and f.estado = 'activa'
             left join indicadores_web w on w.codigo = i.codigo""").fetchall()}
-        # #348 (regla 7 de §4): margen y método de cada valor calculado con microdatos, de la tabla `calculos`
-        self._calculos = (
-            "left join calculos k on k.indicador = v.indicador and k.territorio_id = v.territorio_id "
-            "and k.periodo = v.periodo" if tiene(con, "calculos") else "")
-        self._margen = "k.margen_error_95, k.metodo" if self._calculos else "null, null"
+        # #348 (regla 7 de §4): margen y método de cada valor calculado con microdatos, de la tabla `calculos`; y el
+        # margen que publica la propia fuente, de `margenes` (#486, AC-PB29), solo si es de la captura de ese valor.
+        # Un valor nunca tiene los dos (lo asegura `combinar`). Las bases de releases anteriores no traen las tablas.
+        calculos, margenes = tiene(con, "calculos"), tiene(con, "margenes")
+        self._con_margen = " ".join([
+            *(["left join calculos k on k.indicador = v.indicador and k.territorio_id = v.territorio_id "
+               "and k.periodo = v.periodo"] if calculos else []),
+            *(["left join margenes m on m.indicador = v.indicador and m.territorio_id = v.territorio_id "
+               "and m.periodo = v.periodo and m.captura_id = v.captura_id"] if margenes else [])])
+        self._margen = (f"coalesce({'k.margen_error_95' if calculos else 'null'}, "
+                        f"{'m.margen_error_95' if margenes else 'null'}), {'k.metodo' if calculos else 'null'}")
         self.pertenece_a: dict[str, list[str]] = {}
         for origen, destino in con.execute("select origen_id, destino_id from correspondencias "
                                            "where tipo = 'pertenece_a' order by destino_id").fetchall():
@@ -144,7 +154,7 @@ class Valores:
             select v.territorio_id, v.valor, v.periodo, v.periodo_inicio, v.periodo_fin, v.tipo_periodo, v.es_estimado,
                    v.captura_id, c.archivo, c.sha256, c.fecha_proceso, f.nombre, f.organismo, {self._margen}
             from v_publicadas v join capturas c on c.id = v.captura_id join fuentes f on f.id = v.fuente_id
-            {self._calculos}
+            {self._con_margen}
             where v.indicador = ? and v.periodo = ? and v.territorio_id in (select unnest(?))""",
                             [indicador, periodo, ids]).fetchall()
         por_territorio = {f[0]: f for f in filas}
@@ -161,8 +171,7 @@ class Valores:
                  "es_estimado": bool(estimado), "calculado": calculado}
             if ind["es_derivado"]:
                 v["formula"] = ind["formula"]
-            if margen is not None:
-                v["margen_error_95"], v["metodo"] = margen, metodo
+            v.update(self._con_su_margen(margen, metodo))
             v["cita"] = {"fuente": fuente, "organismo": organismo, "archivo": archivo, "sha256": sha,
                          "fecha_proceso": fecha, "captura_id": captura,
                          "texto": texto_cita(organismo, fuente, archivo, sha, fecha, per)}
@@ -171,6 +180,11 @@ class Valores:
         # valores pasaría los 25 kB de AC-MCP11)
         return {"indicador": self._cabecera_indicador(indicador, ind, valores),
                 "periodo": periodo, "periodo_elegido": elegido, "valores": valores, "sin_dato": sin_dato}
+
+    @staticmethod
+    def _con_su_margen(margen: float | None, metodo: str | None) -> dict:
+        """El margen, si lo hay, y el método, que solo tienen los calculados con microdatos."""
+        return {**({"margen_error_95": margen} if margen is not None else {}), **({"metodo": metodo} if metodo else {})}
 
     @staticmethod
     def _cabecera_indicador(codigo: str, ind: dict, valores: list[dict] | None = None) -> dict:
@@ -202,6 +216,8 @@ class Valores:
             motivo = f"no se publica por {etiqueta if etiqueta.isupper() else etiqueta.lower()}"
         else:
             motivo = motivo_periodo or f"sin dato para {periodo}"
+            if ind["es_calculado"] and nivel in niveles:  # sin metadatos de niveles, la razón podría ser otra
+                motivo += f" ({REGLA_CV})"
         contenedores = self._contenedores(id_)
         con_dato = {t for (t,) in cur.execute(
             "select distinct territorio_id from v_publicadas where indicador = ? and periodo = ? "
@@ -234,7 +250,7 @@ class Valores:
             select v.valor, v.periodo, v.periodo_inicio, v.periodo_fin, v.tipo_periodo, v.es_estimado, v.captura_id,
                    c.archivo, c.sha256, c.fecha_proceso, f.nombre, f.organismo, {self._margen}
             from v_publicadas v join capturas c on c.id = v.captura_id join fuentes f on f.id = v.fuente_id
-            {self._calculos}
+            {self._con_margen}
             where v.indicador = ? and v.territorio_id = ? order by v.periodo_fin, v.periodo_inicio, v.periodo""",
                             [indicador, id_]).fetchall()
         hasta = hasta.strip() if hasta else None
@@ -270,7 +286,7 @@ class Valores:
                                               "fecha_proceso": fecha})
                 puntos.append({"periodo": per, "inicio": str(inicio), "fin": str(fin), "tipo": tipo, "valor": valor,
                                "es_estimado": bool(estimado), "captura_id": captura,
-                               **({"margen_error_95": margen, "metodo": metodo} if margen is not None else {})})
+                               **self._con_su_margen(margen, metodo)})
             ultima = capturas[puntos[-1]["captura_id"]]
             r = {**resultado, "indicador": self._cabecera_indicador(indicador, ind, puntos),
                  "tramos": [{"desde": puntos[0]["periodo"], "hasta": puntos[-1]["periodo"], "puntos": puntos}],
