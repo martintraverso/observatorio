@@ -39,6 +39,7 @@
 		tituloPanel,
 		totalDelPais,
 		TEMAS,
+		temasDelMapa,
 		urlDesdeEstado,
 		zoomMinimo,
 		type EstadoMapa,
@@ -431,7 +432,7 @@
 		<fieldset class="temas">
 			<legend>Tema</legend>
 			<div class="chips">
-				{#each TEMAS as t (t)}
+				{#each temasDelMapa(data.indicadores) as t (t)}
 					<label class="chip" class:activo={tema === t}>
 						<input
 							type="radio"

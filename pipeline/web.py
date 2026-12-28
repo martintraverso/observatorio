@@ -122,7 +122,7 @@ NIVELES_CATALOGO = [
 PROPIEDADES = ["id", "codigo", "nombre", "depto"]
 
 # Mismo orden que TEMAS en app/src/lib/mapa/estado.ts.
-ORDEN_TEMAS = ["Población", "Vivienda", "Hogares", "Trabajo", "Ingresos", "Educación", "Seguridad"]
+ORDEN_TEMAS = ["Población", "Vivienda", "Hogares", "Trabajo", "Ingresos", "Pobreza", "Educación", "Seguridad"]
 
 # Niveles que arma el pipeline uniendo geometrías del INE (F2.3).
 DERIVADOS = {"pais", "municipio_mvd"}
@@ -477,7 +477,10 @@ def disponibilidad(indicadores: pd.DataFrame, territorios: gpd.GeoDataFrame, obs
     dibujables = {n["id"] for n in catalogo_niveles() if n["dibujable"]}
     # En el orden de los temas de la app (el primero es el que muestra el mapa al abrir), no en el de las fuentes.
     orden = {t: i for i, t in enumerate(ORDEN_TEMAS)}
-    indicadores = indicadores.assign(_o=indicadores.tema.map(orden).fillna(len(orden))).sort_values("_o", kind="stable")
+    # Dentro del tema, lo que publica la fuente va antes que lo calculado con microdatos (la referencia primero, AC-PB26).
+    calculado = indicadores["es_calculado"].eq(True) if "es_calculado" in indicadores else False
+    indicadores = indicadores.assign(_o=indicadores.tema.map(orden).fillna(len(orden)) + 0.5 * calculado).sort_values(
+        "_o", kind="stable")
     filas = [marcar_calculo(f) for f in registros(indicadores.drop(columns="_o"))]
     np_ = niveles_y_periodos(territorios, obs)
     for f in filas:
