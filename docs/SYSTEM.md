@@ -200,6 +200,7 @@ Active: INE unidades geoestadísticas 2023; ECH (mercado de trabajo, ingresos, m
 - **The series starts in 2015 (D-PB.2).** 2015–2023 come from the LP 2017 column of the comparison series of the 2024 report (Cuadros 7 and 8: persons and households, poverty and extreme poverty, país, Montevideo and Interior; no margin, no breakdowns), captured with that report like the D4 exception of education. 2024 comes from the 2024 report, except its país values of Cuadro 1, where the 2025 report's value and margin are the ones in force.
 - **Content (D-PB.3):** incidence of poverty and extreme poverty, for persons and households; the country breakdowns (age group, ethnic-racial ancestry, sex of the head, the last one also by region); the per-capita lines in pesos.
 - **Lines (D-PB.4):** CBA (extreme poverty) and CBT (poverty) of renters and non-renters, Montevideo and Interior, stored by the month of the XLS. The report's monthly lines run one month later and are only a check, with a tolerance.
+- Loaded since F6.3b2 (#479, `cargar: true`), not shown until F6.8. Each breakdown is an indicator of its measure, with its code in the registry (`aperturas`).
 - A revised report is a new capture whose values replace the earlier ones for the same year. Poverty is never summed or averaged across territories (§4).
 
 Next: Censo 2023 microdata (segment level), Marco Censal 2023 (may contain zones), Encuesta Continua de Hogares (department level only; panel design since July 2021), INE price/wage series (country level), INE 2011–2023 correspondence table. To research: IDE.
