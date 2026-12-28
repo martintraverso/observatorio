@@ -3,7 +3,8 @@ PB10, PB11 y D-PB.4). Sin red: el «sitio» es un diccionario URL → bytes con 
 
 from __future__ import annotations
 
-import shutil
+import json
+import re
 import urllib.error
 
 import ine_pobreza_cargar as ipc
@@ -13,7 +14,7 @@ from ech_ingresos_captura import ErrorCaptura, leer_completo, leer_registro
 from ine_pobreza import lineas_del_informe
 from ine_pobreza_captura import CARPETA, FUENTE_ID, archivos, capturar_pobreza
 from ine_pobreza_lineas import parsear_lineas
-from test_ech_microdatos_cargar import copiar_salida
+from test_ech_microdatos_cargar import copiar_salida, quitar_fuente
 
 from comun.registro import RAIZ, cargar_fuentes
 
@@ -50,11 +51,7 @@ def cambiar(codigo: str, viejo: str, nuevo: str) -> bytes:
 @pytest.fixture
 def entorno(salida, tmp_path):
     copia = copiar_salida(salida, tmp_path / "salida")
-    for t in ("observaciones", "capturas", "margenes"):  # con datos completos la fuente puede venir cargada
-        df = pd.read_parquet(copia / f"{t}.parquet")
-        propio = df.fuente_id == FUENTE_ID if t == "capturas" else df.captura_id.str.startswith(f"{FUENTE_ID}:")
-        df[~propio].to_parquet(copia / f"{t}.parquet", index=False)
-    shutil.rmtree(copia / "fuentes" / FUENTE_ID, ignore_errors=True)
+    quitar_fuente(copia, FUENTE_ID)
     (copia / "reporte_validacion.md").write_text("# Reporte\n", encoding="utf-8")
     return tmp_path / "crudo", copia
 
@@ -175,6 +172,18 @@ def test_ac_pb6_cada_apertura_es_un_indicador_de_su_medida(cargado):
     assert set(obs[obs.indicador.str.contains("_edad_|_ascendencia_")].territorio_id) == {PAIS}
 
 
+def test_en_preparacion_no_llega_a_la_app_y_la_vista_previa_no_falla(cargado):
+    """AC-PB30: la web publicada no la muestra. La vista previa la incluye, todavía fuera del mapa (F6.7)."""
+    import web
+
+    for previa in (False, True):
+        t, obs, ind, *_ = web.preparar_tablas(cargado[1], previa)
+        cat = {f["codigo"]: f for f in web.con_nombres_del_mapa(web.disponibilidad(ind, t, obs))}
+        assert ("pobreza_personas" in cat) == previa
+        assert not any(f.get("mapa") for c, f in cat.items() if c.startswith(("pobreza_", "indigencia_", "linea_"))
+                       and not f["es_calculado"])
+
+
 def test_una_categoria_que_no_esta_en_el_registro_no_se_carga_en_silencio(entorno):
     crudo, salida = entorno
     capturar(crudo, informe_2025=cambiar("informe_2025", "Menores de 6 años", "Menores de 5 años"))
@@ -195,6 +204,11 @@ def test_ac_p8_sin_capturas_nuevas_no_se_vuelve_a_cargar(cargado):
 
 def test_ac_pb4_un_informe_revisado_reemplaza_los_valores_y_el_reporte_dice_que_cambio(cargado):
     crudo, salida, _ = cargado
+    fecha_vieja = "2026-12-28T00:00:00+00:00"  # para distinguirla de la fecha de esta corrida
+    for path in (salida / "capturas.parquet", salida / "fuentes" / FUENTE_ID / "capturas.parquet"):
+        c = pd.read_parquet(path)
+        c.loc[c.fuente_id == FUENTE_ID, "fecha_proceso"] = fecha_vieja
+        c.to_parquet(path, index=False)
     # el INE corrige el valor de una apertura
     nuevo = cambiar("informe_2025", "26,5", "26,9")
     assert capturar(crudo, hoy="2027-01-10", informe_2025=nuevo).nuevas == 1
@@ -204,8 +218,14 @@ def test_ac_pb4_un_informe_revisado_reemplaza_los_valores_y_el_reporte_dice_que_
     del_informe = cap[cap.url == URL["informe_2025"]].set_index("descargado")
     assert o.valor == 26.9 and o.captura_id == del_informe.id["2027-01-10"]
     assert del_informe.vigente.to_dict() == {"2026-12-28": False, "2027-01-10": True}
+    fechas = pd.read_parquet(salida / "fuentes" / FUENTE_ID / "capturas.parquet").set_index("id").fecha_proceso
+    assert fechas[del_informe.id["2026-12-28"]] == fecha_vieja  # la captura anterior no se volvió a leer
     assert "1 valor o margen cambió" in reporte
     assert "`pobreza_personas_edad_13_17`, INE-2023/pais/UY, 2025: 26,5 (± 1,6) → 26,9 (± 1,6)" in reporte
+    # el INE retira la revisión: vuelve la captura anterior
+    assert capturar(crudo, hoy="2027-02-10").revertidas == ["informe_2025"]
+    assert "Volvieron a una versión ya capturada" in correr(crudo, salida)
+    assert fila(leer(salida, "observaciones"), "pobreza_personas_edad_13_17", PAIS, "2025").valor == 26.5
 
 
 def test_ac_pb3_un_error_de_captura_queda_en_el_reporte_y_lo_demas_se_carga(entorno):
@@ -213,19 +233,64 @@ def test_ac_pb3_un_error_de_captura_queda_en_el_reporte_y_lo_demas_se_carga(ento
     capturar(crudo, informe_2025=None)
     reporte = correr(crudo, salida)
     assert "**informe_2025**" in reporte and "404" in reporte
+    assert "informe_2025: está en el registro de la fuente y no tiene captura" in reporte
     obs = leer(salida, "observaciones")
     assert "2025" not in set(obs.periodo)
     assert fila(obs, "pobreza_personas", PAIS, "2024").valor == 17.3  # sin el informe 2025, vale el del 2024
 
 
-SIN_EDAD = ("según grupos de edades", "según otra cosa")
+def sin_cuadro_de_edad() -> bytes:
+    """El informe 2025 sin la tabla «…según grupos de edades»."""
+    tablas = re.findall(r"<table.*?</table>", ORIGINALES["informe_2025"].decode("utf-8"), re.S)
+    return cambiar("informe_2025", next(t for t in tablas if "según grupos de edades" in t), "")
+
+
+def fila_corta(titulo: str, etiqueta: str) -> bytes:
+    """El informe 2025 con una celda menos en la fila `etiqueta` del cuadro cuyo título contiene `titulo`."""
+    tablas = re.findall(r"<table.*?</table>", ORIGINALES["informe_2025"].decode("utf-8"), re.S)
+    tabla = next(t for t in tablas if titulo in t)
+    fila_ = next(f for f in re.findall(r"<tr.*?</tr>", tabla, re.S) if etiqueta in f)
+    corta = re.sub(r"<td[^>]*>(?:(?!<td).)*</td>(?=\s*</tr>)", "", fila_, flags=re.S)
+    assert corta != fila_
+    return cambiar("informe_2025", tabla, tabla.replace(fila_, corta))
+
+
+@pytest.mark.parametrize("codigo, datos", [
+    ("lineas", lambda: ORIGINALES["lineas"][:len(ORIGINALES["lineas"]) // 2]),  # una descarga cortada
+    ("informe_2025", lambda: cambiar("informe_2025", "Estimación", "Valor")),
+    ("informe_2025", lambda: fila_corta("según grupos de edades", "13 a 17 años")),
+])
+def test_ac_pb8_un_archivo_danado_es_un_error_de_ese_archivo(entorno, codigo, datos):
+    crudo, salida = entorno
+    capturar(crudo, **{codigo: datos()})
+    assert f"**{codigo}** no se cargó" in correr(crudo, salida)
+    obs = leer(salida, "observaciones")
+    assert fila(obs, "pobreza_personas", MVD, "2024").valor == 17.5
+    assert ("2025" in set(obs.periodo)) == (codigo == "lineas") == (not obs.indicador.str.startswith("linea_").any())
+
+
+def test_d_pb4_un_cuadro_de_lineas_danado_es_solo_una_advertencia(entorno):
+    crudo, salida = entorno
+    capturar(crudo, informe_2025=fila_corta("Líneas de pobreza e indigencia per cápita", "Marzo"))
+    assert "informe 2025: sin control de las líneas" in correr(crudo, salida)
+    assert fila(leer(salida, "observaciones"), "pobreza_personas", PAIS, "2025").valor == 16.6
+
+
+def test_una_captura_que_desaparece_del_registro_no_borra_lo_publicado(cargado):
+    crudo, salida, _ = cargado
+    path = crudo / CARPETA / "capturas.json"
+    reg = json.loads(path.read_text(encoding="utf-8"))
+    reg["capturas"] = [c for c in reg["capturas"] if c["codigo"] != "informe_2024"]
+    path.write_text(json.dumps(reg), encoding="utf-8")
+    with pytest.raises(ipc.ErrorCarga, match="ya no están"):
+        ipc.cargar(crudo, salida, FUENTES)
 
 
 def test_ac_pb8_un_informe_sin_un_cuadro_se_informa_y_ese_anio_no_se_carga(entorno):
     crudo, salida = entorno
-    capturar(crudo, informe_2025=cambiar("informe_2025", *SIN_EDAD))
+    capturar(crudo, informe_2025=sin_cuadro_de_edad())
     reporte = correr(crudo, salida)
-    assert "**informe_2025** no se cargó" in reporte
+    assert "**informe_2025** no se cargó: Al informe 2025 le faltan cuadros: edad" in reporte
     obs = leer(salida, "observaciones")
     assert "2025" not in set(obs.periodo) and "2024" in set(obs.periodo) and "2024-12" in set(obs.periodo)
     # la corrida siguiente, sin capturas nuevas, lo sigue diciendo
@@ -235,7 +300,7 @@ def test_ac_pb8_un_informe_sin_un_cuadro_se_informa_y_ese_anio_no_se_carga(entor
 def test_una_revision_que_no_se_puede_leer_no_borra_lo_publicado(cargado):
     crudo, salida, _ = cargado
     antes = leer(salida, "observaciones")
-    capturar(crudo, hoy="2027-01-10", informe_2025=cambiar("informe_2025", *SIN_EDAD))
+    capturar(crudo, hoy="2027-01-10", informe_2025=sin_cuadro_de_edad())
     with pytest.raises(ipc.ErrorCarga, match="informe_2025"):
         ipc.main([str(crudo / CARPETA), "--salida", str(salida)])
     pd.testing.assert_frame_equal(leer(salida, "observaciones"), antes)

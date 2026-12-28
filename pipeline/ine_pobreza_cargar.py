@@ -25,9 +25,9 @@ from pathlib import Path
 import pandas as pd
 from ech_ingresos_captura import leer_completo, verificar
 from ech_ingresos_cargar import _num, anteriores, escribir_reporte, publicar
-from ine_pobreza import ErrorInforme, lineas_del_informe, parsear_informe, vigentes
-from ine_pobreza_captura import CARPETA, FUENTE_ID, INFORME, LINEAS
-from ine_pobreza_lineas import ErrorLineas, parsear_lineas
+from ine_pobreza import lineas_del_informe, parsear_informe, vigentes
+from ine_pobreza_captura import CARPETA, FUENTE_ID, INFORME, LINEAS, archivos
+from ine_pobreza_lineas import parsear_lineas
 
 from comun.capturas import Historial, ahora, nueva_captura
 from comun.registro import RAIZ, cargar_fuentes
@@ -103,6 +103,11 @@ def con_margen(obs: pd.DataFrame, margenes: pd.DataFrame | None) -> pd.DataFrame
     return obs.merge(margenes[[*CLAVE, "captura_id", "margen_error_95"]], on=[*CLAVE, "captura_id"], how="left")
 
 
+def _error(e: Exception) -> str:
+    """El mensaje de los errores propios; el tipo y el mensaje de cualquier otro (`IndexError: …`)."""
+    return str(e) if type(e).__name__.startswith("Error") else f"{type(e).__name__}: {e}"
+
+
 def leer_informes(crudo: Path, capturas: dict[str, dict], fuente: dict):
     """Las observaciones en vigor de los informes que se pueden leer, sus líneas mensuales (control), las
     advertencias y {código: error} de los que no."""
@@ -115,15 +120,15 @@ def leer_informes(crudo: Path, capturas: dict[str, dict], fuente: dict):
             raise ErrorCarga(f"{codigo} está capturado y no está en el registro")
         try:
             r = parsear_informe(html, anio, fuente["informes"][anio]["anios"], fuente["columnas"])
-        except ErrorInforme as e:
-            errores[codigo] = str(e)
+        except Exception as e:  # noqa: BLE001 — un archivo dañado o con otra forma es un error de ese archivo (AC-PB8)
+            errores[codigo] = _error(e)
             continue
         informes[anio] = r.observaciones
         avisos += r.advertencias
         try:
             lineas[anio] = lineas_del_informe(html, anio)
-        except ErrorInforme as e:
-            avisos.append(f"informe {anio}: sin control de las líneas ({e})")
+        except Exception as e:  # noqa: BLE001 — es solo un control: nunca frena (D-PB.4)
+            avisos.append(f"informe {anio}: sin control de las líneas ({_error(e)})")
     if not informes:
         return pd.DataFrame(), lineas, avisos, errores
     v = vigentes(informes)
@@ -165,15 +170,19 @@ def cargar(crudo: Path, salida: Path, fuentes: dict, forzar: bool = False) -> di
     if LINEAS in vigente:
         try:
             planilla = parsear_lineas((crudo / vigente[LINEAS]["archivo"]).read_bytes())
-        except ErrorLineas as e:
-            errores[LINEAS] = str(e)
+        except Exception as e:  # noqa: BLE001 — como los informes (AC-PB8)
+            errores[LINEAS] = _error(e)
         else:
             partes.append(planilla.assign(captura_id=vigente[LINEAS]["id"], margen_error_95=float("nan")))
             avisos += control_lineas(del_informe, planilla)
+    avisos += [f"{a.codigo}: está en el registro de la fuente y no tiene captura" for a in archivos(fuente)
+               if a.codigo not in vigente]
     if LINEAS not in vigente or LINEAS in errores:
         avisos.append("sin control de las líneas de los informes: no hay planilla para comparar")
     # AC-PB8: lo que no se puede leer no se carga, pero tampoco borra lo que ese archivo ya tenía publicado
     publicadas = set() if obs_prev is None else set(obs_prev.captura_id)
+    if perdidas := sorted(publicadas - {c["id"] for c in registro}):
+        raise ErrorCarga(f"Capturas con valores publicados que ya no están en {CARPETA}/capturas.json: {perdidas}")
     if (perderia := sorted(k for k in errores if any(c["codigo"] == k and c["id"] in publicadas for c in registro))):
         raise ErrorCarga("No se pueden leer y ya tenían valores publicados, que no cambian: "
                          + "; ".join(f"{k}: {errores[k]}" for k in perderia))
@@ -187,8 +196,10 @@ def cargar(crudo: Path, salida: Path, fuentes: dict, forzar: bool = False) -> di
 
     cambios = comparar(None if obs_prev is None else con_margen(obs_prev, leer_compartida(salida, "margenes")), obs)
     hoy = ahora()
-    capturas = [nueva_captura(FUENTE_ID, c["archivo"], c["sha256"], hoy, url=c["url"], descargado=c["descargado"],
-                              vigente=c["vigente"]) for c in registro]
+    fecha_prev = {} if cap_prev is None else dict(zip(cap_prev.id, cap_prev.fecha_proceso))
+    capturas = [nueva_captura(FUENTE_ID, c["archivo"], c["sha256"],
+                              hoy if c["vigente"] else fecha_prev.get(c["id"], hoy),  # las viejas no se releyeron
+                              url=c["url"], descargado=c["descargado"], vigente=c["vigente"]) for c in registro]
     margenes = obs.dropna(subset=["margen_error_95"])[COLUMNAS_MARGEN]
     publicar(salida, fuentes, obs[COLUMNAS_OBSERVACION], capturas, FUENTE_ID,
              indicadores(fuente, set(obs.indicador)), margenes)
@@ -219,6 +230,9 @@ def seccion_reporte(r: dict) -> list[str]:
                + ("Archivos con error (no se actualizaron; si ya tenían una captura, siguen sus valores):" if fallas
                   else "Ningún archivo con error.")]
     lineas += [f"- **{e['codigo']}**: {e['error']} ({e['url']})" for e in fallas]
+    if r["_ultima"].get("revertidas"):
+        lineas += ["", "Volvieron a una versión ya capturada (el INE retiró una revisión): "
+                   + ", ".join(r["_ultima"]["revertidas"]) + "."]
     if vacios:
         lineas += ["", f"Capturados sin valores cargados: {', '.join(vacios)}."]
     if r["resultado"] == "sin cambios":
