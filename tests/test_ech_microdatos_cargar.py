@@ -26,6 +26,15 @@ def quitar_fuente(salida: Path, fuente_id: str) -> None:
         if (salida / f"{t}.parquet").exists():
             df = pd.read_parquet(salida / f"{t}.parquet")
             df[~df.captura_id.isin(ids)].to_parquet(salida / f"{t}.parquet", index=False)
+    ind = pd.read_parquet(salida / "indicadores.parquet")
+    codigos = set(ind.codigo[ind.fuente_id == fuente_id])
+    ind[~ind.codigo.isin(codigos)].to_parquet(salida / "indicadores.parquet", index=False)
+    if (salida / "calculos.parquet").exists():
+        k = pd.read_parquet(salida / "calculos.parquet")
+        k[~k.indicador.isin(codigos)].to_parquet(salida / "calculos.parquet", index=False)
+    if (salida / "capturas_historial.parquet").exists():
+        h = pd.read_parquet(salida / "capturas_historial.parquet")
+        h[h.fuente_id != fuente_id].to_parquet(salida / "capturas_historial.parquet", index=False)
     shutil.rmtree(salida / "fuentes" / fuente_id, ignore_errors=True)
 
 
@@ -45,6 +54,8 @@ def copiar_salida(salida: Path, destino: Path) -> Path:
 @pytest.fixture
 def entorno(salida, tmp_path):
     copia = copiar_salida(salida, tmp_path / "salida")
+    for f in ("ine_ech_pobreza", "ine_ech_microdatos_pobreza"):  # activas desde #438: estos tests miran solo los ingresos
+        quitar_fuente(copia, f)
     completar_departamentos(copia)  # el fixture del Censo trae 4 departamentos
     return copia
 

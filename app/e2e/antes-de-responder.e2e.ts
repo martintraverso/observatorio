@@ -193,7 +193,7 @@ test('#408: el indicador elegido en la serie de la ficha antes de que la página
 	// la ficha del país puede tener más de una serie: cada selector con su id, para que su etiqueta lo nombre
 	const ids = await page.locator('select[id^="serie-"]').evaluateAll((s) => s.map((x) => x.id));
 	expect(new Set(ids).size).toBe(ids.length);
-	const serie = page.locator('div.serie').filter({ has: page.locator('select') }).last();
+	const serie = page.locator('div.serie').filter({ has: page.locator('select'), visible: true }).last(); // la de Pobreza arranca plegada (#438)
 	const selector = serie.getByLabel('Indicador', { exact: true });
 	const segunda = selector.locator('option').nth(1);
 	const [valor, nombre] = [await segunda.getAttribute('value'), (await segunda.textContent())!.trim()];

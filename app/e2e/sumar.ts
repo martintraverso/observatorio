@@ -7,9 +7,11 @@ export type Json = Record<string, never>;
 /** Cambia la respuesta de un archivo de `datos-web/`; si no existe (el fixture del CI no tiene regiones con datos), lo crea. */
 export const sumarDatos = (page: Page, archivo: string, agregar: (j: Json) => object) =>
 	page.route(`**/datos-web/${archivo}`, async (route) => {
+		// si el test termina con un pedido en vuelo, Playwright descarta la respuesta: no es una falla
 		const r = await route.fetch();
-		if (r.ok()) await route.fulfill({ response: r, json: agregar(await r.json()) });
-		else await route.fulfill({ status: 200, json: agregar({}) });
+		const cuerpo = r.ok() ? await r.json().catch((e: Error) => { if (!e.message.includes('disposed')) throw e; }) : {};
+		if (!cuerpo) return;
+		await route.fulfill(r.ok() ? { response: r, json: agregar(cuerpo) } : { status: 200, json: agregar(cuerpo) });
 	});
 
 /** La lista del mapa viene en los datos de la página (`+page.server.ts`): se suma al pedir `__data.json`. */

@@ -52,6 +52,7 @@ def cambiar(codigo: str, viejo: str, nuevo: str) -> bytes:
 def entorno(salida, tmp_path):
     copia = copiar_salida(salida, tmp_path / "salida")
     quitar_fuente(copia, FUENTE_ID)
+    quitar_fuente(copia, "ine_ech_microdatos_pobreza")
     (copia / "reporte_validacion.md").write_text("# Reporte\n", encoding="utf-8")
     return tmp_path / "crudo", copia
 
@@ -172,16 +173,16 @@ def test_ac_pb6_cada_apertura_es_un_indicador_de_su_medida(cargado):
     assert set(obs[obs.indicador.str.contains("_edad_|_ascendencia_")].territorio_id) == {PAIS}
 
 
-def test_en_preparacion_no_llega_a_la_app_y_la_vista_previa_no_falla(cargado):
-    """AC-PB30: la web publicada no la muestra. La vista previa la incluye, con personas y hogares en el mapa (AC-PB26)."""
+def test_ac_pb30_activa_llega_a_la_app_con_personas_y_hogares_en_el_mapa(cargado):
+    """AC-PB30 y AC-PB26: desde F6.8 (#438), igual en la web publicada y en la vista previa."""
     import web
 
     for previa in (False, True):
         t, obs, ind, *_ = web.preparar_tablas(cargado[1], previa)
         cat = {f["codigo"]: f for f in web.con_nombres_del_mapa(web.disponibilidad(ind, t, obs))}
-        assert ("pobreza_personas" in cat) == previa
+        assert "pobreza_personas" in cat
         en_mapa = {c for c, f in cat.items() if f.get("mapa") and f["tema"] == "Pobreza" and not f["es_calculado"]}
-        assert en_mapa == ({"pobreza_personas", "pobreza_hogares"} if previa else set())
+        assert en_mapa == {"pobreza_personas", "pobreza_hogares"}
 
 
 def test_ac_pb27_el_interior_va_como_referencia_solo_si_hay_pobreza_calculada(cargado):
