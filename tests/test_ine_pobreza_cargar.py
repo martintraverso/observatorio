@@ -184,6 +184,28 @@ def test_en_preparacion_no_llega_a_la_app_y_la_vista_previa_no_falla(cargado):
         assert en_mapa == ({"pobreza_personas", "pobreza_hogares"} if previa else set())
 
 
+def test_ac_pb27_el_interior_va_como_referencia_solo_si_hay_pobreza_calculada(cargado):
+    """#485: en los departamentos (no Montevideo ni otros niveles), con su margen y su captura, y nunca como valor propio."""
+    import web
+
+    t, corr, obs, ind, cap, fue, *_ = web.preparar_tablas(cargado[1], True)[:6]
+    sin = web.construir_fichas(t, obs, ind, cap, fue, corr)
+    assert "referencias" not in sin["INE-2023/departamento/07"]["region"]
+
+    calc = obs[(obs.indicador == "pobreza_personas") & (obs.territorio_id == "INE-2023/departamento/01") & (obs.periodo == "2025")]
+    calc = calc.assign(indicador="pobreza_personas_calc", territorio_id="INE-2023/departamento/02")
+    ind_calc = ind[ind.codigo == "pobreza_personas"].assign(codigo="pobreza_personas_calc", es_calculado=True)
+    con = web.construir_fichas(t, pd.concat([obs, calc]), pd.concat([ind, ind_calc]), cap, fue, corr)
+    flores = con["INE-2023/departamento/07"]
+    r = flores["region"]["referencias"]
+    assert set(r) == {"pobreza_personas"}  # solo lo que se calcula
+    assert (r["pobreza_personas"]["periodo"], r["pobreza_personas"]["valor"], r["pobreza_personas"]["margen_error_95"]) == ("2025", 15.3, 0.9)
+    assert r["pobreza_personas"]["captura_id"].startswith("ine_ech_pobreza:")
+    assert not any(o["indicador"].startswith("pobreza") for o in flores["observaciones"])
+    assert "region" not in con["INE-2023/departamento/01"]
+    assert all("referencias" not in f["region"] for f in con.values() if "region" in f and f["nivel"] != "departamento")
+
+
 def test_una_categoria_que_no_esta_en_el_registro_no_se_carga_en_silencio(entorno):
     crudo, salida = entorno
     capturar(crudo, informe_2025=cambiar("informe_2025", "Menores de 6 años", "Menores de 5 años"))

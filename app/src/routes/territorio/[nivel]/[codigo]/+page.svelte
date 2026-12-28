@@ -50,6 +50,8 @@
 		valorDe,
 		separarSeries
 	} from '#lib/ficha/logica.ts';
+	import PobrezaFicha from '#lib/ficha/PobrezaFicha.svelte';
+	import { pobrezaDeFicha } from '#lib/ficha/pobreza.ts';
 	import SeguridadFicha from '#lib/ficha/SeguridadFicha.svelte';
 	import SerieFicha from '#lib/ficha/SerieFicha.svelte';
 
@@ -349,7 +351,9 @@
 	{@const series = new Map([...todas].filter(([c]) => !c.startsWith('ing_') && !esCalculado(f, c) && !(educacion.length && f.indicadores[c]?.cuadro) && f.indicadores[c]?.en_seccion !== false))}
 	<!-- #441: la población anual del INE va plegada debajo del Censo, sin gráfico (el país no se compara con un depto.) -->
 	{@const anual = s.id === 'poblacion' ? [...series.values()].flat().sort((a, b) => a.periodo_fin.localeCompare(b.periodo_fin) || a.indicador.localeCompare(b.indicador)) : []}
-	{@const enRegion = datosEnRegion(f, s.temas)}
+	{@const pobreza = s.id === 'pobreza' ? pobrezaDeFicha(f) : null}
+	<!-- la sección Pobreza de un departamento ya trae la cifra del Interior, con su enlace -->
+	{@const enRegion = pobreza ? null : datosEnRegion(f, s.temas)}
 	<section
 		id={s.id}
 		class="tarjeta seccion"
@@ -369,7 +373,7 @@
 			{:else}
 				<p class="info vacio" role="status">Cargando…</p>
 			{/if}
-		{:else if lista.length === 0 && !educacion.length}
+		{:else if lista.length === 0 && !educacion.length && !pobreza}
 			{@const arriba = datosEnPadre(f, s.temas)}
 			{#if arriba}
 				<!-- AC-V24: el tema no se publica a este nivel, pero sí en uno que lo contiene -->
@@ -384,7 +388,7 @@
 		{#if enRegion}
 			<!-- AC-I22: el tema se publica para la región del Interior, que no contiene a la ficha por geometría -->
 			<p class="info vacio en-region">
-				{enRegion.temas.join(' e ')}: se publican para el {enRegion.region.nombre} →
+				{enRegion.temas.join(' e ')}: {enRegion.temas.join() === 'Pobreza' ? 'se publica' : 'se publican'} para el {enRegion.region.nombre} →
 				<a href="{hrefFicha(enRegion.region)}#{s.id}">ver {enRegion.region.nombre}</a>
 			</p>
 		{/if}
@@ -392,6 +396,8 @@
 		{#if s.id === 'seguridad'}
 			<!-- F5.10b (#415): con sus cantidades y tasas, no como una serie de un selector; otra ficha, otro delito elegido -->
 			{#key data.ficha.id}<SeguridadFicha ficha={f} pais={data.pais} />{/key}
+		{:else if s.id === 'pobreza'}
+			{#if pobreza}{#key data.ficha.id}<PobrezaFicha ficha={f} {pobreza} pais={data.pais} {fuenteDe} />{/key}{/if}
 		{:else if series.size && s.id !== 'educacion' && s.id !== 'poblacion'}
 			<SerieFicha ficha={f} {series} pais={data.pais} fuenteDe={fuenteDe} titulo={s.titulo} seccion={s.id} />
 		{/if}

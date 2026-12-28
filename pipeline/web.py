@@ -744,6 +744,13 @@ def construir_fichas(territorios, obs, indicadores, capturas, fuentes, correspon
     region = None
     if interior in t.index:
         temas = sorted({ind[o["indicador"]]["tema"] for o in obs_por_t.get(interior, []) if o["indicador"] in ind})
+        # F6.7b (#485, AC-PB27): la pobreza que publica el INE para el Interior, en el último año con valores calculados:
+        # la referencia de los departamentos. Sin calculados cargados no va (la app no diría por qué falta un valor).
+        calculados = {c: r for c, r in ind.items() if r.get("es_calculado") and r["tema"] == "Pobreza"}
+        anio = max(obs.loc[obs.indicador.isin(list(calculados)), "periodo"], default=None)
+        referencias = {o["indicador"]: {"periodo": anio, "valor": o["valor"], "captura_id": o["captura_id"],
+                                        **({"margen_error_95": o["margen_error_95"]} if "margen_error_95" in o else {})}
+                       for o in obs_por_t.get(interior, []) if o["periodo"] == anio and f"{o['indicador']}_calc" in calculados}
         region = {"id": interior, "nivel": "region", "codigo": t.at[interior, "codigo"], "nombre": t.at[interior, "nombre"],
                   "temas": temas}
 
@@ -770,7 +777,8 @@ def construir_fichas(territorios, obs, indicadores, capturas, fuentes, correspon
             "fuentes": {f: fue[f] for f in sorted({cap[k]["fuente_id"] for k in caps})},
         }
         if region and fila.depto not in ("01", "") and fila.nivel not in ("pais", "region"):
-            fichas[i]["region"] = region
+            es_depto = fila.nivel == "departamento" and referencias
+            fichas[i]["region"] = {**region, "referencias": referencias} if es_depto else region
     return fichas
 
 
