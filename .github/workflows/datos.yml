@@ -96,7 +96,7 @@ jobs:
       # archivo que falta queda en el registro y no frena nada; uno que cambió (la planilla, cada mes) es una captura
       # nueva, que «Procesar» carga. Si el INE no responde, la corrida sigue con lo que ya está en crudos.
       - name: Capturar pobreza (INE)
-        timeout-minutes: 15
+        timeout-minutes: 10
         continue-on-error: true
         shell: bash
         run: python pipeline/ine_pobreza_captura.py --crudo datos/crudo | tee -a "$GITHUB_STEP_SUMMARY"
@@ -106,7 +106,7 @@ jobs:
 
       # Un informe anual nuevo se nombra en el resumen y no se carga hasta que su URL esté en el registro.
       - name: Novedades de los informes de pobreza (INE)
-        timeout-minutes: 10
+        timeout-minutes: 5
         continue-on-error: true
         shell: bash
         run: python pipeline/ine_pobreza_novedades.py | tee -a "$GITHUB_STEP_SUMMARY"

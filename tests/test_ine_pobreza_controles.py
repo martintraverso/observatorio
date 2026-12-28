@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ine_pobreza_cargar as ipc
+import ine_pobreza_novedades as nov
 import pandas as pd
 import pytest
 from ine_pobreza_captura import FUENTE_ID
@@ -43,6 +44,13 @@ def test_un_anio_coherente_pasa_y_un_valor_menor_a_1_puede_tener_un_margen_igual
 ])
 def test_cada_control_detecta_su_falla(cambios, control):
     assert fallas(cambios) == {control}
+
+
+def test_el_detalle_dice_cuanto_se_comparo():
+    detalle = {f["control"]: f["detalle"] for f in controles(tabla()).lista}
+    assert detalle["AC-PB14 El país está entre Montevideo y el Interior"] == "2 comparados"
+    sin_nada = controles(tabla().assign(tipo_periodo="mes", margen_error_95=float("nan"))).lista
+    assert all(f["ok"] and f["detalle"] == "sin datos para comparar" for f in sin_nada)
 
 
 def test_una_falla_no_publica_nada(entorno):  # noqa: F811
@@ -93,7 +101,8 @@ def sitio(tema=TEMA_HOY, archivos=None):
 
 
 def test_ac_pb25_solo_los_informes_anuales():
-    assert sorted(informes_anuales(TEMA_HOY)) == [2019, 2024, 2025]
+    anuales, otras = informes_anuales(TEMA_HOY)
+    assert sorted(anuales) == [2019, 2024, 2025] and otras == set()
 
 
 def test_ac_pb25_sin_informes_nuevos():
@@ -115,7 +124,7 @@ def test_ac_pb25_un_informe_nuevo_se_nombra_en_el_resumen_y_no_se_captura(tmp_pa
 
 def test_ac_pb25_un_informe_nuevo_sin_archivo_se_informa_igual():
     r = novedades(F, sitio(TEMA_HOY + f'<a href="{RUTA}ano-2026">x</a>'))
-    assert r["nuevos"][0]["archivo"] is None and "404" in r["errores"]["2026"]
+    assert r["nuevos"][0]["archivo"] is None and "404" in r["errores"][f"https://www.gub.uy{RUTA}ano-2026"]
     assert "no se encontró" in "\n".join(resumen_md(r))
 
 
@@ -125,6 +134,35 @@ def test_ac_pb25_el_ultimo_informe_con_otro_archivo_en_su_pagina():
     assert [(a["anio"], a["archivo"]) for a in r["actualizados"]] == [(2025, otro)] and r["nuevos"] == []
 
 
-def test_ac_pb25_una_pagina_sin_informes_es_un_error_y_no_sin_novedades():
-    with pytest.raises(ValueError, match="no enlaza ningún informe"):
-        novedades(F, sitio(tema="<html></html>"))
+def test_ac_pb25_una_pagina_sin_informes_se_ve_en_el_resumen_y_falla_el_paso(monkeypatch, capsys):
+    monkeypatch.setattr(nov.novedades, "__defaults__", (sitio(tema="<html></html>"),))
+    assert nov.main([]) == 1
+    texto = capsys.readouterr().out
+    assert "no enlaza ningún informe" in texto and "Sin novedades" not in texto
+
+
+@pytest.mark.parametrize("slug", ["ano-2026/", "ano-2026?x=1", "ano-2026#a"])
+def test_ac_pb25_el_enlace_puede_traer_barra_o_parametros(slug):
+    r = novedades(F, sitio(TEMA_HOY + f'<a href="{RUTA}{slug}">x</a>', {2026: URL_2026}))
+    assert [n["anio"] for n in r["nuevos"]] == [2026] and r["sin_reconocer"] == []
+
+
+@pytest.mark.parametrize("ruta", [f"{RUTA}ano-2026-0", f"{RUTA}ano-2026-actualizado",
+                                  RUTA.replace("estimacion-", "estimacion-de-la-") + "ano-2026"])
+def test_ac_pb25_un_enlace_con_otra_forma_se_nombra_en_el_resumen(ruta):
+    r = novedades(F, sitio(TEMA_HOY + f'<a href="{ruta}">x</a>'))
+    assert r["sin_reconocer"] == [f"https://www.gub.uy{ruta}"]
+    texto = "\n".join(resumen_md(r))
+    assert ruta in texto and "Sin novedades" not in texto
+
+
+def test_ac_pb25_si_falla_una_pagina_no_se_pierde_lo_de_la_otra():
+    pedir = sitio(TEMA_HOY + f'<a href="{RUTA}ano-2026">x</a>', {2026: URL_2026})
+
+    def con_falla(url):
+        if url == PAGINAS[1]:
+            raise OSError("503")
+        return pedir(url)
+    r = novedades(F, con_falla)
+    assert [n["anio"] for n in r["nuevos"]] == [2026] and "503" in r["errores"][PAGINAS[1]]
+    assert "No se pudo revisar" in "\n".join(resumen_md(r))

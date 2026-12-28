@@ -571,6 +571,7 @@ def test_el_workflow_de_datos_captura_y_sube_la_pobreza():
     i = [nombres.index(n) for n in orden]
     assert i == sorted(i)
     captura, novedades = pasos[i[1]], pasos[nombres.index("Novedades de los informes de pobreza (INE)")]
+    assert i[2] < nombres.index("Novedades de los informes de pobreza (INE)") < i[3]
     assert "pipeline/ine_pobreza_captura.py --crudo datos/crudo" in captura["run"]
     assert "pipeline/ine_pobreza_novedades.py" in novedades["run"]
     assert all(p["continue-on-error"] is True and p["shell"] == "bash" and p["timeout-minutes"] <= 15

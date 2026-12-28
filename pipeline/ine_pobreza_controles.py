@@ -32,27 +32,31 @@ def _casos(df: pd.DataFrame, columnas: list[str], n: int = 3) -> str:
 
 def controles(obs: pd.DataFrame) -> Controles:
     c = Controles()
+
+    def chk(nombre: str, mal: pd.DataFrame, columnas: list[str], comparados: int) -> None:
+        # el detalle dice cuánto se comparó: un «OK» sin datos no es lo mismo que uno con todos
+        c.chk(nombre, mal.empty, _casos(mal, columnas)
+              or (f"{comparados} comparados" if comparados else "sin datos para comparar"))
     inc = obs[obs.tipo_periodo == "anio"]
     fila = ["indicador", "territorio_id", "periodo", "valor"]
 
     fuera = inc[~inc.valor.between(0, 100)]
-    c.chk("AC-PB13 Cada incidencia está entre 0 y 100", fuera.empty, _casos(fuera, fila))
+    chk("AC-PB13 Cada incidencia está entre 0 y 100", fuera, fila, len(inc))
     w = inc.pivot(index=["territorio_id", "periodo"], columns="indicador", values="valor")
     for unidad in ("personas", "hogares"):
         pobreza, indigencia = f"pobreza_{unidad}", f"indigencia_{unidad}"
-        mal = w[w[indigencia] > w[pobreza]].reset_index() if {pobreza, indigencia} <= set(w) else w.iloc[:0]
-        c.chk(f"AC-PB13 La indigencia no supera a la pobreza ({unidad})", mal.empty,
-              _casos(mal, ["territorio_id", "periodo", indigencia, pobreza]) if len(mal) else "")
+        x = w.reindex(columns=[pobreza, indigencia]).dropna()
+        chk(f"AC-PB13 La indigencia no supera a la pobreza ({unidad})", x[x[indigencia] > x[pobreza]].reset_index(),
+            ["territorio_id", "periodo", indigencia, pobreza], len(x))
 
     t = inc.pivot(index=["indicador", "periodo"], columns="territorio_id", values="valor").reindex(
         columns=[PAIS, MVD, INTERIOR]).dropna()
     mal = t[(t[PAIS] < t[[MVD, INTERIOR]].min(axis=1)) | (t[PAIS] > t[[MVD, INTERIOR]].max(axis=1))].reset_index()
-    c.chk("AC-PB14 El país está entre Montevideo y el Interior", mal.empty,
-          _casos(mal, ["indicador", "periodo", PAIS, MVD, INTERIOR]))
+    chk("AC-PB14 El país está entre Montevideo y el Interior", mal, ["indicador", "periodo", PAIS, MVD, INTERIOR], len(t))
 
     m = obs[obs.margen_error_95.notna()]
     mal = m[~(m.margen_error_95 > 0) | ((m.valor >= 1) & (m.margen_error_95 >= m.valor))]
-    c.chk("AC-PB15 Cada margen es mayor que 0 y menor que su valor", mal.empty, _casos(mal, [*fila, "margen_error_95"]))
+    chk("AC-PB15 Cada margen es mayor que 0 y menor que su valor", mal, [*fila, "margen_error_95"], len(m))
     return c
 
 

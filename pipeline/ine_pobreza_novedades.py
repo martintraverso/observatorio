@@ -4,7 +4,11 @@ Lee las publicaciones que enlazan las primeras páginas del tema Pobreza del INE
 publicaciones no sirve: muestra solo las diez últimas de todos los temas. Informa en el resumen de la corrida:
 - `nuevos`: los informes anuales posteriores al último del registro, con su página y, si se encuentra, su archivo.
   **Nunca se cargan** hasta que su URL esté en `fuentes/ine_ech_pobreza.yml`;
-- `actualizados`: el último informe del registro, si su página enlaza otro archivo.
+- `actualizados`: el último informe del registro, si su página enlaza otro archivo;
+- `sin_reconocer`: las publicaciones de pobreza que no parecen un informe anual ni uno semestral, por si el INE
+  cambia la forma del enlace. El índice de pobreza multidimensional es otra medida y no se lista.
+
+Una página que no responde queda en `errores`, y el resumen lo dice. Si no se encuentra ningún informe, sale con código 1.
 
 Los informes semestrales están fuera de alcance (docs/PLAN_pobreza.md).
 
@@ -29,17 +33,24 @@ from comun.registro import RAIZ, cargar_fuentes
 
 TEMA = "https://www.gub.uy/instituto-nacional-estadistica/tematica/pobreza"
 PAGINAS = [TEMA, f"{TEMA}?page=1"]  # lo más nuevo va primero; dos páginas llegan a más de un año atrás
-ENLACE = re.compile(r"""href=["']([^"']*/comunicacion/publicaciones/estimacion-pobreza-[^"'?#]*)["']""")
+ENLACE = re.compile(r"""href=["']([^"'?#]*/comunicacion/publicaciones/[^"'?#/]*pobreza[^"'?#/]*)/?(?:[?#][^"']*)?["']""")
+ANUAL = re.compile(r"/estimacion-pobreza-[a-z-]*-(\d{4})$")
 ARCHIVO = re.compile(r"""href=["'](https://www5\.ine\.gub\.uy/documents/[^"']*/Pobreza/[^"']+\.html?)["']""", re.I)
 
 
-def informes_anuales(html: str) -> dict[int, str]:
-    """{año: página} de los informes anuales que enlaza una página del INE («…-ano-2025», «…-2019»)."""
-    paginas = {}
+def informes_anuales(html: str) -> tuple[dict[int, str], set[str]]:
+    """{año: página} de los informes anuales que enlaza una página del INE («…-ano-2025», «…-2019»), y las demás
+    publicaciones de pobreza que no se reconocen."""
+    paginas, otras = {}, set()
     for enlace in ENLACE.findall(html):
-        if (m := re.search(r"-(\d{4})$", enlace)) and not re.search(r"semestre|trimestre", enlace):
-            paginas[int(m.group(1))] = urljoin(TEMA, unescape(enlace))
-    return paginas
+        pagina = urljoin(TEMA, unescape(enlace))
+        if re.search(r"semestre|multidimensional", enlace):
+            continue
+        if m := ANUAL.search(enlace):
+            paginas[int(m.group(1))] = pagina
+        else:
+            otras.add(pagina)
+    return paginas, otras
 
 
 def archivo_del_informe(html: str) -> str:
@@ -52,20 +63,28 @@ def archivo_del_informe(html: str) -> str:
 
 def novedades(fuente: dict, pedir: Callable[[str], bytes] = bajar_bytes) -> dict:
     publicados: dict[int, str] = {}
+    otras, errores = set(), {}
     for url in PAGINAS:
-        publicados |= informes_anuales(pedir(url).decode("utf-8"))
-    if not publicados:  # la página cambió: que se vea, y no que parezca «sin novedades»
-        raise ValueError(f"{TEMA} no enlaza ningún informe anual de pobreza: ¿cambió la página?")
+        try:
+            anuales, sin_reconocer = informes_anuales(pedir(url).decode("utf-8"))
+        except Exception as e:  # noqa: BLE001 — lo que se encontró en la otra página no se pierde
+            errores[url] = f"{type(e).__name__}: {e}"
+            continue
+        publicados |= anuales
+        otras |= sin_reconocer
+    if not publicados and not errores:  # la página cambió: que se vea, y no que parezca «sin novedades»
+        errores[TEMA] = "no enlaza ningún informe anual de pobreza: ¿cambió la página?"
     registro = {int(a): i for a, i in fuente["informes"].items()}
     ultimo = max(registro)
-    r = {"publicados": sorted(publicados), "nuevos": [], "actualizados": [], "errores": {}}
-    for anio in sorted(a for a in {*publicados, ultimo} if a >= ultimo):
-        pagina = publicados.get(anio) or registro[anio]["pagina"]
+    r = {"publicados": sorted(publicados), "nuevos": [], "actualizados": [],
+         "sin_reconocer": sorted(otras), "errores": errores}
+    for anio in sorted(a for a in publicados if a >= ultimo):
+        pagina = publicados[anio]
         try:
-            archivo, error = archivo_del_informe(pedir(pagina).decode("utf-8")), None
+            archivo = archivo_del_informe(pedir(pagina).decode("utf-8"))
         except Exception as e:  # noqa: BLE001 — el informe se informa igual, sin su archivo
-            archivo, error = None, f"{type(e).__name__}: {e}"
-            r["errores"][str(anio)] = error
+            archivo = None
+            errores[pagina] = f"{type(e).__name__}: {e}"
         if anio not in registro:
             r["nuevos"].append({"anio": anio, "pagina": pagina, "archivo": archivo})
         elif archivo and unquote(archivo) != unquote(registro[anio]["url"]):
@@ -80,7 +99,9 @@ def resumen_md(r: dict) -> list[str]:
                "hasta que su URL esté en `fuentes/ine_ech_pobreza.yml`." for n in r["nuevos"]]
     lineas += [f"- **El informe {n['anio']} tiene otro archivo** ({n['pagina']}): {n['archivo']}. En el registro: "
                f"{n['en_el_registro']}." for n in r["actualizados"]]
-    lineas += [f"- No se pudo leer el archivo del informe {a}: {e}" for a, e in r["errores"].items()]
+    lineas += [f"- Publicación de pobreza que no se reconoce: {p}. Revisar si es un informe anual."
+               for p in r["sin_reconocer"]]
+    lineas += [f"- **No se pudo revisar** {p}: {e}" for p, e in r["errores"].items()]
     return lineas if len(lineas) > 2 else [*lineas, f"Sin novedades: el último publicado es {max(r['publicados'])}."]
 
 
@@ -90,7 +111,7 @@ def main(argv=None) -> int:
     args = ap.parse_args(argv)
     r = novedades(cargar_fuentes(args.fuentes)[FUENTE_ID])
     print("\n".join(resumen_md(r)), "", json.dumps(r, ensure_ascii=False), sep="\n")
-    return 0
+    return 0 if r["publicados"] else 1
 
 
 if __name__ == "__main__":
