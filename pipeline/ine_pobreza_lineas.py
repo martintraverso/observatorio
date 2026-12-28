@@ -10,7 +10,7 @@ Cada mes de la planilla (una celda de fecha de Excel) es un período `mes`, con 
 informe, que va un mes después (D-PB.4). Los valores se guardan sin redondear, en pesos corrientes, tal como se
 publican. La CBNA (la parte no alimentaria) no se carga: la línea de pobreza es la CBT.
 
-La captura y la carga de la fuente (`fuentes/ine_ech_pobreza.yml`) van en F6.3b (#464), con los informes: la fuente
+La captura y la carga van con las de los informes (`ine_pobreza_captura.py`, `ine_pobreza_cargar.py`, #479): la fuente
 tiene un solo script.
 """
 
