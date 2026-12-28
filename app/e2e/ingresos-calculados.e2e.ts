@@ -63,6 +63,9 @@ test('AC-I32 (mapa): etiqueta y método en la leyenda; margen y referencia del I
 	await expect(metodo).toHaveAttribute('href', /\/fuentes\/ine_ech_microdatos$/);
 	await expect(panel.getByText('Referencia: el INE publica 110.868,5 pesos corrientes por mes para Montevideo en 2025.')).toBeVisible();
 
+	await expect(panel.getByText(/Total del país: no publicado/)).toHaveCount(0); // se calculan solo departamentos; el INE sí publica el país
+	await expect(panel.locator('.mas .cifra')).toHaveText(['40.697']); // «Más de»: en enteros, como la cifra principal
+
 	// Leyenda: la etiqueta y el enlace al método (en celular, la de abajo del mapa)
 	const leyenda = page.getByRole('region', { name: 'Leyenda' }).locator('visible=true');
 	await expect(leyenda).toContainText(`Valor ${ETIQUETA}, con margen de error. Cómo se calcula`);
@@ -84,6 +87,17 @@ test('AC-I32 (mapa): un indicador del INE no lleva margen, etiqueta de cálculo 
 	await expect(panel.getByText('de margen de error')).toHaveCount(0);
 	await expect(panel.getByText(ETIQUETA)).toHaveCount(0);
 	await expect(panel.getByText(/^Referencia: el INE publica/)).toHaveCount(0);
+});
+
+test('un barrio o una localidad no tienen valor porque ahí no se calcula, no por la muestra (#484)', async ({ page }) => {
+	await conCalculados(page);
+	const panel = page.getByRole('complementary', { name: 'Territorio seleccionado' });
+	for (const territorio of ['barrio_mvd/1000016', 'localidad/07320']) {
+		await mapaCon(page, `./?indicador=${HOGAR}&nivel=departamento&periodo=2025&territorio=${territorio}`, async () => {
+			await expect(panel.locator('.info')).toContainText('Este territorio no tiene datos de este indicador para 2025.', { timeout: 5_000 });
+		});
+		await expect(panel).not.toContainText('hogares encuestados');
+	}
 });
 
 /** La ficha prerenderizada no pide su JSON: se llega desde /fichas con un enlace de la app (como en Educación). */

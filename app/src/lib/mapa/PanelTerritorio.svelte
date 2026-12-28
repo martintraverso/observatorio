@@ -179,8 +179,9 @@
 			<p class="valor">{publicado(cantidad.valor)} <span class="unidad">{unidadDe(cantidad.valor, indCantidad.unidad)}</span></p>
 			<p class="suave fuente">Sin tasa: población muy chica para calcular una tasa.</p>
 		</div>
-	{:else if actual?.es_calculado}
-		<!-- AC-PB21/AC-I28: el cálculo no publica un valor con CV mayor a 15 %; se dice por qué falta -->
+	{:else if actual?.es_calculado && actual.niveles.includes(ficha.nivel)}
+		<!-- AC-PB21/AC-I28: el cálculo no publica un valor con CV mayor a 15 %; se dice por qué falta. Solo en el nivel que
+		     se calcula: a un barrio o una localidad no le falta por la muestra, no se calcula ahí -->
 		<p class="info">
 			Sin valor para {ficha.nombre} en {etiquetaPeriodo(periodo)}: con los hogares encuestados ahí, el margen de error sería
 			demasiado grande.{#if hrefMetodo(actual)}{' '}<a href={hrefMetodo(actual)}>Cómo se calcula</a>{/if}
