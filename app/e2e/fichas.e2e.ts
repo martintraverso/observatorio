@@ -85,7 +85,8 @@ test('AC-F5: el CSV tiene exactamente los valores que muestra la ficha', async (
 	const delitos = resto.filter((l) => l.split(',')[4].startsWith('crim_'));
 	expect(resto.length - csv.length - delitos.length).toBe(edu);
 	// cuadro, es_derivado, es_calculado (false), sin método ni margen
-	for (const l of resto.filter((x) => x.split(',')[4].startsWith('edu_'))) expect(l).toMatch(/,anio,.*\.xlsx,[0-9a-f]{64},II-[\d.]+,(true|false),false,,$/);
+	// #459: el MEC publica los anuarios 2017–2019 en .rar y los demás en .xlsx
+	for (const l of resto.filter((x) => x.split(',')[4].startsWith('edu_'))) expect(l).toMatch(/,anio,.*mec_anuario\/(201[789]\.rar|20[2-9]\d\.xlsx),[0-9a-f]{64},II-[\d.]+,(true|false),false,,$/);
 	const tarjetas = page.locator('.calculados .tarjeta-cifra');
 	// una fila por tarjeta: si un día hay más de un año, el CSV no puede traer valores que la ficha no muestra (AC-F5)
 	expect(calculadas).toHaveLength(await tarjetas.count());
@@ -948,7 +949,9 @@ test('AC-V54, AC-V55, AC-V56 y AC-V64 (M14.4a): un gráfico grande y dos selects
 	expect(caja.width).toBeGreaterThanOrEqual(contenido - 2);
 	expect(caja.height).toBeGreaterThanOrEqual(ancho >= 1024 ? 320 : 220);
 	// la fuente, una vez al pie de la sección (AC-V51), con los años y los cuadros
-	await expect(s.locator('.pie-educacion')).toHaveText(/^Fuente de esta sección: MEC, Anuario Estadístico de Educación 2020–2024 \(cuadros II-2\.2\.1 a II-3\.1\.1\)\./);
+	// los años salen de los archivos de la ficha: con los datos completos, desde 2017 (#459); con el fixture, desde 2020
+	const desde = existsSync('build/datos-web/fichas/departamento/07/educacion.json') ? 2017 : 2020;
+	await expect(s.locator('.pie-educacion')).toHaveText(new RegExp(`^Fuente de esta sección: MEC, Anuario Estadístico de Educación ${desde}–2024 \\(cuadros II-2\\.2\\.1 a II-3\\.1\\.1\\)\\.`));
 	// AC-V64: con el detalle plegado la sección entra en una pantalla (900 px a 1440; acá desde 1280, más angosta y por lo
 	// tanto más alta) y nada desborda a lo ancho (AC-V5)
 	if (ancho >= 1280) expect((await s.boundingBox())!.height).toBeLessThanOrEqual(900);
