@@ -17,5 +17,7 @@ export const test = base.extend({
 		page.goto = async (url, opciones) => lista(await ir(url, opciones));
 		page.reload = async (opciones) => lista(await recargar(opciones));
 		await usar(page);
+		// un pedido interceptado que sigue en vuelo al terminar el test no es una falla (#438)
+		await page.unrouteAll({ behavior: 'ignoreErrors' });
 	}
 });

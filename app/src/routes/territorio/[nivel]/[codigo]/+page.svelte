@@ -635,7 +635,7 @@
 			{/each}
 		</ul>
 	{/snippet}
-	<!-- #438 (AC-V18): con más de tres, la lista va plegada; cada sección ya nombra la suya al pie -->
+	<!-- #438 (AC-V18): con más de tres, la lista va plegada -->
 	{#if fuentes.length > 3}
 		<details class="todas">
 			<summary>Ver las {fuentes.length} fuentes, sus archivos y licencias</summary>
@@ -945,6 +945,15 @@
 
 	.citar h3 {
 		margin: 0;
+	}
+
+	.todas > summary::before {
+		content: '▸' / '';
+		margin-right: var(--espacio-2);
+	}
+
+	.todas[open] > summary::before {
+		content: '▾' / '';
 	}
 
 	.todas > summary,
