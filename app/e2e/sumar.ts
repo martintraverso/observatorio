@@ -1,5 +1,5 @@
 // Sumar a los datos servidos los de una fuente que el fixture del CI no trae (ingresos y pobreza calculados, F3.9 y F6.7).
-import type { Page } from './base.ts';
+import { expect, type Page } from './base.ts';
 import { stringify, unflatten } from 'devalue';
 
 export type Json = Record<string, never>;

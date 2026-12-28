@@ -28,6 +28,7 @@ import {
 	INDICADOR_POR_DEFECTO,
 	POR_100_MIL,
 	TEMAS,
+	temasDelMapa,
 	valorConDecimales,
 	valorDeIndicador,
 	unidadDe,
@@ -233,6 +234,10 @@ describe('AC-I20: lo que se publica por región', () => {
 		const de = (tema: string) => avisoSinMapa({ ...(ingreso as object), tema } as never, CATALOGO)?.mensaje;
 		expect(de('Pobreza')).toBe('La pobreza se publica por región: País · Montevideo · Interior.');
 		expect(de('Hogares')).toBe('«Ingreso» se publica por región: País · Montevideo · Interior.');
+	});
+	it('el tema Pobreza se ofrece solo si tiene indicadores (fuente activa)', () => {
+		expect(temasDelMapa([])).toEqual(TEMAS.filter((t) => t !== 'Pobreza'));
+		expect(temasDelMapa([{ ...(ingreso as object), tema: 'Pobreza' } as never])).toEqual([...TEMAS]);
 	});
 	it('AC-PB26: cada fila lleva el margen que publica la fuente, o null', () => {
 		const v = {

@@ -8,6 +8,12 @@ import { ATRIBUCION_MAPA } from './colores.ts';
 export const TEMAS = ['Población', 'Vivienda', 'Hogares', 'Trabajo', 'Ingresos', 'Pobreza', 'Educación', 'Seguridad'] as const;
 export type Tema = (typeof TEMAS)[number];
 
+/** Los temas que ofrece el mapa. Pobreza va solo si tiene indicadores: hasta que su fuente esté activa (F6.8) sería un
+ * tema vacío (R1), como Seguridad en las fichas (AC-C27). */
+export function temasDelMapa(indicadores: IndicadorMapa[]): Tema[] {
+	return TEMAS.filter((t) => t !== 'Pobreza' || indicadores.some((i) => i.tema === t));
+}
+
 /** Un nivel del catálogo que escribe el pipeline en niveles.json (M11.1, AC-N1). */
 export interface NivelCatalogo {
 	id: string;

@@ -136,6 +136,10 @@ AC-PB13…AC-PB16 as pipeline checks; poverty section in `reporte_validacion.md`
 
 The topic name and its place in the topic pills are decided in this story with the maintainer (AC-PB26…AC-PB29). Run `/revisar-ui`.
 
+*Maintainer's answers in #437 (2026-12-28):* its own topic, «Pobreza», after Ingresos; and its own ficha section, «Pobreza», after «Trabajo e ingresos». Split into F6.7a map (#484), F6.7b fichas (#485) and F6.7c MCP and downloads (#486).
+
+*F6.7a done in #484 (2026-12-28):* the topic offers four items, INE's two first. They show the regional comparison, now with the published margin. The two computed ones draw the departments, and a department left out by AC-PB21 says why it has no value. The topic is hidden while it has no indicators, so nothing changes on the site until F6.8. F6.8 also needs `cargar: true` in `fuentes/ine_ech_microdatos_pobreza.yml`.
+
 ### F6.8 — Activate the source
 `estado: activa` when F6.3–F6.7 are merged and the maintainer agrees (AC-PB30).
 

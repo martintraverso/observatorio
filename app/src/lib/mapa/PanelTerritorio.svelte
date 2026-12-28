@@ -151,7 +151,8 @@
 					<span class="pista" aria-hidden="true"><span class="relleno pais" style:width="{(Math.abs(valorPais) / escala) * 100}%"></span></span>
 					<span class="num">{numero(valorPais, decBarras)}</span>
 				</div>
-			{:else}
+			{:else if !calculo?.es_calculado}
+				<!-- un calculado no lleva esta línea: el observatorio calcula solo departamentos, y el INE sí publica el país -->
 				<!-- AC-V11: una línea corta. El total es el que publica la fuente; nunca se calcula sumando territorios. -->
 				<p class="suave fuente">
 					{#if totalPais === 'otros'}

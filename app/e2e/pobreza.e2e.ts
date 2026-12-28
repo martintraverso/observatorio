@@ -74,6 +74,7 @@ test('AC-PB26, AC-PB28: por departamento, el valor calculado con su etiqueta, su
 	await expect(panel.getByText(`Valor ${ETIQUETA}. Cómo se calcula`)).toBeVisible();
 	await expect(panel.getByRole('link', { name: 'Cómo se calcula' })).toHaveAttribute('href', /\/fuentes\/ine_ech_microdatos_pobreza$/);
 	await expect(panel.getByText('Referencia: el INE publica 18,7 % para Montevideo en 2025.')).toBeVisible();
+	await expect(panel.getByText(/Total del país: no publicado/)).toHaveCount(0); // el INE sí lo publica (16,6)
 	// «Más de»: solo el otro calculado, con su nombre que lo dice y un decimal; nunca los del INE
 	const mas = panel.locator('.mas .fila');
 	await expect(mas).toHaveCount(1);
@@ -97,6 +98,14 @@ test('AC-PB26: un departamento sin valor calculado dice por qué, y no se comple
 	await expect(panel.getByText(/Sin valor para Flores en 2025: con los hogares encuestados ahí, el margen de error sería demasiado grande/)).toBeVisible();
 	await expect(panel.locator('.valor')).toHaveCount(0);
 	await expect(panel).not.toContainText('15,3');
+});
+
+test('sin la fuente activa, el mapa no ofrece un tema vacío', async ({ page }) => {
+	const activos = await (await page.request.get('datos-web/indicadores.json')).text();
+	test.skip(activos.includes('"tema":"Pobreza"'), 'la fuente ya está activa en estos datos');
+	await page.goto('./');
+	await expect(page.locator('input[name=tema][value=Ingresos]')).toHaveCount(1);
+	await expect(page.locator('input[name=tema][value=Pobreza]')).toHaveCount(0);
 });
 
 test('AC-PB26: el tema ofrece cuatro ítems, los del INE primero', async ({ page }) => {
