@@ -157,7 +157,7 @@ def test_calculos_se_publica_en_el_release(tmp_path):
     (salida / "web" / "manifest.json").write_text("{}")
     (salida / "descargas").mkdir()
     (salida / "descargas" / "observaciones.csv").write_text("x")
-    for nombre in [*publicar.TABLAS, "observatorio.duckdb", "reporte_validacion.md"]:
+    for nombre in [*publicar.TABLAS, "margenes.parquet", "observatorio.duckdb", "reporte_validacion.md"]:
         (salida / nombre).write_text("x")
     with pytest.raises(FileNotFoundError, match="calculos.parquet"):
         publicar.archivos_a_publicar(salida, tmp_path)
