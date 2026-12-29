@@ -548,9 +548,6 @@ describe('panel del territorio (M12.3, #251)', () => {
 		expect(cambioRespecto(100, 100, 'estudiantes', '2023')).toBe('igual que en 2023');
 		expect(cambioRespecto(10.02, 10, 'miles de personas', '2023')).toBe('igual que en 2023');
 		expect(cambioRespecto(60, 59, '%', '2026-06/2026-08')).toMatch(/^\+1 punto respecto a trimestre móvil/);
-		expect(cambioRespecto(3.9, 3.6, '%', '2025-S2')).toBe('+0,3 puntos respecto al segundo semestre de 2025');
-		expect(cambioRespecto(3.6, 3.6, '%', '2025-S1')).toBe('igual que en el primer semestre de 2025');
-		expect(cambioRespecto(29.2, 21.6, 'miles', '2025-S2')).toBe('7,6 más que en el segundo semestre de 2025');
 		expect(cambioRespecto(100, null, 'estudiantes', '2023')).toBeNull();
 	});
 	it('AC-V45: hasta 3, primero las aperturas de su familia, después otras familias del mismo nivel; nunca otro nivel ni sin valor', () => {

@@ -1,23 +1,23 @@
 <script lang="ts">
 	// F5.y6 (#476, AC-VI18…VI20): la victimización que declaran los encuestados, en la sección Seguridad del país. La
 	// fuente, el margen y la aclaración del INE van una vez, al pie (R7).
-	import type { Ficha, Observacion } from '#lib/datos.ts';
+	import type { Observacion } from '#lib/datos.ts';
 	import { numero } from '#lib/formato.ts';
 	import { etiquetaPeriodo, textoMargen } from '#lib/mapa/estado.ts';
-	import SerieFicha from './SerieFicha.svelte';
-	import type { Evolucion, Medida, Victimizacion } from './victimizacion.ts';
+	import GraficoCuadro from './GraficoCuadro.svelte';
+	import { semestreAnterior, semestreDeNumero, type Medida, type Victimizacion } from './victimizacion.ts';
 
-	let { ficha, victimizacion: v, fuenteDe }: { ficha: Ficha; victimizacion: Victimizacion; fuenteDe: (o: Observacion) => string } = $props();
+	let { victimizacion: v }: { victimizacion: Victimizacion } = $props();
 
 	const conMargen = (o: Observacion) => textoMargen(o.margen_error_95);
-	/** La ficha con los nombres cortos en el selector de la evolución. */
-	const conNombres = (e: Evolucion): Ficha => ({
-		...ficha,
-		indicadores: {
-			...ficha.indicadores,
-			...Object.fromEntries([...e.series.keys()].map((c) => [c, { ...ficha.indicadores[c], nombre: e.nombres[c] }]))
-		}
-	});
+	let codigo = $state('');
+	let ancho = $state(0);
+	let series = $derived(v.evolucion.flatMap((g) => g.series));
+	let elegida = $derived(series.find((s) => s.codigo === codigo) ?? series[0]);
+	let hayCambios = $derived([...v.tarjetas, ...v.eventos, ...v.percepcion].some((m) => m.cambio));
+	/** «S1 2026», como lo escribe el INE: entra cuatro veces en un celular. */
+	const corto = (n: string) => semestreDeNumero(n).replace(/^(\d+)-(S\d)$/, '$2 $1');
+	const largo = (n: string) => etiquetaPeriodo(semestreDeNumero(n));
 </script>
 
 {#snippet tabla(titulo: string, columnas: [string, string], filas: Medida[], unidad: string)}
@@ -37,6 +37,7 @@
 
 <div class="victimizacion">
 	<h3>Delitos que declaran los hogares y las personas · {etiquetaPeriodo(v.periodo)}</h3>
+	{#if hayCambios}<p class="chico">Los cambios son respecto al {etiquetaPeriodo(semestreAnterior(v.periodo))}.</p>{/if}
 	<div class="grilla">
 		{#each v.tarjetas as x (x.nombre)}
 			<div class="tarjeta-cifra">
@@ -57,15 +58,27 @@
 		{/if}
 	</div>
 
-	{#each v.evolucion as e (e.seccion)}
+	{#if elegida}
 		<details>
-			<summary>{e.titulo}</summary>
-			<SerieFicha ficha={conNombres(e)} series={e.series} pais={null} {fuenteDe} titulo={e.titulo} seccion={e.seccion} ordenar={(c) => c} />
+			<summary>Evolución por semestre</summary>
+			<div class="evolucion" bind:clientWidth={ancho}>
+				<label for="victimizacion-serie">Dato</label>
+				<select id="victimizacion-serie" value={elegida.codigo} onchange={(e) => (codigo = e.currentTarget.value)}>
+					{#each v.evolucion as g (g.titulo)}
+						<optgroup label={g.titulo}>
+							{#each g.series as s (s.codigo)}<option value={s.codigo}>{s.nombre}</option>{/each}
+						</optgroup>
+					{/each}
+				</select>
+				<GraficoCuadro tramos={[elegida.puntos]} unidad={elegida.unidad} maximo={4000} alto={ancho >= 600 ? 320 : 220} rotulo={corto} leido={largo} />
+				<p class="suave chico">El CSV de la ficha trae también los valores por año y los delitos con violencia.</p>
+			</div>
 		</details>
-	{/each}
+	{/if}
 
 	<p class="suave chico">
-		Fuente: INE, Encuesta Continua de Hogares. Promedios mensuales del semestre. ±: margen de error (95 %), donde el INE lo publica. El INE
+		Fuente: INE, Encuesta Continua de Hogares. Promedios mensuales del semestre. ±: margen de error (95 %), donde el INE lo publica; un cambio
+		menor que el margen puede deberse a la muestra. El INE
 		aclara que estas cifras no se comparan directo con los delitos denunciados del Ministerio del Interior: se miden de otra forma.
 	</p>
 </div>
@@ -76,6 +89,35 @@
 		grid-template-columns: minmax(0, 1fr);
 		gap: var(--espacio-3);
 		margin-top: var(--espacio-4);
+	}
+
+	/* debajo de los delitos denunciados: otra fuente y otra medida */
+	:global(.seguridad) + .victimizacion {
+		padding-top: var(--espacio-4);
+		border-top: 1px solid var(--borde);
+	}
+
+	.evolucion {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--espacio-1);
+	}
+
+	label {
+		font-weight: 600;
+		font-size: var(--texto-s);
+	}
+
+	select {
+		min-height: var(--toque-min);
+		width: 100%;
+		max-width: 32rem;
+		padding: 0 var(--espacio-2);
+		border: 1px solid var(--borde);
+		border-radius: var(--radio-s);
+		background: var(--tarjeta);
+		color: var(--texto);
+		font: inherit;
 	}
 
 	h3,

@@ -401,7 +401,7 @@
 			{#key data.ficha.id}<SeguridadFicha ficha={f} pais={data.pais} />{/key}
 			<!-- F5.y6 (#476): lo que declaran los encuestados, aparte de lo denunciado: no se comparan directo -->
 			{@const victimizacion = victimizacionDeFicha(f)}
-			{#if victimizacion}<Victimizacion ficha={f} {victimizacion} {fuenteDe} />{/if}
+			{#if victimizacion}<Victimizacion {victimizacion} />{/if}
 		{:else if s.id === 'pobreza'}
 			{#if pobreza}{#key data.ficha.id}<PobrezaFicha ficha={f} {pobreza} pais={data.pais} {fuenteDe} />{/key}{/if}
 		{:else if series.size && s.id !== 'educacion' && s.id !== 'poblacion'}

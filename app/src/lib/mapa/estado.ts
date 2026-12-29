@@ -548,16 +548,14 @@ export function cantidadDeLaTasa(ind: IndicadorMapa | undefined, indicadores: In
 export function cambioRespecto(valor: number, anterior: number | null | undefined, unidad: string, periodoAnterior: string): string | null {
 	if (anterior === null || anterior === undefined) return null;
 	const etiqueta = minuscula(etiquetaPeriodo(periodoAnterior));
-	const semestre = /semestre/.test(etiqueta); // «que en el primer semestre», «respecto al primer semestre»
-	const en = `en ${semestre ? 'el ' : ''}${etiqueta}`;
 	const d = valor - anterior;
 	if (unidad === '%') {
-		if (Math.abs(d) < 0.05) return `igual que ${en}`;
+		if (Math.abs(d) < 0.05) return `igual que en ${etiqueta}`;
 		const n = cifra.format(Math.abs(d));
-		return `${d > 0 ? '+' : '−'}${n} ${n === '1' ? 'punto' : 'puntos'} respecto a${semestre ? 'l' : ''} ${etiqueta}`;
+		return `${d > 0 ? '+' : '−'}${n} ${n === '1' ? 'punto' : 'puntos'} respecto a ${etiqueta}`;
 	}
-	if (Math.abs(d) < 0.05) return `igual que ${en}`;
-	return `${cifra.format(Math.abs(d))} ${d > 0 ? 'más' : 'menos'} que ${en}`;
+	if (Math.abs(d) < 0.05) return `igual que en ${etiqueta}`;
+	return `${cifra.format(Math.abs(d))} ${d > 0 ? 'más' : 'menos'} que en ${etiqueta}`;
 }
 
 /**

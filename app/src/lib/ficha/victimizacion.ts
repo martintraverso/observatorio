@@ -2,12 +2,12 @@
 // lee los valores publicados: no suma ni calcula ninguno, ni los mezcla con los delitos denunciados del MI.
 
 import type { Ficha, Observacion } from '../datos.ts';
-import { cambioRespecto } from '../mapa/estado.ts';
+import { numero } from '../formato.ts';
 
 export interface Medida {
 	nombre: string;
 	observacion: Observacion;
-	/** El cambio contra el semestre anterior, escrito (R6); null si ese semestre no está. */
+	/** El cambio contra el semestre anterior, escrito (R6): «+0,3 puntos», «7,6 mil más»; null si ese semestre no está. */
 	cambio: string | null;
 }
 
@@ -16,12 +16,10 @@ export interface Tarjeta extends Medida {
 	porTipo: { nombre: string; observacion: Observacion }[];
 }
 
-export interface Evolucion {
-	seccion: string;
+/** Un grupo del selector de la evolución. Los nombres del catálogo no entran en un celular: van los de acá (R3). */
+export interface GrupoEvolucion {
 	titulo: string;
-	series: Map<string, Observacion[]>;
-	/** Los nombres del selector: los del catálogo no entran en un celular y solo difieren al final (R3). */
-	nombres: Record<string, string>;
+	series: { codigo: string; nombre: string; unidad: string; puntos: { anio: string; valor: number }[] }[];
 }
 
 export interface Victimizacion {
@@ -30,7 +28,7 @@ export interface Victimizacion {
 	tarjetas: Tarjeta[];
 	eventos: Medida[];
 	percepcion: Medida[];
-	evolucion: Evolucion[];
+	evolucion: GrupoEvolucion[];
 }
 
 const TARJETAS = [
@@ -58,7 +56,20 @@ export function semestreAnterior(periodo: string): string {
 	return n === '2' ? `${anio}-S1` : `${Number(anio) - 1}-S2`;
 }
 
-export function victimizacionDeFicha(f: Pick<Ficha, 'nivel' | 'observaciones'>): Victimizacion | null {
+// El gráfico ubica los puntos por número: cada semestre es un entero, y dos semestres seguidos, enteros seguidos.
+export const numeroDeSemestre = (periodo: string): string => String(Number(periodo.slice(0, 4)) * 2 + Number(periodo.slice(-1)) - 1);
+export const semestreDeNumero = (n: string): string => `${Math.floor(Number(n) / 2)}-S${(Number(n) % 2) + 1}`;
+
+/** «+0,3 puntos» en un porcentaje, «7,6 mil más» en miles de delitos. */
+export function cambioEscrito(valor: number, anterior: number | undefined, enMiles: boolean): string | null {
+	if (anterior === undefined) return null;
+	const d = Math.round((valor - anterior) * 10) / 10; // los dos se publican con un decimal
+	if (d === 0) return 'sin cambios';
+	const n = numero(Math.abs(d), 1);
+	return enMiles ? `${n} mil ${d > 0 ? 'más' : 'menos'}` : `${d > 0 ? '+' : '−'}${n} puntos`;
+}
+
+export function victimizacionDeFicha(f: Pick<Ficha, 'nivel' | 'observaciones' | 'indicadores'>): Victimizacion | null {
 	if (f.nivel !== 'pais') return null; // el INE publica solo el total del país (AC-VI21)
 	// los semestres; los valores anuales, promedio de los mismos meses, van en el CSV
 	const obs = f.observaciones.filter((o) => o.indicador.startsWith('vict_') && o.tipo_periodo === 'semestre' && o.valor !== null);
@@ -66,39 +77,34 @@ export function victimizacionDeFicha(f: Pick<Ficha, 'nivel' | 'observaciones'>):
 	const periodo = obs.map((o) => o.periodo).sort().at(-1)!;
 	const de = (codigo: string, p: string) => obs.find((o) => o.indicador === codigo && o.periodo === p);
 
-	const medidas = (lista: Lista, unidad: string) =>
+	const medidas = (lista: Lista, enMiles = false) =>
 		lista.flatMap(([codigo, nombre]): (Medida & { codigo: string })[] => {
 			const observacion = de(codigo, periodo);
 			if (!observacion) return [];
-			const anterior = semestreAnterior(periodo);
-			return [{ codigo, nombre, observacion, cambio: cambioRespecto(observacion.valor!, de(codigo, anterior)?.valor, unidad, anterior) }];
+			return [{ codigo, nombre, observacion, cambio: cambioEscrito(observacion.valor!, de(codigo, semestreAnterior(periodo))?.valor ?? undefined, enMiles) }];
 		});
-	const evolucion = (seccion: string, titulo: string, lista: Lista): Evolucion => ({
-		seccion,
+	const grupo = (titulo: string, lista: Lista): GrupoEvolucion => ({
 		titulo,
-		series: new Map(
-			lista.flatMap(([c]) => {
-				const s = obs.filter((o) => o.indicador === c).sort((a, b) => a.periodo.localeCompare(b.periodo));
-				return s.length >= 4 ? [[c, s] as const] : []; // con menos, un gráfico no dice nada (R6)
-			})
-		),
-		nombres: Object.fromEntries(lista)
+		series: lista.flatMap(([codigo, nombre]) => {
+			const puntos = obs
+				.filter((o) => o.indicador === codigo)
+				.sort((a, b) => a.periodo.localeCompare(b.periodo))
+				.map((o) => ({ anio: numeroDeSemestre(o.periodo), valor: o.valor! }));
+			return puntos.length >= 4 ? [{ codigo, nombre, unidad: f.indicadores[codigo]?.unidad ?? '', puntos }] : []; // con menos, un gráfico no dice nada (R6)
+		})
 	});
 
 	return {
 		periodo,
-		tarjetas: medidas(TARJETAS, '%').map(({ codigo, ...m }) => ({
+		tarjetas: medidas(TARJETAS).map(({ codigo, ...m }) => ({
 			...m,
 			porTipo: [['robos', 'Robos'], ['estafas', 'Estafas']].flatMap(([tipo, nombre]) => {
 				const observacion = de(`${codigo}_${tipo}`, periodo);
 				return observacion ? [{ nombre, observacion }] : [];
 			})
 		})),
-		eventos: medidas(EVENTOS, 'miles'),
-		percepcion: medidas(PERCEPCION, '%'),
-		evolucion: [
-			evolucion('victimizacion', 'Evolución de los delitos declarados', [...TARJETAS, ...EVENTOS]),
-			evolucion('percepcion', 'Evolución de la percepción de seguridad', PERCEPCION)
-		].filter((e) => e.series.size > 0)
+		eventos: medidas(EVENTOS, true),
+		percepcion: medidas(PERCEPCION),
+		evolucion: [grupo('Delitos', [...TARJETAS, ...EVENTOS]), grupo('Al caminar solas de noche, las personas se sienten', PERCEPCION)].filter((g) => g.series.length > 0)
 	};
 }
