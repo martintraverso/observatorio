@@ -31,7 +31,7 @@ async function sinFallasNiDesborde(page: Page) {
 
 test('AC-VI18, AC-VI20: Uruguay, el último semestre con su margen, el cambio escrito y la fuente una vez', async ({ page }) => {
 	const s = (await ficha(page, 'pais/UY')).locator('.victimizacion');
-	await expect(s.getByRole('heading')).toHaveText('Delitos que declaran los hogares y las personas · primer semestre de 2026');
+	await expect(s.getByRole('heading')).toHaveText('Robos y estafas que declaran los hogares y las personas · primer semestre de 2026');
 	await expect(s.locator('.cifra')).toHaveText(['3,9 %', '3,1 %', '41,0 %', '35,5 %']);
 	const tarjeta = s.locator('.tarjeta-cifra');
 	await expect(tarjeta.first()).toContainText('± 0,4 de margen de error (95 %)');
@@ -43,7 +43,8 @@ test('AC-VI18, AC-VI20: Uruguay, el último semestre con su margen, el cambio es
 	await expect(s.getByText('Fuente:')).toHaveCount(1);
 	const pie = s.locator(':scope > p').last();
 	await expect(pie).toContainText('Fuente: INE, Encuesta Continua de Hogares.');
-	await expect(pie).toContainText('no se comparan directo con los delitos denunciados del Ministerio del Interior');
+	await expect(pie).toContainText('no son comparables con los delitos denunciados del Ministerio del Interior');
+	await expect(pie).toContainText('muchos delitos son estacionales');
 	await sinFallasNiDesborde(page);
 });
 
@@ -56,9 +57,11 @@ test('AC-VI19: las series semestrales se abren a demanda', async ({ page }) => {
 	await expect(svg.locator('text.eje', { hasText: 'S' })).toHaveText(['S2 2024', 'S1 2025', 'S2 2025', 'S1 2026']);
 	await expect(svg).toHaveAttribute('aria-label', /segundo semestre de 2024: 5,2 %; .*; primer semestre de 2026: 3,9 %$/);
 	await expect(s.locator('figcaption')).toContainText('El eje no empieza en 0.');
-	await expect(s.locator('option')).toHaveCount(11);
+	await expect(s.locator('option')).toHaveCount(15);
 	await s.getByLabel('Dato').selectOption({ label: 'Estafas a las personas' });
 	await expect(svg.locator('text.valor')).toHaveText(['26,9', '12,5']);
+	await s.getByLabel('Dato').selectOption({ label: 'Reportados: estafas' });
+	await expect(svg.locator('text.valor')).toHaveText(['16,2', '31,2']);
 	await s.getByLabel('Dato').selectOption({ label: 'Muy inseguras' });
 	await expect(svg.locator('text.valor')).toHaveText(['7,5', '8,7']);
 	await sinFallasNiDesborde(page);

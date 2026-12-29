@@ -153,6 +153,7 @@ notas:
   - "Solo el total del país: el INE no publica estos cuadros por departamento ni por región."
   - "Los valores son promedios mensuales del semestre o del año, como los publica el INE, con el margen de error al 95 % donde el INE lo publica."
   - "No se comparan directo con los delitos denunciados del Ministerio del Interior: miden cosas distintas (lo que declaran los encuestados y lo que se denuncia) con métodos distintos."
+  - "El INE advierte que comparar semestres tiene limitaciones: muchos delitos son estacionales, y una variación puede no reflejar un cambio de tendencia."
 
 notas_internas:
   - "Decisiones del mantenedor del 2026-12-24 (#425): cuadros del país, semestres y años, vale el informe más reciente (D-VI.1 a D-VI.3). El margen publicado va en la tabla margenes (#464, #478)."

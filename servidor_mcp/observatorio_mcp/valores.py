@@ -34,9 +34,10 @@ def texto_cita(organismo: str, fuente: str, archivo: str | None, sha256: str | N
 REGLA_CV = "un valor calculado con un coeficiente de variación mayor al 15 % no se publica"
 
 
-def solo_pais(niveles: list[str] | None) -> str:
-    """AC-VI23: el motivo completo de un indicador que se publica solo para el país (p. ej. la victimización)."""
-    return ": se publica solo el total del país" if list(niveles or []) == ["pais"] else ""
+def solo_pais(ind: dict) -> str:
+    """AC-VI23: el final del motivo si la fuente publica solo el país (la victimización). Que un indicador tenga solo ese
+    nivel no alcanza: en algunos cuadros del MEC es una apertura («Montevideo», «Resto del país»), no el total."""
+    return ": la fuente publica solo el total del país" if list(ind["niveles_fuente"] or []) == ["pais"] else ""
 
 
 class Valores:
@@ -44,10 +45,10 @@ class Valores:
         self.con = con
         self.territorios = territorios  # id -> {nivel, nombre, padre_id, …} (de Busqueda)
         cols = ["codigo", "nombre", "unidad", "nota", "es_derivado", "formula", "niveles", "periodos", "cuadro", "corte",
-                "es_calculado", "fuente_id"]
+                "es_calculado", "fuente_id", "niveles_fuente"]
         self.indicadores = {f[0]: dict(zip(cols, f)) for f in con.execute(f"""
             select i.codigo, i.nombre, i.unidad, i.nota, i.es_derivado, i.formula, w.niveles, w.periodos, w.cuadro, w.corte,
-                   {es_calculado_sql(con)}, i.fuente_id
+                   {es_calculado_sql(con)}, i.fuente_id, f.niveles_publicados
             from indicadores i join fuentes f on f.id = i.fuente_id and f.estado = 'activa'
             left join indicadores_web w on w.codigo = i.codigo""").fetchall()}
         # #348 (regla 7 de §4): margen y método de cada valor calculado con microdatos, de la tabla `calculos`; y el
@@ -218,7 +219,7 @@ class Valores:
         niveles = list(ind["niveles"] or [])
         etiqueta = ETIQUETA.get(nivel, nivel)
         if ind["niveles"] is not None and nivel not in niveles:  # sin metadatos de niveles no se afirma que no se publica
-            motivo = f"no se publica por {etiqueta if etiqueta.isupper() else etiqueta.lower()}{solo_pais(niveles)}"
+            motivo = f"no se publica por {etiqueta if etiqueta.isupper() else etiqueta.lower()}{solo_pais(ind)}"
         else:
             motivo = motivo_periodo or f"sin dato para {periodo}"
             if ind["es_calculado"] and nivel in niveles:  # sin metadatos de niveles, la razón podría ser otra

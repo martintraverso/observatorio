@@ -48,6 +48,14 @@ const PERCEPCION = [
 	['vict_percepcion_noche_inseguro', 'Inseguras'],
 	['vict_percepcion_noche_muy_inseguro', 'Muy inseguras']
 ] as const;
+const POLICIA = [
+	['vict_reportados', 'Reportados: total'],
+	['vict_reportados_robos', 'Reportados: robos'],
+	['vict_reportados_estafas', 'Reportados: estafas'],
+	['vict_denunciados', 'Denunciados: total'],
+	['vict_denunciados_robos', 'Denunciados: robos'],
+	['vict_denunciados_estafas', 'Denunciados: estafas']
+] as const;
 type Lista = readonly (readonly [string, string])[];
 
 /** El semestre anterior: «2026-S1» -> «2025-S2». */
@@ -105,6 +113,6 @@ export function victimizacionDeFicha(f: Pick<Ficha, 'nivel' | 'observaciones' | 
 		})),
 		eventos: medidas(EVENTOS, true),
 		percepcion: medidas(PERCEPCION),
-		evolucion: [grupo('Delitos', [...TARJETAS, ...EVENTOS]), grupo('Al caminar solas de noche, las personas se sienten', PERCEPCION)].filter((g) => g.series.length > 0)
+		evolucion: [grupo('Robos y estafas', [TARJETAS[0], TARJETAS[1], ...EVENTOS]), grupo('Cuántos llegan a la policía', POLICIA), grupo('Al caminar solas de noche, las personas se sienten', PERCEPCION)].filter((g) => g.series.length > 0)
 	};
 }

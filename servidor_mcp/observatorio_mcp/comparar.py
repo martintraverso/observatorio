@@ -86,7 +86,7 @@ class Comparar:
                      "nivel": nivel, **({"dentro_de": self.valores._ref(contenedor["id"])} if contenedor else {})}
         if not periodos:  # §4.4: se dice, con los niveles que sí lo tienen
             return {**resultado, "valores": [], "motivo": f"no se publica por {ETIQUETA.get(nivel, nivel).lower()}"
-                    + (f" dentro de {contenedor['nombre']}" if contenedor else "") + solo_pais(ind["niveles"]),
+                    + (f" dentro de {contenedor['nombre']}" if contenedor else "") + solo_pais(ind),
                     "otros_niveles": niveles_cercanos(ind["niveles"], nivel)}
         periodo = periodo.strip() if periodo else None
         if periodo is None:

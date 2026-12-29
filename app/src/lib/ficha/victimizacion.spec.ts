@@ -33,7 +33,7 @@ describe('victimizacionDeFicha (AC-VI18, AC-VI19)', () => {
 	});
 
 	it('la evolución es semestral y no mezcla el valor anual', () => {
-		expect(v.evolucion.map((g) => g.series.length)).toEqual([7, 4]);
+		expect(v.evolucion.map((g) => g.series.length)).toEqual([5, 6, 4]);
 		for (const s of v.evolucion.flatMap((g) => g.series)) {
 			expect(s.puntos.map((p) => semestreDeNumero(p.anio))).toEqual(['2024-S2', '2025-S1', '2025-S2', '2026-S1']);
 			expect(s.unidad).toBeTruthy();

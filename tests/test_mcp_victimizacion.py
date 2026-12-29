@@ -37,13 +37,26 @@ def test_ac_vi23_el_pais_con_su_margen_y_su_captura(servidor):
 
 
 def test_ac_vi23_un_departamento_dice_que_solo_se_publica_el_pais(servidor):
-    motivo = "no se publica por departamento: se publica solo el total del país"
+    motivo = "no se publica por departamento: la fuente publica solo el total del país"
     r = llamar(servidor, "obtener_valores", {"indicador": HOGARES, "territorios": [MVD]})
     assert r["valores"] == [] and r["sin_dato"][0]["sin_dato"] is True and r["sin_dato"][0]["motivo"] == motivo
     assert [t["id"] for t in r["sin_dato"][0]["alternativas"]["territorios_que_lo_contienen"]] == [PAIS]
     assert "3.9" not in str(r["sin_dato"])  # el valor del país no se da en lugar del pedido
     c = llamar(servidor, "comparar", {"indicador": HOGARES, "nivel": "departamento"})
     assert (c["valores"], c["motivo"]) == ([], motivo)
+
+
+def test_ac_vi23_un_indicador_de_solo_pais_de_otra_fuente_no_dice_que_es_el_total(cargado):  # noqa: F811
+    """En los cuadros del MEC, un indicador que solo tiene el nivel país puede ser «Montevideo» o «Resto del país»."""
+    ruta = cargado[1] / "observatorio.duckdb"
+    with duckdb.connect(str(ruta)) as con:
+        con.execute(f"update fuentes set estado = 'activa', niveles_publicados = ['pais', 'departamento'] where id = '{FUENTE_ID}'")
+        con.execute(f"delete from indicadores_web where codigo = '{HOGARES}'")
+        con.execute(f"insert into indicadores_web (codigo, niveles, periodos) values ('{HOGARES}', ['pais'], ['2026-S1'])")
+    s = crear_servidor(Base(ruta, "datos-prueba"))
+    r = llamar(s, "obtener_valores", {"indicador": HOGARES, "territorios": [MVD]})
+    assert r["sin_dato"][0]["motivo"] == "no se publica por departamento"
+    assert llamar(s, "comparar", {"indicador": HOGARES, "nivel": "departamento"})["motivo"] == "no se publica por departamento"
 
 
 def test_ac_vi22_el_csv_lleva_el_periodo_el_margen_y_la_captura(cargado):  # noqa: F811

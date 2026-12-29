@@ -36,7 +36,7 @@
 {/snippet}
 
 <div class="victimizacion">
-	<h3>Delitos que declaran los hogares y las personas · {etiquetaPeriodo(v.periodo)}</h3>
+	<h3>Robos y estafas que declaran los hogares y las personas · {etiquetaPeriodo(v.periodo)}</h3>
 	{#if hayCambios}<p class="chico">Los cambios son respecto al {etiquetaPeriodo(semestreAnterior(v.periodo))}.</p>{/if}
 	<div class="grilla">
 		{#each v.tarjetas as x (x.nombre)}
@@ -77,9 +77,9 @@
 	{/if}
 
 	<p class="suave chico">
-		Fuente: INE, Encuesta Continua de Hogares. Promedios mensuales del semestre. ±: margen de error (95 %), donde el INE lo publica; un cambio
-		menor que el margen puede deberse a la muestra. El INE
-		aclara que estas cifras no se comparan directo con los delitos denunciados del Ministerio del Interior: se miden de otra forma.
+		Fuente: INE, Encuesta Continua de Hogares. Promedios mensuales del semestre. ±: margen de error (95 %), donde el INE lo publica. Un
+		cambio entre semestres puede deberse a la muestra o a la época del año: el INE advierte que muchos delitos son estacionales. También
+		aclara que estas cifras no son comparables con los delitos denunciados del Ministerio del Interior, que se miden de otra forma.
 	</p>
 </div>
 

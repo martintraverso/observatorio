@@ -60,7 +60,7 @@ AC-VI14…AC-VI17.
 ### F5.y6 — País ficha, downloads and MCP (#476)
 AC-VI18…AC-VI23. Reviewed with `/revisar-ui`.
 
-*Done in #476 (2026-12-29).* `Victimizacion.svelte`, a separate block under MI's crimes in the país ficha: only the latest half-year, the change against the previous one, and the half-year series on demand in one chart (`GraficoCuadro`). Yearly values and violent events are only in the CSV. The map needs no rule: indicators published only at `pais` never reach its list. The MCP server says «se publica solo el total del país» for any country-only indicator. Until F5.y7 the source stays «en preparación» and none of this is visible.
+*Done in #476 (2026-12-29).* `Victimizacion.svelte`, a separate block under MI's crimes in the país ficha: only the latest half-year, the change against the previous one, and the half-year series on demand in one chart (`GraficoCuadro`). Yearly values and violent events are only in the CSV. The map needs no rule: indicators published only at `pais` never reach its list. The MCP server says «la fuente publica solo el total del país» only when the source's `niveles_publicados` is `[pais]`: some country-only MEC indicators are a breakdown («Montevideo»), not the total. The foot carries INE's warning that half-years are hard to compare (seasonality). Until F5.y7 the source stays «en preparación» and none of this is visible.
 
 ### F5.y7 — Activate the source (#477)
 AC-VI24.
