@@ -64,3 +64,10 @@ def trimestre(anio_: int, n: int) -> Periodo:
 def anio(anio_: int) -> Periodo:
     """Año calendario: 2016-01-01 … 2016-12-31, etiqueta «2016»."""
     return Periodo(str(anio_), dt.date(anio_, 1, 1), dt.date(anio_, 12, 31), "anio")
+
+
+def semestre(anio_: int, n: int) -> Periodo:
+    """Semestre calendario n (1–2) de un año (F5.y3, #473): (2024, 2) -> 2024-07-01 … 2024-12-31, «2024-S2»."""
+    if n not in (1, 2):
+        raise ValueError(f"Semestre inválido: {n}")
+    return Periodo(f"{anio_}-S{n}", dt.date(anio_, 6 * n - 5, 1), _ultimo_dia(anio_, 6 * n), "semestre")

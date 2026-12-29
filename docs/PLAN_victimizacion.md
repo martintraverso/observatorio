@@ -45,6 +45,8 @@ INE's victimization tables for the country, by half-year and year, in the databa
 ### F5.y3 — Parser (#473)
 `pipeline/ine_victimizacion.py`: a pure function over the HTML, modelled on `pipeline/ine_pobreza.py` (AC-VI5…AC-VI10).
 
+*Done in #473 (2026-12-29).* Each cell is read by its labels (column headers and row), so the same code reads the four layouts; an unknown label, a period outside the registry or a missing value or margin stops the report. A table that is not in the catalogue is a warning. `vigentes` orders the reports by `publicado`: the 2025 annual came out after 2025-S1. The violence questions start in 2025-S1, so 2024-S2 has no violent events. `comun/periodos.py` gains `semestre`.
+
 ### F5.y4 — Capture and load (#474)
 Capture from the registry URLs and load through `pipeline/comun/`, with the margins in `margenes` (AC-VI2…AC-VI4, AC-VI11…AC-VI13).
 
