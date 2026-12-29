@@ -33,6 +33,15 @@ def test_recortar_saca_imagenes_scripts_y_estilos_y_conserva_las_tablas():
     assert recortar_pobreza.tablas(r) == [[["Región", "13,2"]]]
 
 
+def test_recortar_saca_las_hojas_de_estilo_embebidas_como_enlace():
+    # las fuentes del informe de victimización 2024-S2 (F5.y2, #472); un <link> a una URL no se toca
+    html = (b'<head><link href="data:text/css,%40font-face%7B%7D" rel="stylesheet"><link rel="icon" href="i.png">'
+            b"</head><table><tr><td>5,2</td></tr></table>")
+    r = recortar_pobreza.recortar(html)
+    assert b"data:text/css" not in r and b'<link rel="icon" href="i.png">' in r
+    assert recortar_pobreza.tablas(r) == [[["5,2"]]]
+
+
 def test_recortar_falla_si_cambiaria_una_tabla():
     # una celda cuyo texto parece un src de imagen: el recorte lo borraría, así que no escribe nada
     html = b"<table><tr><td>src='data:image/png;base64,AAAA'</td></tr></table>"

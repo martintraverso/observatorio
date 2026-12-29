@@ -1,0 +1,153 @@
+# Registro de fuente (AC-P9, AC-VI1). F5.y2 (#472), 2026-12-24. Relevamiento: docs/investigacion/ine_victimizacion.md
+# (F5.y1, #462); plan: docs/PLAN_victimizacion.md; criterios: docs/ACCEPTANCE_CRITERIA_victimizacion.md.
+id: ine_ech_victimizacion
+nombre: Percepción de seguridad y victimización (ECH)
+organismo: Instituto Nacional de Estadística (INE)
+# Página temática. Cada informe tiene su propia página (ver informes), con un enlace al HTML. Las URL de los archivos
+# se toman de esas páginas y nunca se arman: la carpeta es por año («Vitimizacion/2025/», así escrito por el INE) y
+# el nombre del archivo cambia de un informe a otro.
+pagina: https://www.gub.uy/instituto-nacional-estadistica/tematica/victimizacion
+# Informe del último período. Todos los archivos: ver informes.
+url_descarga: https://www5.ine.gub.uy/documents/Demograf%C3%ADayEESS/HTML/ECH/Vitimizacion/2026/Informe_Victimizacion_S1_2026.html
+formato: >-
+  Un informe por semestre y, desde 2025, uno anual, en HTML con los cuadros en tablas (`<table>`), buscados por su
+  título (`<caption>`) porque el número cambia entre informes. Cada informe pesa 4,7–6,5 MB por los gráficos, el mapa
+  y las fuentes tipográficas embebidos; las tablas ocupan 20–45 KB.
+# Mismo criterio que las otras fuentes del INE (decisión del mantenedor del 2026-11-17, #83): el INE no publica una
+# licencia para estos informes.
+licencia: "No publicada por el INE. Se cita la fuente según cada cuadro."
+cita: "Fuente: INE, Encuesta Continua de Hogares, capítulo de victimización. (pie de cada cuadro del informe)"
+contacto: "Depto. de Difusión y Comunicación del INE: difusion@ine.gub.uy, (598) 2902 7303 int. 7723 y 7725."
+frecuencia: semestral (un informe por semestre, unos 4 a 6 meses después) y, desde 2025, anual
+# En preparación hasta F5.y7 (#477). Sin `cargar` ni `script` hasta F5.y4 (#474): el pipeline no la procesa todavía.
+estado: en preparación     # activa | en preparación | a relevar
+temas: [Seguridad]
+# Solo el total del país (D-VI.1): el INE no publica cuadros de Montevideo, del Interior ni de los departamentos.
+niveles_publicados: [pais]
+nivel_mas_detallado: pais
+
+periodo: >-
+  Semestres (`tipo_periodo = semestre`) desde el segundo de 2024 y años (`tipo_periodo = anio`) desde 2025. Los
+  valores son promedios mensuales del período, como los publica el INE (D-VI.2).
+
+# Una entrada por informe (AC-VI1). `url`: el archivo enlazado desde `pagina`; sha256 del archivo bajado el
+# 2026-12-23 en F5.y1. `periodos`: los períodos que trae cada informe, incluidos los que republica (D-VI.3: vale el
+# del informe más reciente). `fixture`: su recorte en tests/fixtures/ine_victimizacion/.
+informes:
+  2024-S2:
+    pagina: https://www.gub.uy/instituto-nacional-estadistica/comunicacion/publicaciones/percepcion-seguridad-victimizacion-segundo-semestre-2024
+    url: https://www5.ine.gub.uy/documents/Demograf%C3%ADayEESS/HTML/ECH/Vitimizacion/2024/Victimizacion%202sem%202024.html
+    formato: html
+    publicado: 13/02/2025
+    sha256: 579e1d52268b18021ed8ef1f078f9d681e192851eaac1ab83b2c418f4d1aca04
+    # El margen va en columnas aparte («Margen de error al 95% (hogares)»), no entre paréntesis.
+    periodos: [2024-S2]
+    fixture: victimizacion_2024-S2.html
+    revisado: '2026-12-24'
+  2025-S1:
+    pagina: https://www.gub.uy/instituto-nacional-estadistica/comunicacion/publicaciones/percepcion-seguridad-victimizacion-primer-semestre-2025
+    url: https://www5.ine.gub.uy/documents/Demograf%C3%ADayEESS/HTML/ECH/Vitimizacion/2025/Informe-Victimizaci%C3%B3n-S1-2025.html
+    formato: html
+    publicado: 13/10/2025
+    sha256: 3b59943fc50f6e9d56857d30b29da271afebadc5fc30e2ca8e466494c1ba1a5f
+    # Dos columnas por cuadro: el semestre del informe y el anterior, con encabezados «2025» y «2024».
+    periodos: [2025-S1, 2024-S2]
+    fixture: victimizacion_2025-S1.html
+    revisado: '2026-12-24'
+  '2025':
+    pagina: https://www.gub.uy/instituto-nacional-estadistica/comunicacion/publicaciones/percepcion-seguridad-victimizacion-ano-2025
+    url: https://www5.ine.gub.uy/documents/Demograf%C3%ADayEESS/HTML/ECH/Vitimizacion/2025/Informe-Victimizaci%C3%B3n-Anual-2025.html
+    formato: html
+    publicado: 20/03/2026
+    sha256: 8574e72dad4f9bb2eb134c49f75142290800325f9220f76c9dd2e5d007414c55
+    # Cuadros 1–4 y 2b: el año 2025. Cuadros 5–8 y 6b: los tres semestres desde 2024-S2.
+    periodos: ['2025', 2024-S2, 2025-S1, 2025-S2]
+    # Solo el anual trae los cuadros de eventos con violencia (2b y 6b).
+    con_violencia: true
+    fixture: victimizacion_2025.html
+    revisado: '2026-12-24'
+  2026-S1:
+    pagina: https://www.gub.uy/instituto-nacional-estadistica/comunicacion/publicaciones/informe-sobre-percepcion-seguridad-victimizacion-primer-semestre-2026
+    url: https://www5.ine.gub.uy/documents/Demograf%C3%ADayEESS/HTML/ECH/Vitimizacion/2026/Informe_Victimizacion_S1_2026.html
+    formato: html
+    publicado: 04/12/2026
+    sha256: 591d8309e6fa2bb24eb6859a6071269d0edafe74a2015b568e2c163ea7902b42
+    periodos: [2024-S2, 2025-S1, 2025-S2, 2026-S1]
+    fixture: victimizacion_2026-S1.html
+    revisado: '2026-12-24'
+
+# Catálogo de indicadores (D-VI.4). Todos del país. Las aperturas son del indicador, no indicadores aparte (como en
+# pobreza, AC-PB6). `margen: true`: el INE publica el margen de error al 95 % (va en la tabla `margenes`, #478).
+# Los totales que son sumas (filas «Total» de robos y estafas, columnas «Total» de hogares y personas, el «Total 100,0»
+# de la percepción) no se cargan: son control (F5.y5). `cuadro`: el texto que comparten los títulos de todos los
+# informes. `valores`: las etiquetas del observatorio; el INE escribe «Estafa», «Muy Seguro/a», «Robos(1)», y el parser
+# (F5.y3) las lleva a estas sin mayúsculas internas ni llamadas.
+indicadores:
+  - id: vict_prevalencia_hogares
+    nombre: Hogares víctimas de al menos un delito en el mes
+    unidad: "%"
+    cuadro: Prevalencia mensual de victimización
+    margen: true
+  - id: vict_prevalencia_personas
+    nombre: Personas de 14 años o más víctimas de al menos un delito en el mes
+    unidad: "%"
+    cuadro: Prevalencia mensual de victimización
+    margen: true
+  # En hogares solo hay robos: el INE releva las estafas solo para personas («..», «no corresponde»).
+  - id: vict_robos_hogares
+    nombre: Robos a los hogares por mes
+    unidad: miles de eventos por mes
+    cuadro: Cantidad de eventos de victimización mensuales declarados según tipo
+    margen: true
+  - id: vict_eventos_personas
+    nombre: Delitos contra las personas por mes
+    unidad: miles de eventos por mes
+    cuadro: Cantidad de eventos de victimización mensuales declarados según tipo
+    margen: true
+    # Sin total: la fila «Total» es la suma de robos y estafas.
+    aperturas:
+      - dimension: Tipo de delito
+        valores: [Robos, Estafas]
+  - id: vict_eventos_violentos_hogares
+    nombre: Delitos con violencia contra los hogares por mes
+    unidad: miles de eventos por mes
+    cuadro: Cantidad de eventos de victimización con violencia declarados mensualmente según tipo
+  - id: vict_eventos_violentos_personas
+    nombre: Delitos con violencia contra las personas por mes
+    unidad: miles de eventos por mes
+    cuadro: Cantidad de eventos de victimización con violencia declarados mensualmente según tipo
+  - id: vict_reportados
+    nombre: Delitos reportados a la policía
+    unidad: "% de los eventos"
+    cuadro: Porcentaje de eventos de victimización mensuales reportados y denunciados a la policía
+    # El total («Total (robos y estafas)») es un porcentaje que publica el INE, no una suma: es el total de la familia.
+    aperturas:
+      - dimension: Tipo de delito
+        valores: [Robos, Estafas]
+  - id: vict_denunciados
+    nombre: Delitos denunciados formalmente a la policía
+    unidad: "% de los eventos"
+    cuadro: Porcentaje de eventos de victimización mensuales reportados y denunciados a la policía
+    aperturas:
+      - dimension: Tipo de delito
+        valores: [Robos, Estafas]
+  - id: vict_percepcion_noche
+    nombre: Personas según cómo se sienten al caminar solas por su barrio de noche
+    unidad: "% de las personas"
+    # 2024-S2 dice «según su percepción»; los demás, «según percepción»: se busca por lo que comparten.
+    cuadro: percepción de seguridad al caminar solas por su barrio de noche
+    # Sin total: las cuatro categorías suman 100 (control de F5.y5).
+    aperturas:
+      - dimension: Percepción
+        valores: [Muy seguro/a, Seguro/a, Inseguro/a, Muy inseguro/a]
+
+notas:
+  - "Victimización que declaran los hogares y las personas en la Encuesta Continua de Hogares, con el capítulo que el INE agregó en julio de 2024: robos y estafas, cuántos se reportan y se denuncian a la policía, y cómo se sienten las personas al caminar de noche por su barrio."
+  - "Solo el total del país: el INE no publica estos cuadros por departamento ni por región."
+  - "Los valores son promedios mensuales del semestre o del año, como los publica el INE, con el margen de error al 95 % donde el INE lo publica."
+  - "No se comparan directo con los delitos denunciados del Ministerio del Interior: miden cosas distintas (lo que declaran los encuestados y lo que se denuncia) con métodos distintos."
+
+notas_internas:
+  - "Decisiones del mantenedor del 2026-12-24 (#425): cuadros del país, semestres y años, vale el informe más reciente (D-VI.1 a D-VI.3). El margen publicado va en la tabla margenes (#464, #478)."
+  - "La base pública 2025 de la ECH no trae el capítulo (F5.y1); la de 2024 no se revisó. Sin microdatos no hay valores por departamento (regla 7)."
+  - "La Encuesta Nacional de Victimización (ENV, INE y Ministerio del Interior) es otra encuesta y no se relevó."

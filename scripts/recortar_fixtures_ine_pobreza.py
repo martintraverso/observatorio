@@ -6,7 +6,7 @@
 
 Los informes HTML pesan ~4,8 MB porque traen los gráficos y los mapas como imágenes embebidas (`data:image/...`).
 El recorte saca esas imágenes (el `src` queda vacío y el resto de la etiqueta igual), los `<script>` y los `<style>`
-(traen las fuentes tipográficas embebidas). Las tablas, los títulos de los cuadros y las notas quedan byte a byte.
+(traen las fuentes tipográficas embebidas), y los `<link>` a hojas de estilo `data:text/css`. Las tablas, los títulos de los cuadros y las notas quedan byte a byte.
 Antes de escribir, el script comprueba que las tablas del recorte son idénticas a las del original. El archivo de las
 líneas (64 KB) se copia sin cambios.
 """
@@ -24,6 +24,8 @@ from pathlib import Path
 IMAGEN = re.compile(rb"""(src\s*=\s*)(["'])data:image/[^"']*\2""", re.IGNORECASE)
 SCRIPT = re.compile(rb"<script\b.*?</script\s*>", re.IGNORECASE | re.DOTALL)
 ESTILO = re.compile(rb"<style\b.*?</style\s*>", re.IGNORECASE | re.DOTALL)  # trae las fuentes embebidas (~420 KB)
+# Hojas de estilo embebidas como enlace (las fuentes del informe de victimización 2024-S2, F5.y2, #472).
+CSS_EMBEBIDO = re.compile(rb"""<link\b[^>]*\bhref\s*=\s*(["'])data:text/css[^"']*\1[^>]*>""", re.IGNORECASE)
 
 
 class _Tablas(HTMLParser):
@@ -92,7 +94,7 @@ def tablas(html: bytes) -> list[list[list[str]]]:
 
 def recortar(html: bytes) -> bytes:
     """El informe sin las imágenes embebidas, los scripts ni los estilos; falla si cambia alguna tabla."""
-    recorte = ESTILO.sub(b"", SCRIPT.sub(b"", IMAGEN.sub(rb"\1\2\2", html)))
+    recorte = CSS_EMBEBIDO.sub(b"", ESTILO.sub(b"", SCRIPT.sub(b"", IMAGEN.sub(rb"\1\2\2", html))))
     if tablas(recorte) != tablas(html):
         raise ValueError("el recorte cambió las tablas del informe")
     if texto(recorte) != texto(html):  # los títulos de los cuadros, con los que F6.3 los busca (AC-PB8)
