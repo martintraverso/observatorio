@@ -11,10 +11,12 @@ estar en la columna o en la fila. Una etiqueta que no se conoce frena el informe
   trae ninguno, el del informe, que tiene que estar en el título.
 - **Margen (AC-VI7):** entre paréntesis («23,9 (2,9)») o en su columna («Margen de error al 95%»). Las llamadas a
   notas no llevan coma («(2)»), los márgenes sí. Todo valor tiene un decimal: «45,01» es «45,0» con una llamada pegada.
+- **Título:** si dice algo más que lo que dicen hoy los informes, el informe no se carga.
 - **Ámbito y unidad:** solo los cuadros que dicen «Total país» (D-VI.1), y la unidad escrita tiene que ser la del registro.
 - **Sumas (AC-VI8):** no se cargan los totales de eventos ni el «Total 100,0» de la percepción.
 
-`vigentes(informes)` junta los informes: vale el publicado más tarde (D-VI.3). La captura y la carga son de F5.y4 (#474).
+`vigentes(informes)` junta los informes: vale el publicado más tarde (D-VI.3). La captura y la carga:
+`ine_victimizacion_captura.py` e `ine_victimizacion_cargar.py` (#474).
 """
 
 from __future__ import annotations
@@ -55,6 +57,10 @@ ETIQUETAS = [
 SEMESTRES = {"primer semestre": 1, "s1": 1, "segundo semestre": 2, "s2": 2}
 PERIODO = re.compile(r"(?:(primer semestre|segundo semestre|s1|s2|año) )?(20\d{2})")
 NUMERO = re.compile(r"(\d+,\d)(?: ?\((\d+,\d)\))?(?: ?\(\d\))*")
+# lo que un título puede decir además del texto de `cuadro`; cualquier otra cosa («Total país urbano») frena el informe
+TITULO = re.compile(r"\(en miles\)|\(\d\)|porcentaje de personas según(?: su)?|de los hogares y las personas|según tipo"
+                    r"|(?:valores )?promedios? mensual(?:es)?(?: del)?|valores promedio|(?:datos|valores) semestrales"
+                    r"|(?:primer|segundo) semestre 20\d{2}(?: y (?:primer|segundo) semestre 20\d{2})?|año 20\d{2}|total país|[.,]")
 UNIDAD = re.compile(r"\((%|miles)\)|(?<=\d{4}) (%)|^(porcentaje|en miles)\b")
 
 
@@ -133,6 +139,8 @@ def _juntar(a: dict, b: dict, donde: str) -> dict:
 
 def _indicador(tipo: _Tipo, e: dict, donde: str) -> tuple[str, str]:
     """(indicador, categoría) de una celda, según sus etiquetas y los indicadores del cuadro."""
+    if "unidad" in e and ("medida" in e or "categoria" in e):  # el INE los publica para el total
+        raise ErrorInforme(f"{donde}: un cuadro que no se abre por hogares y personas dice «{e['unidad']}»")
     if "medida" in e:
         ind, cat = e["medida"], e.get("delito")
     elif "categoria" in e:
@@ -152,16 +160,19 @@ def _cuadro(c, tipo: _Tipo, clave: str, periodos: list[str]):
     """Las celdas de un cuadro: (indicador, período, categoría, valor, margen); valor None en una celda de margen."""
     nombre = f"informe {clave}, {c.titulo.split(':')[0]}"
     categorias = {x.lower(): x for i in tipo.indicadores.values() for a in i.get("aperturas", [])
-                  if a["dimension"] == "Percepción" for x in a["valores"]}
+                  if a["dimension"] == "Percepción" for x in a["categorias"]}
 
     def leer(texto):
         return _etiqueta(texto, clave, periodos, categorias, nombre)
 
     if not c.encabezado:
         raise ErrorInforme(f"{nombre}: cuadro sin encabezado")
+    texto = re.sub(r"^cuadro \w+: ", "", c.titulo.lower()).replace(tipo.titulo, "")
+    if sobra := " ".join(TITULO.sub(" ", texto).split()):
+        raise ErrorInforme(f"{nombre}: el título dice algo que el parser no conoce: «{sobra}»")
     if len(anchos := {len(f) for f in [*c.encabezado, *c.filas]}) > 1:
         raise ErrorInforme(f"{nombre}: filas con distinta cantidad de celdas {sorted(anchos)}")
-    en_titulo = {x.removeprefix("en ") for x in re.findall(r"\(([^)]*)\)", c.titulo.lower())}
+    en_titulo = {"miles"} if "(en miles)" in c.titulo.lower() else set()
     columnas = [reduce(lambda a, b: _juntar(a, b, nombre), (leer(f[j]) for f in c.encabezado))
                 for j in range(1, len(c.encabezado[0]))]
     filas = [(leer(f[0]), f) for f in c.filas]
@@ -246,7 +257,7 @@ def _completo(df: pd.DataFrame, reg: dict, clave: str) -> None:
         violencia = "violencia" in i["cuadro"]
         if violencia and not informe.get("con_violencia"):
             continue
-        categorias = [x for a in i.get("aperturas", []) for x in a["valores"]] or [""]
+        categorias = [x for a in i.get("aperturas", []) for x in a["categorias"]] or [""]
         if i["id"] in ("vict_reportados", "vict_denunciados"):
             categorias.append("")  # el total es un porcentaje publicado (D-VI.4)
         claves = {(i["id"], p, x) for p in informe["periodos"] for x in categorias

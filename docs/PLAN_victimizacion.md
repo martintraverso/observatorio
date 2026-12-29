@@ -50,6 +50,8 @@ INE's victimization tables for the country, by half-year and year, in the databa
 ### F5.y4 — Capture and load (#474)
 Capture from the registry URLs and load through `pipeline/comun/`, with the margins in `margenes` (AC-VI2…AC-VI4, AC-VI11…AC-VI13).
 
+*Done in #474 (2026-12-29).* `ine_victimizacion_captura.py` and `ine_victimizacion_cargar.py`, on the capture and publishing code of income and poverty. Each breakdown is an indicator with its code in the registry (`aperturas` → `categorias`), as in poverty. `cargar: true`: the originals live in the `crudos` release; the weekly capture is F5.y5. The parser also stops on a table title with text it does not know (follow-up of the #494 review).
+
 ### F5.y5 — Checks, report and automation (#475)
 AC-VI14…AC-VI17.
 

@@ -165,7 +165,15 @@ def test_celdas_ac_vi7_ac_vi8(celda, esperado):
     ("2024-S2", ">0,5<", ">0,5<sup>2</sup><", "valor no numérico"),  # en la columna del margen
     ("2024-S2", ">48,1<", ">481<", "valor no numérico"),
     # la unidad escrita tiene que ser la del registro
-    ("2026-S1", "(en miles)", "(cada 1.000)", "unidad"),
+    ("2026-S1", "Eventos a las personas (miles)", "Eventos a las personas (%)", "unidad"),
+    # el título dice algo que hoy no dice
+    ("2026-S1", "(en miles)", "(cada 1.000)", "el título dice"),
+    ("2026-S1", "según tipo (en miles)", "según tipo en cientos", "el título dice"),
+    ("2026-S1", "Total país", "Total país urbano", "el título dice.*urbano"),
+    ("2024-S2", "denunciados a la policía.", "denunciados a la policía, personas.", "el título dice"),
+    ("2024-S2", "segundo semestre 2024", "primer y segundo semestre 2024", "el título dice"),
+    # reportes y denuncias no se abren por hogares y personas
+    ("2024-S2", "Reportes a la policía (%)", "Personas", "hogares y personas|no se sabe"),
     ("2026-S1", "Eventos en hogares (miles)", "Eventos en hogares (%)", "unidad"),
     ("2025", ">En miles<", ">Porcentaje<", "unidad"),
     # un paréntesis donde el INE no publica margen es otra cosa («% de los robos» en el Cuadro 2b)
