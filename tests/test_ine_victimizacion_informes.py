@@ -1,6 +1,7 @@
 """F5.y3 (#473): los cuadros de los informes de victimización del INE, AC-VI5 a AC-VI10."""
 
 import datetime as dt
+import re
 
 import ine_victimizacion as v
 import pytest
@@ -19,7 +20,7 @@ def html(clave: str) -> str:
 
 
 def parsear(clave: str, cambios: tuple[tuple[str, str], ...] = ()) -> v.Resultado:
-    t = html(clave)
+    t = re.sub(r"(<t[dh][^>]*>)\s*(.*?)\s*(</t[dh]>)", r"\1\2\3", html(clave), flags=re.S)  # celdas sin espacios
     for a, b in cambios:
         assert a in t, a
         t = t.replace(a, b)
@@ -155,6 +156,51 @@ def test_un_anio_solo_que_puede_ser_dos_semestres_frena_ac_vi6():
 ])
 def test_celdas_ac_vi7_ac_vi8(celda, esperado):
     assert v._numero(celda, "x") == esperado
+
+
+@pytest.mark.parametrize("clave,antes,despues,error", [
+    # una llamada en superíndice sin paréntesis queda pegada al número: «45,0<sup>1</sup>» no es 45,01 (AC-VI7)
+    ("2026-S1", ">45,0<", ">45,0<sup>1</sup><", "valor no numérico"),
+    ("2024-S2", ">5,2<", ">5,2<sup>2</sup><", "valor no numérico"),
+    ("2024-S2", ">0,5<", ">0,5<sup>2</sup><", "valor no numérico"),  # en la columna del margen
+    ("2024-S2", ">48,1<", ">481<", "valor no numérico"),
+    # la unidad escrita tiene que ser la del registro
+    ("2026-S1", "(en miles)", "(cada 1.000)", "unidad"),
+    ("2026-S1", "Eventos en hogares (miles)", "Eventos en hogares (%)", "unidad"),
+    ("2025", ">En miles<", ">Porcentaje<", "unidad"),
+    # un paréntesis donde el INE no publica margen es otra cosa («% de los robos» en el Cuadro 2b)
+    ("2025", ">8,6<", ">8,6 (52,5)<", "no espera margen"),
+    # celdas de más corren los valores
+    ("2024-S2", ">45,0<", ">1,5</td><td>45,0<", "celdas"),
+])
+def test_un_cambio_de_formato_no_se_lee_mal(clave, antes, despues, error):
+    with pytest.raises(v.ErrorInforme, match=error):
+        parsear(clave, ((antes, despues),))
+
+
+@pytest.mark.parametrize("ambito", ["Montevideo", "Interior"])
+def test_un_cuadro_que_no_es_del_pais_no_se_carga_d_vi_1(ambito):
+    with pytest.raises(v.ErrorInforme, match="faltan valores"):  # en lugar del cuadro del país
+        parsear("2026-S1", (("Total país", ambito),))
+    extra = html("2024-S2").replace("Total país", ambito)  # además del cuadro del país: se ignora, con advertencia
+    r = v.parsear_informe((html("2024-S2") + extra).encode(), "2024-S2")
+    assert r.observaciones.equals(parsear("2024-S2").observaciones) and len(r.advertencias) == 4
+
+
+def test_etiquetas_que_se_contradicen_frenan():
+    with pytest.raises(v.ErrorInforme, match="se contradicen"):
+        v._juntar({"periodo": "2025-S1"}, {"periodo": "2024-S2"}, "x")
+
+
+def test_en_el_anual_un_titulo_de_un_semestre_no_es_el_anio():
+    assert v._dice("Valores promedio mensuales. Año 2025. Total país.", "2025")
+    assert not v._dice("Valores del segundo semestre del año 2025. Total país.", "2025")
+    assert not v._dice("Primer semestre 2025 y segundo semestre 2024. Total país.", "2025-S1")
+
+
+def test_un_cuadro_sin_encabezado_es_un_error_del_informe():
+    with pytest.raises(v.ErrorInforme, match="sin encabezado"):
+        parsear("2024-S2", (("<thead>", "<tbody>"), ("</thead>", "</tbody>")))
 
 
 def test_un_margen_que_falta_donde_el_ine_lo_publica_frena():

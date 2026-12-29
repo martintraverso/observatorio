@@ -10,7 +10,8 @@ estar en la columna o en la fila. Una etiqueta que no se conoce frena el informe
 - **Período (AC-VI6):** el de la etiqueta («S1 2025», «Primer semestre 2025», «Año 2025», «2025»); si el cuadro no
   trae ninguno, el del informe, que tiene que estar en el título.
 - **Margen (AC-VI7):** entre paréntesis («23,9 (2,9)») o en su columna («Margen de error al 95%»). Las llamadas a
-  notas no llevan coma («(2)»), los márgenes sí.
+  notas no llevan coma («(2)»), los márgenes sí. Todo valor tiene un decimal: «45,01» es «45,0» con una llamada pegada.
+- **Ámbito y unidad:** solo los cuadros que dicen «Total país» (D-VI.1), y la unidad escrita tiene que ser la del registro.
 - **Sumas (AC-VI8):** no se cargan los totales de eventos ni el «Total 100,0» de la percepción.
 
 `vigentes(informes)` junta los informes: vale el publicado más tarde (D-VI.3). La captura y la carga son de F5.y4 (#474).
@@ -19,6 +20,7 @@ estar en la columna o en la fila. Una etiqueta que no se conoce frena el informe
 from __future__ import annotations
 
 import re
+from functools import reduce
 from typing import NamedTuple
 
 import pandas as pd
@@ -52,7 +54,8 @@ ETIQUETAS = [
 ]
 SEMESTRES = {"primer semestre": 1, "s1": 1, "segundo semestre": 2, "s2": 2}
 PERIODO = re.compile(r"(?:(primer semestre|segundo semestre|s1|s2|año) )?(20\d{2})")
-NUMERO = re.compile(r"(\d+(?:,\d+)?)(?: ?\((\d+,\d+)\))?(?: ?\(\d\))*")
+NUMERO = re.compile(r"(\d+,\d)(?: ?\((\d+,\d)\))?(?: ?\(\d\))*")
+UNIDAD = re.compile(r"\((%|miles)\)|(?<=\d{4}) (%)|^(porcentaje|en miles)\b")
 
 
 class _Tipo(NamedTuple):
@@ -103,7 +106,12 @@ def _numero(celda: str, donde: str) -> tuple[float, float | None] | None:
 def _etiqueta(texto: str, clave: str, periodos: list[str], categorias: dict[str, str], donde: str) -> dict:
     """Lo que dice una etiqueta de fila o de columna: {"periodo": …}, {"unidad": …}, {"delito": …}…"""
     t = re.sub(r"\(\d\)", "", texto).lower()  # llamadas a notas
+    escrita = {"en": "miles" if "miles" in m[0] else "%"} if (m := UNIDAD.search(t)) else {}
     t = " ".join(re.sub(r"\((?:%|miles)\)|(?<=\d{4}) %|[()]", " ", t).split())
+    return escrita | _significado(t, texto, clave, periodos, categorias, donde)
+
+
+def _significado(t: str, texto: str, clave: str, periodos: list[str], categorias: dict[str, str], donde: str) -> dict:
     if p := periodo_de(t, clave, periodos):
         return {"periodo": p}
     if t in categorias:
@@ -115,6 +123,12 @@ def _etiqueta(texto: str, clave: str, periodos: list[str], categorias: dict[str,
                 return {"margen": True, **({"unidad": unidad} if unidad in ("hogares", "personas") else {})}
             return {} if que == "nada" else {que: valor if valor is not None else True}
     raise ErrorInforme(f"{donde}: encabezado desconocido «{texto}»")
+
+
+def _juntar(a: dict, b: dict, donde: str) -> dict:
+    if choque := [k for k in a.keys() & b.keys() if a[k] != b[k]]:
+        raise ErrorInforme(f"{donde}: dos encabezados de una celda se contradicen: {[(a[k], b[k]) for k in choque]}")
+    return a | b
 
 
 def _indicador(tipo: _Tipo, e: dict, donde: str) -> tuple[str, str]:
@@ -143,7 +157,13 @@ def _cuadro(c, tipo: _Tipo, clave: str, periodos: list[str]):
     def leer(texto):
         return _etiqueta(texto, clave, periodos, categorias, nombre)
 
-    columnas = [{k: x for f in c.encabezado for k, x in leer(f[j]).items()} for j in range(1, len(c.encabezado[0]))]
+    if not c.encabezado:
+        raise ErrorInforme(f"{nombre}: cuadro sin encabezado")
+    if len(anchos := {len(f) for f in [*c.encabezado, *c.filas]}) > 1:
+        raise ErrorInforme(f"{nombre}: filas con distinta cantidad de celdas {sorted(anchos)}")
+    en_titulo = {x.removeprefix("en ") for x in re.findall(r"\(([^)]*)\)", c.titulo.lower())}
+    columnas = [reduce(lambda a, b: _juntar(a, b, nombre), (leer(f[j]) for f in c.encabezado))
+                for j in range(1, len(c.encabezado[0]))]
     filas = [(leer(f[0]), f) for f in c.filas]
     del_informe = None
     if not any("periodo" in e for e in [*columnas, *(e for e, _ in filas)]):
@@ -154,7 +174,7 @@ def _cuadro(c, tipo: _Tipo, clave: str, periodos: list[str]):
     unico = {e["periodo"] for e in columnas if "periodo" in e}
     for fila, f in filas:
         for j, col in enumerate(columnas, start=1):
-            e = {**col, **fila}
+            e = _juntar(col, fila, nombre)
             if "suma" in e or (n := _numero(f[j], nombre)) is None:
                 continue
             # la columna del margen no repite el período de la columna de al lado (Cuadro 4 del anual)
@@ -162,6 +182,11 @@ def _cuadro(c, tipo: _Tipo, clave: str, periodos: list[str]):
             if periodo is None:
                 raise ErrorInforme(f"{nombre}: una celda sin período («{f[0]}», columna {j})")
             ind, cat = _indicador(tipo, e, nombre)
+            unidad = "miles" if tipo.indicadores[ind]["unidad"].startswith("miles") else "%"
+            if escritas := (en_titulo | ({e["en"]} if "en" in e else set())) - {unidad}:
+                raise ErrorInforme(f"{nombre}: la unidad es {sorted(escritas)} y el registro dice «{unidad}» ({ind})")
+            if ("margen" in e or n[1] is not None) and not tipo.indicadores[ind].get("margen"):
+                raise ErrorInforme(f"{nombre}: «{f[j]}» trae un margen y el registro no espera margen en {ind}")
             yield (ind, periodo, cat, None, n[0]) if "margen" in e else (ind, periodo, cat, *n)
 
 
@@ -171,9 +196,12 @@ def _periodo_clave(clave: str) -> Periodo:
 
 
 def _dice(titulo: str, clave: str) -> bool:
+    """El título nombra el período del informe, y ningún otro."""
     a, _, n = clave.partition("-S")
-    texto = f"{'primer' if n == '1' else 'segundo'} semestre {a}" if n else f"año {a}"
-    return texto in titulo.lower()
+    t = titulo.lower()
+    if not n:
+        return f"año {a}" in t and "semestre" not in t
+    return re.findall(r"(\w+) semestre", t) == ["primer" if n == "1" else "segundo"] and f"semestre {a}" in t
 
 
 def parsear_informe(html: bytes, clave: str, reg: dict | None = None) -> Resultado:
@@ -191,7 +219,7 @@ def parsear_informe(html: bytes, clave: str, reg: dict | None = None) -> Resulta
     for c in p.cuadros:
         if not c.titulo:
             continue
-        tipo = next((t for t in tipos if t.titulo in c.titulo.lower()), None)
+        tipo = next((t for t in tipos if t.titulo in c.titulo.lower() and "total país" in c.titulo.lower()), None)
         if tipo is None:
             advertencias.append(f"{donde}: cuadro sin leer «{c.titulo}»")
             continue
