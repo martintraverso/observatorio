@@ -1,7 +1,6 @@
 """F6.5b (#467): la pobreza por departamento calculada, como fuente del pipeline (AC-PB17, AC-PB18, AC-PB20, AC-PB22,
 AC-PB24)."""
 
-import shutil
 from pathlib import Path
 
 import duckdb
@@ -10,7 +9,7 @@ import pandas as pd
 import pytest
 from ech_microdatos import ErrorCalculados, cargar
 from test_ech_cargar import completar_departamentos
-from test_ech_microdatos_cargar import copiar_salida
+from test_ech_microdatos_cargar import copiar_salida, quitar_fuente
 
 from comun.registro import RAIZ, cargar_fuentes, validar_fuente
 
@@ -22,7 +21,7 @@ AGREGADO = CARPETA / "ech_pobreza_departamentos_2025.csv"
 @pytest.fixture
 def entorno(salida, tmp_path):
     copia = copiar_salida(salida, tmp_path / "salida")
-    shutil.rmtree(copia / "fuentes" / emp.FUENTE_ID, ignore_errors=True)
+    quitar_fuente(copia, emp.FUENTE_ID)
     completar_departamentos(copia)  # el fixture del Censo trae 4 departamentos
     return copia
 
@@ -73,7 +72,7 @@ def test_ac_pb24_csv_con_es_calculado_metodo_y_margen(cargado):
 def test_ac_pb18_y_ac_pb22_el_registro_trae_el_metodo_y_el_mapa_1():
     f = FUENTES[emp.FUENTE_ID]
     assert validar_fuente(f, "ine_ech_microdatos_pobreza.yml") == []
-    assert f["estado"] == "en preparación" and not f.get("cargar")  # se activa en F6.8 (#438)
+    assert f["estado"] == "activa"  # desde F6.8 (#438)
     assert all(v in f["metodo"] for v in ("YDA_SVL", "lp_17", "li_17", "pobre17", "W_ANO"))
     m = f["mapa"][2025]
     assert sorted(m["departamentos"]) == [f"{i:02d}" for i in range(1, 20)]

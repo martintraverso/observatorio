@@ -51,12 +51,12 @@ def indicadores() -> pd.DataFrame:
                          for c, i in INDICADORES.items()])
 
 
-def anteriores(salida: Path) -> tuple[pd.DataFrame | None, pd.DataFrame | None]:
+def anteriores(salida: Path, fuente_id: str = FUENTE_ID) -> tuple[pd.DataFrame | None, pd.DataFrame | None]:
     """Lo último publicado de la fuente, según las tablas compartidas."""
     if not ((salida / "capturas.parquet").exists() and (salida / "observaciones.parquet").exists()):
         return None, None
     cap = pd.read_parquet(salida / "capturas.parquet")
-    cap = cap[cap.fuente_id == FUENTE_ID]
+    cap = cap[cap.fuente_id == fuente_id]
     if cap.empty:
         return None, None
     obs = pd.read_parquet(salida / "observaciones.parquet")
@@ -78,11 +78,12 @@ def resumen_cambios(antes: pd.DataFrame | None, ahora_: pd.DataFrame) -> dict:
     return {"cambiaron": len(distintos), "nuevos": int(m.valor_antes.isna().sum()), "quitados": quitados, "mayor": mayor}
 
 
-def publicar(salida: Path, fuentes: dict, obs, capturas) -> None:
+def publicar(salida: Path, fuentes: dict, obs, capturas, fuente_id: str = FUENTE_ID, catalogo=None,
+             margenes=None) -> None:
     """Escribe la carpeta de la fuente y arma las tablas compartidas; si no encajan, deja la carpeta como estaba."""
-    d = carpeta_fuente(salida, FUENTE_ID)
+    d = carpeta_fuente(salida, fuente_id)
     antes = {p.name: p.read_bytes() for p in d.glob("*.parquet")} if d.exists() else {}
-    escribir_fuente(salida, FUENTE_ID, obs, capturas, indicadores())
+    escribir_fuente(salida, fuente_id, obs, capturas, indicadores() if catalogo is None else catalogo, margenes=margenes)
     try:
         combinar(salida, fuentes)
     except Exception:
@@ -190,14 +191,15 @@ def seccion_reporte(registro: list[dict], ultima: dict, obs: pd.DataFrame, cambi
     return lineas
 
 
-def escribir_reporte(salida: Path, seccion: list[str]) -> None:
+def escribir_reporte(salida: Path, seccion: list[str], marcas: tuple[str, str] = (MARCA, FIN)) -> None:
+    marca, fin = marcas
     path = salida / "reporte_validacion.md"
     if not path.exists():
         return
-    bloque = "\n".join([MARCA, *seccion, FIN])
+    bloque = "\n".join([marca, *seccion, fin])
     texto = path.read_text(encoding="utf-8")
-    if MARCA in texto and FIN in texto:
-        texto = texto[:texto.index(MARCA)] + bloque + texto[texto.index(FIN) + len(FIN):]
+    if marca in texto and fin in texto:
+        texto = texto[:texto.index(marca)] + bloque + texto[texto.index(fin) + len(fin):]
     else:
         texto = texto.rstrip("\n") + "\n\n" + bloque + "\n"
     path.write_text(texto, encoding="utf-8")

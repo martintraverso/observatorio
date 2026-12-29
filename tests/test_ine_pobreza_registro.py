@@ -14,9 +14,10 @@ F = cargar_fuentes(RAIZ / "fuentes")["ine_ech_pobreza"]
 SHA = re.compile(r"^[0-9a-f]{64}$")
 
 
-def test_en_preparacion_y_sin_procesar_todavia():
-    assert F["estado"] == "en preparación"
-    assert not F.get("cargar") and not F.get("script")
+def test_activa_y_se_carga():
+    """Activa desde F6.8 (#438, AC-PB30)."""
+    assert F["estado"] == "activa" and F["cargar"] is True
+    assert F["script"] == "pipeline/ine_pobreza_cargar.py" and F["carpeta_original"] == "ine_pobreza"
 
 
 def test_solo_los_informes_2024_y_2025_con_su_archivo_y_sha256():
@@ -79,3 +80,11 @@ def test_las_decisiones_quedan_en_notas_internas_y_no_en_las_publicas():
     assert any("#432" in n for n in F["notas_internas"])
     publico = [*F["notas"], *(str(F[c]) for c in COLUMNAS if c in F and c != "notas")]
     assert not any(re.search(r"#\d+|mantenedor|AC-|D-PB", t) for t in publico)
+
+
+def test_ac_pb27_las_dos_fuentes_de_pobreza_se_activan_juntas():
+    """#485: con una sola activa la app mostraría la cifra calculada de Montevideo o no diría por qué falta un valor."""
+    from comun.registro import RAIZ, cargar_fuentes
+
+    fuentes = cargar_fuentes(RAIZ / "fuentes")
+    assert fuentes["ine_ech_pobreza"]["estado"] == fuentes["ine_ech_microdatos_pobreza"]["estado"]

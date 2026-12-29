@@ -50,6 +50,8 @@
 		valorDe,
 		separarSeries
 	} from '#lib/ficha/logica.ts';
+	import PobrezaFicha from '#lib/ficha/PobrezaFicha.svelte';
+	import { pobrezaDeFicha } from '#lib/ficha/pobreza.ts';
 	import SeguridadFicha from '#lib/ficha/SeguridadFicha.svelte';
 	import SerieFicha from '#lib/ficha/SerieFicha.svelte';
 
@@ -70,6 +72,7 @@
 			unirEducacion(data.ficha, parte?.id === data.ficha.id ? parte.datos : null)
 		)
 	);
+	let fuentes = $derived(fuentesDeFicha(f));
 	// los niveles que contienen a la ficha y tienen valores del Censo, del más cercano al más grande
 	let contienen = $derived(
 		[...f.padres].reverse().map((padre) => ({ padre, valores: valoresDelCenso(padre, f.indicadores, PERIODO) })).filter((c) => c.valores.length > 0)
@@ -349,7 +352,9 @@
 	{@const series = new Map([...todas].filter(([c]) => !c.startsWith('ing_') && !esCalculado(f, c) && !(educacion.length && f.indicadores[c]?.cuadro) && f.indicadores[c]?.en_seccion !== false))}
 	<!-- #441: la población anual del INE va plegada debajo del Censo, sin gráfico (el país no se compara con un depto.) -->
 	{@const anual = s.id === 'poblacion' ? [...series.values()].flat().sort((a, b) => a.periodo_fin.localeCompare(b.periodo_fin) || a.indicador.localeCompare(b.indicador)) : []}
-	{@const enRegion = datosEnRegion(f, s.temas)}
+	{@const pobreza = s.id === 'pobreza' ? pobrezaDeFicha(f) : null}
+	<!-- la sección Pobreza de un departamento ya trae la cifra del Interior, con su enlace -->
+	{@const enRegion = pobreza ? null : datosEnRegion(f, s.temas)}
 	<section
 		id={s.id}
 		class="tarjeta seccion"
@@ -369,7 +374,7 @@
 			{:else}
 				<p class="info vacio" role="status">Cargando…</p>
 			{/if}
-		{:else if lista.length === 0 && !educacion.length}
+		{:else if lista.length === 0 && !educacion.length && !pobreza}
 			{@const arriba = datosEnPadre(f, s.temas)}
 			{#if arriba}
 				<!-- AC-V24: el tema no se publica a este nivel, pero sí en uno que lo contiene -->
@@ -384,7 +389,7 @@
 		{#if enRegion}
 			<!-- AC-I22: el tema se publica para la región del Interior, que no contiene a la ficha por geometría -->
 			<p class="info vacio en-region">
-				{enRegion.temas.join(' e ')}: se publican para el {enRegion.region.nombre} →
+				{enRegion.temas.join(' e ')}: {enRegion.temas.join() === 'Pobreza' ? 'se publica' : 'se publican'} para el {enRegion.region.nombre} →
 				<a href="{hrefFicha(enRegion.region)}#{s.id}">ver {enRegion.region.nombre}</a>
 			</p>
 		{/if}
@@ -392,6 +397,8 @@
 		{#if s.id === 'seguridad'}
 			<!-- F5.10b (#415): con sus cantidades y tasas, no como una serie de un selector; otra ficha, otro delito elegido -->
 			{#key data.ficha.id}<SeguridadFicha ficha={f} pais={data.pais} />{/key}
+		{:else if s.id === 'pobreza'}
+			{#if pobreza}{#key data.ficha.id}<PobrezaFicha ficha={f} {pobreza} pais={data.pais} {fuenteDe} />{/key}{/if}
 		{:else if series.size && s.id !== 'educacion' && s.id !== 'poblacion'}
 			<SerieFicha ficha={f} {series} pais={data.pais} fuenteDe={fuenteDe} titulo={s.titulo} seccion={s.id} />
 		{/if}
@@ -600,32 +607,43 @@
 		<p class="suave">Esta ficha no tiene datos propios.</p>
 	{/if}
 	<!-- Una entrada por fuente; los archivos (capturas) plegados (AC-V18). -->
-	<ul class="fuentes">
-		{#each fuentesDeFicha(f) as g (g.id)}
-			{@const fu = g.fuente}
-			<li>
-				<!-- #441 (AC-V18): a la vista, el nombre y el organismo; la captura, los enlaces, la licencia y los archivos, plegados -->
-				<strong><a href={resolve('/fuentes/[id]', { id: g.id })}>{fu?.nombre ?? g.id}</a></strong>
-				({fu?.organismo}).
-				<details class="archivos">
-					<summary>{g.capturas.length === 1 ? 'Ver el archivo' : `Ver los ${g.capturas.length} archivos`} y la licencia</summary>
-					<p>
-						Última captura procesada el {fecha(g.ultima.fecha_proceso)}.
-						{#if fu?.url_descarga}<a href={fu.url_descarga}>Original</a> ·{/if}
-						{#if fu?.pagina}<a href={fu.pagina}>Metodología y metadatos</a>.{/if}
-						Licencia: «{fu?.licencia}»
-					</p>
-					<ul>
-						{#each g.capturas as c (c.id)}
-							<li>
-								<code>{c.archivo}</code>, sha256 <code>{c.sha256.slice(0, 16)}…</code>, procesado el {fecha(c.fecha_proceso)}.
-							</li>
-						{/each}
-					</ul>
-				</details>
-			</li>
-		{/each}
-	</ul>
+	{#snippet lista()}
+		<ul class="fuentes">
+			{#each fuentes as g (g.id)}
+				{@const fu = g.fuente}
+				<li>
+					<!-- #441 (AC-V18): a la vista, el nombre y el organismo; la captura, los enlaces, la licencia y los archivos, plegados -->
+					<strong><a href={resolve('/fuentes/[id]', { id: g.id })}>{fu?.nombre ?? g.id}</a></strong>
+					({fu?.organismo}).
+					<details class="archivos">
+						<summary>{g.capturas.length === 1 ? 'Ver el archivo' : `Ver los ${g.capturas.length} archivos`} y la licencia</summary>
+						<p>
+							Última captura procesada el {fecha(g.ultima.fecha_proceso)}.
+							{#if fu?.url_descarga}<a href={fu.url_descarga}>Original</a> ·{/if}
+							{#if fu?.pagina}<a href={fu.pagina}>Metodología y metadatos</a>.{/if}
+							Licencia: «{fu?.licencia}»
+						</p>
+						<ul>
+							{#each g.capturas as c (c.id)}
+								<li>
+									<code>{c.archivo}</code>, sha256 <code>{c.sha256.slice(0, 16)}…</code>, procesado el {fecha(c.fecha_proceso)}.
+								</li>
+							{/each}
+						</ul>
+					</details>
+				</li>
+			{/each}
+		</ul>
+	{/snippet}
+	<!-- #438 (AC-V18): con más de tres, la lista va plegada -->
+	{#if fuentes.length > 3}
+		<details class="todas">
+			<summary>Ver las {fuentes.length} fuentes, sus archivos y licencias</summary>
+			{@render lista()}
+		</details>
+	{:else}
+		{@render lista()}
+	{/if}
 
 	<details class="citar" id="citar" bind:open={citaAbierta}>
 		<summary><h3>Cómo citar</h3></summary>
@@ -929,6 +947,16 @@
 		margin: 0;
 	}
 
+	.todas > summary::before {
+		content: '▸' / '';
+		margin-right: var(--espacio-2);
+	}
+
+	.todas[open] > summary::before {
+		content: '▾' / '';
+	}
+
+	.todas > summary,
 	.archivos summary {
 		cursor: pointer;
 		min-height: var(--toque-min);

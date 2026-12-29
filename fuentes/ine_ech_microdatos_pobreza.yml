@@ -16,8 +16,8 @@ formato: >-
 licencia: "No publicada por el INE. Los microdatos se usan según las condiciones de uso del catálogo del INE."
 cita: "Calculado por el observatorio a partir de los microdatos de la Encuesta Continua de Hogares (INE)."
 frecuencia: anual (una base por año; se calcula a mano cuando el INE publica la base anual y su informe de pobreza)
-# En preparación hasta F6.8 (#438), como ine_ech_pobreza: sin `cargar`, el pipeline no la procesa todavía.
-estado: en preparación     # activa | en preparación | a relevar
+# Activa desde F6.8 (#438, AC-PB30), junto con ine_ech_pobreza (#485).
+estado: activa     # activa | en preparación | a relevar
 carpeta_en_repo: fuentes/calculados
 script: pipeline/ech_microdatos_pobreza.py
 temas: [Pobreza]

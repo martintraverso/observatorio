@@ -15,8 +15,9 @@ El margen al 95 % aparece de tres formas (AC-PB7):
 
 Un mismo valor que aparece en dos cuadros tiene que coincidir. Un valor sin margen publicado queda sin margen.
 
-`vigentes(informes, anios)` junta los informes con las reglas de D-PB.2 y AC-PB9. La captura y la carga de la
-fuente son de F6.3b (#464).
+`vigentes(informes)` junta los informes con las reglas de D-PB.2 y AC-PB9. `lineas_del_informe` lee las líneas
+mensuales, que son solo un control de la planilla (D-PB.4). La captura y la carga: `ine_pobreza_captura.py` e
+`ine_pobreza_cargar.py` (#479).
 """
 
 from __future__ import annotations
@@ -32,6 +33,7 @@ from territorios_2023 import tid
 
 from comun.periodos import COLUMNAS_PERIODO
 from comun.periodos import anio as periodo_anio
+from comun.periodos import mes as periodo_mes
 
 RAIZ = Path(__file__).resolve().parents[1]
 REGISTRO = RAIZ / "fuentes" / "ine_ech_pobreza.yml"
@@ -49,7 +51,7 @@ DIMENSIONES = {"edad": "Grupo de edad", "ascendencia": "Ascendencia étnico-raci
 # título (sin «Cuadro N:», en minúsculas) → tipo de cuadro. El orden importa: el primero que coincide.
 TIPOS = [
     ("ignorar", r"^valor de la línea de pobreza del hogar"),
-    ("ignorar", r"^líneas de pobreza e indigencia per cápita"),  # solo control de las líneas (D-PB.4, #464)
+    ("ignorar", r"^líneas de pobreza e indigencia per cápita"),  # solo control: lineas_del_informe (D-PB.4)
     ("serie", r"^evolución comparada de la (pobreza|indigencia) según metodologías 2006 y 2017"),
     ("margen", r"^incidencia de la pobreza en (los hogares|las personas) \(%\)\. estimación puntual y márgenes de "
                r"error al 95%, según región"),
@@ -61,6 +63,10 @@ TIPOS = [
     ("resumen", r"^incidencia de la (pobreza y de la indigencia|indigencia y de la pobreza) \(%\)\. total país"),
 ]
 REQUERIDOS = {"resumen", "region", "edad", "ascendencia", "sexo", "margen"}
+MESES = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Setiembre", "Octubre", "Noviembre",
+         "Diciembre"]
+LINEAS = {"CBA (LI)": "linea_indigencia", "LP inquilinos": "linea_pobreza_inquilinos",
+          "LP no inquilinos": "linea_pobreza_no_inquilinos"}  # la CBNA no se carga ni se controla
 NUMERO = re.compile(r"^(\d+(?:,\d+)?)(?: \((\d+(?:,\d+)?)\))?$")
 
 
@@ -298,3 +304,29 @@ def vigentes(informes: dict[int, pd.DataFrame]) -> Resultado:
                                 f"{g[['valor', 'margen_error_95']].iloc[-1].tolist()}")
     df = todo.drop_duplicates(CLAVE, keep="last").sort_values(["indicador", "territorio_id", "periodo"])
     return Resultado(df.reset_index(drop=True), advertencias)
+
+
+def lineas_del_informe(html: bytes, anio: int) -> pd.DataFrame:
+    """Las líneas per cápita mensuales del informe (Cuadro 10 de 2024, Cuadro 8 de 2025), solo para controlar la
+    planilla: el mes *m* del informe es el *m − 1* de la planilla (D-PB.4), y sale ya corrido."""
+    p = _Tablas()
+    p.feed(html.decode("utf-8"))
+    cuadros = [c for c in p.cuadros if re.search(r": líneas de pobreza e indigencia per cápita", c.titulo.lower())]
+    if len(cuadros) != 1:
+        raise ErrorInforme(f"se esperaba un cuadro de líneas per cápita y hay {len(cuadros)}")
+    c = cuadros[0]
+    if [f[0] for f in c.filas] != MESES or _anio_titulo(c.titulo, "líneas") != anio:
+        raise ErrorInforme(f"el cuadro de líneas no trae los doce meses de {anio}")
+    columnas = {j: (LINEAS[x], {"Montevideo": tid("departamento", "01"), "Interior": tid(*INTERIOR.split("/"))}[r])
+                for j, (r, x) in enumerate(zip(*c.encabezado)) if x in LINEAS and r in ("Montevideo", "Interior")}
+    if len(set(columnas.values())) != 2 * len(LINEAS):
+        raise ErrorInforme("el cuadro de líneas no trae las seis columnas esperadas")
+    filas = []
+    for m, f in enumerate(c.filas, start=1):
+        periodo = periodo_mes(anio, m - 1) if m > 1 else periodo_mes(anio - 1, 12)
+        for j, (indicador, territorio) in columnas.items():
+            if not re.fullmatch(r"\d{1,3}(\.\d{3})*", f[j]):
+                raise ErrorInforme(f"el cuadro de líneas trae un valor no numérico: «{f[j]}»")
+            filas.append({"indicador": indicador, "territorio_id": territorio, "periodo": periodo.etiqueta,
+                          "valor": float(f[j].replace(".", ""))})
+    return pd.DataFrame(filas)

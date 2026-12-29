@@ -388,6 +388,9 @@ def test_ac_e18_sin_el_territorio_interior_se_saltean_las_filas_de_region(entorn
         if (d / "observaciones.parquet").exists():
             od = pd.read_parquet(d / "observaciones.parquet")
             od[od.territorio_id != "INE-2023/region/interior"].to_parquet(d / "observaciones.parquet")
+        if (d / "margenes.parquet").exists():  # los márgenes de esos valores (la pobreza)
+            m = pd.read_parquet(d / "margenes.parquet")
+            m[m.territorio_id != "INE-2023/region/interior"].to_parquet(d / "margenes.parquet")
     correr(crudo, salida)
     o, _, _ = tablas(salida)
     assert not (o.territorio_id == "INE-2023/region/interior").any() and len(o)

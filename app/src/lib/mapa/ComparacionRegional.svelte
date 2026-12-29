@@ -1,18 +1,17 @@
 <script lang="ts">
-	// F3.7c (AC-I20): lo que se publica por región (los ingresos de la ECH) no se pinta en el mapa: no hay datos por
+	// F3.7c (AC-I20, AC-PB26): lo que se publica por región (los ingresos y la pobreza de la ECH) no se pinta en el mapa: no hay datos por
 	// departamento salvo Montevideo. En su lugar, una comparación chica entre el país, Montevideo y las regiones del
 	// Interior para el indicador y el período elegidos. Solo valores publicados: nada se calcula.
 	import { leerJson } from '#lib/datos.ts';
 	import { numero } from '#lib/formato.ts';
-	import { etiquetaPeriodo, filasComparacion, type IndicadorMapa } from './estado.ts';
+	import { etiquetaPeriodo, filasComparacion, textoMargen, type IndicadorMapa, type ValoresNivel } from './estado.ts';
 
 	let { indicador, periodo }: { indicador: IndicadorMapa; periodo: string } = $props();
 
-	type Valores = { indicadores: Record<string, Record<string, Record<string, number | null>>> };
-	let valores = $state<Record<string, Valores | null>>({});
+	let valores = $state<Record<string, ValoresNivel | null>>({});
 	$effect(() => {
 		for (const nivel of ['pais', 'departamento', 'region']) {
-			leerJson<Valores>(`valores/${nivel}.json`)
+			leerJson<ValoresNivel>(`valores/${nivel}.json`)
 				.then((v) => (valores = { ...valores, [nivel]: v }))
 				.catch(() => (valores = { ...valores, [nivel]: null }));
 		}
@@ -20,6 +19,8 @@
 	let filas = $derived(filasComparacion(valores, indicador.codigo, periodo));
 	// hasta que llegan los tres archivos no se muestra «sin dato» (sería falso un instante)
 	let cargado = $derived(['pais', 'departamento', 'region'].every((n) => n in valores));
+	// un porcentaje, con el decimal que publica el INE; los pesos, en enteros
+	let decimales = $derived(indicador.unidad === '%' ? 1 : 0);
 	let maximo = $derived(Math.max(1, ...filas.map((f) => f.valor ?? 0)));
 </script>
 
@@ -38,12 +39,12 @@
 				<span class="barra" aria-hidden="true"
 					><span class="relleno" style:width="{f.valor === null ? 0 : (100 * f.valor) / maximo}%"></span></span
 				>
-				<span class="valor">{f.valor === null ? 'sin dato' : numero(f.valor, 0)}</span>
+				<span class="valor">{f.valor === null ? 'sin dato' : numero(f.valor, decimales)}{#if f.valor !== null && f.margen !== null}{' '}<span class="suave">{textoMargen(f.margen)}</span>{/if}</span>
 			</li>
 		{/each}
 	</ul>
 	{/if}
-	<p class="suave fuente">Fuente: INE, Encuesta Continua de Hogares. Cifras sujetas a revisión.</p>
+	<p class="suave fuente">Fuente: INE, Encuesta Continua de Hogares. Cifras sujetas a revisión.{#if filas.some((f) => f.margen !== null)}{' '}±: margen de error (95 %).{/if}</p>
 </figure>
 
 <style>

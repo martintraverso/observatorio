@@ -234,6 +234,14 @@ test(`AC-V18: «Fuentes de esta ficha» muestra una entrada por fuente (${DEPTO.
 	await page.goto(`territorio/departamento/${DEPTO.codigo}`);
 	const entradas = page.locator('#fuentes ul.fuentes > li');
 	await expect(entradas).toHaveCount(fuentesDepto.size);
+	// #438 (mantenedor): con más de tres fuentes, la lista arranca plegada
+	const todas = page.locator('#fuentes details.todas');
+	await expect(todas).toHaveCount(fuentesDepto.size > 3 ? 1 : 0);
+	if (fuentesDepto.size > 3) {
+		await expect(entradas.first()).toBeHidden();
+		await todas.locator('> summary').click();
+		await expect(entradas.first()).toBeVisible();
+	}
 	for (const id of fuentesDepto) {
 		const entrada = entradas.filter({ has: page.locator(`a[href$="/fuentes/${id}"]`) });
 		await expect(entrada).toHaveCount(1);
@@ -420,7 +428,10 @@ test('AC-V41: si un tema o nivel tiene indicadores fuera del mapa, un aviso lo d
 		await elegirTemaGrupo(page, tema, grupo);
 		const aviso = page.locator('p.info.fuera-del-mapa');
 		await expect(aviso).toHaveCount(1);
-		await expect(aviso.getByRole('link')).toHaveAttribute('href', tema === 'Educación' ? /\/educacion$/ : /\/territorio\/pais\/UY$/);
+		// Pobreza lleva también a Montevideo: las líneas no se publican para el país (#485)
+		const destinos = tema === 'Educación' ? [/\/educacion$/] : tema === 'Pobreza' ? [/\/pais\/UY#pobreza$/, /\/departamento\/01#pobreza$/] : [/\/territorio\/pais\/UY$/];
+		await expect(aviso.getByRole('link')).toHaveCount(destinos.length);
+		for (const [i, d] of destinos.entries()) await expect(aviso.getByRole('link').nth(i)).toHaveAttribute('href', d);
 		// una oración, sin listar los indicadores ocultos
 		const texto = (await aviso.textContent()) ?? '';
 		expect(texto.split('.').filter((x) => x.trim()).length, texto).toBe(1);

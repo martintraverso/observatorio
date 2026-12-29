@@ -330,6 +330,20 @@ def crudo_mec(tmp_path) -> Path:
     return c
 
 
+def crudo_pobreza(tmp_path) -> Path:
+    """datos/crudo con ine_pobreza/ capturado desde los fixtures de F6.1 (sin red)."""
+    sys.path.insert(0, str(RAIZ / "pipeline"))
+    from ine_pobreza_captura import capturar_pobreza
+
+    fuente = yaml.safe_load((RAIZ / "fuentes" / "ine_ech_pobreza.yml").read_text(encoding="utf-8"))
+    fix = FIXTURES / "ine_pobreza"
+    sitio = {i["url"]: (fix / f"informe_pobreza_{a}.html").read_bytes() for a, i in fuente["informes"].items()}
+    sitio[fuente["lineas"]["url"]] = (fix / "CBA_LP_LI M2017.xls").read_bytes()
+    c = tmp_path / "crudo_pobreza"
+    capturar_pobreza(c, fuente, sitio.__getitem__, hoy="2026-12-28")
+    return c
+
+
 def test_crudos_de_ingresos_suben_y_bajan_como_xlsx(gh, tmp_path):
     """F3.4c (#139, AC-I4): los originales de ingresos van al release crudos con su extensión, sin cambios."""
     c = crudo_ingresos(tmp_path)
@@ -403,6 +417,8 @@ def test_conseguir_originales_baja_tambien_las_carpetas(gh, tmp_path):
     assert correr("scripts/crudos_carpeta.py", "subir", "--crudo", ci, "--carpeta", "ech_ingresos").returncode == 0
     cm = crudo_mec(tmp_path)  # F4.4: los anuarios del MEC
     assert correr("scripts/crudos_carpeta.py", "subir", "--crudo", cm, "--carpeta", "mec_anuario").returncode == 0
+    cp = crudo_pobreza(tmp_path)  # F6.3b2: los informes (.html) y la planilla de líneas (.xls)
+    assert correr("scripts/crudos_carpeta.py", "subir", "--crudo", cp, "--carpeta", "ine_pobreza").returncode == 0
     mi = tmp_path / "crudo_mi" / "mi_delitos"  # F5.8: los delitos y la capa de seccionales, la misma carpeta
     mi.mkdir(parents=True)
     kml = (FIXTURES / "mi_delitos" / "seccionalespoliciales-kml.kml").read_bytes()
@@ -418,6 +434,8 @@ def test_conseguir_originales_baja_tambien_las_carpetas(gh, tmp_path):
     assert f"| {ECH} | `ech_mt/` (2 informes) | release crudos |" in r.stdout
     assert (destino / "ech_ingresos" / "capturas.json").exists() and (destino / "ech_ingresos" / "ECHING07.xlsx").exists()
     assert (destino / "mi_delitos" / "capa.kml").read_bytes() == kml
+    for n in ("informe_2024.html", "informe_2025.html", "lineas.xls"):
+        assert (destino / "ine_pobreza" / n).read_bytes() == (cp / "ine_pobreza" / n).read_bytes()
     assert (destino / "mec_anuario" / "2024.xlsx").read_bytes() == (FIXTURES / "mec_anuario" / "2024.xlsx").read_bytes()
 
 
@@ -428,7 +446,8 @@ def test_las_fuentes_a_procesar_son_las_activas_y_las_que_se_cargan_con_la_geogr
     assert fuentes[ECH]["estado"] == "activa" and fuentes[ECH]["carpeta_original"] == "ech_mt"
     # el Censo (territorios) antes que las demás
     assert [f["id"] for f in a_procesar(fuentes)] == [FUENTE, "mi_seccionales", "ine_ech_ingresos_series", ECH,
-                                                     "ine_ech_microdatos", "ine_poblacion_estimaciones_rev2025",
+                                                     "ine_ech_microdatos", "ine_ech_microdatos_pobreza", "ine_ech_pobreza",
+                                                     "ine_poblacion_estimaciones_rev2025",
                                                      "ine_poblacion_proyecciones_rev2025", "mec_anuario_educacion", "mi_delitos"]
 
 
@@ -544,6 +563,22 @@ def test_ciclo_semanal_de_mercado_de_trabajo_captura_el_informe_nuevo_y_lo_deja_
 
 
 # F5.8 (#312, AC-C23): la corrida semanal captura los delitos del MI y avisa si cambió la capa de seccionales
+
+def test_el_workflow_de_datos_captura_y_sube_la_pobreza():
+    """AC-PB25: la corrida semanal captura los informes y las líneas, y avisa de un informe nuevo."""
+    pasos = yaml.safe_load((RAIZ / ".github" / "workflows" / "datos.yml").read_text(encoding="utf-8"))["jobs"]["datos"]["steps"]
+    nombres = [p.get("name", "") for p in pasos]
+    orden = ["Conseguir originales", "Capturar pobreza (INE)", "Subir originales nuevos de pobreza a crudos", "Procesar"]
+    i = [nombres.index(n) for n in orden]
+    assert i == sorted(i)
+    captura, novedades = pasos[i[1]], pasos[nombres.index("Novedades de los informes de pobreza (INE)")]
+    assert i[2] < nombres.index("Novedades de los informes de pobreza (INE)") < i[3]
+    assert "pipeline/ine_pobreza_captura.py --crudo datos/crudo" in captura["run"]
+    assert "pipeline/ine_pobreza_novedades.py" in novedades["run"]
+    assert all(p["continue-on-error"] is True and p["shell"] == "bash" and p["timeout-minutes"] <= 15
+               and "GITHUB_STEP_SUMMARY" in p["run"] for p in (captura, novedades))
+    assert "crudos_carpeta.py subir --crudo datos/crudo --carpeta ine_pobreza" in pasos[i[2]]["run"]
+
 
 def test_el_workflow_de_datos_captura_y_sube_los_datos_del_mi():
     pasos = yaml.safe_load((RAIZ / ".github" / "workflows" / "datos.yml").read_text(encoding="utf-8"))["jobs"]["datos"]["steps"]

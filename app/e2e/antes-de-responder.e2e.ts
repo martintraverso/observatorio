@@ -85,6 +85,34 @@ test('#407: tocar otro enlace mientras carga el índice cancela el salto del Ent
 	await expect(page).toHaveURL(/\/fuentes\/$/);
 });
 
+test('#438: el salto se cancela con el clic en el enlace, sin esperar a que el router empiece a navegar', async ({ page }) => {
+	// después del clic, SvelteKit espera un cuadro (o 100 ms) antes de `beforeNavigate` (client.js, 3.2.0): acá esa espera dura 3 s
+	await page.addInitScript(() => {
+		const original = window.setTimeout;
+		window.setTimeout = ((f: () => void, ms?: number) => original(f, ms === 100 ? 3000 : ms)) as typeof window.setTimeout;
+		addEventListener('click', () => (window.requestAnimationFrame = () => 0), { capture: true });
+	});
+	const fichasPedidas: string[] = [];
+	page.on('request', (r) => {
+		if (r.url().includes('/datos-web/fichas/')) fichasPedidas.push(r.url());
+	});
+	const soltarIndice = await conSaltoPendiente(page);
+	await page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: 'Fuentes' }).click();
+	const indiceListo = page.waitForResponse('**/territorios_index.json');
+	soltarIndice();
+	await (await indiceListo).finished();
+	await expect(page).toHaveURL(/\/fichas\?buscar=/); // el índice llegó antes de que el router empezara a navegar
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Fuentes');
+	expect(fichasPedidas).toEqual([]);
+});
+
+test('#438: abrir un enlace en otra pestaña no cancela el salto del Enter anticipado', async ({ page }) => {
+	const soltar = await conSaltoPendiente(page);
+	await page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: 'Fuentes' }).click({ modifiers: ['ControlOrMeta'] });
+	soltar();
+	await expect(page).toHaveURL(new RegExp(`/territorio/seccion/${seccion.codigo}$`));
+});
+
 test('#407: Escape mientras carga el índice cancela el salto del Enter anticipado', async ({ page }) => {
 	const soltar = await conSaltoPendiente(page);
 	await campo(page).press('Escape');
@@ -193,7 +221,7 @@ test('#408: el indicador elegido en la serie de la ficha antes de que la página
 	// la ficha del país puede tener más de una serie: cada selector con su id, para que su etiqueta lo nombre
 	const ids = await page.locator('select[id^="serie-"]').evaluateAll((s) => s.map((x) => x.id));
 	expect(new Set(ids).size).toBe(ids.length);
-	const serie = page.locator('div.serie').filter({ has: page.locator('select') }).last();
+	const serie = page.locator('div.serie').filter({ has: page.locator('select'), visible: true }).last(); // la de Pobreza arranca plegada (#438)
 	const selector = serie.getByLabel('Indicador', { exact: true });
 	const segunda = selector.locator('option').nth(1);
 	const [valor, nombre] = [await segunda.getAttribute('value'), (await segunda.textContent())!.trim()];

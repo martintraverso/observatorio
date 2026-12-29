@@ -74,6 +74,22 @@ Done when: inventory, fixtures and script committed; the PR lists the options fo
 - A value repeated in two tables must match. A margin that differs between tables is a warning: in 2024, persons under the LP for the country is 0.9 in Cuadro 1 and 1.0 in Cuadro 12, and the first table's margin is kept.
 - The output carries `margen_error_95`, `dimension` and `categoria`. How the published margin is stored is decided in F6.3b (#464), since `observaciones` has no margin column.
 
+*#464 split (2026-12-24):* the maintainer chose a new table for published margins. F6.3b1 (#478) adds it; F6.3b2 (#479) is the capture and load.
+
+*F6.3b1 done in #478 (2026-12-24):* `margenes(indicador, territorio_id, periodo, margen_error_95, captura_id)`.
+- A source writes it with `escribir_fuente(..., margenes=...)`. `combinar` joins it and writes it to the DuckDB. It stops on a margin without its value in the same capture, a repeated or negative margin, or a margin of a computed indicator.
+- `web.py` joins these margins with those of `calculos`. The CSV, the fichas and `valores/<nivel>.json` carry them, without a method and without marking the value as computed. The app CSV does the same.
+- The release publishes `margenes.parquet`. A release without it still loads, and Actions rebuilds it from the DuckDB.
+- *F6.7c done in #486 (2026-12-28):* `obtener_valores`, `obtener_serie` and `comparar` return INE's margin (`margenes`) and the computed one (`calculos`) in `margen_error_95`. A department without INE's figure says so and points to the Interior, without its value; one without a computed value gives the precision rule. The downloads already carried both margins; now a test checks it.
+
+*F6.3b2 done in #479 (2026-12-28):* `pipeline/ine_pobreza_captura.py` and `pipeline/ine_pobreza_cargar.py`.
+- **Capture.** The two reports and the lines spreadsheet go to `datos/crudo/ine_pobreza/` (`informe_<año>.html`, `lineas.xls`), only from the registry URLs, with the income capture by sha256.
+- **Breakdowns.** Each one is an indicator of its measure (e.g. `pobreza_personas_edad_0_5`), as in education and crime. The registry maps INE's category to the code (`aperturas` → `categorias`), and a category that is not there stops the load.
+- **A file that cannot be read** is reported and not loaded; the others are (AC-PB8). If it already had published values, the load stops and they stay as they were.
+- **Lines check (D-PB.4).** `lineas_del_informe` reads the report's monthly table, one month shifted, and compares the CBA and both CBT with the spreadsheet. The tolerance is 1 peso, since the report rounds to the unit: the 9-peso difference of 2024 is in the CBNA, which is not loaded. With the real files there are no differences.
+- **`cargar: true`.** `scripts/conseguir_originales.py` needs `ine_pobreza` in the release `crudos`: the originals are uploaded before the merge. The weekly capture came with F6.6 (#436).
+- **Real load:** 962 values (176 of incidence for 2015–2025, 786 of lines from 2016-01 to 2026-11) and 40 margins.
+
 ### F6.4 — Poverty lines
 Parser and load of `CBA_LP_LI M2017.xls` (monthly, Montevideo and Interior, both tenures, by the XLS month: D-PB.4; AC-PB11, AC-PB12).
 
@@ -100,12 +116,18 @@ Then, in the microdata pipeline (`pipeline/ech_microdatos.py`): poverty incidenc
 - The method goes into the source registry in F6.5b (#467), together with the source.
 
 *F6.5b done in #467 (2026-12-23):*
-- **Source.** `fuentes/ine_ech_microdatos_pobreza.yml` is `en preparación` until F6.8. It has the method (AC-PB18) and, under `mapa`, the class of each department in Mapa 1 of 2025.
+- **Source.** `fuentes/ine_ech_microdatos_pobreza.yml` is `activa` since F6.8 (#438). It has the method (AC-PB18) and, under `mapa`, the class of each department in Mapa 1 of 2025.
 - **Mapa 1 transcription.** Done by hand from the image in the 2025 report (sha256 `ffeda08d…`), using the map's geography. The 15 departments with a computed household value fall in their class.
 - **Load.** `pipeline/ech_microdatos_pobreza.py` uses the income loader, now parametrized by source (`ech_microdatos.Calculo`). Its control is `control_mapa` (AC-PB22): another class is a warning, written to the capture's history; two classes away, the year is not loaded.
 
 ### F6.6 — Quality checks, report and automation
 AC-PB13…AC-PB16 as pipeline checks; poverty section in `reporte_validacion.md`; the weekly data workflow includes the source (AC-PB25). A PR that changes workflows waits for the maintainer.
+
+*Done in #436 (2026-12-28):*
+- **Checks.** `pipeline/ine_pobreza_controles.py` has AC-PB13…PB15. A failure stops the load and nothing changes, as in income.
+- **Report.** The poverty section has, per file, its status and periods, the changes, the checks, and the latest values per territory (incidence with its margin, and the lines of the last month).
+- **Weekly run.** `datos.yml` captures the reports and the lines spreadsheet and uploads what is new to `crudos`.
+- **New reports.** `pipeline/ine_pobreza_novedades.py` reads the first two pages of INE's Pobreza topic, because the general publications list only shows the last ten of any topic. It names in the run summary a new annual report, or the last one if its page links another file. It never loads them, and half-year reports are left out.
 
 ### F6.7 — App
 - Map: a topic for poverty. The list offers persons and households under the poverty line. By department they are the computed values; by region, the regional comparison as in Ingresos (AC-I20).
@@ -114,7 +136,18 @@ AC-PB13…AC-PB16 as pipeline checks; poverty section in `reporte_validacion.md`
 
 The topic name and its place in the topic pills are decided in this story with the maintainer (AC-PB26…AC-PB29). Run `/revisar-ui`.
 
+*Maintainer's answers in #437 (2026-12-28):* its own topic, «Pobreza», after Ingresos; and its own ficha section, «Pobreza», after «Trabajo e ingresos». Split into F6.7a map (#484), F6.7b fichas (#485) and F6.7c MCP and downloads (#486).
+
+*F6.7a done in #484 (2026-12-28):* the topic offers four items, INE's two first. They show the regional comparison, now with the published margin. The two computed ones draw the departments, and a department left out by AC-PB21 says why it has no value. The topic is hidden while it has no indicators, so nothing changes on the site until F6.8. Both sources change to `activa` together (a test checks it, #485).
+
+*F6.7b done in #485 (2026-12-28):* the «Pobreza» section goes after «Trabajo e ingresos», only where there is something to show.
+- **País, Montevideo and the regions** show INE's four incidences, the breakdowns and the lines. The series since 2015 is folded.
+- **The other departments** show the computed values, with INE's Interior as reference. `web.py` adds that figure as `region.referencias`, only when computed poverty is loaded.
+- **A department with no value** says why and names the Interior's figure without taking it.
+
 ### F6.8 — Activate the source
+*Prepared in #438 (2026-12-28), with the maintainer's OK:* both sources are `activa`. With more than three sources, the ficha's list is collapsed (AC-V18).
+
 `estado: activa` when F6.3–F6.7 are merged and the maintainer agrees (AC-PB30).
 
 ## Out of scope

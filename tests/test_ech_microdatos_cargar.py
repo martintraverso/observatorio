@@ -17,6 +17,27 @@ CARPETA = RAIZ / "fuentes" / "calculados"
 FUENTES = cargar_fuentes(RAIZ / "fuentes")
 
 
+def quitar_fuente(salida: Path, fuente_id: str) -> None:
+    """Deja la salida como si la fuente nunca se hubiera cargado (con datos completos puede venir cargada)."""
+    capturas = pd.read_parquet(salida / "capturas.parquet")
+    ids = set(capturas.id[capturas.fuente_id == fuente_id])
+    capturas[~capturas.id.isin(ids)].to_parquet(salida / "capturas.parquet", index=False)
+    for t in ("observaciones", "margenes"):
+        if (salida / f"{t}.parquet").exists():
+            df = pd.read_parquet(salida / f"{t}.parquet")
+            df[~df.captura_id.isin(ids)].to_parquet(salida / f"{t}.parquet", index=False)
+    ind = pd.read_parquet(salida / "indicadores.parquet")
+    codigos = set(ind.codigo[ind.fuente_id == fuente_id])
+    ind[~ind.codigo.isin(codigos)].to_parquet(salida / "indicadores.parquet", index=False)
+    if (salida / "calculos.parquet").exists():
+        k = pd.read_parquet(salida / "calculos.parquet")
+        k[~k.indicador.isin(codigos)].to_parquet(salida / "calculos.parquet", index=False)
+    if (salida / "capturas_historial.parquet").exists():
+        h = pd.read_parquet(salida / "capturas_historial.parquet")
+        h[h.fuente_id != fuente_id].to_parquet(salida / "capturas_historial.parquet", index=False)
+    shutil.rmtree(salida / "fuentes" / fuente_id, ignore_errors=True)
+
+
 def copiar_salida(salida: Path, destino: Path) -> Path:
     def ignorar(carpeta, nombres):  # solo tablas y carpetas de fuentes
         return [] if Path(carpeta) != Path(salida) else [n for n in nombres if (Path(carpeta) / n).is_dir()
@@ -33,6 +54,8 @@ def copiar_salida(salida: Path, destino: Path) -> Path:
 @pytest.fixture
 def entorno(salida, tmp_path):
     copia = copiar_salida(salida, tmp_path / "salida")
+    for f in ("ine_ech_pobreza", "ine_ech_microdatos_pobreza"):  # activas desde #438: estos tests miran solo los ingresos
+        quitar_fuente(copia, f)
     completar_departamentos(copia)  # el fixture del Censo trae 4 departamentos
     return copia
 
@@ -157,7 +180,7 @@ def test_calculos_se_publica_en_el_release(tmp_path):
     (salida / "web" / "manifest.json").write_text("{}")
     (salida / "descargas").mkdir()
     (salida / "descargas" / "observaciones.csv").write_text("x")
-    for nombre in [*publicar.TABLAS, "observatorio.duckdb", "reporte_validacion.md"]:
+    for nombre in [*publicar.TABLAS, "margenes.parquet", "observatorio.duckdb", "reporte_validacion.md"]:
         (salida / nombre).write_text("x")
     with pytest.raises(FileNotFoundError, match="calculos.parquet"):
         publicar.archivos_a_publicar(salida, tmp_path)
@@ -210,12 +233,14 @@ def test_exportacion_para_la_app_ac_i32(cargado):
         codigo = r.territorio_id.rsplit("/", 1)[1]
         assert valores["margenes"][r.indicador][r.periodo][codigo] == pytest.approx(r.margen_error_95)
         assert valores["indicadores"][r.indicador][r.periodo][codigo] is not None
-    assert set(valores["margenes"]) == set(em.INDICADORES)  # solo los calculados
+    # los calculados y, si la pobreza está cargada (datos completos), los que publica el INE con margen
+    publicados = set(pd.read_parquet(cargado / "margenes.parquet").indicador)
+    assert set(em.INDICADORES) <= set(valores["margenes"]) <= set(em.INDICADORES) | publicados
 
     mvd = fichas["INE-2023/departamento/01"]
     obs = [o for o in mvd["observaciones"] if o["indicador"] in em.INDICADORES]
     assert len(obs) == 2 and all(o["margen_error_95"] > 0 and "Kish" in o["metodo"] for o in obs)
-    assert all("margen_error_95" not in o for o in mvd["observaciones"] if o["indicador"] not in em.INDICADORES)
+    assert all("margen_error_95" not in o for o in mvd["observaciones"] if o["indicador"] not in {*em.INDICADORES, *publicados})
     assert mvd["indicadores"]["ing_hogar_medio_sagu_svl_calc"]["metodo_url"] == "/fuentes/ine_ech_microdatos"
 
 

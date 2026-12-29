@@ -78,7 +78,7 @@ export interface Indicador {
 	codigo: string;
 	nombre: string;
 	unidad: string;
-	/** Población, Vivienda, Hogares, Trabajo, Ingresos, Educación, Seguridad. */
+	/** Población, Vivienda, Hogares, Trabajo, Ingresos, Pobreza, Educación, Seguridad. */
 	tema: string;
 	columna_origen: string;
 	fuente_id: string;
@@ -214,12 +214,22 @@ export async function educacionCompleta(f: Ficha, fetcher?: Fetch): Promise<Fich
 	return cuadros.reduce(unirEducacion, u);
 }
 
+/** Una cifra que publica el INE para el Interior, como referencia de los valores calculados de un departamento. */
+export interface Referencia {
+	periodo: string;
+	valor: number;
+	margen_error_95?: number;
+	captura_id: string;
+}
+
 export interface RegionRef {
 	id: string;
 	nivel: 'region';
 	codigo: string;
 	nombre: string;
 	temas: string[];
+	/** F6.7b (#485): solo en los departamentos, y solo si hay pobreza calculada; por indicador del INE. */
+	referencias?: Record<string, Referencia>;
 }
 
 export interface Fuente extends FuenteRef {

@@ -36,6 +36,18 @@ familias:
   ing_pc_medio_sagu_svl_calc:
     nombre_corto: "Ingreso per cápita por departamento (calculado)"
     nota: "F3.9: calculado por el observatorio con los microdatos de la ECH, sin aguinaldo ni valor locativo (#339)"
+  pobreza_personas:
+    nombre_corto: "Personas bajo la línea de pobreza"
+    nota: "F6.7a (#484): lo que publica el INE, por región (comparación regional, AC-I20)"
+  pobreza_hogares:
+    nombre_corto: "Hogares bajo la línea de pobreza"
+    nota: "F6.7a (#484): lo que publica el INE, por región (comparación regional, AC-I20)"
+  pobreza_personas_calc:
+    nombre_corto: "Personas en pobreza por departamento (calculado)"
+    nota: "F6.5: calculado por el observatorio con los microdatos de la ECH (#435)"
+  pobreza_hogares_calc:
+    nombre_corto: "Hogares en pobreza por departamento (calculado)"
+    nota: "F6.5: calculado por el observatorio con los microdatos de la ECH (#435)"
   edu_ii_2_2_13_rendimiento_escolar_tasa_promocion_total:
     nombre_corto: "Promoción en primaria pública"
     nota: "el área sale de II-2.2.13 y el sexo de II-2.2.14; los dos cuadros publican el mismo total (mantenedor, #248 P1)"
@@ -158,6 +170,16 @@ fuera_de_la_seccion:
   # #381: columna sin total y con los mismos valores en las cinco ediciones
   edu_ii_2_2_17_publica_sexo_m: "No se muestra la columna «M» bajo «Sexo» del anuario: no se sabe qué mide, no tiene total y repite los mismos valores todos los años. Está en el CSV."
 fuera_del_mapa:
+  # F6.7a (#484, AC-PB26): el tema Pobreza ofrece personas y hogares bajo la línea de pobreza; lo demás, en las fichas
+  pobreza_hogares_referente_hombre: "apertura de la pobreza por región: va en las fichas (#437)"
+  pobreza_hogares_referente_mujer: "apertura de la pobreza por región: va en las fichas (#437)"
+  indigencia_personas: "la lista del mapa ofrece solo la pobreza (AC-PB26); la indigencia va en las fichas (#437)"
+  indigencia_hogares: "la lista del mapa ofrece solo la pobreza (AC-PB26); la indigencia va en las fichas (#437)"
+  indigencia_personas_calc: "solo Montevideo tiene la precisión mínima (AC-PB21): no hay mapa que dibujar"
+  indigencia_hogares_calc: "solo Montevideo tiene la precisión mínima (AC-PB21): no hay mapa que dibujar"
+  linea_indigencia: "pesos por mes, no una incidencia: las líneas van en las fichas (#437)"
+  linea_pobreza_no_inquilinos: "pesos por mes, no una incidencia: las líneas van en las fichas (#437)"
+  linea_pobreza_inquilinos: "pesos por mes, no una incidencia: las líneas van en las fichas (#437)"
   # #345: Ingresos ofrecía 12 ítems (R10 pide hasta 8)
   ing_hogar_medio_cagu_cvl: "otra variante del INE: el mapa ofrece solo la principal (sin aguinaldo ni valor locativo); está en las fichas (mantenedor, #345)"
   ing_hogar_medio_sagu_cvl: "otra variante del INE: el mapa ofrece solo la principal (sin aguinaldo ni valor locativo); está en las fichas (mantenedor, #345)"
