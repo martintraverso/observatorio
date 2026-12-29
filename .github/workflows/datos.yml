@@ -35,7 +35,7 @@ concurrency:
 jobs:
   datos:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90  # la corrida del 2026-12-29 tardó 54; si se corta, no se publica nada
     env:
       GH_TOKEN: ${{ github.token }}
       FORZAR: ${{ github.event_name == 'push' || inputs.forzar == true }}
@@ -110,6 +110,23 @@ jobs:
         continue-on-error: true
         shell: bash
         run: python pipeline/ine_pobreza_novedades.py | tee -a "$GITHUB_STEP_SUMMARY"
+
+      # F5.y5 (#475, AC-VI17): los informes de victimización del INE, igual que los de pobreza: se bajan solo las URL del
+      # registro, y un informe nuevo se nombra en el resumen sin cargarse.
+      - name: Capturar victimización (INE)
+        timeout-minutes: 10
+        continue-on-error: true
+        shell: bash
+        run: python pipeline/ine_victimizacion_captura.py --crudo datos/crudo | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Subir originales nuevos de victimización a crudos
+        run: python scripts/crudos_carpeta.py subir --crudo datos/crudo --carpeta ine_victimizacion
+
+      - name: Novedades de los informes de victimización (INE)
+        timeout-minutes: 5
+        continue-on-error: true
+        shell: bash
+        run: python pipeline/ine_victimizacion_novedades.py | tee -a "$GITHUB_STEP_SUMMARY"
 
       # F4.6 (#169, AC-E25): los anuarios del MEC. Un archivo cambiado en la URL del registro es otra captura vigente,
       # que «Procesar» carga. Un año nuevo se baja a mec_anuario/nuevos/ sin cargarse (no entra en capturas.json ni se

@@ -13,7 +13,8 @@ estar en la columna o en la fila. Una etiqueta que no se conoce frena el informe
   notas no llevan coma («(2)»), los márgenes sí. Todo valor tiene un decimal: «45,01» es «45,0» con una llamada pegada.
 - **Título:** si dice algo más que lo que dicen hoy los informes, el informe no se carga.
 - **Ámbito y unidad:** solo los cuadros que dicen «Total país» (D-VI.1), y la unidad escrita tiene que ser la del registro.
-- **Sumas (AC-VI8):** no se cargan los totales de eventos ni el «Total 100,0» de la percepción.
+- **Sumas (AC-VI8):** no se cargan los totales de eventos ni el «Total 100,0» de la percepción. Los de eventos quedan
+  en `totales`, cada uno con la suma de sus partes en el mismo informe, para el control AC-VI15.
 
 `vigentes(informes)` junta los informes: vale el publicado más tarde (D-VI.3). La captura y la carga:
 `ine_victimizacion_captura.py` e `ine_victimizacion_cargar.py` (#474).
@@ -51,7 +52,7 @@ ETIQUETAS = [
     ("delito", "", r"total robos y estafas"),  # un porcentaje que publica el INE, no una suma (D-VI.4)
     ("medida", "vict_reportados", r"reportes(?: a la policía)?"),
     ("medida", "vict_denunciados", r"denuncias(?: formales)?"),
-    ("suma", None, r"% de los robos"),  # proporción de otros valores (D-VI.4)
+    ("proporcion", None, r"% de los robos"),  # proporción de otros valores (D-VI.4)
     ("nada", None, r"|porcentaje|en miles"),
 ]
 SEMESTRES = {"primer semestre": 1, "s1": 1, "segundo semestre": 2, "s2": 2}
@@ -62,6 +63,12 @@ TITULO = re.compile(r"\(en miles\)|\(\d\)|porcentaje de personas según(?: su)?|
                     r"|(?:valores )?promedios? mensual(?:es)?(?: del)?|valores promedio|(?:datos|valores) semestrales"
                     r"|(?:primer|segundo) semestre 20\d{2}(?: y (?:primer|segundo) semestre 20\d{2})?|año 20\d{2}|total país|[.,]")
 UNIDAD = re.compile(r"\((%|miles)\)|(?<=\d{4}) (%)|^(porcentaje|en miles)\b")
+
+
+class Informe(NamedTuple):
+    observaciones: pd.DataFrame
+    advertencias: list[str]
+    totales: list[dict]  # informe, cuadro, periodo, de (qué suma), publicado, suma, partes
 
 
 class _Tipo(NamedTuple):
@@ -156,8 +163,9 @@ def _indicador(tipo: _Tipo, e: dict, donde: str) -> tuple[str, str]:
     return ind, cat
 
 
-def _cuadro(c, tipo: _Tipo, clave: str, periodos: list[str]):
-    """Las celdas de un cuadro: (indicador, período, categoría, valor, margen); valor None en una celda de margen."""
+def _cuadro(c, tipo: _Tipo, clave: str, periodos: list[str], totales: list[dict]):
+    """Las celdas de un cuadro: (indicador, período, categoría, valor, margen); valor None en una celda de margen.
+    Agrega a `totales` los totales de eventos, con la suma de sus partes."""
     nombre = f"informe {clave}, {c.titulo.split(':')[0]}"
     categorias = {x.lower(): x for i in tipo.indicadores.values() for a in i.get("aperturas", [])
                   if a["dimension"] == "Percepción" for x in a["categorias"]}
@@ -186,22 +194,42 @@ def _cuadro(c, tipo: _Tipo, clave: str, periodos: list[str]):
     leidos = {e["periodo"].etiqueta for e in [*columnas, *(e for e, _ in filas)] if "periodo" in e}
     if leidos and (otros := _nombrados(c.titulo) - leidos):
         raise ErrorInforme(f"{nombre}: el título nombra {sorted(otros)} y el cuadro no trae ese período")
+    eventos = all(i["unidad"].startswith("miles") for i in tipo.indicadores.values())
+    partes, sumas = [], []
     for fila, f in filas:
         for j, col in enumerate(columnas, start=1):
             e = _juntar(col, fila, nombre)
-            if "suma" in e or (n := _numero(f[j], nombre)) is None:
+            if "proporcion" in e or ("suma" in e and (not eventos or "margen" in e)):
+                continue
+            if "suma" in e and not NUMERO.fullmatch(f[j]):
+                n = (None, None)  # un total vacío o ilegible no frena el informe: lo informa el control
+            elif (n := _numero(f[j], nombre)) is None:
                 continue
             # la columna del margen no repite el período de la columna de al lado (Cuadro 4 del anual)
             periodo = e.get("periodo") or del_informe or (next(iter(unico)) if len(unico) == 1 else None)
+            if "suma" in e:  # sin período no tiene partes: si trae un número, lo informa el control
+                sumas.append((periodo, e, n[0]))
+                continue
             if periodo is None:
                 raise ErrorInforme(f"{nombre}: una celda sin período («{f[0]}», columna {j})")
             ind, cat = _indicador(tipo, e, nombre)
+            if "margen" not in e:
+                partes.append((periodo, e, n[0]))
             unidad = "miles" if tipo.indicadores[ind]["unidad"].startswith("miles") else "%"
             if escritas := (en_titulo | ({e["en"]} if "en" in e else set())) - {unidad}:
                 raise ErrorInforme(f"{nombre}: la unidad es {sorted(escritas)} y el registro dice «{unidad}» ({ind})")
             if ("margen" in e or n[1] is not None) and not tipo.indicadores[ind].get("margen"):
                 raise ErrorInforme(f"{nombre}: «{f[j]}» trae un margen y el registro no espera margen en {ind}")
             yield (ind, periodo, cat, None, n[0]) if "margen" in e else (ind, periodo, cat, *n)
+    for periodo, e, publicado in sumas:
+        # el total de una fila o columna suma las celdas con sus mismas etiquetas: «Personas», los robos y las estafas
+        de = {k: e[k] for k in ("unidad", "delito") if k in e}
+        x = [v for p, o, v in partes if p == periodo and all(o.get(k) == y for k, y in de.items())]
+        if publicado is None and not x:
+            continue  # un total vacío de celdas vacías
+        totales.append({"informe": clave, "cuadro": c.titulo.split(":")[0], "periodo": periodo.etiqueta if periodo else "sin período",
+                        "de": " ".join(de.values()) or "todos", "publicado": publicado, "suma": round(sum(x), 1),
+                        "partes": len(x)})
 
 
 def _periodo_clave(clave: str) -> Periodo:
@@ -224,7 +252,7 @@ def _dice(titulo: str, clave: str) -> bool:
     return re.findall(r"(\w+) semestre", t) == ["primer" if n == "1" else "segundo"] and f"semestre {a}" in t
 
 
-def parsear_informe(html: bytes, clave: str, reg: dict | None = None) -> Resultado:
+def parsear_informe(html: bytes, clave: str, reg: dict | None = None) -> Informe:
     """Las observaciones de un informe, de todos los períodos que trae (los del registro)."""
     reg = registro() if reg is None else reg
     informe, donde = reg["informes"][clave], f"informe {clave}"
@@ -235,7 +263,7 @@ def parsear_informe(html: bytes, clave: str, reg: dict | None = None) -> Resulta
     except UnicodeDecodeError as e:
         raise ErrorInforme(f"{donde}: no está en UTF-8: {e}") from e
     celdas: dict[tuple, dict] = {}
-    advertencias = []
+    advertencias, totales = [], []
     for c in p.cuadros:
         if not c.titulo:
             continue
@@ -243,11 +271,14 @@ def parsear_informe(html: bytes, clave: str, reg: dict | None = None) -> Resulta
         if tipo is None:
             advertencias.append(f"{donde}: cuadro sin leer «{c.titulo}»")
             continue
-        for ind, periodo, cat, valor, margen in _cuadro(c, tipo, clave, periodos):
+        antes = len(totales)
+        for ind, periodo, cat, valor, margen in _cuadro(c, tipo, clave, periodos, totales):
             fila = celdas.setdefault((ind, periodo, cat), {"cuadro": c.titulo.split(":")[0]})
             for campo, x in (("valor", valor), ("margen_error_95", margen)):
                 if x is not None and fila.setdefault(campo, x) != x:
                     raise ErrorInforme(f"{donde}: {ind} {periodo.etiqueta} {cat} trae dos valores: {fila[campo]} y {x}")
+        if "cantidad de eventos" in tipo.titulo and len(totales) == antes:
+            advertencias.append(f"{donde}: «{c.titulo.split(':')[0]}» no trae totales para comparar (AC-VI15)")
     dimension = {i["id"]: a["dimension"] for i in reg["indicadores"] for a in i.get("aperturas", [])}
     df = pd.DataFrame([{"indicador": ind, "territorio_id": PAIS, **periodo.columnas(), "margen_error_95": None, **f,
                         "dimension": dimension[ind] if cat else "", "categoria": cat, "es_estimado": False,
@@ -255,7 +286,7 @@ def parsear_informe(html: bytes, clave: str, reg: dict | None = None) -> Resulta
                        for (ind, periodo, cat), f in celdas.items()], columns=COLUMNAS)
     df["margen_error_95"] = df.margen_error_95.astype("float64")
     _completo(df, reg, clave)
-    return Resultado(df, advertencias)
+    return Informe(df, advertencias, totales)
 
 
 def _completo(df: pd.DataFrame, reg: dict, clave: str) -> None:

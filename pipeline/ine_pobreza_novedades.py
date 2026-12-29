@@ -53,9 +53,9 @@ def informes_anuales(html: str) -> tuple[dict[int, str], set[str]]:
     return paginas, otras
 
 
-def archivo_del_informe(html: str) -> str:
+def archivo_del_informe(html: str, patron: re.Pattern = ARCHIVO) -> str:
     """El archivo que enlaza la página de un informe. La URL se lee, nunca se arma."""
-    urls = sorted({unescape(u) for u in ARCHIVO.findall(html)})
+    urls = sorted({unescape(u) for u in patron.findall(html)})
     if len(urls) != 1:
         raise ValueError(f"la página enlaza {len(urls)} archivos de informe; se espera uno")
     return urls[0]

@@ -8,7 +8,7 @@ Lee las capturas vigentes de `<crudo>/ine_victimizacion/` (`ine_victimizacion_ca
 - un informe que no se puede leer se informa y no se carga; los demás, sí. Si ese informe ya tenía valores publicados,
   la carga frena y lo publicado no cambia.
 
-Los controles de calidad (AC-VI14…AC-VI16) son de F5.y5 (#475).
+Los controles de calidad (`ine_victimizacion_controles.py`, AC-VI14…AC-VI16) son advertencias: van al reporte y no frenan.
 
 Uso: python pipeline/ine_victimizacion_cargar.py datos/crudo/ine_victimizacion [--salida datos/salida]
      [--fuentes fuentes/] [--forzar]
@@ -28,6 +28,7 @@ from ine_pobreza_captura import INFORME
 from ine_pobreza_cargar import CLAVE, MAX_CAMBIOS, ErrorCarga, _error, _valor, aperturas, comparar, con_margen
 from ine_victimizacion import parsear_informe, vigentes
 from ine_victimizacion_captura import CARPETA, FUENTE_ID, archivos
+from ine_victimizacion_controles import controles, tabla_md
 
 from comun.capturas import Historial, ahora, nueva_captura
 from comun.registro import RAIZ, cargar_fuentes
@@ -52,8 +53,9 @@ def indicadores(fuente: dict, codigos: set[str]) -> pd.DataFrame:
 
 
 def leer_informes(crudo: Path, capturas: dict[str, dict], fuente: dict):
-    """Las observaciones en vigor de los informes que se pueden leer, las advertencias y {código: error} de los que no."""
-    informes, avisos, errores = {}, [], {}
+    """Las observaciones en vigor de los informes que se pueden leer, las advertencias, los totales que publican
+    (AC-VI15) y {código: error} de los que no."""
+    informes, avisos, totales, errores = {}, [], [], {}
     for codigo, c in capturas.items():
         clave = codigo.removeprefix(INFORME)
         if clave not in fuente["informes"]:
@@ -65,6 +67,7 @@ def leer_informes(crudo: Path, capturas: dict[str, dict], fuente: dict):
             continue
         informes[clave] = r.observaciones
         avisos += r.advertencias
+        totales += r.totales
     if not informes:
         raise ErrorCarga(f"Ningún informe se pudo leer: {errores}")
     v = vigentes(informes, fuente)
@@ -73,7 +76,7 @@ def leer_informes(crudo: Path, capturas: dict[str, dict], fuente: dict):
     obs = obs.assign(indicador=[codigos[(r.indicador, r.dimension, r.categoria)] if r.dimension else r.indicador
                                 for r in obs.itertuples()],
                      captura_id=[capturas[f"{INFORME}{i}"]["id"] for i in obs.informe])
-    return obs[[*COLUMNAS_OBSERVACION, "margen_error_95"]], avisos + v.advertencias, errores
+    return obs[[*COLUMNAS_OBSERVACION, "margen_error_95"]], avisos + v.advertencias, totales, errores
 
 
 def cargar(crudo: Path, salida: Path, fuentes: dict, forzar: bool = False) -> dict:
@@ -91,12 +94,13 @@ def cargar(crudo: Path, salida: Path, fuentes: dict, forzar: bool = False) -> di
             "_registro": registro, "_ultima": ultima}
     if (not forzar and cap_prev is not None
             and sorted(zip(cap_prev.id, cap_prev.vigente)) == sorted((c["id"], c["vigente"]) for c in registro)):
-        return {**base, "resultado": "sin cambios", "parseadas": 0, "observaciones": len(previas), "_obs": previas}
+        return {**base, "resultado": "sin cambios", "parseadas": 0, "observaciones": len(previas), "_obs": previas,
+                "_controles": controles(previas)}
 
     publicadas = set() if obs_prev is None else set(obs_prev.captura_id)
     if perdidas := sorted(publicadas - {c["id"] for c in registro}):
         raise ErrorCarga(f"Capturas con valores publicados que ya no están en {CARPETA}/capturas.json: {perdidas}")
-    obs, avisos, errores = leer_informes(crudo, vigente, fuente)
+    obs, avisos, totales, errores = leer_informes(crudo, vigente, fuente)
     if perderia := sorted(k for k in errores if any(c["codigo"] == k and c["id"] in publicadas for c in registro)):
         raise ErrorCarga("No se pueden leer y ya tenían valores publicados, que no cambian: "
                          + "; ".join(f"{k}: {errores[k]}" for k in perderia))
@@ -107,6 +111,8 @@ def cargar(crudo: Path, salida: Path, fuentes: dict, forzar: bool = False) -> di
     if fuera := sorted(set(obs.territorio_id.str.split("/").str[1]) - set(fuente["niveles_publicados"])):
         raise ErrorCarga(f"Observaciones en niveles que la fuente no publica: {fuera}")  # AC-P5
 
+    revision = controles(obs, totales)
+    avisos += [f"{f['control']}: {f['detalle']}" for f in revision.fallas]
     hoy = ahora()
     fecha_prev = {} if cap_prev is None else dict(zip(cap_prev.id, cap_prev.fecha_proceso))
     capturas = [nueva_captura(FUENTE_ID, c["archivo"], c["sha256"],
@@ -117,7 +123,7 @@ def cargar(crudo: Path, salida: Path, fuentes: dict, forzar: bool = False) -> di
              indicadores(fuente, set(obs.indicador)), margenes)
     return {**base, "resultado": "reprocesado" if forzar else "nuevo", "parseadas": len(vigente) - len(errores),
             "observaciones": len(obs), "margenes": len(margenes), "_obs": obs, "_cambios": comparar(previas, obs),
-            "_avisos": avisos, "_errores": errores, "_capturas": capturas}
+            "_avisos": avisos, "_errores": errores, "_capturas": capturas, "_controles": revision}
 
 
 def seccion_reporte(r: dict) -> list[str]:
@@ -138,8 +144,10 @@ def seccion_reporte(r: dict) -> list[str]:
     lineas += [f"- **{e['codigo']}**: {e['error']} ({e['url']})" for e in fallas]
     if ultima.get("revertidas"):
         lineas += ["", f"Volvieron a una versión ya capturada: {', '.join(ultima['revertidas'])}."]
+    calidad = ["", "### Controles de la victimización (AC-VI14…AC-VI16)", "", *tabla_md(r["_controles"])]
     if r["resultado"] == "sin cambios":
-        return [*lineas, "", "Sin capturas nuevas: no se volvió a cargar."]
+        return [*lineas, "", "Sin capturas nuevas: no se volvió a cargar.", *calidad, "",
+                "Los totales que publica el INE (AC-VI15) se comparan al cargar los informes, no en esta corrida."]
     lineas += [f"- **{k}** no se cargó: {e}" for k, e in r["_errores"].items()]
     cambios = r["_cambios"]
     n = len(cambios["cambiaron"])
@@ -149,7 +157,8 @@ def seccion_reporte(r: dict) -> list[str]:
                f"{_valor(x['valor_ahora'], x['margen_error_95_ahora'])}" for x in cambios["cambiaron"][:MAX_CAMBIOS]]
     if n > MAX_CAMBIOS:
         lineas.append(f"- y {n - MAX_CAMBIOS} más")
-    return [*lineas, "", f"Advertencias (no frenan la carga): {len(r['_avisos'])}.", *[f"- {a}" for a in r["_avisos"]]]
+    return [*lineas, "", f"Advertencias (no frenan la carga): {len(r['_avisos'])}.", *[f"- {a}" for a in r["_avisos"]],
+            *calidad]
 
 
 def main(argv=None) -> int:
