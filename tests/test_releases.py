@@ -597,6 +597,22 @@ def test_el_workflow_de_datos_captura_y_sube_la_pobreza():
     assert "crudos_carpeta.py subir --crudo datos/crudo --carpeta ine_pobreza" in pasos[i[2]]["run"]
 
 
+def test_el_workflow_de_datos_captura_y_sube_la_victimizacion():
+    """AC-VI17: la corrida semanal captura los informes del registro y avisa de uno nuevo."""
+    pasos = yaml.safe_load((RAIZ / ".github" / "workflows" / "datos.yml").read_text(encoding="utf-8"))["jobs"]["datos"]["steps"]
+    nombres = [p.get("name", "") for p in pasos]
+    i = [nombres.index(n) for n in ("Conseguir originales", "Capturar victimización (INE)",
+                                    "Subir originales nuevos de victimización a crudos",
+                                    "Novedades de los informes de victimización (INE)", "Procesar")]
+    assert i == sorted(i)
+    captura, subida, novedades = (pasos[k] for k in i[1:4])
+    assert "pipeline/ine_victimizacion_captura.py --crudo datos/crudo" in captura["run"]
+    assert "crudos_carpeta.py subir --crudo datos/crudo --carpeta ine_victimizacion" in subida["run"]
+    assert "pipeline/ine_victimizacion_novedades.py" in novedades["run"]
+    assert all(p["continue-on-error"] is True and p["shell"] == "bash" and p["timeout-minutes"] <= 15
+               and "GITHUB_STEP_SUMMARY" in p["run"] for p in (captura, novedades))
+
+
 def test_el_workflow_de_datos_captura_y_sube_los_datos_del_mi():
     pasos = yaml.safe_load((RAIZ / ".github" / "workflows" / "datos.yml").read_text(encoding="utf-8"))["jobs"]["datos"]["steps"]
     nombres = [p.get("name", "") for p in pasos]

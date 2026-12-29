@@ -55,6 +55,8 @@ Capture from the registry URLs and load through `pipeline/comun/`, with the marg
 ### F5.y5 — Checks, report and automation (#475)
 AC-VI14…AC-VI17.
 
+*Done in #475 (2026-12-29).* `ine_victimizacion_controles.py`: every check is a warning in the report, it never stops the load. The parser keeps the published event totals (`totales`) only to compare them with their parts in the same report. `ine_victimizacion_novedades.py` reads INE's topic page each week and lists in the run summary a report that is not in the registry, or one whose page links another file.
+
 ### F5.y6 — País ficha, downloads and MCP (#476)
 AC-VI18…AC-VI23. Reviewed with `/revisar-ui`.
 
