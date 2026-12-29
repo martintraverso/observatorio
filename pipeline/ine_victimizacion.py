@@ -207,11 +207,11 @@ def _cuadro(c, tipo: _Tipo, clave: str, periodos: list[str], totales: list[dict]
                 continue
             # la columna del margen no repite el período de la columna de al lado (Cuadro 4 del anual)
             periodo = e.get("periodo") or del_informe or (next(iter(unico)) if len(unico) == 1 else None)
-            if periodo is None:
-                raise ErrorInforme(f"{nombre}: una celda sin período («{f[0]}», columna {j})")
-            if "suma" in e:
+            if "suma" in e:  # sin período no tiene partes: si trae un número, lo informa el control
                 sumas.append((periodo, e, n[0]))
                 continue
+            if periodo is None:
+                raise ErrorInforme(f"{nombre}: una celda sin período («{f[0]}», columna {j})")
             ind, cat = _indicador(tipo, e, nombre)
             if "margen" not in e:
                 partes.append((periodo, e, n[0]))
@@ -227,7 +227,7 @@ def _cuadro(c, tipo: _Tipo, clave: str, periodos: list[str], totales: list[dict]
         x = [v for p, o, v in partes if p == periodo and all(o.get(k) == y for k, y in de.items())]
         if publicado is None and not x:
             continue  # un total vacío de celdas vacías
-        totales.append({"informe": clave, "cuadro": c.titulo.split(":")[0], "periodo": periodo.etiqueta,
+        totales.append({"informe": clave, "cuadro": c.titulo.split(":")[0], "periodo": periodo.etiqueta if periodo else "sin período",
                         "de": " ".join(de.values()) or "todos", "publicado": publicado, "suma": round(sum(x), 1),
                         "partes": len(x)})
 

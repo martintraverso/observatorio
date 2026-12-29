@@ -104,6 +104,19 @@ def test_una_advertencia_no_frena_la_carga(entorno, viejo, nuevo, control):  # n
     assert "Advertencias (no frenan la carga): 1." in reporte and len(leer(salida, "observaciones")) == 81
 
 
+@pytest.mark.parametrize("celda, avisos", [("", 0), ("..", 0), ("58,2", 1)])
+def test_ac_vi15_un_total_sin_periodo_no_frena_el_informe(celda, avisos):
+    """Una fila «Total» al final del Cuadro 2, sin el período que traen las demás."""
+    html = ORIGINALES[ULTIMO].decode()
+    i = html.index("</tbody>", html.index("Cantidad de eventos de victimización mensuales"))
+    ancho = len(re.findall(r"<td", html[html.rindex("<tr", 0, i):i]))
+    fila = "<tr><td>Total</td>" + f"<td>{celda}</td>" + "<td></td>" * (ancho - 2) + "</tr>"
+    r = parsear_informe((html[:i] + fila + html[i:]).encode(), "2026-S1", F)
+    assert len(r.observaciones) == 60 and len(r.totales) == 20 + avisos
+    mal = [f["detalle"] for f in controles(tabla(), r.totales).fallas]
+    assert len(mal) == avisos and all("sin período" in d for d in mal)
+
+
 def test_ac_vi15_un_cuadro_de_eventos_sin_totales_es_advertencia():
     sin = re.sub(r">\s*Total(?:\s+de\s+eventos\s*\(miles\))?\s*<", ">% de los robos<", ORIGINALES[ULTIMO].decode())
     r = parsear_informe(sin.encode(), "2026-S1", F)
