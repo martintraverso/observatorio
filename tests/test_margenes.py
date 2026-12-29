@@ -62,6 +62,7 @@ def entorno(salida, tmp_path):
     copia = copiar_salida(salida, tmp_path / "salida")
     quitar_fuente(copia, FUENTE)
     quitar_fuente(copia, "ine_ech_microdatos_pobreza")
+    quitar_fuente(copia, "ine_ech_victimizacion")  # la otra fuente con márgenes publicados (#474)
     return copia
 
 

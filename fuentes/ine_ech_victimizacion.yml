@@ -19,8 +19,11 @@ licencia: "No publicada por el INE. Se cita la fuente según cada cuadro."
 cita: "Fuente: INE, Encuesta Continua de Hogares, capítulo de victimización. (pie de cada cuadro del informe)"
 contacto: "Depto. de Difusión y Comunicación del INE: difusion@ine.gub.uy, (598) 2902 7303 int. 7723 y 7725."
 frecuencia: semestral (un informe por semestre, unos 4 a 6 meses después) y, desde 2025, anual
-# En preparación hasta F5.y7 (#477). Sin `cargar` ni `script` hasta F5.y4 (#474): el pipeline no la procesa todavía.
+# En preparación hasta F5.y7 (#477). Desde F5.y4 (#474) se carga en la base (`cargar: true`); la app no la muestra.
 estado: en preparación     # activa | en preparación | a relevar
+cargar: true
+carpeta_original: ine_victimizacion   # capturas.json y los archivos de ine_victimizacion_captura.py
+script: pipeline/ine_victimizacion_cargar.py
 temas: [Seguridad]
 # Solo el total del país (D-VI.1): el INE no publica cuadros de Montevideo, del Interior ni de los departamentos.
 niveles_publicados: [pais]
@@ -76,11 +79,11 @@ informes:
     fixture: victimizacion_2026-S1.html
     revisado: '2026-12-24'
 
-# Catálogo de indicadores (D-VI.4). Todos del país. Las aperturas son del indicador, no indicadores aparte (como en
-# pobreza, AC-PB6). `margen: true`: el INE publica el margen de error al 95 % (va en la tabla `margenes`, #478).
+# Catálogo de indicadores (D-VI.4). Todos del país. Cada apertura se carga con su código (`categorias`), como en
+# pobreza (AC-PB6). `margen: true`: el INE publica el margen de error al 95 % (va en la tabla `margenes`, #478).
 # Los totales que son sumas (filas «Total» de robos y estafas, columnas «Total» de hogares y personas, el «Total 100,0»
 # de la percepción) no se cargan: son control (F5.y5). `cuadro`: el texto que comparten los títulos de todos los
-# informes. `valores`: las etiquetas del observatorio; el INE escribe «Estafa», «Muy Seguro/a», «Robos(1)», y el parser
+# informes. Las categorías llevan las etiquetas del observatorio; el INE escribe «Estafa», «Muy Seguro/a», «Robos(1)», y el parser
 # (F5.y3) las lleva a estas sin mayúsculas internas ni llamadas.
 indicadores:
   - id: vict_prevalencia_hogares
@@ -107,7 +110,7 @@ indicadores:
     # Sin total: la fila «Total» es la suma de robos y estafas.
     aperturas:
       - dimension: Tipo de delito
-        valores: [Robos, Estafas]
+        categorias: {Robos: vict_eventos_personas_robos, Estafas: vict_eventos_personas_estafas}
   - id: vict_eventos_violentos_hogares
     nombre: Delitos con violencia contra los hogares por mes
     unidad: miles de eventos por mes
@@ -123,14 +126,14 @@ indicadores:
     # El total («Total (robos y estafas)») es un porcentaje que publica el INE, no una suma: es el total de la familia.
     aperturas:
       - dimension: Tipo de delito
-        valores: [Robos, Estafas]
+        categorias: {Robos: vict_reportados_robos, Estafas: vict_reportados_estafas}
   - id: vict_denunciados
     nombre: Delitos denunciados formalmente a la policía
     unidad: "% de los eventos"
     cuadro: Porcentaje de eventos de victimización mensuales reportados y denunciados a la policía
     aperturas:
       - dimension: Tipo de delito
-        valores: [Robos, Estafas]
+        categorias: {Robos: vict_denunciados_robos, Estafas: vict_denunciados_estafas}
   - id: vict_percepcion_noche
     nombre: Personas según cómo se sienten al caminar solas por su barrio de noche
     unidad: "% de las personas"
@@ -139,7 +142,11 @@ indicadores:
     # Sin total: las cuatro categorías suman 100 (control de F5.y5).
     aperturas:
       - dimension: Percepción
-        valores: [Muy seguro/a, Seguro/a, Inseguro/a, Muy inseguro/a]
+        categorias:
+          Muy seguro/a: vict_percepcion_noche_muy_seguro
+          Seguro/a: vict_percepcion_noche_seguro
+          Inseguro/a: vict_percepcion_noche_inseguro
+          Muy inseguro/a: vict_percepcion_noche_muy_inseguro
 
 notas:
   - "Victimización que declaran los hogares y las personas en la Encuesta Continua de Hogares, con el capítulo que el INE agregó en julio de 2024: robos y estafas, cuántos se reportan y se denuncian a la policía, y cómo se sienten las personas al caminar de noche por su barrio."

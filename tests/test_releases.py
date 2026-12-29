@@ -344,6 +344,18 @@ def crudo_pobreza(tmp_path) -> Path:
     return c
 
 
+def crudo_victimizacion(tmp_path) -> Path:
+    """datos/crudo con ine_victimizacion/ capturado desde los fixtures de F5.y2 (sin red)."""
+    sys.path.insert(0, str(RAIZ / "pipeline"))
+    from ine_victimizacion_captura import capturar_victimizacion
+
+    fuente = yaml.safe_load((RAIZ / "fuentes" / "ine_ech_victimizacion.yml").read_text(encoding="utf-8"))
+    sitio = {i["url"]: (FIXTURES / "ine_victimizacion" / i["fixture"]).read_bytes() for i in fuente["informes"].values()}
+    c = tmp_path / "crudo_victimizacion"
+    capturar_victimizacion(c, fuente, sitio.__getitem__, hoy="2026-12-29")
+    return c
+
+
 def test_crudos_de_ingresos_suben_y_bajan_como_xlsx(gh, tmp_path):
     """F3.4c (#139, AC-I4): los originales de ingresos van al release crudos con su extensión, sin cambios."""
     c = crudo_ingresos(tmp_path)
@@ -419,6 +431,8 @@ def test_conseguir_originales_baja_tambien_las_carpetas(gh, tmp_path):
     assert correr("scripts/crudos_carpeta.py", "subir", "--crudo", cm, "--carpeta", "mec_anuario").returncode == 0
     cp = crudo_pobreza(tmp_path)  # F6.3b2: los informes (.html) y la planilla de líneas (.xls)
     assert correr("scripts/crudos_carpeta.py", "subir", "--crudo", cp, "--carpeta", "ine_pobreza").returncode == 0
+    cv = crudo_victimizacion(tmp_path)  # F5.y4: los informes de victimización
+    assert correr("scripts/crudos_carpeta.py", "subir", "--crudo", cv, "--carpeta", "ine_victimizacion").returncode == 0
     mi = tmp_path / "crudo_mi" / "mi_delitos"  # F5.8: los delitos y la capa de seccionales, la misma carpeta
     mi.mkdir(parents=True)
     kml = (FIXTURES / "mi_delitos" / "seccionalespoliciales-kml.kml").read_bytes()
@@ -436,6 +450,8 @@ def test_conseguir_originales_baja_tambien_las_carpetas(gh, tmp_path):
     assert (destino / "mi_delitos" / "capa.kml").read_bytes() == kml
     for n in ("informe_2024.html", "informe_2025.html", "lineas.xls"):
         assert (destino / "ine_pobreza" / n).read_bytes() == (cp / "ine_pobreza" / n).read_bytes()
+    for n in ("informe_2024-S2.html", "informe_2025.html"):
+        assert (destino / "ine_victimizacion" / n).read_bytes() == (cv / "ine_victimizacion" / n).read_bytes()
     assert (destino / "mec_anuario" / "2024.xlsx").read_bytes() == (FIXTURES / "mec_anuario" / "2024.xlsx").read_bytes()
 
 
@@ -447,6 +463,7 @@ def test_las_fuentes_a_procesar_son_las_activas_y_las_que_se_cargan_con_la_geogr
     # el Censo (territorios) antes que las demás
     assert [f["id"] for f in a_procesar(fuentes)] == [FUENTE, "mi_seccionales", "ine_ech_ingresos_series", ECH,
                                                      "ine_ech_microdatos", "ine_ech_microdatos_pobreza", "ine_ech_pobreza",
+                                                     "ine_ech_victimizacion",
                                                      "ine_poblacion_estimaciones_rev2025",
                                                      "ine_poblacion_proyecciones_rev2025", "mec_anuario_educacion", "mi_delitos"]
 

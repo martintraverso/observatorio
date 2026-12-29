@@ -32,9 +32,9 @@ def tabla(nombre: str, numero: str) -> list[list[str]]:
     return tablas((FIX / nombre).read_bytes())[i]
 
 
-def test_valida_en_preparacion_y_sin_procesar_todavia():
+def test_valida_en_preparacion_y_se_carga_desde_f5_y4():
     assert validar_fuente(F, "ine_ech_victimizacion.yml") == []
-    assert F["estado"] == "en preparación" and not F.get("cargar") and not F.get("script")
+    assert F["estado"] == "en preparación" and F["cargar"] is True
     assert F["temas"] == ["Seguridad"]
 
 
@@ -68,8 +68,15 @@ def test_catalogo_d_vi_4():
                           "vict_eventos_personas"}
     # estafas, solo de personas: en hogares el INE publica «..» (no corresponde)
     assert "aperturas" not in ind["vict_robos_hogares"]
-    assert ind["vict_percepcion_noche"]["aperturas"][0]["valores"] == [
+    assert list(ind["vict_percepcion_noche"]["aperturas"][0]["categorias"]) == [
         "Muy seguro/a", "Seguro/a", "Inseguro/a", "Muy inseguro/a"]
+
+
+def test_cada_apertura_tiene_su_codigo():
+    codigos = [c for i in F["indicadores"] for a in i.get("aperturas", []) for c in a["categorias"].values()]
+    assert len(codigos) == len(set(codigos)) == 10
+    assert all(c.startswith(f"{i['id']}_") for i in F["indicadores"] for a in i.get("aperturas", [])
+               for c in a["categorias"].values())
 
 
 def test_cada_cuadro_del_catalogo_esta_en_los_informes():
