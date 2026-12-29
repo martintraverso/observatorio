@@ -116,7 +116,7 @@ Then, in the microdata pipeline (`pipeline/ech_microdatos.py`): poverty incidenc
 - The method goes into the source registry in F6.5b (#467), together with the source.
 
 *F6.5b done in #467 (2026-12-23):*
-- **Source.** `fuentes/ine_ech_microdatos_pobreza.yml` is `en preparación` until F6.8. It has the method (AC-PB18) and, under `mapa`, the class of each department in Mapa 1 of 2025.
+- **Source.** `fuentes/ine_ech_microdatos_pobreza.yml` is `activa` since F6.8 (#438). It has the method (AC-PB18) and, under `mapa`, the class of each department in Mapa 1 of 2025.
 - **Mapa 1 transcription.** Done by hand from the image in the 2025 report (sha256 `ffeda08d…`), using the map's geography. The 15 departments with a computed household value fall in their class.
 - **Load.** `pipeline/ech_microdatos_pobreza.py` uses the income loader, now parametrized by source (`ech_microdatos.Calculo`). Its control is `control_mapa` (AC-PB22): another class is a warning, written to the capture's history; two classes away, the year is not loaded.
 
@@ -138,7 +138,7 @@ The topic name and its place in the topic pills are decided in this story with t
 
 *Maintainer's answers in #437 (2026-12-28):* its own topic, «Pobreza», after Ingresos; and its own ficha section, «Pobreza», after «Trabajo e ingresos». Split into F6.7a map (#484), F6.7b fichas (#485) and F6.7c MCP and downloads (#486).
 
-*F6.7a done in #484 (2026-12-28):* the topic offers four items, INE's two first. They show the regional comparison, now with the published margin. The two computed ones draw the departments, and a department left out by AC-PB21 says why it has no value. The topic is hidden while it has no indicators, so nothing changes on the site until F6.8. F6.8 also needs `cargar: true` in `fuentes/ine_ech_microdatos_pobreza.yml`, and both sources change to `activa` together (a test checks it, #485).
+*F6.7a done in #484 (2026-12-28):* the topic offers four items, INE's two first. They show the regional comparison, now with the published margin. The two computed ones draw the departments, and a department left out by AC-PB21 says why it has no value. The topic is hidden while it has no indicators, so nothing changes on the site until F6.8. Both sources change to `activa` together (a test checks it, #485).
 
 *F6.7b done in #485 (2026-12-28):* the «Pobreza» section goes after «Trabajo e ingresos», only where there is something to show.
 - **País, Montevideo and the regions** show INE's four incidences, the breakdowns and the lines. The series since 2015 is folded.
@@ -146,6 +146,8 @@ The topic name and its place in the topic pills are decided in this story with t
 - **A department with no value** says why and names the Interior's figure without taking it.
 
 ### F6.8 — Activate the source
+*Prepared in #438 (2026-12-28), with the maintainer's OK:* both sources are `activa`. With more than three sources, the ficha's list is collapsed (AC-V18).
+
 `estado: activa` when F6.3–F6.7 are merged and the maintainer agrees (AC-PB30).
 
 ## Out of scope

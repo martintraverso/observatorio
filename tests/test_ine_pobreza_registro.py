@@ -14,9 +14,9 @@ F = cargar_fuentes(RAIZ / "fuentes")["ine_ech_pobreza"]
 SHA = re.compile(r"^[0-9a-f]{64}$")
 
 
-def test_en_preparacion_y_se_carga():
-    """F6.3b2 (#479): el pipeline la carga, pero la app no la muestra hasta F6.8 (AC-PB30)."""
-    assert F["estado"] == "en preparación" and F["cargar"] is True
+def test_activa_y_se_carga():
+    """Activa desde F6.8 (#438, AC-PB30)."""
+    assert F["estado"] == "activa" and F["cargar"] is True
     assert F["script"] == "pipeline/ine_pobreza_cargar.py" and F["carpeta_original"] == "ine_pobreza"
 
 

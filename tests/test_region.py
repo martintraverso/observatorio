@@ -155,6 +155,7 @@ def test_las_fichas_del_interior_llevan_su_region_con_los_temas(salida):
     # datos completos, educación y pobreza); la web publicada filtra las que no están activas
     region = dict(flores["region"])
     temas = region.pop("temas")
+    region.pop("referencias", None)  # la pobreza del Interior, con los datos completos (#485)
     assert region == {"id": INTERIOR, "nivel": "region", "codigo": "interior", "nombre": "Interior del país"}
     assert "Ingresos" in temas and set(temas) <= {"Ingresos", "Educación", "Pobreza"}
     seg = next(f for i, f in fichas.items() if i.startswith("INE-2023/segmento/07"))

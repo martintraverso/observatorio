@@ -61,6 +61,7 @@ def escribir(salida: Path, m: pd.DataFrame | None) -> None:
 def entorno(salida, tmp_path):
     copia = copiar_salida(salida, tmp_path / "salida")
     quitar_fuente(copia, FUENTE)
+    quitar_fuente(copia, "ine_ech_microdatos_pobreza")
     return copia
 
 

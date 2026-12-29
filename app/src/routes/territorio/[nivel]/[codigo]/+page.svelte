@@ -72,6 +72,7 @@
 			unirEducacion(data.ficha, parte?.id === data.ficha.id ? parte.datos : null)
 		)
 	);
+	let fuentes = $derived(fuentesDeFicha(f));
 	// los niveles que contienen a la ficha y tienen valores del Censo, del más cercano al más grande
 	let contienen = $derived(
 		[...f.padres].reverse().map((padre) => ({ padre, valores: valoresDelCenso(padre, f.indicadores, PERIODO) })).filter((c) => c.valores.length > 0)
@@ -606,32 +607,43 @@
 		<p class="suave">Esta ficha no tiene datos propios.</p>
 	{/if}
 	<!-- Una entrada por fuente; los archivos (capturas) plegados (AC-V18). -->
-	<ul class="fuentes">
-		{#each fuentesDeFicha(f) as g (g.id)}
-			{@const fu = g.fuente}
-			<li>
-				<!-- #441 (AC-V18): a la vista, el nombre y el organismo; la captura, los enlaces, la licencia y los archivos, plegados -->
-				<strong><a href={resolve('/fuentes/[id]', { id: g.id })}>{fu?.nombre ?? g.id}</a></strong>
-				({fu?.organismo}).
-				<details class="archivos">
-					<summary>{g.capturas.length === 1 ? 'Ver el archivo' : `Ver los ${g.capturas.length} archivos`} y la licencia</summary>
-					<p>
-						Última captura procesada el {fecha(g.ultima.fecha_proceso)}.
-						{#if fu?.url_descarga}<a href={fu.url_descarga}>Original</a> ·{/if}
-						{#if fu?.pagina}<a href={fu.pagina}>Metodología y metadatos</a>.{/if}
-						Licencia: «{fu?.licencia}»
-					</p>
-					<ul>
-						{#each g.capturas as c (c.id)}
-							<li>
-								<code>{c.archivo}</code>, sha256 <code>{c.sha256.slice(0, 16)}…</code>, procesado el {fecha(c.fecha_proceso)}.
-							</li>
-						{/each}
-					</ul>
-				</details>
-			</li>
-		{/each}
-	</ul>
+	{#snippet lista()}
+		<ul class="fuentes">
+			{#each fuentes as g (g.id)}
+				{@const fu = g.fuente}
+				<li>
+					<!-- #441 (AC-V18): a la vista, el nombre y el organismo; la captura, los enlaces, la licencia y los archivos, plegados -->
+					<strong><a href={resolve('/fuentes/[id]', { id: g.id })}>{fu?.nombre ?? g.id}</a></strong>
+					({fu?.organismo}).
+					<details class="archivos">
+						<summary>{g.capturas.length === 1 ? 'Ver el archivo' : `Ver los ${g.capturas.length} archivos`} y la licencia</summary>
+						<p>
+							Última captura procesada el {fecha(g.ultima.fecha_proceso)}.
+							{#if fu?.url_descarga}<a href={fu.url_descarga}>Original</a> ·{/if}
+							{#if fu?.pagina}<a href={fu.pagina}>Metodología y metadatos</a>.{/if}
+							Licencia: «{fu?.licencia}»
+						</p>
+						<ul>
+							{#each g.capturas as c (c.id)}
+								<li>
+									<code>{c.archivo}</code>, sha256 <code>{c.sha256.slice(0, 16)}…</code>, procesado el {fecha(c.fecha_proceso)}.
+								</li>
+							{/each}
+						</ul>
+					</details>
+				</li>
+			{/each}
+		</ul>
+	{/snippet}
+	<!-- #438 (AC-V18): con más de tres, la lista va plegada -->
+	{#if fuentes.length > 3}
+		<details class="todas">
+			<summary>Ver las {fuentes.length} fuentes, sus archivos y licencias</summary>
+			{@render lista()}
+		</details>
+	{:else}
+		{@render lista()}
+	{/if}
 
 	<details class="citar" id="citar" bind:open={citaAbierta}>
 		<summary><h3>Cómo citar</h3></summary>
@@ -935,6 +947,16 @@
 		margin: 0;
 	}
 
+	.todas > summary::before {
+		content: '▸' / '';
+		margin-right: var(--espacio-2);
+	}
+
+	.todas[open] > summary::before {
+		content: '▾' / '';
+	}
+
+	.todas > summary,
 	.archivos summary {
 		cursor: pointer;
 		min-height: var(--toque-min);

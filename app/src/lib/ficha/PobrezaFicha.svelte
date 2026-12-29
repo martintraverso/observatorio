@@ -25,7 +25,7 @@
 			</p>
 			<p>
 				Como referencia, el INE publica para el {@render interior()}:
-				{#each referenciasDePobreza(p) as r, i (r.nombre)}{i ? ' y ' : ''}{numero(r.valor, 1)} % de {r.nombre.toLowerCase()}{/each}
+				{#each referenciasDePobreza(p) as r, i (r.nombre)}{i ? ' y ' : ''}{numero(r.valor, 1)} %{#if conMargen(r)}{' '}({conMargen(r)}){/if} de {r.nombre.toLowerCase()}{/each}
 				({referenciasDePobreza(p)[0]?.periodo}).
 			</p>
 		</div>

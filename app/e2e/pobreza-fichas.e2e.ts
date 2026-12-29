@@ -79,6 +79,6 @@ test('AC-PB27: un departamento sin valor dice por qué y nombra al Interior, sin
 	const s = await seccion(page, 'departamento/07');
 	await expect(s.locator('.cifra')).toHaveCount(0);
 	await expect(s).toContainText('Sin valor calculado para Flores');
-	await expect(s).toContainText('el INE publica para el Interior del país: 15,3 % de personas bajo la línea de pobreza y 12,5 % de hogares bajo la línea de pobreza (2025).');
+	await expect(s).toContainText('el INE publica para el Interior del país: 15,3 % (± 0,9) de personas bajo la línea de pobreza y 12,5 % (± 0,7) de hogares bajo la línea de pobreza (2025).');
 	await sinFallasNiDesborde(page);
 });
