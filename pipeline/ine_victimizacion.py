@@ -201,8 +201,8 @@ def _cuadro(c, tipo: _Tipo, clave: str, periodos: list[str], totales: list[dict]
             e = _juntar(col, fila, nombre)
             if "proporcion" in e or ("suma" in e and (not eventos or "margen" in e)):
                 continue
-            if "suma" in e and f[j] not in ("", "..") and not NUMERO.fullmatch(f[j]):
-                n = (None, None)  # un total ilegible no se carga ni frena el informe: lo informa el control
+            if "suma" in e and not NUMERO.fullmatch(f[j]):
+                n = (None, None)  # un total vacío o ilegible no frena el informe: lo informa el control
             elif (n := _numero(f[j], nombre)) is None:
                 continue
             # la columna del margen no repite el período de la columna de al lado (Cuadro 4 del anual)
@@ -225,6 +225,8 @@ def _cuadro(c, tipo: _Tipo, clave: str, periodos: list[str], totales: list[dict]
         # el total de una fila o columna suma las celdas con sus mismas etiquetas: «Personas», los robos y las estafas
         de = {k: e[k] for k in ("unidad", "delito") if k in e}
         x = [v for p, o, v in partes if p == periodo and all(o.get(k) == y for k, y in de.items())]
+        if publicado is None and not x:
+            continue  # un total vacío de celdas vacías
         totales.append({"informe": clave, "cuadro": c.titulo.split(":")[0], "periodo": periodo.etiqueta,
                         "de": " ".join(de.values()) or "todos", "publicado": publicado, "suma": round(sum(x), 1),
                         "partes": len(x)})
@@ -269,11 +271,14 @@ def parsear_informe(html: bytes, clave: str, reg: dict | None = None) -> Informe
         if tipo is None:
             advertencias.append(f"{donde}: cuadro sin leer «{c.titulo}»")
             continue
+        antes = len(totales)
         for ind, periodo, cat, valor, margen in _cuadro(c, tipo, clave, periodos, totales):
             fila = celdas.setdefault((ind, periodo, cat), {"cuadro": c.titulo.split(":")[0]})
             for campo, x in (("valor", valor), ("margen_error_95", margen)):
                 if x is not None and fila.setdefault(campo, x) != x:
                     raise ErrorInforme(f"{donde}: {ind} {periodo.etiqueta} {cat} trae dos valores: {fila[campo]} y {x}")
+        if "cantidad de eventos" in tipo.titulo and len(totales) == antes:
+            advertencias.append(f"{donde}: «{c.titulo.split(':')[0]}» no trae totales para comparar (AC-VI15)")
     dimension = {i["id"]: a["dimension"] for i in reg["indicadores"] for a in i.get("aperturas", [])}
     df = pd.DataFrame([{"indicador": ind, "territorio_id": PAIS, **periodo.columnas(), "margen_error_95": None, **f,
                         "dimension": dimension[ind] if cat else "", "categoria": cat, "es_estimado": False,

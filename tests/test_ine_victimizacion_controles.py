@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+
 import ine_victimizacion_novedades as nov
 import pandas as pd
 import pytest
@@ -91,7 +93,8 @@ def test_los_controles_van_al_reporte(cargado):  # noqa: F811
 
 
 @pytest.mark.parametrize("viejo, nuevo, control", [
-    ("58,2", "68,2", "AC-VI15"), ("58,2", "s/d", "AC-VI15"), ("35,5", "45,5", "AC-VI16"), ("46,0", "47,0", "AC-VI14")])
+    ("58,2", "68,2", "AC-VI15"), ("58,2", "s/d", "AC-VI15"), ("58,2", "..", "AC-VI15"),
+    ("58,2", "", "AC-VI15"), ("35,5", "45,5", "AC-VI16"), ("46,0", "47,0", "AC-VI14")])
 def test_una_advertencia_no_frena_la_carga(entorno, viejo, nuevo, control):  # noqa: F811
     crudo, salida = entorno
     capturar(crudo, cambios={ULTIMO: cambiar(ULTIMO, viejo, nuevo)})
@@ -99,6 +102,13 @@ def test_una_advertencia_no_frena_la_carga(entorno, viejo, nuevo, control):  # n
     fila = next(x for x in reporte.splitlines() if x.startswith(f"| {control} "))
     assert "| ADVERTENCIA |" in fila and "2026-S1" in fila and f"- {control} " in reporte
     assert "Advertencias (no frenan la carga): 1." in reporte and len(leer(salida, "observaciones")) == 81
+
+
+def test_ac_vi15_un_cuadro_de_eventos_sin_totales_es_advertencia():
+    sin = re.sub(r">\s*Total(?:\s+de\s+eventos\s*\(miles\))?\s*<", ">% de los robos<", ORIGINALES[ULTIMO].decode())
+    r = parsear_informe(sin.encode(), "2026-S1", F)
+    assert r.totales == [] and len(r.observaciones) == 60
+    assert r.advertencias == ["informe 2026-S1: «Cuadro 2» no trae totales para comparar (AC-VI15)"]
 
 
 # ------------------------------------------------------------------ informes nuevos (AC-VI17)
@@ -160,10 +170,23 @@ def test_ac_vi17_un_informe_del_registro_con_otro_archivo():
     assert "El informe 2025 tiene otro archivo" in "\n".join(resumen_md(r))
 
 
+@pytest.mark.parametrize("primero", [True, False])
+def test_ac_vi17_dos_paginas_del_mismo_periodo_se_miran_las_dos(primero):
+    otra = f"{RUTA.replace('percepcion', 'actualizacion-percepcion')}primer-semestre-2026"
+    pedir = sitio(otra, archivos={otra: URL_NUEVA})
+    enlace = f'<a href="{otra}">x</a>'.encode()
+
+    def ordenado(url):
+        html = pedir(url)
+        return enlace + html.replace(enlace, b"") if url == TEMA and primero else html
+    r = novedades(F, ordenado)
+    assert [(a["informe"], a["pagina"]) for a in r["actualizados"]] == [("2026-S1", GUB + otra)] and r["nuevos"] == []
+
+
 @pytest.mark.parametrize("ruta", [f"{NUEVA}-0", f"{RUTA}2026", RUTA.replace("-victimizacion", "") + "primer-semestre-2027"])
 def test_ac_vi17_un_enlace_con_otra_forma_se_nombra_y_la_env_no(ruta):
     publicados, otras = informes_publicados(sitio(ruta)(TEMA).decode())
-    assert len(publicados) == 4 and otras == {GUB + ruta}
+    assert {k for k, _ in publicados} == set(PAGINA) and otras == {GUB + ruta}
     assert "no se reconoce" in "\n".join(resumen_md(novedades(F, sitio(ruta))))
 
 

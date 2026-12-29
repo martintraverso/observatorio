@@ -38,15 +38,16 @@ SUFIJO = {"ano": "", "primer-semestre": "-S1", "segundo-semestre": "-S2"}
 ARCHIVO = re.compile(r"""href=["'](https://www5\.ine\.gub\.uy/documents/[^"']*/Vic?timizacion/[^"']+\.html?)["']""", re.I)
 
 
-def informes_publicados(html: str) -> tuple[dict[str, str], set[str]]:
-    """{clave: página} de los informes que enlaza la página del tema («2026-S1», «2025»), y las demás publicaciones."""
-    paginas, otras = {}, set()
+def informes_publicados(html: str) -> tuple[set[tuple[str, str]], set[str]]:
+    """(clave, página) de los informes que enlaza la página del tema («2026-S1», «2025»), y las demás publicaciones.
+    Un período puede tener más de una página (una actualización): se miran todas."""
+    paginas, otras = set(), set()
     for enlace in ENLACE.findall(html):
         pagina = urljoin(TEMA, unescape(enlace))
         if "encuesta-nacional-victimizacion" in enlace:
             continue
         if m := INFORME.search(enlace):
-            paginas[m[2] + SUFIJO[m[1]]] = pagina
+            paginas.add((m[2] + SUFIJO[m[1]], pagina))
         else:
             otras.add(pagina)
     return paginas, otras
@@ -62,8 +63,8 @@ def novedades(fuente: dict, pedir: Callable[[str], bytes] = bajar_bytes) -> dict
         return r
     if not publicados:  # la página cambió: que se vea, y no que parezca «sin novedades»
         r["errores"][TEMA] = "no enlaza ningún informe de victimización: ¿cambió la página?"
-    r |= {"publicados": sorted(publicados), "sin_reconocer": sorted(otras)}
-    for clave, pagina in sorted(publicados.items()):
+    r |= {"publicados": sorted({clave for clave, _ in publicados}), "sin_reconocer": sorted(otras)}
+    for clave, pagina in sorted(publicados):
         try:
             archivo = archivo_del_informe(pedir(pagina).decode("utf-8"), ARCHIVO)
         except Exception as e:  # noqa: BLE001 — el informe se informa igual, sin su archivo
