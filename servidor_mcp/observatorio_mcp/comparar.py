@@ -7,7 +7,7 @@ from __future__ import annotations
 from mcp.server.mcpserver.exceptions import ToolError
 
 from .busqueda import ETIQUETA, LIMITE_MAX, MAX_BYTES, SITIO, Busqueda, bytes_resultado, niveles_cercanos, plegar
-from .valores import REGLA_CV, Valores, texto_cita
+from .valores import REGLA_CV, Valores, solo_pais, texto_cita
 
 # AC-MCP20: un nivel con más de 100 territorios se pagina de a 100 (o se acota con dentro_de)
 POR_PAGINA = LIMITE_MAX
@@ -86,7 +86,7 @@ class Comparar:
                      "nivel": nivel, **({"dentro_de": self.valores._ref(contenedor["id"])} if contenedor else {})}
         if not periodos:  # §4.4: se dice, con los niveles que sí lo tienen
             return {**resultado, "valores": [], "motivo": f"no se publica por {ETIQUETA.get(nivel, nivel).lower()}"
-                    + (f" dentro de {contenedor['nombre']}" if contenedor else ""),
+                    + (f" dentro de {contenedor['nombre']}" if contenedor else "") + solo_pais(ind["niveles"]),
                     "otros_niveles": niveles_cercanos(ind["niveles"], nivel)}
         periodo = periodo.strip() if periodo else None
         if periodo is None:

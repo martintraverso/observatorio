@@ -34,6 +34,11 @@ def texto_cita(organismo: str, fuente: str, archivo: str | None, sha256: str | N
 REGLA_CV = "un valor calculado con un coeficiente de variación mayor al 15 % no se publica"
 
 
+def solo_pais(niveles: list[str] | None) -> str:
+    """AC-VI23: el motivo completo de un indicador que se publica solo para el país (p. ej. la victimización)."""
+    return ": se publica solo el total del país" if list(niveles or []) == ["pais"] else ""
+
+
 class Valores:
     def __init__(self, con: duckdb.DuckDBPyConnection, territorios: dict[str, dict]):
         self.con = con
@@ -213,7 +218,7 @@ class Valores:
         niveles = list(ind["niveles"] or [])
         etiqueta = ETIQUETA.get(nivel, nivel)
         if ind["niveles"] is not None and nivel not in niveles:  # sin metadatos de niveles no se afirma que no se publica
-            motivo = f"no se publica por {etiqueta if etiqueta.isupper() else etiqueta.lower()}"
+            motivo = f"no se publica por {etiqueta if etiqueta.isupper() else etiqueta.lower()}{solo_pais(niveles)}"
         else:
             motivo = motivo_periodo or f"sin dato para {periodo}"
             if ind["es_calculado"] and nivel in niveles:  # sin metadatos de niveles, la razón podría ser otra

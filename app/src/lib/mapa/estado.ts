@@ -234,6 +234,9 @@ export function etiquetaPeriodo(periodo: string): string {
 	// F3.7b: trimestre calendario «2026-T3» -> «jul–set 2026»
 	const t = /^(\d{4})-T([1-4])$/.exec(periodo);
 	if (t) return `${MESES[(Number(t[2]) - 1) * 3]}–${MESES[Number(t[2]) * 3 - 1]} ${t[1]}`;
+	// F5.y6 (#476): un semestre, «2026-S1» -> «primer semestre de 2026» (la victimización)
+	const s = /^(\d{4})-S([12])$/.exec(periodo);
+	if (s) return `${s[2] === '1' ? 'primer' : 'segundo'} semestre de ${s[1]}`;
 	// F6.7b (#485): un mes, «2026-11» -> «nov 2026» (las líneas de pobreza)
 	const mes = /^(\d{4})-(\d{2})$/.exec(periodo);
 	if (mes) return MESES[Number(mes[2]) - 1] ? `${MESES[Number(mes[2]) - 1]} ${mes[1]}` : periodo;
@@ -545,14 +548,16 @@ export function cantidadDeLaTasa(ind: IndicadorMapa | undefined, indicadores: In
 export function cambioRespecto(valor: number, anterior: number | null | undefined, unidad: string, periodoAnterior: string): string | null {
 	if (anterior === null || anterior === undefined) return null;
 	const etiqueta = minuscula(etiquetaPeriodo(periodoAnterior));
+	const semestre = /semestre/.test(etiqueta); // «que en el primer semestre», «respecto al primer semestre»
+	const en = `en ${semestre ? 'el ' : ''}${etiqueta}`;
 	const d = valor - anterior;
 	if (unidad === '%') {
-		if (Math.abs(d) < 0.05) return `igual que en ${etiqueta}`;
+		if (Math.abs(d) < 0.05) return `igual que ${en}`;
 		const n = cifra.format(Math.abs(d));
-		return `${d > 0 ? '+' : '−'}${n} ${n === '1' ? 'punto' : 'puntos'} respecto a ${etiqueta}`;
+		return `${d > 0 ? '+' : '−'}${n} ${n === '1' ? 'punto' : 'puntos'} respecto a${semestre ? 'l' : ''} ${etiqueta}`;
 	}
-	if (Math.abs(d) < 0.05) return `igual que en ${etiqueta}`;
-	return `${cifra.format(Math.abs(d))} ${d > 0 ? 'más' : 'menos'} que en ${etiqueta}`;
+	if (Math.abs(d) < 0.05) return `igual que ${en}`;
+	return `${cifra.format(Math.abs(d))} ${d > 0 ? 'más' : 'menos'} que ${en}`;
 }
 
 /**

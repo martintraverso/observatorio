@@ -68,6 +68,8 @@
 			? per // un año (p. ej. los totales anuales de ingresos) va completo
 			: etiquetaPeriodo(per)
 			.replace('Trimestre móvil ', '')
+			.replace('primer semestre de', '1.er sem.') // F5.y6 (#476)
+			.replace('segundo semestre de', '2.º sem.')
 			.replace(/(\d{2})(\d{2})/g, '$2');
 	let etiquetasX = $derived(indicesEtiquetas(p.periodos.length, 5).map((i) => p.periodos[i]));
 	const y = (v: number) => M.arr + ((rango.max - v) * (H - M.arr - M.aba)) / (rango.max - rango.min);
