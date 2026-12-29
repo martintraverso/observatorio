@@ -85,6 +85,24 @@ test('#407: tocar otro enlace mientras carga el índice cancela el salto del Ent
 	await expect(page).toHaveURL(/\/fuentes\/$/);
 });
 
+test('#438: el salto se cancela con el clic en el enlace, sin esperar a que el router empiece a navegar', async ({ page }) => {
+	// después del clic, SvelteKit espera un cuadro (o 100 ms) antes de `beforeNavigate`: acá esa espera dura 1 s
+	await page.addInitScript(() => {
+		const original = window.setTimeout;
+		window.setTimeout = ((f: () => void, ms?: number) => original(f, ms === 100 ? 1000 : ms)) as typeof window.setTimeout;
+		addEventListener('click', () => (window.requestAnimationFrame = () => 0), { capture: true });
+	});
+	const fichasPedidas: string[] = [];
+	page.on('request', (r) => {
+		if (r.url().includes('/datos-web/fichas/')) fichasPedidas.push(r.url());
+	});
+	const soltarIndice = await conSaltoPendiente(page);
+	await page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: 'Fuentes' }).click();
+	soltarIndice();
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Fuentes');
+	expect(fichasPedidas).toEqual([]);
+});
+
 test('#407: Escape mientras carga el índice cancela el salto del Enter anticipado', async ({ page }) => {
 	const soltar = await conSaltoPendiente(page);
 	await campo(page).press('Escape');

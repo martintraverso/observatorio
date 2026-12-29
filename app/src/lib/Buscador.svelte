@@ -93,6 +93,11 @@
 		saltoPendiente = false;
 	});
 
+	/** #438: `beforeNavigate` llega un rato después del clic; si el índice carga en el medio, el salto le ganaría al enlace. */
+	function alTocar(e: MouseEvent) {
+		if (e.target instanceof Element && e.target.closest('a[href]')) saltoPendiente = false;
+	}
+
 	async function irAlPedido(pedido: string) {
 		saltoPendiente = true;
 		consulta = pedido;
@@ -129,6 +134,8 @@
 		}
 	}
 </script>
+
+<svelte:document onclickcapture={alTocar} />
 
 <form class="buscar" role="search" action={resolve('/fichas')} onsubmit={(e) => e.preventDefault()}>
 	<label class="visualmente-oculto" for="buscar">{PLACEHOLDER}</label>
