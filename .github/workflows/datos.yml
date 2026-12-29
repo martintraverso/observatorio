@@ -35,7 +35,7 @@ concurrency:
 jobs:
   datos:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90  # la corrida del 2026-12-29 tardó 54; si se corta, no se publica nada
     env:
       GH_TOKEN: ${{ github.token }}
       FORZAR: ${{ github.event_name == 'push' || inputs.forzar == true }}
