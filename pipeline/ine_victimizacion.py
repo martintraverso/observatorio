@@ -183,6 +183,9 @@ def _cuadro(c, tipo: _Tipo, clave: str, periodos: list[str]):
             raise ErrorInforme(f"{nombre}: el título no dice el período del informe")
         del_informe = _periodo_clave(clave)
     unico = {e["periodo"] for e in columnas if "periodo" in e}
+    leidos = {e["periodo"].etiqueta for e in [*columnas, *(e for e, _ in filas)] if "periodo" in e}
+    if leidos and (otros := _nombrados(c.titulo) - leidos):
+        raise ErrorInforme(f"{nombre}: el título nombra {sorted(otros)} y el cuadro no trae ese período")
     for fila, f in filas:
         for j, col in enumerate(columnas, start=1):
             e = _juntar(col, fila, nombre)
@@ -204,6 +207,12 @@ def _cuadro(c, tipo: _Tipo, clave: str, periodos: list[str]):
 def _periodo_clave(clave: str) -> Periodo:
     a, _, n = clave.partition("-S")
     return periodo_semestre(int(a), int(n)) if n else periodo_anio(int(a))
+
+
+def _nombrados(titulo: str) -> set[str]:
+    """Los períodos que nombra un título: «2025-S1», «2025»."""
+    return {f"{a}-S{SEMESTRES[s]}" if s in SEMESTRES else a
+            for s, a in re.findall(r"(primer semestre|segundo semestre|año) (20\d{2})", titulo.lower())}
 
 
 def _dice(titulo: str, clave: str) -> bool:

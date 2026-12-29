@@ -126,8 +126,9 @@ def seccion_reporte(r: dict) -> list[str]:
               "|---|---|---|---|---:|---|"]
     for c in (c for c in r["_registro"] if c["vigente"]):
         o = obs[obs.captura_id == c["id"]]
-        # un informe leído puede no tener valores en vigor: los republicó otro posterior
-        estado = "sin cargar" if c["codigo"] in r.get("_errores", {}) else "con valores" if len(o) else "sin valores en vigor"
+        # sin valores: no se pudo leer (lo dice la corrida que lo intentó) o los republicó todos un informe posterior
+        estado = "con valores" if len(o) else "sin cargar" if c["codigo"] in r.get("_errores", {}) else (
+            "sin valores en vigor (ilegible o republicado)" if r["resultado"] == "sin cambios" else "republicado")
         lineas.append(f"| {c['codigo'].removeprefix(INFORME)} | {estado} | {c['descargado']} | `{c['sha256'][:12]}` | "
                       f"{len(o)} | {', '.join(sorted(set(o.periodo))) or '—'} |")
     fallas = ultima.get("errores", [])

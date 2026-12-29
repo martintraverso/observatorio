@@ -21,6 +21,7 @@ def html(clave: str) -> str:
 
 def parsear(clave: str, cambios: tuple[tuple[str, str], ...] = ()) -> v.Resultado:
     t = re.sub(r"(<t[dh][^>]*>)\s*(.*?)\s*(</t[dh]>)", r"\1\2\3", html(clave), flags=re.S)  # celdas sin espacios
+    t = re.sub(r"<caption.*?</caption>", lambda m: " ".join(m[0].split()), t, flags=re.S)  # ni títulos cortados
     for a, b in cambios:
         assert a in t, a
         t = t.replace(a, b)
@@ -173,7 +174,10 @@ def test_celdas_ac_vi7_ac_vi8(celda, esperado):
     ("2024-S2", "denunciados a la policía.", "denunciados a la policía, personas.", "el título dice"),
     ("2024-S2", "segundo semestre 2024", "primer y segundo semestre 2024", "el título dice"),
     # reportes y denuncias no se abren por hogares y personas
-    ("2024-S2", "Reportes a la policía (%)", "Personas", "hogares y personas|no se sabe"),
+    ("2026-S1", ">Total (robos y estafas)<", ">Personas<", "no se abre por hogares y personas"),
+    # el título nombra un período que el cuadro no trae
+    ("2025-S1", "las personas. Primer semestre 2025 y segundo semestre 2024", "las personas. Año 2025", "no trae"),
+    ("2025", "las personas. Valores promedio mensuales. Año 2025", "las personas. Segundo semestre 2025", "no trae"),
     ("2026-S1", "Eventos en hogares (miles)", "Eventos en hogares (%)", "unidad"),
     ("2025", ">En miles<", ">Porcentaje<", "unidad"),
     # un paréntesis donde el INE no publica margen es otra cosa («% de los robos» en el Cuadro 2b)

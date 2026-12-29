@@ -189,6 +189,9 @@ def test_ac_vi5_un_informe_ilegible_no_se_carga_y_los_demas_si(entorno):
     assert f"**{ANUAL}** no se cargó" in reporte and "| 2025 | sin cargar |" in reporte
     obs = leer(salida, "observaciones")
     assert "2025" not in set(obs.periodo) and "2025-S2" in set(obs.periodo)  # los semestres, del 2026-S1
+    assert "| 2024-S2 | republicado |" in reporte
+    # la corrida siguiente no lo vuelve a leer, y no lo da por bueno
+    assert "| 2025 | sin valores en vigor (ilegible o republicado) |" in correr(crudo, salida)
 
 
 def test_una_revision_ilegible_no_borra_lo_publicado(cargado):
