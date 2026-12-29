@@ -95,6 +95,7 @@
 
 	/** #438: `beforeNavigate` llega un rato después del clic; si el índice carga en el medio, el salto le ganaría al enlace. */
 	function alTocar(e: MouseEvent) {
+		if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; // abre otra pestaña: esta sigue con lo suyo
 		if (e.target instanceof Element && e.target.closest('a[href]')) saltoPendiente = false;
 	}
 
