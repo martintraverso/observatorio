@@ -19,8 +19,8 @@ licencia: "No publicada por el INE. Se cita la fuente según cada cuadro."
 cita: "Fuente: INE, Encuesta Continua de Hogares, capítulo de victimización. (pie de cada cuadro del informe)"
 contacto: "Depto. de Difusión y Comunicación del INE: difusion@ine.gub.uy, (598) 2902 7303 int. 7723 y 7725."
 frecuencia: semestral (un informe por semestre, unos 4 a 6 meses después) y, desde 2025, anual
-# En preparación hasta F5.y7 (#477). Desde F5.y4 (#474) se carga en la base (`cargar: true`); la app no la muestra.
-estado: en preparación     # activa | en preparación | a relevar
+# Activa desde F5.y7 (#477, AC-VI24).
+estado: activa     # activa | en preparación | a relevar
 cargar: true
 carpeta_original: ine_victimizacion   # capturas.json y los archivos de ine_victimizacion_captura.py
 script: pipeline/ine_victimizacion_cargar.py

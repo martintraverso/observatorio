@@ -32,9 +32,9 @@ def tabla(nombre: str, numero: str) -> list[list[str]]:
     return tablas((FIX / nombre).read_bytes())[i]
 
 
-def test_valida_en_preparacion_y_se_carga_desde_f5_y4():
+def test_ac_vi24_activa_y_se_carga():
     assert validar_fuente(F, "ine_ech_victimizacion.yml") == []
-    assert F["estado"] == "en preparación" and F["cargar"] is True
+    assert F["estado"] == "activa" and F["cargar"] is True
     assert F["temas"] == ["Seguridad"]
 
 
