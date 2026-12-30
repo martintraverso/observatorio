@@ -1,5 +1,5 @@
 """AC-VI22 y AC-VI23 (F5.y6, #476): la victimización en las descargas y en el servidor MCP. Los informes de los fixtures
-cargados por el pipeline, con la fuente activada solo en la copia de la base."""
+cargados por el pipeline."""
 
 from __future__ import annotations
 
@@ -19,7 +19,6 @@ MVD, HOGARES = "INE-2023/departamento/01", "vict_prevalencia_hogares"
 def servidor(cargado):  # noqa: F811
     ruta = cargado[1] / "observatorio.duckdb"
     with duckdb.connect(str(ruta)) as con:
-        con.execute(f"update fuentes set estado = 'activa' where id = '{FUENTE_ID}'")
         con.execute(f"delete from indicadores_web where codigo = '{HOGARES}'")
         con.execute(f"insert into indicadores_web (codigo, niveles, periodos) values ('{HOGARES}', ['pais'], ['2025', '2026-S1'])")
     return crear_servidor(Base(ruta, "datos-prueba"))
@@ -50,7 +49,7 @@ def test_ac_vi23_un_indicador_de_solo_pais_de_otra_fuente_no_dice_que_es_el_tota
     """En los cuadros del MEC, un indicador que solo tiene el nivel país puede ser «Montevideo» o «Resto del país»."""
     ruta = cargado[1] / "observatorio.duckdb"
     with duckdb.connect(str(ruta)) as con:
-        con.execute(f"update fuentes set estado = 'activa', niveles_publicados = ['pais', 'departamento'] where id = '{FUENTE_ID}'")
+        con.execute(f"update fuentes set niveles_publicados = ['pais', 'departamento'] where id = '{FUENTE_ID}'")
         con.execute(f"delete from indicadores_web where codigo = '{HOGARES}'")
         con.execute(f"insert into indicadores_web (codigo, niveles, periodos) values ('{HOGARES}', ['pais'], ['2026-S1'])")
     s = crear_servidor(Base(ruta, "datos-prueba"))

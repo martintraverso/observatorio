@@ -243,7 +243,8 @@ test('AC-C25: la ficha de una seccional enlaza a su departamento; sin tasa, mues
 });
 
 test('AC-C25: la ficha del país no se compara consigo misma y la de un barrio no tiene homicidios', async ({ page }) => {
-	const pais = await abrirFicha(page, 'pais/UY', SERIES_PAIS);
+	// solo el bloque del MI: con la fuente activa (#477), la sección trae también la victimización, con su gráfico y tablas
+	const pais = (await abrirFicha(page, 'pais/UY', SERIES_PAIS)).locator('.seguridad');
 	await expect(pais.locator('.resumen .valor')).toHaveText(/^10,8\s*por 100\.000 habitantes\s*▼\s*0,7 menos que en 2024\s*calculado\s*$/);
 	await expect(pais.locator('figure svg')).not.toHaveAttribute('aria-label', /Total del país/);
 	// #416: las cárceles van en una línea aparte, no como otro delito

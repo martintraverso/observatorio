@@ -205,14 +205,14 @@ def test_una_revision_ilegible_no_borra_lo_publicado(cargado):
     assert h[h.fuente_id == FUENTE_ID].resultado.iloc[-1] == "error"
 
 
-def test_se_carga_y_no_se_muestra_en_la_app(cargado):
-    """En preparación hasta F5.y7 (#477); en la vista previa, tampoco va al mapa (D-VI.1)."""
+def test_ac_vi24_activa_llega_a_la_app_y_no_al_mapa(cargado):
+    """Activa desde F5.y7 (#477): sus valores llegan a la app, solo en el país, y ninguno al mapa (D-VI.1, AC-VI21)."""
     import web
 
     assert FUENTE_ID in {f["id"] for f in a_procesar(FUENTES)}
-    _, obs, ind, *_ = web.preparar_tablas(cargado[1], False)
-    assert not ind.codigo.str.startswith("vict_").any() and not obs.indicador.str.startswith("vict_").any()
-    t, obs, ind, *_ = web.preparar_tablas(cargado[1], True)
+    t, obs, ind, *_ = web.preparar_tablas(cargado[1], False)
+    v = obs[obs.indicador.str.startswith("vict_")]
+    assert len(v) == 81 and set(v.territorio_id) == {PAIS}
     cat = {f["codigo"]: f for f in web.con_nombres_del_mapa(web.disponibilidad(ind, t, obs))}
     assert len([c for c in cat if c.startswith("vict_")]) == 17
     assert not any(f.get("mapa") for c, f in cat.items() if c.startswith("vict_"))
