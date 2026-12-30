@@ -234,6 +234,9 @@ export function etiquetaPeriodo(periodo: string): string {
 	// F3.7b: trimestre calendario «2026-T3» -> «jul–set 2026»
 	const t = /^(\d{4})-T([1-4])$/.exec(periodo);
 	if (t) return `${MESES[(Number(t[2]) - 1) * 3]}–${MESES[Number(t[2]) * 3 - 1]} ${t[1]}`;
+	// F5.y6 (#476): un semestre, «2026-S1» -> «primer semestre de 2026» (la victimización)
+	const s = /^(\d{4})-S([12])$/.exec(periodo);
+	if (s) return `${s[2] === '1' ? 'primer' : 'segundo'} semestre de ${s[1]}`;
 	// F6.7b (#485): un mes, «2026-11» -> «nov 2026» (las líneas de pobreza)
 	const mes = /^(\d{4})-(\d{2})$/.exec(periodo);
 	if (mes) return MESES[Number(mes[2]) - 1] ? `${MESES[Number(mes[2]) - 1]} ${mes[1]}` : periodo;

@@ -158,6 +158,9 @@ describe('F2.8b: Trabajo en el mapa', () => {
 		expect(etiquetaPeriodo('2026-07/2026-09')).toBe('Trimestre móvil jul–set 2026');
 		expect(etiquetaPeriodo('2025-12/2026-02')).toBe('Trimestre móvil dic 2025–feb 2026');
 		expect(etiquetaPeriodo('2026-11')).toBe('nov 2026');
+		expect(etiquetaPeriodo('2026-S1')).toBe('primer semestre de 2026'); // F5.y6 (#476)
+		expect(etiquetaPeriodo('2025-S2')).toBe('segundo semestre de 2025');
+		expect(etiquetaPeriodo('2026-S3')).toBe('2026-S3');
 		expect(etiquetaPeriodo('2026-13')).toBe('2026-13');
 		expect(etiquetaPeriodo('2026-T3')).toBe('jul–set 2026'); // F3.7b: trimestre calendario
 		expect(etiquetaPeriodo('2016-T1')).toBe('ene–mar 2016');

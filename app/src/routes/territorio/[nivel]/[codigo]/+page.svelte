@@ -52,6 +52,8 @@
 	} from '#lib/ficha/logica.ts';
 	import PobrezaFicha from '#lib/ficha/PobrezaFicha.svelte';
 	import { pobrezaDeFicha } from '#lib/ficha/pobreza.ts';
+	import Victimizacion from '#lib/ficha/Victimizacion.svelte';
+	import { victimizacionDeFicha } from '#lib/ficha/victimizacion.ts';
 	import SeguridadFicha from '#lib/ficha/SeguridadFicha.svelte';
 	import SerieFicha from '#lib/ficha/SerieFicha.svelte';
 
@@ -397,6 +399,9 @@
 		{#if s.id === 'seguridad'}
 			<!-- F5.10b (#415): con sus cantidades y tasas, no como una serie de un selector; otra ficha, otro delito elegido -->
 			{#key data.ficha.id}<SeguridadFicha ficha={f} pais={data.pais} />{/key}
+			<!-- F5.y6 (#476): lo que declaran los encuestados, aparte de lo denunciado: no se comparan directo -->
+			{@const victimizacion = victimizacionDeFicha(f)}
+			{#if victimizacion}<Victimizacion {victimizacion} />{/if}
 		{:else if s.id === 'pobreza'}
 			{#if pobreza}{#key data.ficha.id}<PobrezaFicha ficha={f} {pobreza} pais={data.pais} {fuenteDe} />{/key}{/if}
 		{:else if series.size && s.id !== 'educacion' && s.id !== 'poblacion'}

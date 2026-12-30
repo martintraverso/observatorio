@@ -8,6 +8,8 @@
 	// M14.4a (#371, AC-V56): `maximo` y `alto` para el gráfico grande de la sección (todo el ancho, 320 px de alto)
 	// M14.4b (#372, AC-V58): `pais`, el total del país en los mismos tramos, punteado y con leyenda («nombre» y «Total
 	// del país»); un año con valor en una sola de las dos series queda como un punto suelto
+	// F5.y6 (#476): `rotulo` y `leido`, para períodos que no son años (semestres numerados): lo que dice el eje y lo que
+	// dice el aria-label
 	type Punto = { anio: string; valor: number };
 	let {
 		tramos,
@@ -16,8 +18,10 @@
 		maximo = 720,
 		alto = 220,
 		pais = [],
-		nombre = ''
-	}: { tramos: Punto[][]; unidad: string; cortes?: string[]; maximo?: number; alto?: number; pais?: Punto[][]; nombre?: string } =
+		nombre = '',
+		rotulo = (anio) => anio,
+		leido = (anio) => anio
+	}: { tramos: Punto[][]; unidad: string; cortes?: string[]; maximo?: number; alto?: number; pais?: Punto[][]; nombre?: string; rotulo?: (anio: string) => string; leido?: (anio: string) => string } =
 		$props();
 
 	// se dibuja a su ancho real (entre 280 px y `maximo`): el texto no se agranda ni se achica con el lienzo
@@ -49,7 +53,7 @@
 	const texto = (ts: Punto[][]) =>
 		ts
 			.filter((t) => t.length)
-			.map((t) => t.map((p) => `${p.anio}: ${publicado(p.valor)}${unidad ? ` ${unidad}` : ''}`).join('; '))
+			.map((t) => t.map((p) => `${leido(p.anio)}: ${publicado(p.valor)}${unidad ? ` ${unidad}` : ''}`).join('; '))
 			.join(' — serie cortada — ');
 	let etiqueta = $derived(
 		conPais ? `Evolución${nombre ? ` de ${nombre}` : ''}: ${texto(tramos)}. Total del país: ${texto(pais)}` : `Evolución: ${texto(tramos)}`
@@ -70,7 +74,7 @@
 		{/each}
 		<line class="eje-linea" x1={MARGEN.izq} x2={W - MARGEN.der} y1={H - MARGEN.abajo} y2={H - MARGEN.abajo} />
 		{#each g.etiquetasX as e (e.anio)}
-			<text class="eje" x={e.x} y={H - MARGEN.abajo + 18} text-anchor="middle">{e.anio}</text>
+			<text class="eje" x={e.x} y={H - MARGEN.abajo + 18} text-anchor="middle">{rotulo(e.anio)}</text>
 		{/each}
 		{#each delPais as s, i (i)}
 			<polyline class="serie pais" points={s.puntos.map((p) => `${p.cx},${p.cy}`).join(' ')} />
